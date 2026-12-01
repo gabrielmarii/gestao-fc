@@ -41,10 +41,12 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::Falta o segredo KEYSTORE_BASE64 (Settings > Secrets and variables > Actions)."
-            exit 1
+            echo "::warning::Falta o segredo KEYSTORE_BASE64: gero só um APK de teste, sem publicar versão."
+            echo "SIGNED=0" >> "$GITHUB_ENV"
+          else
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/gestaofc.keystore"
+            echo "SIGNED=1" >> "$GITHUB_ENV"
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/gestaofc.keystore"
 
       - name: Compilar
         env:
@@ -53,10 +55,14 @@ jobs:
           KEYSTORE_FILE: ${{ runner.temp }}/gestaofc.keystore
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: gradle -p android assembleRelease --no-daemon
-
-      - name: Renomear
-        run: cp android/app/build/outputs/apk/release/app-release.apk gestao-fc.apk
+        run: |
+          if [ "$SIGNED" = 1 ]; then
+            gradle -p android assembleRelease --no-daemon
+            cp android/app/build/outputs/apk/release/app-release.apk gestao-fc.apk
+          else
+            gradle -p android assembleDebug --no-daemon
+            cp android/app/build/outputs/apk/debug/app-debug.apk gestao-fc.apk
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
@@ -64,6 +70,7 @@ jobs:
           path: gestao-fc.apk
 
       - name: Publicar versão
+        if: env.SIGNED == '1'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
