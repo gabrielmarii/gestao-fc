@@ -1,0 +1,75 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Copiar o jogo para dentro do app
+        run: |
+          W=android/app/src/main/assets/www
+          mkdir -p "$W"
+          cp index.html manifest.webmanifest favicon.png icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png "$W"/
+          # No app não há instalação nem service worker: remove o pwa.js.
+          sed -i 's#<script src="pwa.js" defer></script>##' "$W/index.html"
+          ! grep -q 'pwa.js' "$W/index.html"
+
+      - name: Preparar a assinatura
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Falta o segredo KEYSTORE_BASE64 (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/gestaofc.keystore"
+
+      - name: Compilar
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.${{ github.run_number }}
+          KEYSTORE_FILE: ${{ runner.temp }}/gestaofc.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: gradle -p android assembleRelease --no-daemon
+
+      - name: Renomear
+        run: cp android/app/build/outputs/apk/release/app-release.apk gestao-fc.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gestao-fc-apk
+          path: gestao-fc.apk
+
+      - name: Publicar versão
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: Gestão FC 1.${{ github.run_number }}
+          make_latest: true
+          files: gestao-fc.apk
+          body: |
+            APK do Gestão FC para Android. Baixe o arquivo **gestao-fc.apk** abaixo e abra no celular.
+            Link fixo para a versão mais nova: https://github.com/${{ github.repository }}/releases/latest/download/gestao-fc.apk
