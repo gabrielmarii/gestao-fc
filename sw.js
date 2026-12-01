@@ -1,0 +1,83 @@
+/* Gestão FC — service worker (modo offline). A versão é preenchida no build. */
+'use strict';
+const VERSION = 'b03b310497';
+const CACHE = 'gestaofc-app-' + VERSION;
+const FONTS = 'gestaofc-fonts-v1';
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap';
+const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+const CORE = ['./', './index.html', './manifest.webmanifest', './pwa.js',
+  './favicon.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+
+async function cacheFonts() {
+  if (!FONT_CSS) return;
+  const fc = await caches.open(FONTS);
+  const res = await fetch(FONT_CSS, { mode: 'cors' });
+  if (!res.ok) return;
+  const css = await res.clone().text();
+  await fc.put(FONT_CSS, res);
+  const urls = Array.from(new Set((css.match(/url\((https:[^)]+)\)/g) || []).map(s => s.slice(4, -1).replace(/['"]/g, ''))));
+  await Promise.all(urls.map(async u => {
+    try { const r = await fetch(u, { mode: 'cors' }); if (r.ok) await fc.put(u, r); } catch (e) { }
+  }));
+}
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })));
+    try { await cacheFonts(); } catch (err) { /* fontes são opcionais */ }
+  })());
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keep = [CACHE, FONTS];
+    for (const k of await caches.keys()) if (k.startsWith('gestaofc-') && !keep.includes(k)) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  if (FONT_HOSTS.includes(url.hostname)) {
+    e.respondWith((async () => {
+      const fc = await caches.open(FONTS);
+      const hit = await fc.match(req, { ignoreVary: true });
+      if (hit) return hit;
+      try {
+        const res = await fetch(req);
+        if (res && (res.ok || res.type === 'opaque')) fc.put(req, res.clone());
+        return res;
+      } catch (err) { return Response.error(); }
+    })());
+    return;
+  }
+
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      const hit = await c.match('./index.html', { ignoreSearch: true });
+      if (hit) return hit;
+      try { return await fetch(req); } catch (err) { return new Response('Sem conexão.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }); }
+    })());
+    return;
+  }
+
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE);
+    const hit = await c.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res.ok) c.put(req, res.clone());
+      return res;
+    } catch (err) { return Response.error(); }
+  })());
+});

@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Gestão FC — Manager de Futebol",
+  "short_name": "Gestão FC",
+  "description": "Comande um clube do futebol brasileiro: escalação, mercado, base, Séries A a D, Copa do Brasil e competições continentais. Funciona offline.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0A100D",
+  "theme_color": "#0A100D",
+  "categories": ["games", "sports"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
