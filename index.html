@@ -980,7 +980,7 @@ const INJ_PRE = [0, 50, 200, 500, 1000], INJ_MAX = 5000;   // injeção de capit
 const injClean = v => { v = Math.round(+v); return isFinite(v) ? Math.max(0, Math.min(INJ_MAX, v)) : 0; };
 function newGame(meId, coach, diff, cpTpl, inj) {
   try { if (G && G.cs) pfSync(); } catch (e) { }   // guarda a carreira anterior nas estatísticas gerais
-  G = { v: 15, f2: 1, jr: { n: 0, on: 1, ed: null, nu: 0, last: 0 }, nw: [], nwId: 0, nwSeen: 0, nst: null, aw: [], hof: [], year: 2027, nid: 1, players: {}, teams: [], hist: {}, sc: {}, cx: {}, coach: { name: coach || 'Júnior', rep: 40, hist: [] }, diff: diff == null ? 1 : diff, news: [], offers: [], seasonHist: [], free: [], ledger: {}, ui: {} };
+  G = { v: 16, ab: { on: 1, rot: 1, fm: 0 }, f2: 1, jr: { n: 0, on: 1, ed: null, nu: 0, last: 0 }, nw: [], nwId: 0, nwSeen: 0, nst: null, aw: [], hof: [], year: 2027, nid: 1, players: {}, teams: [], hist: {}, sc: {}, cx: {}, coach: { name: coach || 'Júnior', rep: 40, hist: [] }, diff: diff == null ? 1 : diff, news: [], offers: [], seasonHist: [], free: [], ledger: {}, ui: {} };
   CLUBS.forEach((c, i) => {
     const t = { id: i + 1, name: c[0], short: c[1], uf: c[2], c1: c[3], c2: c[4], rep: c[5], div: c[6], pat: c[7], form: '4-4-2', pop: R.clamp(c[5] * .85 + R.rnd(-4, 4), 15, 98), money: startMoney(c[5]), cap: Math.round((11000 + c[5] * 380) / 500) * 500, price: 50, titlesSeed: 0, lineup: null, youthLvl: 1 };
     if (ARENAS[c[0]]) { t.arena = ARENAS[c[0]][0]; t.cap = ARENAS[c[0]][1]; } else t.arena = 'Estádio ' + c[0];
@@ -1092,7 +1092,7 @@ function getLineup(t) {
 }
 function strengthOf(t, ids) {
   const slots = FORMS[t.form || '4-4-2']; const g = { G: [], D: [], M: [], A: [] }; let all = 0;
-  ids.forEach((id, i) => { const p = P(id); if (!p) return; const e = p.ovr * fit(p.pos, slots[i]); g[POSG[slots[i]]].push(e); all += e; });
+  ids.forEach((id, i) => { const p = P(id); if (!p) return; const e = p.ovr * fgMul(p) * fit(p.pos, slots[i]); g[POSG[slots[i]]].push(e); all += e; });
   const av = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 40;
   const gl = av(g.G), d = av(g.D), m = av(g.M), a = av(g.A);
   return { atk: a * .55 + m * .45, def: d * .55 + gl * .2 + m * .25, mid: m, ovr: all / 11 };
@@ -1169,6 +1169,7 @@ function standings(div) {
   return G.div[div].map(T).sort((a, b) => b.s.p - a.s.p || (b.s.v - a.s.v) || ((b.s.gp - b.s.gc) - (a.s.gp - a.s.gc)) || b.s.gp - a.s.gp || b.rep - a.rep);
 }
 function fin(cat, v) {
+  if (G.mode) return;   // carreiras próprias (feminino e Kings League) não têm caixa
   const me = T(G.me); me.money += v; G.ledger[cat] = (G.ledger[cat] || 0) + v;
   const ev = G.cal && G.cal[G.ci], mo = +String((ev && ev.date) || G.date || '').slice(5, 7);   // gastos e receitas por mês (aba Gestão)
   if (mo) { const L = G.ledM = G.ledM || {}, r = L[mo] = L[mo] || {}; r[cat] = (r[cat] || 0) + v; }
@@ -2718,7 +2719,7 @@ function femInit() {
 }
 const femT = i => { const c = FEMC[i]; return { name: c[0], short: c[1], uf: c[2], c1: c[3], c2: c[4], pat: c[5], rep: c[6] }; };
 const femCl = i => { const c = FEMC[i]; if (!c || !c[7] || !G) return null; return G.teams.find(t => t.name === c[7] && !t.foreign && !t.ext) || null; };
-const femMine = i => { const t = femCl(i); return !!t && t.id === G.me; };
+const femMine = i => { if (G && G.mode) return G.mode === 'fem' && i === G.xt.fem; const t = femCl(i); return !!t && t.id === G.me; };
 function femStr(F, i) {
   const pl = F.pl.filter(p => p.c === i), top = (p, n) => pl.filter(x => x.p === p).sort((a, b) => b.o - a.o).slice(0, n);
   const xi = top('G', 1).concat(top('D', 4), top('M', 3), top('A', 3)); if (!xi.length) return FEMC[i][6];
@@ -3696,7 +3697,9 @@ function nextUserMatch(pro) {   // pro = true: ignora as partidas da base
 function advance() {
   const ev = G.cal[G.ci]; const me = T(G.me); const out = { ev, user: null, results: [] };
   const sus0 = Object.values(G.players).filter(p => p.susp > 0).map(p => p.id);
+  let abLu = null; try { const um = userMatchOf(ev); if (um && !YOUTH.includes(um.k)) { if (abOn()) abApply(ev, um); abLu = getLineup(me); } } catch (e) { NWERR.push('escalação automática: ' + e.message); }
   runEv(ev, out);
+  try { abFatigue(ev, out, abLu); } catch (e) { NWERR.push('desgaste: ' + e.message); }
   // pós-evento
   if (ev.type !== 'fr') sus0.forEach(id => { const p = P(id); if (p && p.susp > 0) p.susp--; });   // amistoso não cumpre suspensão
   Object.values(G.players).forEach(p => { if (p.inj > 0) { p.inj--; if (!p.inj) { try { nwBack(p); } catch (e) { } } } });
@@ -5128,11 +5131,12 @@ function lzUnpack(z) {
 const packSave = g => 'Z' + lzPack(lzEsc(JSON.stringify(g)));
 const unpackSave = s => JSON.parse(s.charAt(0) === 'Z' ? lzUnpack(s.slice(1)) : s);   // saves antigos (JSON puro) continuam carregando
 let saveT = null;
+const svKey = () => G && G.mode ? MDK[G.mode] : SKEY;   // carreiras próprias (feminino e Kings League) têm save separado
 function save(now) {   // agrupa gravações seguidas (a compressão leva uma fração de segundo); save(true) grava na hora
-  if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { pfSync(); } catch (e) { } localStorage.setItem(SKEY, packSave(G)); return true; } } catch (e) { } return false; }
-  if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) { try { pfSync(); } catch (e) { } } if (G) localStorage.setItem(SKEY, packSave(G)); } catch (e) { } }, 2500);
+  if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode) pfSync(); } catch (e) { } localStorage.setItem(svKey(), packSave(G)); return true; } } catch (e) { } return false; }
+  if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) { try { if (!G.mode) pfSync(); } catch (e) { } } if (G) localStorage.setItem(svKey(), packSave(G)); } catch (e) { } }, 2500);
 }
-function load() { try { const s = localStorage.getItem('gestaofc5'); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } setEst(); return true; } catch (e) { return false; } }
+function load() { try { const s = localStorage.getItem('gestaofc5'); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } setEst(); return true; } catch (e) { return false; } }
 </script>
 <script>
 'use strict';
@@ -5600,6 +5604,8 @@ function actBar() {
 }
 function render() {
   if (!G) { applyTheme(null); startScreen(); return; }
+  if (G.mode) { mdRender(); return; }
+  abSync();
   const u = ui(); let body = '';
   const P_ = { home: pHome, cal: pCal, comp: pComp, squad: pSquad, fin: pFin, set: pSet }[u.page];
   body = P_();
@@ -5615,7 +5621,7 @@ const panel = (title, icon, body, right) => `<div class="panel"><div class="ph">
 const panelNP = (title, icon, body, right) => `<div class="panel"><div class="ph"><span style="font-size:20px">${icon}</span><h2>${title}</h2>${right ? `<span class="r">${right}</span>` : ''}</div>${body}</div>`;
 const subs = (arr, cur, key) => `<div class="subs">${arr.map(([k, l]) => `<div class="chip ${cur === k ? 'on' : ''}" data-a="sub" data-k="${key}" data-v="${k}">${l}</div>`).join('')}</div>`;
 const formChips = l => `<div class="form">${l.map(r => `<i class="${r}">${r}</i>`).join('') || '<span class="mu">—</span>'}</div>`;
-const stBadge = p => (p.inj ? `<span class="badge b-i">🏥 ${p.inj}s</span> ` : '') + (p.susp ? `<span class="badge b-s">🟥 susp</span> ` : '') + (p.contract <= 1 && p.club === G.me && !p.loan ? `<span class="badge b-c">⚠ contrato</span> ` : '') + (p.loan ? `<span class="badge b-c">empréstimo</span> ` : '') + (p.listed ? `<span class="badge b-c">à venda</span>` : '');
+const stBadge = p => fgBadge(p) + (p.inj ? `<span class="badge b-i">🏥 ${p.inj}s</span> ` : '') + (p.susp ? `<span class="badge b-s">🟥 susp</span> ` : '') + (p.contract <= 1 && p.club === G.me && !p.loan ? `<span class="badge b-c">⚠ contrato</span> ` : '') + (p.loan ? `<span class="badge b-c">empréstimo</span> ` : '') + (p.listed ? `<span class="badge b-c">à venda</span>` : '');
 
 // ---------- INÍCIO ----------
 function pHome() {
@@ -6445,7 +6451,7 @@ function pLineup() {
   const t = me(), slots = FORMS[t.form]; const lu = getLineup(t); const st = strengthOf(t, lu);
   const rows = lu.map((id, i) => { const p = P(id), e = p.ovr * fit(p.pos, slots[i]); return `<div class="rowb" data-a="slot" data-i="${i}"><div style="width:34px;font-weight:700" class="gold">${slots[i]}</div><div class="g"><b>${p.name}</b> <small>${p.pos} • ${p.age} anos</small><div>${stBadge(p)}</div></div>${ov(e)}</div>`; }).join('');
   const bench = t.squad.map(P).filter(p => !lu.includes(p.id)).sort((a, b) => b.ovr - a.ovr).slice(0, 7);
-  return tacPanel() + panel('Escalação', '📋', `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><select class="sel" data-c="form" style="flex:1">${Object.keys(FORMS).map(f => `<option ${f === t.form ? 'selected' : ''}>${f}</option>`).join('')}</select><button class="btn sm" data-a="auto">Automático</button></div><div class="grid3" style="margin-bottom:6px"><div class="tile"><b>${Math.round(st.ovr)}</b><span>Overall</span></div><div class="tile"><b>${Math.round(st.atk)}</b><span>Ataque</span></div><div class="tile"><b>${Math.round(st.def)}</b><span>Defesa</span></div></div><div class="mu" style="font-size:12px">Toque numa posição para trocar o jogador.</div>${rows}`)
+  return abPanel(true) + tacPanel() + panel('Escalação', '📋', `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><select class="sel" data-c="form" style="flex:1">${Object.keys(FORMS).map(f => `<option ${f === t.form ? 'selected' : ''}>${f}</option>`).join('')}</select><button class="btn sm" data-a="auto">Automático</button></div><div class="grid3" style="margin-bottom:6px"><div class="tile"><b>${Math.round(st.ovr)}</b><span>Overall</span></div><div class="tile"><b>${Math.round(st.atk)}</b><span>Ataque</span></div><div class="tile"><b>${Math.round(st.def)}</b><span>Defesa</span></div></div><div class="mu" style="font-size:12px">Toque numa posição para trocar o jogador.</div>${rows}`)
     + panelNP('Banco de reservas', '🪑', `<table class="tbl">${bench.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}</td><td>${p.age}</td><td>${ov(p.ovr)}</td><td>${stBadge(p)}</td></tr>`).join('')}</table>`);
 }
 function marketList() {
@@ -6583,6 +6589,7 @@ function pCp() {
 function pSet() {
   return panel('Configurações', '⚙️', `<div class="lab">Nome do treinador</div><input type="text" id="cname" value="${G.coach.name}" data-c="cname"><div class="lab">Dificuldade</div><select class="sel" style="max-width:100%;width:100%" data-c="diff"><option value="0" ${G.diff == 0 ? 'selected' : ''}>Fácil</option><option value="1" ${G.diff == 1 ? 'selected' : ''}>Normal</option><option value="2" ${G.diff == 2 ? 'selected' : ''}>Difícil</option></select>
   <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">💾 Salvar</button><button class="btn red" data-a="newgame">🔄 Novo jogo</button></div><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva automaticamente após cada rodada (neste aparelho).</div>`)
+    + abPanel()
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
     + xtSetPanel()
     + panel('Jornal da Rodada', '📰', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Capa de jornal com as notícias, os resultados e a tabela, no dia seguinte a cada rodada do campeonato. ${G.jr && G.jr.ed ? 'A última edição também fica em Início › Notícias.' : ''}</div><button class="btn sm ${!G.jr || G.jr.on ? 'gold' : 'ghost'}" data-a="jrset">${!G.jr || G.jr.on ? 'Ligado' : 'Desligado'}</button></div>`)
@@ -6748,6 +6755,7 @@ function startScreen() {
   <div class="feat"><span>🏆 ${ncomp} competições</span><span>🌎 Brasil • Europa • Mundo</span><span>💰 Mercado e finanças</span></div></div>
   ${sv ? `<div class="cont" data-a="cont">${crest(sv.t, 36)}<div class="g"><b>Continuar carreira</b><div class="mu" style="font-size:12px">${sv.club} • ${DN[sv.div] || ''} • temporada ${sv.year}</div></div><span class="gold" style="font-size:22px">›</span></div>` : ''}
   <button class="btn sm ghost" data-a="importsave" style="width:100%;margin-bottom:10px">📂 Restaurar backup do save</button>
+  ${mdCards()}
   <div class="stit">Seu perfil<i></i></div><div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" id="coach" value="${pick.coach.replace(/"/g, '&quot;')}" maxlength="24" data-c="pcoach" autocomplete="off">
   <div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${pick.diff == i ? 'on' : ''}" data-a="pdiff" data-v="${i}"><b>${d[0]}</b><small>${d[1]}</small></div>`).join('')}</div>
   <div class="lab">Seu jogador (opcional)</div>${cpT ? `<div class="cont cpc" data-a="cpnew">${pp(cpT.pos)}<div class="g"><b>${cpT.name}</b><div class="mu" style="font-size:12px">${POSN[cpT.pos]} • ${cpT.age} anos • entra no ${sel.t.name}</div></div><div style="text-align:right">${ov(cpT.ovr)}<div class="mu" style="font-size:11px">pot. ${cpT.pot}</div></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm ghost" data-a="cpnew" style="flex:1">Editar</button><button class="btn sm ghost" data-a="cprem" style="flex:1">Remover</button></div>` : `<div class="cont cpc" data-a="cpnew"><div class="g"><b>⭐ Criar meu jogador</b><div class="mu" style="font-size:12px">Nome, posição, idade, overall, potencial e atributos, tudo livre. Ele entra no clube que você escolher.</div></div><span class="gold" style="font-size:22px">›</span></div>`}
@@ -6802,7 +6810,7 @@ const A = {
   yslot(d) { ySlotModal(+d.i); },
   ysetslot(d) { const kk = ui().sub.ysq === 'sub17' ? 'sub17' : 'sub20', lu = yLu(kk).slice(), i = +d.i, j = lu.indexOf(d.id), old = lu[i]; if (j >= 0) lu[j] = old; lu[i] = d.id; (G.ylu = G.ylu || {})[kk] = lu; closeModal(); render(); },
   ylauto() { const kk = ui().sub.ysq === 'sub17' ? 'sub17' : 'sub20'; if (G.ylu) delete G.ylu[kk]; render(); },
-  setslot(d) { const t = me(), i = +d.i, id = +d.id; const lu = getLineup(t).slice(); const j = lu.indexOf(id); const old = lu[i]; if (j >= 0) lu[j] = old; lu[i] = id; t.lineup = lu; closeModal(); },
+  setslot(d) { if (abOn()) { abCfg().on = 0; toastAb(); } const t = me(), i = +d.i, id = +d.id; const lu = getLineup(t).slice(); const j = lu.indexOf(id); const old = lu[i]; if (j >= 0) lu[j] = old; lu[i] = id; t.lineup = lu; closeModal(); },
   auto() { const t = me(); t.lineup = autoLineup(t, t.form); render(); },
   buy(d) { const off = +($('#off').value || 0), yrs = +$('#yrs').value; const r = tryBuy(+d.id, off, yrs, false); showMsg(r); },
   loanin(d) { showMsg(tryBuy(+d.id, 0, 1, true)); },
@@ -7000,7 +7008,7 @@ const fkRow = (cr, name, mine, cells, col) => `<tr class="${mine ? 'me' : ''}"><
 function femHead() {
   const F = G.fem; let st = '';
   const mi = fkOn('fem') ? F.a1.findIndex(i => femMine(i)) : -1;
-  if (mi >= 0) { const i = F.a1[mi], s = F.st[i]; st = `<div class="msg ok">✅ O time feminino do seu clube disputa a A1${s ? ': <b>' + (femStand(F).indexOf(i) + 1) + 'º</b> • ' + s.p + ' pontos' : ''}</div>`; }
+  if (mi >= 0) { const i = F.a1[mi], s = F.st[i]; st = `<div class="msg ok">✅ ${G.mode ? 'Seu time disputa a A1' : 'O time feminino do seu clube disputa a A1'}${s ? ': <b>' + (femStand(F).indexOf(i) + 1) + 'º</b> • ' + s.p + ' pontos' : ''}</div>`; }
   else st = `<div class="msg">O seu clube não tem time na Série A1 do feminino. Acompanhe a disputa entre as 18 melhores do país.</div>`;
   const ch = F.champ != null ? `<div class="cl" style="justify-content:center;font-size:20px;margin:6px 0">${femCr(F.champ, 50)}<div><b class="gold">${nwe(FEMC[F.champ][0])}</b><div class="mu" style="font-size:12px">Campeão • Vice: ${nwe(FEMC[F.vice][0])}</div></div></div>` : '';
   return panel('Brasileirão Feminino A1 ' + G.year, cIcon('fem'), st + ch + `<div class="mu" style="font-size:12px">${FEM_REG}</div><div class="mu" style="font-size:12px;margin-top:8px">Onde assistir</div><div class="bcw" style="margin-top:4px">${bcChips(['Globo', 'sportv', 'TV Brasil', 'N Sports', 'GE TV'])}</div>`);
@@ -7023,7 +7031,7 @@ function femKOView() {
 function fkScorers(k) {
   const S = k === 'fem' ? G.fem : G.kl, l = S.pl.filter(p => p.g > 0).sort((a, b) => b.g - a.g || a.n.localeCompare(b.n)).slice(0, 20);
   const nm = i => k === 'fem' ? FEMC[i][0] : KLC[i][0], c = (i, s) => k === 'fem' ? femCr(i, s) : klCr(i, s);
-  return panelNP(k === 'fem' ? 'Artilharia' : 'Artilharia do split', '⚽', `<table class="tbl"><tr><th>#</th><th class="l">${k === 'fem' ? 'Jogadora' : 'Jogador'}</th><th>Clube</th><th>Gols</th>${k === 'fem' ? '<th>Assist.</th>' : ''}</tr>${l.map((p, i) => `<tr class="${k === 'fem' && femMine(p.c) ? 'me' : ''}"><td>${i + 1}</td><td class="l n">${nwe(p.n)}<div class="mu" style="font-size:11px">${nwe(nm(p.c))}</div></td><td>${c(p.c, 20)}</td><td><b>${p.g}</b></td>${k === 'fem' ? '<td>' + p.as + '</td>' : ''}</tr>`).join('') || '<tr><td colspan=5 class="mu">Sem gols ainda.</td></tr>'}</table>`);
+  return panelNP(k === 'fem' ? 'Artilharia' : 'Artilharia do split', '⚽', `<table class="tbl"><tr><th>#</th><th class="l">${k === 'fem' ? 'Jogadora' : 'Jogador'}</th><th>Clube</th><th>Gols</th>${k === 'fem' ? '<th>Assist.</th>' : ''}</tr>${l.map((p, i) => `<tr class="${k === 'fem' ? (femMine(p.c) ? 'me' : '') : klCmd() === p.c ? 'me' : ''}"><td>${i + 1}</td><td class="l n">${nwe(p.n)}<div class="mu" style="font-size:11px">${nwe(nm(p.c))}</div></td><td>${c(p.c, 20)}</td><td><b>${p.g}</b></td>${k === 'fem' ? '<td>' + p.as + '</td>' : ''}</tr>`).join('') || '<tr><td colspan=5 class="mu">Sem gols ainda.</td></tr>'}</table>`);
 }
 function femSquads() {
   const F = G.fem, list = F.a1.slice().sort((a, b) => FEMC[a][0].localeCompare(FEMC[b][0])), mi = F.a1.find(i => femMine(i));
@@ -7047,7 +7055,7 @@ function klHead() {
 }
 function klTable() {
   const K = G.kl, st = klStand(K), S = i => K.st[i] || { p: 0, j: 0, v: 0, vs: 0, ds: 0, d: 0, gp: 0, gc: 0 };
-  return panelNP('Classificação • Split ' + (K.sp + 1), '📋', `<table class="tbl"><tr><th>#</th><th class="l">Time</th><th>P</th><th>J</th><th>V</th><th>VS</th><th>DS</th><th>SG</th></tr>${st.map((i, k) => { const s = S(i); return fkRow(klCr(i, 20), KLC[i][0], false, [k + 1, s.p, s.j, s.v, s.vs, s.ds, s.gp - s.gc], k === 0 ? '#F0BE4B' : k < 7 ? '#2DD36F' : ''); }).join('')}</table><div class="pb mu" style="font-size:11px">🟨 Direto na semifinal • 🟩 Quartas de final • V: vitória (3 pts) • VS: vitória no shootout (2) • DS: derrota no shootout (1)</div>`);
+  return panelNP('Classificação • Split ' + (K.sp + 1), '📋', `<table class="tbl"><tr><th>#</th><th class="l">Time</th><th>P</th><th>J</th><th>V</th><th>VS</th><th>DS</th><th>SG</th></tr>${st.map((i, k) => { const s = S(i); return fkRow(klCr(i, 20), KLC[i][0], klCmd() === i, [k + 1, s.p, s.j, s.v, s.vs, s.ds, s.gp - s.gc], k === 0 ? '#F0BE4B' : k < 7 ? '#2DD36F' : ''); }).join('')}</table><div class="pb mu" style="font-size:11px">🟨 Direto na semifinal • 🟩 Quartas de final • V: vitória (3 pts) • VS: vitória no shootout (2) • DS: derrota no shootout (1)</div>`);
 }
 const klLine = m => `<tr><td class="l" style="text-align:right">${nwe(KLC[m.h][0])}</td><td>${klCr(m.h, 20)}</td><td class="num" style="font-size:17px;width:66px"><b>${m.hg} - ${m.ag}</b>${m.pen ? `<div style="font-size:10px" class="mu">shootout ${m.pen[0]}-${m.pen[1]}</div>` : ''}</td><td>${klCr(m.a, 20)}</td><td class="l">${nwe(KLC[m.a][0])}</td></tr><tr><td colspan=5 class="l mu" style="font-size:11px;padding-top:0">${(m.x || []).map(nwe).join('<br>')}</td></tr>`;
 function klRounds() {
@@ -7103,7 +7111,7 @@ const fxKOT = t => { const sc = t.w == null ? (t.l1 ? `<b>${t.l1[0]} - ${t.l1[1]
   return `<tr class="${fxMine(t.h) || fxMine(t.a) ? 'me' : ''}"><td class="l" style="text-align:right"><div class="cl" style="justify-content:flex-end"><span class="n ${t.w === t.h ? 'gold' : ''}">${nwe(fxNm(t.h))}</span>${fxCr(t.h, 20)}</div></td><td class="num" style="width:96px">${sc}</td><td class="l"><div class="cl">${fxCr(t.a, 20)}<span class="n ${t.w === t.a ? 'gold' : ''}">${nwe(fxNm(t.a))}</span></div></td></tr>`; };
 function fxHead(k) {
   const S = fxS(k), kk = FXKK[k]; let st = '';
-  if (S) st = S.teams.some(fxMine) ? `<div class="msg ok">✅ O time feminino do seu clube disputa esta edição${S.champ == null ? ': <b>' + (S.stage === 'g' ? 'fase de grupos' : S.ko[S.stage]) + '</b>' : ''}</div>` : `<div class="msg">O seu clube não tem time feminino nesta edição. Acompanhe a disputa.</div>`;
+  if (S) st = S.teams.some(fxMine) ? `<div class="msg ok">✅ ${G.mode ? 'Seu time disputa esta edição' : 'O time feminino do seu clube disputa esta edição'}${S.champ == null ? ': <b>' + (S.stage === 'g' ? 'fase de grupos' : S.ko[S.stage]) + '</b>' : ''}</div>` : `<div class="msg">O seu clube não tem time feminino nesta edição. Acompanhe a disputa.</div>`;
   else st = `<div class="msg">${fxStatus(k)}. A competição é simulada automaticamente junto com o calendário.</div>`;
   if (k === 'fmund' && G.venues && G.venues.fmund && fxMundYear(G.year)) st += `<div class="msg">🌍 Sede única ${sdIn(G.venues.fmund.c)} • final no <b>${G.venues.fmund.vs[0]}</b><div class="mu" style="font-size:12px;margin-top:4px">Estádios: ${G.venues.fmund.vs.join(' • ')}</div></div>`;
   const ch = S && S.champ != null ? `<div class="cl" style="justify-content:center;font-size:20px;margin:6px 0">${fxCr(S.champ, 50)}<div><b class="gold">${nwe(fxNm(S.champ))}</b><div class="mu" style="font-size:12px">Campeã • Vice: ${nwe(fxNm(S.vice))}</div></div></div>` : '';
@@ -7395,8 +7403,9 @@ Object.assign(TC, { fin_pre: 'pre' }); Object.assign(TI, { fin_pre: 4 });
 let XQ = [], XC = {}, XQUIET = false;
 function xt() { const x = (G.xt = G.xt || {}); x.ps = x.ps || { fem: 0, kl: 0, sel: 0 }; x.log = x.log || []; return x; }
 const xAuto = () => !!(G && G.xt && G.xt.auto);
-function femCmd() { if (!G) return -1; const x = G.xt || {}; if (x.fem === -1) return -1; if (typeof x.fem === 'number' && FEMC[x.fem]) return x.fem; return FEMC.findIndex((c, i) => femMine(i)); }
-function klCmd() { if (!G) return -1; const x = G.xt || {}; return typeof x.kl === 'number' && KLC[x.kl] ? x.kl : -1; }
+// Desde a separação dos modos, o time feminino e o da Kings League só são comandados nas carreiras próprias (tela inicial).
+function femCmd() { return G && G.mode === 'fem' && G.xt && FEMC[G.xt.fem] ? G.xt.fem : -1; }
+function klCmd() { return G && G.mode === 'kl' && G.xt && KLC[G.xt.kl] ? G.xt.kl : -1; }
 const xPsM = p => p > 0 ? [1.16, 1.1] : p < 0 ? [.85, .82] : [1, 1];   // [gols a favor, gols contra]
 function xPsHA(k, h, a, c) {   // multiplicadores de gols [mandante, visitante] pela postura do time comandado
   if (!G || c == null || c < 0 || (h !== c && a !== c)) return [1, 1];
@@ -7506,16 +7515,14 @@ function xLogRows(tag) {
   return `<table class="tbl">${L.map(l => { const r = xRes({ side: l.side, hg: l.hg, ag: l.ag, pen: l.pen }); return `<tr><td><i class="${r}" style="font-style:normal;font-weight:700" title="${r}">${r}</i></td><td class="l" style="font-size:12px">${l.h} <b>${l.hg} x ${l.ag}</b> ${l.a}${l.pen ? ' (pên. ' + l.pen[0] + '-' + l.pen[1] + ')' : ''}<div class="mu" style="font-size:11px">${l.comp}${l.round ? ' • ' + l.round : ''}</div></td></tr>`; }).join('')}</table>`;
 }
 function xtSetPanel() {
-  return panel('Times extras', '🎮', `<div class="mu" style="font-size:13px">Comande também um time feminino, um time da Kings League e (com o convite da CBF) a Seleção. As partidas aparecem ao vivo depois do evento do calendário; a postura muda as chances de gol a favor e contra.</div>
-  <div class="lab">Time feminino (Brasileirão Feminino e copas femininas)</div><select class="sel" data-c="xfem" style="max-width:100%;width:100%">${xFemOpts()}</select><div class="sp"></div>${xPsSel('fem')}
-  <div class="lab">Kings League Brasil</div><select class="sel" data-c="xkl" style="max-width:100%;width:100%">${xKlOpts()}</select><div class="sp"></div>${xPsSel('kl')}
-  <div class="lab">Seleção Brasileira</div><div class="mu" style="font-size:13px">${G.sel ? 'Você comanda a Seleção: Eliminatórias, amistosos, Copa América, Copa do Mundo e Olimpíadas são jogados ao vivo.' : 'Aceite o convite da CBF (aparece em Propostas quando a sua reputação cresce) para jogar Eliminatórias, Copa América, Copa do Mundo e Olimpíadas.'}</div><div class="sp"></div>${xPsSel('sel')}
-  <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida dos times extras aparece ao vivo. Automático: só resultado e notícia.</div><button class="btn sm ${xAuto() ? '' : 'ghost'}" data-a="xauto">${xAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>
-  <div class="lab">Últimos jogos dos times extras</div>${xLogRows()}`);
+  return panel('Seleção Brasileira', '🎮', `<div class="mu" style="font-size:13px">${G.sel ? 'Você comanda a Seleção: Eliminatórias, amistosos, Copa América, Copa do Mundo e Olimpíadas são jogados ao vivo.' : 'Aceite o convite da CBF (aparece em Propostas quando a sua reputação cresce) para jogar Eliminatórias, Copa América, Copa do Mundo e Olimpíadas.'}</div><div class="sp"></div>${xPsSel('sel')}
+  <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida da Seleção aparece ao vivo. Automático: só resultado e notícia.</div><button class="btn sm ${xAuto() ? '' : 'ghost'}" data-a="xauto">${xAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>
+  <div class="mu" style="font-size:12px;margin-top:10px">⚽ Brasileirão Feminino e 👑 Kings League Brasil agora são carreiras próprias: comece pela tela inicial, em Outros modos de jogo.</div>
+  <div class="lab">Últimos jogos da Seleção</div>${xLogRows('Seleção')}`);
 }
 function xtPanel(k) {   // painel "seu time" no topo do Feminino, das copas femininas e da Kings League
-  if (k === 'kl') { const c = klCmd(); return panel('Seu time na Kings League', '🎮', `<select class="sel" data-c="xkl" style="max-width:100%;width:100%">${xKlOpts()}</select>${c >= 0 ? `<div class="sp"></div>${xPsSel('kl')}<div class="lab">Últimos jogos</div>${xLogRows('Kings League')}` : '<div class="mu" style="font-size:12px;margin-top:6px">Escolha um time para jogar as partidas dele ao vivo.</div>'}`); }
-  const c = femCmd(); return panel('Seu time feminino', '🎮', `<select class="sel" data-c="xfem" style="max-width:100%;width:100%">${xFemOpts()}</select>${c >= 0 ? `<div class="sp"></div>${xPsSel('fem')}<div class="mu" style="font-size:12px;margin-top:6px">Você comanda ${FEMC[c][0]}: jogos do Brasileirão Feminino, da Copa do Brasil Feminina, da Libertadores Feminina e do Mundial Feminino ao vivo.</div><div class="lab">Últimos jogos</div>${xLogRows('Time feminino')}` : '<div class="mu" style="font-size:12px;margin-top:6px">Escolha um time para jogar as partidas dele ao vivo.</div>'}`);
+  if (G.mode) { const c = k === 'kl' ? klCmd() : femCmd(); return c < 0 ? '' : panel('Seu time', '🎮', `<div class="cl">${k === 'kl' ? klCr(c, 30) : femCr(c, 30)}<b>${nwe(k === 'kl' ? KLC[c][0] : FEMC[c][0])}</b></div><div class="sp"></div>${xPsSel(k === 'kl' ? 'kl' : 'fem')}`); }
+  return panel(k === 'kl' ? 'Comande um time da Kings League' : 'Comande um time feminino', '🎮', `<div class="mu" style="font-size:13px">Aqui a competição é simulada em segundo plano. Para comandar um time, abra a carreira própria ${k === 'kl' ? 'da Kings League Brasil' : 'do Brasileirão Feminino'} na tela inicial (Outros modos de jogo): ela tem save separado e não mexe nesta carreira.</div>`);
 }
 Object.assign(C, {
   xfem(v) { const x = xt(); if (v === 'auto') delete x.fem; else x.fem = +v; save(); render(); },
@@ -7553,6 +7560,296 @@ function viewElim() {
   return tab + rds + info;
 }
 C.cay = v => { ui().cay = +v; render(); };
+
+// ===================== ESCALAÇÃO AUTOMÁTICA COM RODÍZIO =====================
+// Antes de cada jogo do seu clube, o auxiliar monta o melhor time para a formação escolhida, pesando a importância do jogo
+// (campeonato, fase, situação na tabela, adversário e o próximo compromisso) e o desgaste de cada jogador (p.fg, 0 a 100).
+// Desgaste: +26 por jogo oficial como titular (+12 em amistoso) e recuperação de 6 por dia (mais lenta para os veteranos).
+// Jogador desgastado (acima de 45) rende um pouco menos (até -7% no overall), então rodar o elenco vale a pena nos jogos menores.
+const ABR = [['Sem rodízio', 'Sempre o time mais forte. Só poupa quem está esgotado.'], ['Moderado', 'Poupa os titulares cansados nos jogos menos importantes.'], ['Intenso', 'Roda bastante o elenco e dá minutos aos jovens nos jogos menores.']];
+function abCfg() { if (!G.ab) G.ab = { on: 1, rot: 1, fm: 0 }; if (G.ab.rot == null) G.ab.rot = 1; return G.ab; }
+const abOn = () => !!(G && !G.mode && G.teams && abCfg().on);
+function fgMul(p) { const f = p && G && p.club === G.me ? p.fg || 0 : 0; return f > 45 ? 1 - (f - 45) / 55 * .07 : 1; }
+const abDays = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
+const ABW = { est: .8, ne: .85, verde: .8, sup: .95, rec: .95 };
+function abLeague(ev) {   // pontos corridos: importância pela situação na tabela e pela fase do campeonato
+  const t = me(), key = lkey(t), st = standings(key), n = st.length, pos = st.indexOf(t), fx = G.fix[key] || [], tot = fx.length || 38, left = tot - (ev.round || 0);
+  if (pos < 0 || n < 6) return .6;
+  if ((ev.round || 0) < tot * .45) return .58;
+  const pt = x => x.s.p, reach = left * 3, top = pt(st[0]) - pt(t), z = Math.max(0, n - 4), safe = pt(t) - pt(st[z]);
+  if (pos < 6 && top <= reach * .5) return .9;   // briga pelo título
+  if (pos >= n - 7 && safe <= 6) return .92;     // briga contra o rebaixamento
+  if (top > reach && safe > reach) return .3;    // nada mais em jogo
+  return .62;
+}
+function abImp(ev, m, deep) {   // importância do jogo: 0 (amistoso) a 1 (final)
+  if (!ev || !m) return .5;
+  if (ev.type === 'fr' || m.k === 'fr') return .1;
+  let v; const s = String(evInfo(ev).st || '').toLowerCase();
+  if (ev.type === 'liga' || (LGS.includes(m.k) && ev.type !== 'cont')) { try { v = abLeague(ev); } catch (e) { v = .6; } }
+  else if (/semi/.test(s)) v = .9; else if (/quartas/.test(s)) v = .8; else if (/oitavas|16-avos|play-?off|repescagem|segunda fase/.test(s)) v = .7;
+  else if (/final/.test(s)) v = 1; else if (/grupo|liga|classifica|quadrangular/.test(s)) v = .6; else v = .62;
+  if (/\(ida\)/.test(s)) v -= .04;
+  v *= ABW[m.k] || (ev.type === 'est' ? .8 : 1);
+  try {
+    const t = me(), o = T(m.h === G.me ? m.a : m.h);
+    if (o) { const d = teamOvr(o) - teamOvr(t); if (nwRiv(t, o)) v += .1; if (d > 3) v += .05; else if (d < -8 && v < .85) v -= .1; }
+  } catch (e) { }
+  if (deep) {   // o próximo jogo, em até 4 dias, é bem mais importante? poupa para ele
+    for (let i = G.ci + 1, c = 0; i < G.cal.length && c < 8; i++, c++) {
+      const e2 = G.cal[i]; if (abDays(ev.date, e2.date) > 4) break;
+      const m2 = userMatchOf(e2); if (!m2 || YOUTH.includes(m2.k)) continue;
+      if (abImp(e2, m2, false) - v >= .2) v -= .15; break;
+    }
+  }
+  return Math.max(.05, Math.min(1, v));
+}
+const abLab = v => v >= .97 ? 'Decisivo' : v >= .82 ? 'Muito alta' : v >= .62 ? 'Alta' : v >= .4 ? 'Média' : v >= .2 ? 'Baixa' : 'Muito baixa';
+function abBestForm(t) {
+  let best = t.form || '4-4-2', bv = -1;
+  Object.keys(FORMS).forEach(f => { const s = strengthOf({ form: f }, autoLineup(t, f)), v = s.ovr * .6 + (s.atk + s.def + s.mid) / 3 * .4; if (v > bv + .05) { bv = v; best = f; } });
+  return best;
+}
+function abPick(ev, m) {   // devolve { lu, form, imp, rest }
+  const t = me(), a = abCfg(), imp = abImp(ev, m, true), form = a.fm ? abBestForm(t) : (t.form || '4-4-2'), slots = FORMS[form];
+  const thr = a.rot === 0 ? 95 : a.rot === 1 ? 45 + imp * 45 : 30 + imp * 50, young = a.rot === 2 && imp < .4;
+  let av = t.squad.map(P).filter(p => p && !p.inj && !p.susp); if (av.length < 11) av = t.squad.map(P).filter(Boolean);
+  const pickXI = rest => {
+    const pairs = []; av.forEach(p => slots.forEach((s, i) => pairs.push([p.ovr * fgMul(p) * fit(p.pos, s) * (rest && (p.fg || 0) >= thr ? .6 : 1) * (rest && young && p.age <= 21 ? 1.05 : 1), p.id, i])));
+    pairs.sort((x, y) => y[0] - x[0]); const uP = new Set(), uS = new Set(), res = new Array(11).fill(null);
+    for (const [, id, i] of pairs) { if (uP.has(id) || uS.has(i)) continue; uP.add(id); uS.add(i); res[i] = id; if (uS.size === 11) break; }
+    return res;
+  };
+  const top = pickXI(false), lu = pickXI(true), rest = top.filter(id => id != null && !lu.includes(id));
+  return { lu, form, imp, rest };
+}
+function abApply(ev, m, prev) {   // aplica a escalação automática ao seu clube para o jogo (ev, m); prev = só prévia (não registra)
+  const t = me(), r = abPick(ev, m); if (r.lu.some(x => x == null)) return null;
+  t.form = r.form; t.lineup = r.lu; if (prev) return r;
+  abCfg().last = { d: ev.date, comp: m.comp, imp: Math.round(r.imp * 100), rest: r.rest.map(id => (P(id) || {}).name).filter(Boolean) };
+  return r;
+}
+function abSync() {   // mantém a escalação da tela igual à que será usada no próximo jogo
+  if (!abOn() || G.fired) return; try { const nm = nextUserMatch(true); if (nm) abApply(nm.ev, nm, true); } catch (e) { NWERR.push('escalação automática: ' + e.message); }
+}
+function abFatigue(ev, out, lu) {   // depois do evento: recuperação pelos dias desde o último evento e carga de quem começou jogando
+  const t = me(); if (!t) return; const d = G.abD ? Math.max(0, abDays(G.abD, ev.date)) : 0; G.abD = ev.date;
+  if (d) t.squad.forEach(id => { const p = P(id); if (p && p.fg) p.fg = Math.max(0, Math.round(p.fg - d * 6 * (p.age >= 32 ? .8 : p.age <= 23 ? 1.15 : 1))); });
+  if (out.user && lu && !out.user.m.yth) lu.forEach(id => { const p = P(id); if (p && p.club === G.me) p.fg = Math.min(100, Math.round((p.fg || 0) + (ev.type === 'fr' ? 12 : 26))); });
+}
+const fgBadge = p => p && G && !G.mode && p.club === G.me && (p.fg || 0) >= 45 ? `<span class="badge ${p.fg >= 75 ? 'b-i' : 'b-c'}" title="Desgaste físico">🔋 ${Math.round(100 - p.fg)}%</span> ` : '';
+function abPanel(full) {
+  const a = abCfg(), L = a.last, nm = nextUserMatch(true);
+  let nx = ''; if (a.on && nm) { try { const r = abPick(nm.ev, nm); nx = `<div class="msg ${r.imp >= .7 ? 'ok' : ''}" style="margin-top:8px">Próximo jogo (${nm.comp}): importância <b>${abLab(r.imp)}</b>${r.rest.length ? ' • poupados: ' + r.rest.map(id => P(id).name).join(', ') : ' • time principal'}</div>`; } catch (e) { } }
+  const seg = `<div class="seg" style="grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">${ABR.map((x, i) => `<div class="${a.rot === i ? 'on' : ''}" data-a="abrot" data-v="${i}"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div>`;
+  return panel('Escalação automática', '🤖', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">${a.on ? 'Ligada: antes de cada jogo o time é montado sozinho, conforme o campeonato, a fase, a tabela, o adversário e o cansaço do elenco. Você não precisa mexer em nada.' : 'Desligada: a escalação que você montar é usada em todos os jogos (lesionados e suspensos são trocados sozinhos).'}</div><button class="btn sm ${a.on ? '' : 'ghost'}" data-a="abtog">${a.on ? 'Ligada' : 'Desligada'}</button></div>
+  ${a.on ? seg + `<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><div class="mu" style="font-size:13px;flex:1">Formação: ${a.fm ? 'o auxiliar escolhe a que rende mais com o elenco disponível' : 'usa a formação que você escolheu (' + (me().form || '4-4-2') + ')'}.</div><button class="btn sm ghost" data-a="abfm">${a.fm ? 'Escolher a melhor' : 'Manter a minha'}</button></div>` + nx : ''}
+  ${full && L ? `<div class="mu" style="font-size:12px;margin-top:8px">Último jogo (${L.comp}, ${fd(L.d)}): importância ${abLab(L.imp / 100)}${L.rest.length ? ', poupados ' + L.rest.join(', ') : ', time principal'}.</div>` : ''}`);
+}
+Object.assign(A, {
+  abtog() { const a = abCfg(); a.on = a.on ? 0 : 1; save(); render(); },
+  abrot(d) { abCfg().rot = +d.v; save(); render(); },
+  abfm() { const a = abCfg(); a.fm = a.fm ? 0 : 1; save(); render(); }
+});
+
+// ===================== CARREIRAS PRÓPRIAS: Brasileirão Feminino e Kings League Brasil =====================
+// Cada modo é uma carreira separada, com save próprio, aberta pela tela inicial. A carreira principal continua simulando as duas
+// competições em segundo plano, mas sem time comandado. O modo usa o mesmo objeto global G (com G.mode = 'fem' ou 'kl') para
+// reaproveitar o motor e as telas das competições: save() grava na chave do modo e render() desenha a tela do modo.
+const MDK = { fem: 'gestaofc5_fem', kl: 'gestaofc5_kl' }, MDN = { fem: 'Brasileirão Feminino', kl: 'Kings League Brasil' }, MDS = { fem: 41, kl: 36 };
+const mdTm = (k, i) => k === 'fem' ? FEMC[i][0] : KLC[i][0];
+const mdCr = (k, i, s) => k === 'fem' ? femCr(i, s) : klCr(i, s);
+const mdMe = () => G.xt[G.mode];
+const mdDate = r => addDays(G.year + (G.mode === 'fem' ? '-03-14' : '-03-07'), r * 7);
+const mdCache = {};
+function mdInfo(k) {
+  let raw = null; try { raw = localStorage.getItem(MDK[k]); } catch (e) { } if (!raw) return null;
+  if (mdCache[k] && mdCache[k].raw === raw) return mdCache[k].info;
+  let info = null; try { const g = unpackSave(raw); if (g && g.mode === k) info = { team: g.xt[k], year: g.year }; } catch (e) { }
+  mdCache[k] = { raw, info }; return info;
+}
+function mdClean() { XQUIET = false; FINQ.length = 0; NTQ.length = 0; }
+function mdNew(k, i) {
+  const nm = String((typeof pick !== 'undefined' && pick.coach) || '').trim() || 'Treinador';
+  G = { mode: k, v: 1, year: 2027, date: '2027-03-01', diff: 1, teams: [{ id: 1, name: mdTm(k, i), short: '', money: 0, rep: 50, ext: true, foreign: true, squad: [], tl: [], h2h: {} }], me: 1, players: {}, news: [], nw: [], nwId: 0, ledger: {},
+    coach: { name: nm }, xt: { ps: { fem: 0, kl: 0, sel: 0 }, log: [], auto: 0 }, md: { r: 0, cs: { j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }, tl: [], hist: [], sp: {}, t0: i }, ui: {} };
+  G.xt[k] = i;
+  if (k === 'fem') { G.fem = femInit(); G.fem.y = G.year - 1; femSeason(G.fem); G.fem.r = 0; fxSeason(); G.fx.r = 0; }
+  else { G.kl = klInit(); G.kl.y = G.year - 1; klNewYear(G.kl); }
+  mdClean(); save(true);
+}
+function mdLoad(k) {
+  try { const s = localStorage.getItem(MDK[k]); if (!s) return false; const g = unpackSave(s); if (!g || g.mode !== k) return false; G = g; G.ui = G.ui || {}; G.md.sp = G.md.sp || {}; return true; } catch (e) { return false; }
+}
+function mdStep() {   // uma rodada do calendário de referência (as mesmas datas da carreira principal)
+  const r = G.md.r; G.date = mdDate(r); XC = {};
+  if (G.mode === 'fem') { femStep(G.fem, r, false); fxStep(r, false); G.fem.r = G.fx.r = r + 1; }
+  else { klStep(G.kl, r, false); KL_R.forEach((x, sp) => { if (r === x[3]) G.md.sp[sp] = klStand(G.kl).indexOf(mdMe()) + 1; }); }
+  G.md.r = r + 1; XQUIET = false;
+}
+function mdRec(L) {
+  const c = G.md.cs; L.forEach(x => { const r = xRes(x), g = x.side === 0 ? [x.hg, x.ag] : [x.ag, x.hg]; c.j++; c.gp += g[0]; c.gc += g[1]; if (r === 'V') c.v++; else if (r === 'D') c.d++; else c.e++; });
+}
+function mdRun(all) {   // joga até a próxima partida do seu time (ou até o fim da temporada)
+  const L = [];
+  try { while (G.md.r < MDS[G.mode]) { mdStep(); const q = XQ.splice(0); L.push(...q); if (q.length && !all) break; } } catch (e) { NWERR.push('modo ' + G.mode + ': ' + e.message); }
+  mdClean(); mdRec(L); save(); return L;
+}
+function mdResModal(L, title) {
+  const row = x => { const r = xRes(x); return `<tr><td><i class="${r}" style="font-style:normal;font-weight:700">${r}</i></td><td class="l" style="font-size:13px">${x.H.n} <b>${x.hg} x ${x.ag}</b> ${x.A.n}${x.pen ? ' (' + (G.mode === 'kl' ? 'shootout' : 'pên.') + ' ' + x.pen[0] + '-' + x.pen[1] + ')' : ''}<div class="mu" style="font-size:11px">${x.comp}${x.round ? ' • ' + x.round : ''}</div></td></tr>`; };
+  openModal(`${X()}<h3>${title}</h3>${L.length ? `<table class="tbl">${L.map(row).join('')}</table>` : '<div class="mu">Nenhum jogo do seu time.</div>'}<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`, G.mode);
+}
+function mdNext() {
+  const k = G.mode, i = mdMe();
+  if (k === 'fem') {
+    const F = G.fem; for (let r = G.md.r; r < F.fix.length; r++) { const m = F.fix[r].find(x => x.includes(i)); if (m) return { h: m[0], a: m[1], comp: COMPS.fem.n, st: 'Rodada ' + (r + 1) }; }
+    if (F.ko && F.champ == null) { const t = F.ko.ties.find(t => t.h === i || t.a === i); if (t && t.w == null) { const v = !!t.l1; return { h: v ? t.h : t.a, a: v ? t.a : t.h, comp: COMPS.fem.n, st: F.ko.nm + (v ? ' (volta)' : ' (ida)') }; } }
+    return null;
+  }
+  const K = G.kl; if (K.rd < K.fix.length && G.md.r <= KL_R[K.sp][1]) { const m = K.fix[K.rd].find(x => x.includes(i)); if (m) return { h: m[0], a: m[1], comp: COMPS.kl.n, st: 'Split ' + (K.sp + 1) + ' • Jornada ' + (K.rd + 1) }; }
+  return null;
+}
+function mdSum() {   // resumo da temporada que terminou
+  const k = G.mode, i = mdMe(), y = G.year, tl = [];
+  if (k === 'fem') {
+    const F = G.fem, pos = femStand(F).indexOf(i) + 1; let fase = pos ? (pos <= 8 ? 'Quartas de final' : 'Primeira fase') : 'Série A2';
+    F.khist.forEach(h => { if (h.ties.some(t => t.h === i || t.a === i)) fase = h.nm; });
+    if (F.champ === i) { fase = 'Campeã'; tl.push(COMPS.fem.n); } else if (F.vice === i) fase = 'Vice-campeã';
+    if (F.rel && F.rel.includes(i)) fase += ' • rebaixada';
+    const cups = [];
+    ['cb', 'lib', 'mund'].forEach(c => { const S = G.fx && G.fx[c]; if (!S || !S.teams || !S.teams.includes(i)) return; if (S.champ === i) { tl.push(FXN[c]); cups.push(FXN[c] + ': campeã'); } else if (S.vice === i) cups.push(FXN[c] + ': vice'); else cups.push(FXN[c] + ': eliminada'); });
+    return { y, pos, fase, cups, tl };
+  }
+  const K = G.kl, h = K.hist.filter(x => x.y === y), n = KLC[i][0];
+  h.forEach(x => { if (x.champ === n) tl.push(COMPS.kl.n + ' • Split ' + x.sp); });
+  const fase = [0, 1].map(sp => { const x = h.find(q => q.sp === sp + 1), p = G.md.sp[sp]; return 'Split ' + (sp + 1) + ': ' + (x && x.champ === n ? 'campeão' : x && x.vice === n ? 'vice' : p ? p + 'º lugar' : '—'); }).join(' • ');
+  return { y, pos: null, fase, cups: [], tl };
+}
+function mdNextSeason() {
+  const s = mdSum(); G.md.hist.push(s); s.tl.forEach(n => G.md.tl.push([s.y, n]));
+  G.year++; G.md.r = 0; G.md.sp = {}; G.date = mdDate(0);
+  if (G.mode === 'fem') { femSeason(G.fem); G.fem.r = 0; G.fx.r = 41; fxSeason(); G.fx.r = 0; }
+  else klNewYear(G.kl);
+  mdClean(); save(true); queue = []; $('#modal').innerHTML = ''; render();
+  if (G.mode === 'fem' && !G.fem.a1.includes(mdMe())) mdRelModal();
+}
+function mdRelModal() {   // o time caiu para a A2 (não disputada neste modo): clubes da A1 oferecem o cargo
+  const F = G.fem, l = F.a1.slice().sort((a, b) => femStr(F, a) - femStr(F, b)).slice(0, 6);
+  openModal(`<h3>Rebaixamento</h3><div class="mu" style="margin-bottom:8px">${nwe(FEMC[mdMe()][0])} vai disputar a Série A2, que não é jogada neste modo. Estes clubes da A1 querem você no comando:</div>${l.map(i => `<div class="rowb" data-a="mdmove" data-i="${i}">${femCr(i, 30)}<div class="g"><b>${nwe(FEMC[i][0])}</b><div><small>Força ${Math.round(femStr(F, i))}</small></div></div><span class="gold">›</span></div>`).join('')}`, 'fem');
+}
+function mdEndModal() {
+  const s = mdSum(), k = G.mode, i = mdMe();
+  openModal(`${X()}<div style="text-align:center">${mdCr(k, i, 64)}<h3>Fim da temporada ${s.y}</h3><div class="mu">${nwe(mdTm(k, i))}</div></div>
+  <div class="lab">Campanha</div><div>${s.pos ? s.pos + 'º na primeira fase • ' : ''}${s.fase}</div>${s.cups.length ? `<div class="mu" style="font-size:13px;margin-top:4px">${s.cups.join(' • ')}</div>` : ''}
+  ${s.tl.length ? `<div class="lab">Títulos</div>${s.tl.map(t => `<div class="gold">🏆 ${t}</div>`).join('')}` : ''}
+  <div class="sp"></div><button class="btn gold" style="width:100%" data-a="mdnext">▶ Começar a temporada ${s.y + 1}</button>`, k);
+}
+function mdHeader() {
+  const k = G.mode, i = mdMe();
+  return `<div class="hd"><div class="top">${mdCr(k, i, 68)}<div class="idt"><h1>${nwe(mdTm(k, i))}</h1><div class="coach">${nwe(G.coach.name)} <i>•</i> <span>📅 ${fd(G.date)}</span></div><div class="cmp" data-a="mdnav" data-p="comp">${cIcon(k)} ${MDN[k]} ${G.year} ▾</div></div></div></div>`;
+}
+function mdNav() {
+  const p = ui().mdp || 'home', it = [['home', '🏠', 'Início'], ['comp', '🏆', 'Competições'], ['squad', '👥', 'Elenco'], ['prof', '🏅', 'Perfil'], ['set', '⚙️', 'Config.']];
+  return `<div class="nav">${it.map(([v, i, l]) => `<div class="${p === v ? 'on' : ''}" data-a="mdnav" data-p="${v}"><b>${i}</b>${l}</div>`).join('')}</div>`;
+}
+function mdAct() {
+  const k = G.mode;
+  if (G.md.r >= MDS[k]) return `<div class="act"><div class="t"><b>Fim da temporada ${G.year}</b><span class="mu">Veja o resumo e comece a próxima</span></div><button class="btn gold" data-a="mdend">🏁 Resumo</button></div>`;
+  const n = mdNext(), i = mdMe(); let t1 = 'Próxima rodada', t2 = 'Os próximos jogos dependem da classificação', cr = '';
+  if (n) { const o = n.h === i ? n.a : n.h; t1 = (n.h === i ? 'vs ' : '@ ') + mdTm(k, o); t2 = n.comp + ' • ' + n.st; cr = mdCr(k, o, 30); }
+  return `<div class="act">${cr}<div class="t"><b>${nwe(t1)}</b><span class="mu">${t2}</span></div><button class="btn ghost" data-a="mdsim" style="margin-right:6px">⏩</button><button class="btn gold" data-a="mdplay">▶ Jogar</button></div>`;
+}
+function mdStatRow(k, i) {
+  if (k === 'fem') { const F = G.fem, s = F.st[i], p = femStand(F).indexOf(i) + 1; return s ? `${p}º lugar • ${s.p} pontos • ${s.v}V ${s.e}E ${s.d}D • saldo ${s.gp - s.gc}` : (p ? 'Ainda sem jogos nesta temporada' : 'Fora da Série A1'); }
+  const K = G.kl, s = K.st[i]; return s ? `Split ${K.sp + 1}: ${klStand(K).indexOf(i) + 1}º lugar • ${s.p} pontos • ${s.v + s.vs}V ${s.d + s.ds}D • saldo ${s.gp - s.gc}` : 'Split ' + (K.sp + 1) + ': ainda sem jogos';
+}
+function mdHome() {
+  const k = G.mode, i = mdMe(), n = mdNext();
+  const nx = n ? `<div class="match"><div>${mdCr(k, n.h, 64)}<div class="tn">${nwe(mdTm(k, n.h)).toUpperCase()}</div></div><div><div style="font-size:30px">${cIcon(k)}</div><div class="gold" style="font-weight:700;font-size:12px">${n.st.toUpperCase()}</div></div><div>${mdCr(k, n.a, 64)}<div class="tn">${nwe(mdTm(k, n.a)).toUpperCase()}</div></div></div>`
+    : `<div class="mu">${G.md.r >= MDS[k] ? 'Temporada encerrada. Toque em Resumo para começar a próxima.' : 'Sem jogo marcado na tabela agora. Toque em Jogar para avançar até o próximo compromisso.'}</div>`;
+  const nw = (G.nw || []).slice(0, 6).map(x => `<div style="padding:6px 0;border-bottom:1px solid var(--ln,rgba(255,255,255,.08))"><b style="font-size:13px">${nwe(x.h)}</b><div class="mu" style="font-size:12px">${nwe(x.b || '')}</div></div>`).join('');
+  return panel('Próximo jogo', '⚽', nx + `<div class="mu" style="font-size:12px;margin-top:8px">${mdStatRow(k, i)}</div>`)
+    + panel('Últimos jogos', '🕑', xLogRows())
+    + (k === 'fem' ? femTable() : klTable())
+    + (nw ? panel('Notícias', '📰', nw) : '');
+}
+function mdSquad() {
+  const k = G.mode, i = mdMe();
+  if (k === 'fem') {
+    const F = G.fem, pl = F.pl.filter(p => p.c === i), top = (p, n) => pl.filter(x => x.p === p).sort((a, b) => b.o - a.o).slice(0, n), xi = new Set(top('G', 1).concat(top('D', 4), top('M', 3), top('A', 3)));
+    const PN = { G: 'GL', D: 'DEF', M: 'MEI', A: 'ATA' }, ord = { G: 0, D: 1, M: 2, A: 3 };
+    return panel('Escalação automática', '🤖', `<div class="mu" style="font-size:13px">O time entra sempre com as 11 melhores por posição: 1 goleira, 4 defensoras, 3 meias e 3 atacantes. Força do time: <b>${Math.round(femStr(F, i))}</b>. Você só escolhe a postura (em Config.).</div>`)
+      + panelNP('Elenco', '👥', `<table class="tbl"><tr><th class="l">Pos</th><th class="l">Jogadora</th><th>Idade</th><th>Overall</th><th>Gols</th><th>Assist.</th></tr>${pl.sort((a, b) => ord[a.p] - ord[b.p] || b.o - a.o).map(p => `<tr><td class="l">${PN[p.p]}</td><td class="l n">${nwe(p.n)}${xi.has(p) ? ' <span class="badge b-c">titular</span>' : ''}</td><td>${p.a}</td><td>${ov(p.o)}</td><td>${p.g}</td><td>${p.as}</td></tr>`).join('')}</table>`);
+  }
+  const K = G.kl, pl = K.pl.filter(p => p.c === i).sort((a, b) => b.o - a.o), xi = new Set(pl.slice(0, 7));
+  return panel('Escalação automática', '🤖', `<div class="mu" style="font-size:13px">Os 7 melhores do elenco começam jogando (um deles no gol). Força do time: <b>${Math.round(klStr(K, i))}</b>. Presidência: <b>${nwe(KLC[i][5])}</b>. Você só escolhe a postura (em Config.).</div>`)
+    + panelNP('Elenco', '👥', `<table class="tbl"><tr><th class="l">Jogador</th><th>Overall</th><th>Gols</th></tr>${pl.map(p => `<tr><td class="l n">${nwe(p.n)}${p.gk ? ' <span class="mu" style="font-size:11px">goleiro</span>' : ''}${p.wc ? ' <span class="badge" style="font-size:10px">curinga</span>' : ''}${xi.has(p) ? ' <span class="badge b-c">titular</span>' : ''}</td><td>${ov(p.o)}</td><td>${p.g}</td></tr>`).join('')}</table>`);
+}
+function mdProf() {
+  const c = G.md.cs, k = G.mode, ap = c.j ? Math.round((c.v * 3 + c.e) / (c.j * 3) * 100) : 0;
+  const tl = G.md.tl.slice().reverse().map(([y, n]) => `<tr><td>${y}</td><td class="l"><b class="gold">🏆 ${n}</b></td></tr>`).join('');
+  const hs = G.md.hist.slice().reverse().map(s => `<tr><td>${s.y}</td><td class="l" style="font-size:13px">${s.pos ? s.pos + 'º • ' : ''}${s.fase}${s.cups.length ? `<div class="mu" style="font-size:11px">${s.cups.join(' • ')}</div>` : ''}</td><td>${s.tl.length ? '🏆'.repeat(s.tl.length) : ''}</td></tr>`).join('');
+  return panel(nwe(G.coach.name), '👤', `<div class="mu" style="font-size:13px">${MDN[k]} • desde ${G.year - G.md.hist.length}</div><div class="grid3" style="margin-top:10px"><div class="tile"><b>${c.j}</b><span>Jogos</span></div><div class="tile"><b>${c.v}</b><span>Vitórias</span></div><div class="tile"><b>${ap}%</b><span>Aproveitamento</span></div><div class="tile"><b>${c.e}</b><span>Empates</span></div><div class="tile"><b>${c.d}</b><span>Derrotas</span></div><div class="tile"><b>${c.gp}:${c.gc}</b><span>Gols</span></div></div>`)
+    + panelNP('Títulos', '🏆', tl ? `<table class="tbl">${tl}</table>` : '<div class="pb mu">Nenhum título ainda.</div>')
+    + panelNP('Temporadas', '📜', hs ? `<table class="tbl">${hs}</table>` : '<div class="pb mu">A primeira temporada ainda está em andamento.</div>');
+}
+function mdSet() {
+  const k = G.mode;
+  return panel('Configurações', '⚙️', `<div class="lab">Nome do treinador</div><input type="text" value="${nwe(G.coach.name).replace(/"/g, '&quot;')}" maxlength="24" data-c="mdname" autocomplete="off">
+  <div class="lab">Postura do time</div>${xPsSel(k)}
+  <div style="display:flex;gap:10px;align-items:center;margin-top:12px"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do seu time aparece ao vivo. Automático: só o resultado.</div><button class="btn sm ${G.xt.auto ? '' : 'ghost'}" data-a="mdauto">${G.xt.auto ? 'Automático' : 'Jogo a jogo'}</button></div>
+  <div class="sp"></div><div class="grid2"><button class="btn" data-a="mdexit">🏠 Tela inicial</button><button class="btn red" data-a="mddel">🗑️ Encerrar carreira</button></div><div class="mu" style="font-size:12px;margin-top:8px">Esta carreira é separada da carreira principal e salva sozinha neste aparelho.</div>`);
+}
+function mdRender() {
+  const u = ui(), p = u.mdp || 'home', k = G.mode;
+  let body;
+  if (p === 'comp') {
+    const cs = k === 'fem' ? [['fem', 'Brasileirão'], ['fcb', 'Copa do Brasil'], ['flib', 'Libertadores'], ['fmund', 'Mundial']] : [['kl', 'Kings League']];
+    let c = u.sub.mdc; if (!cs.some(x => x[0] === c)) c = cs[0][0];
+    body = (cs.length > 1 ? subs(cs, c, 'mdc') : '') + (FXK.includes(c) ? fxView(c) : fkView(c));
+  } else body = p === 'squad' ? mdSquad() : p === 'prof' ? mdProf() : p === 'set' ? mdSet() : mdHome();
+  const y = window.scrollY;
+  APP().className = 'game';
+  APP().innerHTML = EI(mdHeader() + `<main class="pg pg-md">${body}</main>` + mdAct() + mdNav());
+  applyTheme(thOf(k) ? k : null);
+  if (lastPage !== 'md' + p) { window.scrollTo(0, 0); lastPage = 'md' + p; } else window.scrollTo(0, y);
+}
+function mdCards() {
+  return `<div class="stit">Outros modos de jogo<i></i></div>` + ['fem', 'kl'].map(k => { const s = mdInfo(k);
+    return `<div class="cont" data-a="mdopen" data-k="${k}" style="margin-bottom:8px">${s ? mdCr(k, s.team, 36) : `<div style="font-size:28px;width:36px;text-align:center">${k === 'fem' ? '⚽' : '👑'}</div>`}<div class="g"><b>${MDN[k]}</b><div class="mu" style="font-size:12px">${s ? 'Continuar: ' + nwe(mdTm(k, s.team)) + ' • temporada ' + s.year : k === 'fem' ? 'Carreira própria no comando de um time da Série A1' : 'Carreira própria no comando de um time de criadores'}</div></div><span class="gold" style="font-size:22px">›</span></div>`; }).join('');
+}
+function mdPickModal(k, over) {
+  const l = k === 'fem' ? FEMC.map((c, i) => i).slice(0, FEM_A1).sort((a, b) => FEMC[b][6] - FEMC[a][6]) : KLC.map((c, i) => i);
+  const sub = i => k === 'fem' ? FEMC[i][2] + ' • ' + '★'.repeat(Math.max(1, Math.min(5, Math.round((FEMC[i][6] - 50) / 7)))) : 'Presidência: ' + nwe(KLC[i][5]);
+  openModal(`${X()}<h3>${MDN[k]}: escolha seu time</h3><div class="mu" style="margin-bottom:8px">${k === 'fem' ? 'Série A1 com elencos reais, Copa do Brasil Feminina, Libertadores Feminina e Mundial de Clubes.' : 'Futebol 7 com as regras da Kings League: dois splits por temporada, playoffs e Final Four.'} A escalação é automática: você escolhe a postura e joga as partidas ao vivo.${over ? ' <b class="red">A carreira anterior deste modo será substituída.</b>' : ''}</div>${l.map(i => `<div class="rowb" data-a="mdstart" data-k="${k}" data-i="${i}">${mdCr(k, i, 30)}<div class="g"><b>${nwe(mdTm(k, i))}</b><div><small>${sub(i)}</small></div></div><span class="gold">›</span></div>`).join('')}`, k);
+}
+Object.assign(A, {
+  mdopen(d) { const k = d.k, s = mdInfo(k); if (!s) { mdPickModal(k); return; }
+    openModal(`${X()}<div style="text-align:center">${mdCr(k, s.team, 56)}<h3>${MDN[k]}</h3><div class="mu">${nwe(mdTm(k, s.team))} • temporada ${s.year}</div></div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="mdcont" data-k="${k}">▶ Continuar carreira</button><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="mdnewc" data-k="${k}">Nova carreira</button>`, k); },
+  mdnewc(d) { mdPickModal(d.k, true); },
+  mdstart(d) { mdNew(d.k, +d.i); $('#modal').innerHTML = ''; queue = []; lastPage = null; render(); },
+  mdcont(d) { if (mdLoad(d.k)) { $('#modal').innerHTML = ''; queue = []; lastPage = null; render(); } },
+  mdexit() { save(true); G = null; queue = []; $('#modal').innerHTML = ''; lastPage = null; render(); },
+  mdnav(d) { ui().mdp = d.p; render(); },
+  mdplay() {
+    if (G.md.r >= MDS[G.mode]) { mdEndModal(); return; }
+    const L = mdRun(false); render();
+    if (!L.length) { if (G.md.r >= MDS[G.mode]) mdEndModal(); return; }
+    if (G.xt.auto) { mdResModal(L, 'Resultado'); return; }
+    queue = L.map(x => () => xLive(x)); queue.shift()();
+  },
+  mdsim() { openModal(`${X()}<h3>Simular o resto da temporada?</h3><div class="mu">Todos os jogos que faltam em ${G.year} são disputados na hora, sem partidas ao vivo.</div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="mdsimgo">⏩ Simular até o fim</button>`, G.mode); },
+  mdsimgo() { const L = mdRun(true); render(); mdResModal(L, 'Jogos do seu time até o fim da temporada'); queue = [mdEndModal]; },
+  mdend() { mdEndModal(); },
+  mdnext() { mdNextSeason(); },
+  mdmove(d) { const i = +d.i; G.xt.fem = i; G.teams[0].name = FEMC[i][0]; G.md.tl = G.md.tl || []; save(true); $('#modal').innerHTML = ''; render(); },
+  mdauto() { G.xt.auto = G.xt.auto ? 0 : 1; save(); render(); },
+  mddel() { openModal(`${X()}<h3>Encerrar esta carreira?</h3><div class="mu">O save do modo ${MDN[G.mode]} será apagado. A carreira principal não muda.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="mddelgo">Sim, encerrar</button>`, G.mode); },
+  mddelgo() { const k = G.mode; clearTimeout(saveT); saveT = null; try { localStorage.removeItem(MDK[k]); } catch (e) { } G = null; queue = []; $('#modal').innerHTML = ''; lastPage = null; render(); }
+});
+Object.assign(C, { mdname(v) { G.coach.name = String(v || '').trim().slice(0, 24) || 'Treinador'; save(); } });
+
+function toastAb() { try { queue.push(() => alert2('Escalação automática desligada: a partir de agora vale a escalação que você montar. Para religar, use o painel Escalação automática.')); } catch (e) { } }
 
 G = null; render();
 </script>
