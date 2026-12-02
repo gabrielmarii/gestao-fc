@@ -70,7 +70,7 @@ Mesmo sem instalar, o jogo funciona normalmente no navegador.
 1. Gere/receba a pasta `site/` nova e **publique por cima** (Netlify: arraste de novo; GitHub: envie os arquivos).
 2. Na próxima vez que o jogador abrir, aparece **"Nova versão disponível → Atualizar"**. O jogo salvo não é apagado.
 
-Se você alterar o jogo manualmente, mude também a linha `const VERSION = 'ed93757d69';` no `sw.js` (qualquer texto novo serve). Sem isso, os aparelhos que já visitaram podem continuar com a versão antiga guardada.
+Se você alterar o jogo manualmente, mude também a linha `const VERSION = 'logos-2026-12-02';` no `sw.js` (qualquer texto novo serve). Sem isso, os aparelhos que já visitaram podem continuar com a versão antiga guardada.
 
 ---
 
