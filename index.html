@@ -153,6 +153,24 @@ h1,h2,h3,.num{font-family:var(--disp);margin:0}
 .jr-bt{display:flex;gap:8px;margin-top:10px}.jr-bt .btn{flex:1}
 .jr-cr{display:flex;flex-direction:column;align-items:center}.jr-stamp{margin-top:10px;border:2.5px solid #b3261e;color:#b3261e;font:900 11px/1 Arial,Helvetica,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 5px;border-radius:4px;transform:rotate(-12deg);animation:jrStamp .35s ease-out 1.5s both;background:rgba(243,234,212,.85)}
 @keyframes jrStamp{from{opacity:0;transform:rotate(-12deg) scale(2.6)}to{opacity:1;transform:rotate(-12deg) scale(1)}}
+.fbn{text-align:center;font:900 13px/1 Rajdhani,'Arial Narrow',system-ui,sans-serif;letter-spacing:.18em;color:#1d1505;background:linear-gradient(90deg,#9a6b12,#ffe08a,#b9831a);border-radius:999px;padding:5px 10px;margin:0 auto 8px;width:max-content;box-shadow:0 0 18px rgba(255,208,80,.35)}
+.fkick{display:flex;align-items:center;gap:10px;margin:2px 26px 10px 0}.fkick .clg,.fkick svg{width:38px;height:38px;flex:0 0 auto}.fkick b{display:block;font:900 17px/1.1 Rajdhani,'Arial Narrow',system-ui,sans-serif;letter-spacing:.1em;color:var(--gold,#f2c230)}.fkick small{display:block;font-size:12px;opacity:.75}
+.fvs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:6px 0}.fsd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-width:0}.fsd b{font-size:14px;line-height:1.15;overflow-wrap:anywhere}
+.fpre .fl{animation:fInL .7s cubic-bezier(.2,.8,.25,1) both}.fpre .fr{animation:fInR .7s cubic-bezier(.2,.8,.25,1) both}.fmid{display:flex;flex-direction:column;align-items:center}.fsc{font:800 30px/1 Rajdhani,'Arial Narrow',system-ui,sans-serif}
+@keyframes fInL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}@keyframes fInR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.ftro{filter:drop-shadow(0 0 12px rgba(255,208,80,.55))}.ftro.fup{animation:fUp .9s .35s ease-out both}@keyframes fUp{from{opacity:0;transform:translateY(16px) scale(.7)}to{opacity:1;transform:none}}
+.fstad{text-align:center;font-size:13px;margin:4px 0 8px;opacity:.9}.fzm{border-left:3px solid #d6a61e;background:rgba(214,166,30,.1);padding:7px 10px;border-radius:6px;font-weight:700;font-size:14px;line-height:1.3}.fzm small{display:block;font-weight:600;font-size:11px;opacity:.75;margin-bottom:2px}
+.fpth{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;line-height:1.5}.fpth>div{min-width:0}.fpth b{display:block;font-size:13px}
+.fxis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fxis>div{min-width:0}.fxi{font-size:12.5px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:jrIn .45s ease both;animation-delay:var(--d,0s)}.fxi small{display:inline-block;min-width:26px;opacity:.6;font-size:10.5px}
+.frow{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 4px}.frow span{flex:1}.frow.me{background:rgba(214,166,30,.2);border-radius:5px}
+.fopt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;margin:6px 0;border:1px solid rgba(255,255,255,.14);border-radius:10px;cursor:pointer;background:rgba(255,255,255,.04)}.fopt:active{transform:scale(.98)}.fopt>span{font-size:22px}.fopt b{display:block;font-size:14px}.fopt small{display:block;font-size:12px;opacity:.85;margin-top:2px}
+.fpost{position:relative;overflow:hidden}.podium{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:14px 0 8px}.pd{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;width:31%;max-width:120px;animation:fUp .7s ease-out both}.pd small{font-size:12px;text-align:center;overflow-wrap:anywhere}
+.pd .blk{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(#e8c25a,#9a6b12);color:#1d1505;font:900 22px/1 Rajdhani,'Arial Narrow',system-ui,sans-serif;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}
+.pd.p1{order:2;animation-delay:.5s}.pd.p1 .blk{height:70px}.pd.p2{order:1;animation-delay:.2s}.pd.p2 .blk{height:46px;background:linear-gradient(#e3e7ee,#8a93a3)}.pd.p3{order:3;animation-delay:.1s}.pd.p3 .blk{height:32px;background:linear-gradient(#e0a774,#8c5626)}
+.trw{height:58px;display:flex;align-items:flex-end}.ftro.flift{animation:fLift 1.4s 1s cubic-bezier(.2,.8,.25,1) both}@keyframes fLift{0%{opacity:0;transform:translateY(40px) scale(.6)}60%{opacity:1;transform:translateY(-10px) scale(1.08) rotate(-4deg)}100%{transform:none}}
+.fconf{position:absolute;inset:0;pointer-events:none;overflow:hidden}.fconf i{position:absolute;top:-12px;left:var(--x);width:7px;height:11px;background:var(--c);border-radius:2px;opacity:0;animation:fConf 3.2s var(--d) ease-in 2 both}@keyframes fConf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(560px) rotate(540deg)}}
+.jrn.finjr{margin-top:10px;animation:jrSpin .9s 1.6s cubic-bezier(.2,.75,.25,1) both}
+@media (prefers-reduced-motion:reduce){.fpre *,.fpost *,.fbn{animation:none!important}.fconf{display:none}}
 .jrbn{display:flex;align-items:center;gap:10px;margin:8px 10px 10px;padding:10px 12px;border-radius:12px;background:#f3ead4;color:#1d1a14;cursor:pointer;font-family:Georgia,serif}.jrbn b{font-size:16px}.jrbn small{display:block;font:11px Arial,sans-serif;color:#5d5444}
 @media (max-width:360px){.jr-cols{grid-template-columns:1fr}.jr-cols>div+div{border-left:0;padding-left:0}}
 @media (prefers-reduced-motion:reduce){.jrn,.jrn .an,.jr-stamp{animation:none;opacity:1}}
@@ -2729,6 +2747,7 @@ function femStep(F, r, quiet) {   // r = rodada do Brasileirão masculino
         const nt = F.hist.filter(h => h.champ === FEMC[ci][0]).length;
         if (mine(ci)) { fin('prem', 2); pushNews('🏆 O time feminino do ' + me().name + ' é campeão do Brasileirão Feminino ' + G.year + '! Prêmio de R$ 2 milhões.', 'title'); }
         else if (mine(F.vice)) { fin('prem', 1); pushNews('Brasileirão Feminino: vice-campeonato do time feminino do ' + me().name + ' (prêmio de R$ 1 milhão).', 'club'); }
+        if (!quiet) finRec({ k: 'fem', nm: COMPS.fem.n, A: { n: FEMC[t.h][0], s: femT(t.h).short, cr: s => femCr(t.h, s) }, B: { n: FEMC[t.a][0], s: femT(t.a).short, cr: s => femCr(t.a, s) }, sc: ag, two: 1, pen: t.pen, ch: ci === t.h ? 'A' : 'B', mine: !!(femCl(t.h) && femCl(t.h).id === G.me) || !!(femCl(t.a) && femCl(t.a).id === G.me) });
         if (!quiet) nwNow('fem_champ', { yr: G.year, C: tmv({ name: FEMC[ci][0] }), V: tmv({ name: FEMC[F.vice][0] }), sc, nt: nt + 'º título', art: art ? art.n + ' (' + FEMC[art.c][0] + '), com ' + art.g + ' gols' : '—' }, 'fem', [femCl(ci)].filter(Boolean).map(t => t.id), mine(ci) || mine(F.vice), G.nwd || G.date);
       }
     }
@@ -2803,6 +2822,7 @@ function klPlayoff(K, stage, quiet) {
   const c = P.f.w, v = c === P.f.h ? P.f.a : P.f.h; K.champ = c;
   const art = K.pl.filter(p => p.g > 0).sort((x, y) => y.g - x.g)[0], sn = K.sp === 0 ? 'Split 1' : 'Split 2';
   K.hist.push({ y: G.year, sp: K.sp + 1, champ: KLC[c][0], vice: KLC[v][0], art: art ? { name: art.n, club: KLC[art.c][0], g: art.g } : null });
+  if (!quiet) finRec({ k: 'kl', nm: COMPS.kl.n + ' • ' + sn, A: { n: KLC[P.f.h][0], s: klT(P.f.h).short, cr: s => klCr(P.f.h, s) }, B: { n: KLC[P.f.a][0], s: klT(P.f.a).short, cr: s => klCr(P.f.a, s) }, sc: [P.f.hg, P.f.ag], pen: P.f.pen, ch: c === P.f.h ? 'A' : 'B' });
   if (!quiet) nwNow('kl_champ', { yr: G.year, sn, C: KLC[c][0], V: KLC[v][0], pr: KLC[c][5], sc: (c === P.f.h ? P.f.hg + ' a ' + P.f.ag : P.f.ag + ' a ' + P.f.hg) + (P.f.pen ? ' (shootout)' : ''), art: art ? art.n + ' (' + KLC[art.c][0] + '), ' + art.g + ' gols' : '—' }, 'kl', [], 0, G.nwd || G.date);
 }
 function klStep(K, r, quiet) {
@@ -2893,6 +2913,7 @@ function fxFinish(k, S, t, quiet) {
   const sc = cw + ' a ' + cl + (t.l1 ? ' no agregado' : '') + pn, pz = FXPZ[k];
   if (fxMine(c)) { fin('prem', pz[0]); pushNews('🏆 O time feminino do ' + me.name + ' é campeão da ' + FXN[k] + ' ' + G.year + '! Prêmio de ' + money(pz[0]) + '.', 'title'); }
   else if (fxMine(S.vice)) { fin('prem', pz[1]); pushNews(FXN[k] + ': vice-campeonato do time feminino do ' + me.name + ' (prêmio de ' + money(pz[1]) + ').', 'club'); }
+  if (!quiet) finRec({ k: 'f' + k, nm: FXN[k], A: { n: fxNm(t.h), s: fxT(t.h).short, cr: s => fxCr(t.h, s) }, B: { n: fxNm(t.a), s: fxT(t.a).short, cr: s => fxCr(t.a, s) }, sc: [t.hg, t.ag], two: !!t.l1, pen: t.pen, ch: c === t.h ? 'A' : 'B', mine: fxMine(t.h) || fxMine(t.a) });
   if (!quiet) nwNow('fx_champ', { yr: G.year, comp: FXN[k], C: tmv({ name: fxNm(c) }), V: tmv({ name: fxNm(S.vice) }), sc, art: art ? art.n + ' (' + fxNm(art.c) + '), com ' + art.g + ' gols' : '—' }, 'fem', [femCl(c)].filter(Boolean).map(x => x.id), fxMine(c) || fxMine(S.vice), G.nwd || G.date);
 }
 function fxGroups(ids, ng) {   // potes por força; evita dois clubes do mesmo país no grupo quando possível
@@ -3233,6 +3254,7 @@ function wcRun(y) {   // Copa do Mundo de Seleções (anos 2030, 2034…): 32 se
   });
   let res = 'Fase de grupos'; if (champ === 'Brasil') res = 'Campeão'; else { ko.forEach(r => r.m.forEach(m => { if ((m[0] === 'Brasil' || m[1] === 'Brasil') && m[5] !== 'Brasil') res = r.st; })); }
   const rec = { y, champ, vice, br: res, groups, ko }; G.wc.push(rec);
+  { const f = ko[ko.length - 1].m[0], pre = ko.slice(0, -1); finRec({ k: 'wc', nm: 'Copa do Mundo', A: finTm(f[0], 1), B: finTm(f[1], 1), sc: [f[2], f[3]], pen: f[4], ch: f[5] === f[0] ? 'A' : 'B', pa: natPath(pre, f[0]), pb: natPath(pre, f[1]), mine: !!G.sel }); }
   if (!(G.sel && champ === 'Brasil')) pushNews('Copa do Mundo ' + y + ': ' + champ + ' é campeã do mundo, vencendo ' + vice + ' na final. Brasil: ' + (res === 'Campeão' ? 'campeão' : res === 'Fase de grupos' ? 'eliminado na fase de grupos' : (res === 'Final' ? 'vice-campeão' : 'eliminado ' + (res === 'Semifinal' ? 'na semifinal' : 'nas ' + res.toLowerCase()))) + '.', 'result');
   return { rec, brM, lines, res };
 }
@@ -3858,7 +3880,7 @@ function nwEnd(ev, out) {
   try { nwEvent(ev, out); } catch (e) { NWERR.push(e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : String(e)); }
   nwq.length = 0; NWQ.on = false;
 }
-function runEv(ev, out) { nwBegin(ev); try { runEv0(ev, out); } finally { nwEnd(ev, out); } }
+function runEv(ev, out) { let fp = null; try { fp = finPre(ev); } catch (e) { NWERR.push('final: ' + e.message); } nwBegin(ev); try { runEv0(ev, out); } finally { try { finPost(fp); } catch (e) { NWERR.push('final: ' + e.message); } nwEnd(ev, out); } }
 
 function nwEvent(ev, out) {
   if (ev.type === 'liga') nwTable(ev);
@@ -6196,6 +6218,7 @@ function pSet() {
   <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">💾 Salvar</button><button class="btn red" data-a="newgame">🔄 Novo jogo</button></div><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva automaticamente após cada rodada (neste aparelho).</div>`)
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
     + panel('Jornal da Rodada', '📰', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Capa de jornal com as notícias, os resultados e a tabela, no dia seguinte a cada rodada do campeonato. ${G.jr && G.jr.ed ? 'A última edição também fica em Início › Notícias.' : ''}</div><button class="btn sm ${!G.jr || G.jr.on ? 'gold' : 'ghost'}" data-a="jrset">${!G.jr || G.jr.on ? 'Ligado' : 'Desligado'}</button></div>`)
+    + panel('Eventos de final', '🏆', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Cerimônia antes das suas finais (escudos, estádio, troféu, escalações e a véspera), pódio com a entrega da taça e capa especial do jornal. Em "minhas + destaques", a final mais importante que você só acompanha também aparece.</div><button class="btn sm ${finCfg().on ? 'gold' : 'ghost'}" data-a="finset">${['Desligado', 'Só as minhas', 'Minhas + destaques'][finCfg().on]}</button></div>`)
     + panel('Backup do save', '📦', `<div class="mu" style="font-size:13px">Guarde sua carreira num arquivo para não perder o progresso ao trocar de celular, limpar os dados do navegador ou reinstalar o app. Para continuar em outro aparelho, abra o jogo lá e use <b>Restaurar backup</b>.</div><div class="sp"></div><div class="grid2"><button class="btn" data-a="exportsave">📤 Exportar</button><button class="btn ghost" data-a="importsave">📂 Restaurar</button></div>${G.bkAt ? `<div class="mu" style="font-size:12px;margin-top:8px">Último backup: ${G.bkAt}</div>` : ''}`)
     + panel('Portal de notícias', '🔔', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Avisos rápidos na tela para contratações, demissões, títulos, clássicos e recordes. Eles só aparecem depois que a partida termina.</div><button class="btn sm ${nwCfg().nt ? 'gold' : 'ghost'}" data-a="nwnt">${nwCfg().nt ? 'Ligado' : 'Desligado'}</button></div>`)
     + panel('Sobre', 'ℹ️', '<div class="mu" style="font-size:13px">Escudos são desenhos minimalistas e originais, inspirados no formato e nas cores de cada clube (não são os logos oficiais), e não há fotos oficiais. Mais de 2 mil jogadores reais (Séries A e B, sul-americanos, clubes do mundo e as cinco grandes ligas europeias) aparecem só como nome; overall e valores são estimativas e o elenco pode estar desatualizado. Séries C e D, reservas e base são fictícios. Temporada com amistosos de pré-temporada, 38 rodadas (a liga para nas datas FIFA, quando os clubes fazem amistosos), Copa do Brasil, Libertadores e Sul-Americana, quatro divisões (Séries A a D) com acesso e rebaixamento. O regulamento muda com os anos: a Central de Competições mostra as regras em vigor, as mudanças aprovadas, os recordes de cada competição e o arquivo de temporadas. Os estaduais não são disputados. A aba Notícias reúne matérias fictícias de portais esportivos inventados, escritas pela simulação a partir do que acontece com os clubes do jogo. Você pode criar o seu próprio jogador na tela inicial (antes da carreira) ou em Elenco › Meu jogador: idade, overall, potencial e atributos são de livre escolha, e o foco de treino ajuda o atributo escolhido a crescer a cada temporada.</div>');
@@ -6233,7 +6256,7 @@ function slotModal(i) {
 function liveMatch(out) {
   const r = out.user.res, m = out.user.m; const H = T(r.h), A = T(r.a); let min = 0, sh = 0, sa = 0, speed = 1, paused = false, skipping = false, brT = null; const evs = r.ev.slice(); let ei = 0;
   const tx = e => { const tm = T(e.team).short; return e.t === 'g' ? `⚽ <b>GOL!</b> ${e.name} (${tm})` : e.t === 'y' ? `🟨 Cartão amarelo: ${e.name} (${tm})` : e.t === 'r' ? `🟥 Expulsão: ${e.name} (${tm})` : `🏥 Lesão: ${e.name} (${tm}) — ${e.w} semana(s)`; };
-  openModal(`<div class="mu" style="text-align:center">${m.comp}${typeof m.round === 'number' ? ' • Rodada ' + m.round : m.round ? ' • ' + m.round : ''} • ${r.arena ? r.arena + ' • local neutro' : H.arena}</div>
+  openModal(`${out.fin ? `<div class="fbn">${out.fin.liga ? '🔥 RODADA DECISIVA' : '🏆 FINAL'}</div>` : ''}<div class="mu" style="text-align:center">${m.comp}${typeof m.round === 'number' ? ' • Rodada ' + m.round : m.round ? ' • ' + m.round : ''} • ${r.arena ? r.arena + ' • local neutro' : H.arena}</div>
   <div class="scoreb"><div>${crest(H, 60)}<div class="tn num" style="font-size:18px">${H.name}</div></div><div><div class="sc"><span id="sh">0</span> - <span id="sa">0</span></div><div class="gold" id="mn" style="font-weight:700">0'</div></div><div>${crest(A, 60)}<div class="tn num" style="font-size:18px">${A.name}</div></div></div>
   <div class="evs" id="evs"><div class="mu">Apita o árbitro... começa o jogo!</div></div><div class="sp"></div><div id="ctl" style="display:flex;gap:8px"><button class="btn ghost sm" data-a="speed" style="flex:1" id="spb">Velocidade ×1</button><button class="btn sm" data-a="skip" style="flex:1">⏭ Pular</button></div><div id="post"></div>`, kOfName(m.comp));
   const log = (mm, html) => { const d = document.createElement('div'); d.innerHTML = EI(`<b>${mm}'</b>${html}`); const el = $('#evs'); if (!el) return; el.prepend(d); };
@@ -6393,7 +6416,8 @@ const A = {
   playq() { A.play(null, null, true); },   // jogo da base: simula na hora e mostra só os resultados
   play(d, e, quick) {
     if (G.fired) { firedModal(); return; }
-    const out = advance(); const hadSummary = !!G.summary;
+    if (!quick && finGate()) return;   // final do seu time: cerimônia de pré-jogo antes de jogar
+    const ev0 = G.cal[G.ci], out = advance(); const hadSummary = !!G.summary;
     if (G.fired) queue.push(firedModal);
     if (G.jr && G.jr.nu && G.jr.on && !G.fired) queue.push(jrModal);   // jornal no dia seguinte à rodada
     if (hadSummary) queue.unshift(summaryModal);
@@ -6401,6 +6425,7 @@ const A = {
     if (G.press) queue.push(pressModal);
     if (G.achQ && G.achQ.length) queue.push(achModal);
     if (G.jobNew) queue.push(jobsModal);
+    try { finAfter(out, ev0); } catch (e) { NWERR.push('final: ' + e.message); }
     if (out.user && !(quick && out.user.m.yth)) liveMatch(out); else resultsModal(out);
   },
   slot(d) { slotModal(+d.i); },
@@ -6816,6 +6841,183 @@ A.schire = function (d) { const r = scHire(d.r, +d.l); if (r) alert2(r); else re
 A.scfire = function (d) { scFire(d.r); render(); };
 A.scsign = function (d) { const r = scSign(d.id); if (r) alert2(r); else { render(); if (G.achQ && G.achQ.length) achModal(); } };
 C.style = function (v) { me().style = v; render(); };
+
+// ===================== EVENTO DE FINAL: cerimônia de pré-jogo, véspera, cobertura do portal e pós-jogo com pódio =====================
+// Sistema único para as finais de todas as competições de mata-mata (Copa do Brasil, Libertadores, Sul-Americana, Champions, Europa League,
+// Mundial, Intercontinental, supercopas, estaduais, copas nacionais europeias, Copinha...), Olimpíadas, Copa do Mundo e finais femininas/Kings League.
+// • Final do seu time: antes do jogo abre a cerimônia (escudos, estádio sorteado, troféu, caminho até a final, escalações e a véspera);
+//   o jogo segue ao vivo normalmente (com a pausa para hidratação) e, depois, vem o pódio com a entrega da taça e a capa especial do jornal.
+// • Só acompanhando: a final de maior destaque daquele avanço aparece num cartão (pré-jogo e, num toque, a decisão).
+// • Última rodada do campeonato com o título em aberto para o seu time: "rodada decisiva".
+// Desligável em Config. (G.fin.on: 2 = minhas finais + destaques, 1 = só as minhas, 0 = desligado). Nada externo é carregado.
+const FINQ = [], FIN = { go: -1, cur: null };
+const finCfg = () => (G.fin = G.fin || { on: 2 });
+const FINW = { wc: 3, mund: 2.2, lib: 2, ucl: 2, inter: 1.8, copa: 1.7, oly: 1.5, sula: 1.3, uel: 1.2, sup: 1, rec: 1, usup: .8, fmund: 1, flib: .9, fem: .9, uecl: .9, facup: .9, cdr: .8, cit: .8, dfb: .8, cdf: .7, eflc: .7, cop: .8, fcb: .7, kl: .7, ne: .7, est: .7, verde: .6 };
+const finW = k => FINW[k] || (COMPS[k] && COMPS[k].r === 'EU' ? .6 : .5);
+const finStg = s => String(s || '').split(' • ')[0].replace(/ de Final$/i, '').replace(/^Primeira Fase$/, '1ª fase');
+// caminho até a final de um clube, a partir do histórico de mata-mata da competição
+function finPath(hist, id) {
+  return (hist || []).map(h => {
+    const t = (h.ties || []).find(x => x.h === id || x.a === id); if (!t || t.hg == null) return null;
+    const s = t.agg || [t.hg, t.ag], hm = t.h === id, o = T(hm ? t.a : t.h); if (!o) return null;
+    const gf = hm ? s[0] : s[1], gc = hm ? s[1] : s[0], pn = t.pen ? ' (pên. ' + (hm ? t.pen[0] + '-' + t.pen[1] : t.pen[1] + '-' + t.pen[0]) + ')' : '';
+    return { st: finStg(h.name), txt: gf + 'x' + gc + pn + ' ' + o.short, w: t.w === id };
+  }).filter(Boolean);
+}
+// finais disputadas neste evento do calendário (antes de serem jogadas)
+function finFind(ev) {
+  const L = [], me = G.me;
+  const add = (k, C, t, hist, arena, h, a) => { const yth = YOUTH.includes(k); L.push({ k, C, t, hist, arena, h, a, yth, pa: finPath(hist, t.h), pb: finPath(hist, t.a), user: (t.h === me || t.a === me) && (!yth || (k === 'cop' && !yAuto())), w: finW(k) }); };   // base: só a Copinha tem cerimônia
+  const chk = (k, C) => {
+    if (!C || C.champ || C.done || C.qual || ev.phase === 'g' || !C.ko || ev.leg === 0) return;
+    const st = ev.stage; if (st !== C.ko.length - 1 || C.stage !== st) return;
+    const ts = (C.v2 ? tiesOf(C, st) : C.ties).filter(x => x.w == null); if (ts.length !== 1) return; const t = ts[0];
+    const vol = ev.leg === 1, h = vol ? t.a : t.h, a = vol ? t.h : t.a;
+    const arena = C.v2 ? (neuAt(C, st) ? cArena(C, t.h, t.a, st) : (T(h) || {}).arena) : (k === 'lib' ? venueStr((G.venues || {}).lib) : (T(h) || {}).arena);
+    add(k, C, t, C.hist, arena, h, a);
+  };
+  if (ev.type === 'copa') { const c = G.cup; if (c && !c.champ && c.stage === 3 && ev.stage === 3 && ev.leg === undefined) { const ts = c.ties.filter(x => x.w == null); if (ts.length === 1) add('copa', c, ts[0], c.hist, venueStr((G.venues || {}).copa), ts[0].h, ts[0].a); } }
+  else if (ev.type === 'cont') GK.forEach(k => chk(k, G.cont && G.cont[k]));
+  else if (ev.type === 'x') chk(ev.k, getC(ev.k));
+  else if (ev.type === 'oly') { const O = G.olyCur; if (O && !O.done && ev.phase === 'k' && ev.stage === 3 && O.ties && O.ties.length === 1) L.push({ k: 'oly', O, nat: 1, h: O.ties[0].a, a: O.ties[0].b, arena: O.name, w: finW('oly') }); }
+  return L;
+}
+const finTm = (id, nat) => nat ? { n: id, s: id.slice(0, 3).toUpperCase(), cr: s => flag(id, Math.round(s * .72)) } : { n: T(id).name, s: T(id).short, id, cr: s => crest(T(id), s) };
+const finCN = k => k === 'oly' ? 'Olimpíadas' : k === 'wc' ? 'Copa do Mundo' : CONTN[k] || (COMPS[k] && COMPS[k].n) || k;
+const finC = k => { const c = cmv(k); if (!NWMASC.has(k) && /^(Campeonato|Mundial|Brasileir|Torneio|Troféu)/.test(c.n)) { const n = c.n; return { n, o: 'o ' + n, p: 'pelo ' + n, d: 'do ' + n, e: 'no ' + n, a: 'ao ' + n }; } return c; };   // estaduais e Mundial são masculinos
+const finLoc = s => s ? String(s) : 'a definir';
+// caminho de uma seleção: rodadas no formato { st, m: [[a, b, ga, gb, pen, vencedor], ...] } (Copa do Mundo e Olimpíadas)
+function natPath(ko, n) {
+  return (ko || []).map(r => { const m = (r.m || []).find(x => x[0] === n || x[1] === n); if (!m) return null; const hm = m[0] === n, pn = m[4] ? ' (pên. ' + (hm ? m[4][0] + '-' + m[4][1] : m[4][1] + '-' + m[4][0]) + ')' : '';
+    return { st: finStg(r.st), txt: (hm ? m[2] + 'x' + m[3] : m[3] + 'x' + m[2]) + pn + ' ' + (hm ? m[1] : m[0]), w: m[5] === n }; }).filter(Boolean);
+}
+// antes do evento: manchete "Decisão" no portal (dia anterior)
+function finPre(ev) {
+  const L = finFind(ev); if (!L.length) return L;
+  L.forEach(f => {
+    if (f.nat || (f.yth && f.k !== 'cop') || (f.w < .6 && !f.user)) return;
+    const p = (l, id) => { const x = finPath(f.hist, id); return x.length ? x.map(y => y.st + ' ' + y.txt).join(', ') : 'vaga direta na decisão'; };
+    try { nwNow('fin_pre', { A: tmv(T(f.h)), B: tmv(T(f.a)), C: finC(f.k), yr: G.year, loc: finLoc(f.arena), pa: p(0, f.h), pb: p(1, f.a) }, nwKind(f.k), [f.h, f.a], f.user ? 1 : 0, addDays(ev.date, -1)); } catch (e) { NWERR.push('final (pré): ' + e.message); }
+  });
+  return L;
+}
+// depois do evento: registra o resultado de cada final para o pódio
+function finPost(L) {
+  (L || []).forEach(f => {
+    if (f.nat) { const O = f.O, ko = O.ko[O.ko.length - 1]; if (!ko || ko.st !== OLYST[3] || !ko.m[0]) return; const m = ko.m[0], pre = O.ko.slice(0, -1).filter(x => x.st !== OLYST[2]);
+      FINQ.push({ k: 'oly', nm: 'Olimpíadas', st: 'Final', A: finTm(m[0], 1), B: finTm(m[1], 1), sc: [m[2], m[3]], pen: m[4], ch: m[5] === m[0] ? 'A' : 'B', arena: f.arena, w: f.w, yr: G.year, pa: natPath(pre, m[0]), pb: natPath(pre, m[1]), mine: !!O.br && G.sel }); return; }
+    const t = f.t; if (t.w == null) return;
+    FINQ.push({ k: f.k, nm: finCN(f.k), st: 'Final', A: finTm(t.h), B: finTm(t.a), sc: t.agg || [t.hg, t.ag], two: !!(t.l1 || t.agg), pen: t.pen, ch: t.w === t.h ? 'A' : 'B', arena: f.arena, w: f.w, yr: G.year, user: f.user, yth: f.yth, pa: f.pa, pb: f.pb, mine: f.C && f.C.teams && f.C.teams.includes(G.me) });
+  });
+}
+// finais que não passam pelo calendário principal (Copa do Mundo, feminino, Kings League)
+function finRec(o) { try { FINQ.push(Object.assign({ st: 'Final', w: finW(o.k), yr: G.year }, o)); } catch (e) { } }
+// última rodada do campeonato com o título em aberto para o seu time
+function finLiga(ev) {
+  if (ev.type !== 'liga') return null; const t = me(); if (!(t.div === 1 || t.lg)) return null;
+  const key = lkey(t), fx = G.fix && G.fix[key]; if (!fx || ev.round !== fx.length - 1) return null;
+  const st = standings(key), i = st.findIndex(x => x.id === G.me); if (i < 0) return null;
+  const gap = i === 0 ? st[0].s.p - st[1].s.p : st[0].s.p - st[i].s.p; if (gap > 3) return null;
+  return { liga: 1, k: t.lg || 'liga', key, w: 2, user: true };
+}
+const finTrophy = (s, cls) => `<svg class="ftro ${cls || ''}" width="${s}" height="${Math.round(s * 1.15)}" viewBox="0 0 100 115" aria-hidden="true"><defs><linearGradient id="ftG" x1="0" x2="1"><stop offset="0" stop-color="#9a6b12"/><stop offset=".45" stop-color="#ffe08a"/><stop offset="1" stop-color="#b9831a"/></linearGradient></defs>
+  <path d="M27 8h46v20c0 22-10 36-23 36S27 50 27 28z" fill="url(#ftG)"/><path d="M27 14H12c0 18 8 26 19 28M73 14h15c0 18-8 26-19 28" fill="none" stroke="url(#ftG)" stroke-width="6" stroke-linecap="round"/>
+  <rect x="44" y="63" width="12" height="16" fill="url(#ftG)"/><path d="M32 79h36l5 14H27z" fill="url(#ftG)"/><rect x="22" y="93" width="56" height="13" rx="2" fill="#2a2116"/><rect x="34" y="97" width="32" height="5" rx="1" fill="url(#ftG)"/>
+  <path d="M38 16c0 14 3 24 8 30" stroke="#fff8d8" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/></svg>`;
+const finVs = (A, B, sz, mid) => `<div class="fvs"><div class="fsd fl">${A.cr(sz)}<b>${nwe(A.n)}</b></div><div class="fmid">${mid}</div><div class="fsd fr">${B.cr(sz)}<b>${nwe(B.n)}</b></div></div>`;
+const finPathH = (A, B, pa, pb) => (pa && pa.length) || (pb && pb.length) ? `<div class="lab">Caminho até a final</div><div class="fpth">${[[A, pa], [B, pb]].map(([x, p]) => `<div><b>${nwe(x.s || x.n)}</b>${(p || []).map(y => `<div class="${y.w ? 'neon' : ''}">${y.st}: ${nwe(y.txt)}</div>`).join('') || '<div class="mu">Vaga direta</div>'}</div>`).join('')}</div>` : '';
+function finXI(t) {
+  try { const lu = t.id === G.me ? getLineup(t) : autoLineup(t, t.form), sl = FORMS[t.form || '4-4-2'] || []; return lu.map((id, i) => { const p = P(id); return p ? `<div class="fxi" style="--d:${(i * .09 + .4).toFixed(2)}s"><small>${sl[i] || p.pos}</small>${nwe(p.name)}</div>` : ''; }).join(''); } catch (e) { return ''; }
+}
+const FINOPT = [
+  ['🏟️', 'Treino aberto com a torcida', 'A arquibancada lota para ver o último treino. O grupo sente o apoio.', { fans: 4, mor: 2 }],
+  ['🔒', 'Concentração fechada', 'Hotel, vídeo do adversário e foco total, sem distrações.', { mor: 5 }],
+  ['🎙️', 'Coletiva confiante', '"Viemos buscar a taça." A torcida vibra, mas a cobrança cresce se a taça escapar.', { fans: 3, mor: 3, bet: 1 }]];
+const finEff = e => [e.mor ? '+' + e.mor + ' moral' : '', e.fans ? '+' + e.fans + ' torcida' : '', e.bet ? 'risco: −5 torcida se perder' : ''].filter(Boolean).join(' • ');
+// a cerimônia antes da final do seu time (ou da rodada decisiva). Retorna true se abriu (o jogo espera o toque em "Entrar em campo")
+function finGate() {
+  if (!G || !finCfg().on || FIN.go === G.ci || G.fired) return false;
+  const ev = G.cal[G.ci]; if (!ev) return false; const um = userMatchOf(ev); if (!um) return false;
+  let f = null; try { f = finFind(ev).find(x => x.user) || finLiga(ev); } catch (e) { NWERR.push('final: ' + e.message); return false; }
+  if (!f) return false; finPreModal(f, um, ev); return true;
+}
+function finPreModal(f, um, ev) {
+  const H = T(um.h), Aw = T(um.a), opp = um.h === G.me ? Aw : H, cn = f.liga ? (um.comp || finCN(f.k)) : finCN(f.k), lg = compLogo(f.k, cn) || '🏆';
+  const arena = um.arena || f.arena || H.arena, neu = !!(um.arena || (f.arena && f.arena !== H.arena)), yth = f.yth;
+  const vol = ev.leg === 1, t = f.t, l1 = vol && t && t.l1 ? `<div class="mu" style="text-align:center;font-size:13px">Ida: ${T(t.h).short} ${t.l1[0]} x ${t.l1[1]} ${T(t.a).short}</div>` : '';
+  const A = finTm(um.h), B = finTm(um.a);
+  let mid = finTrophy(74, 'fup'), body = '';
+  if (f.liga) {
+    const st = standings(f.key).slice(0, 4);
+    body = `<div class="lab">Classificação antes da última rodada</div>${st.map((x, i) => `<div class="frow ${x.id === G.me ? 'me' : ''}"><b>${i + 1}º</b>${crest(x, 18)}<span>${nwe(x.name)}</span><b>${x.s.p} pts</b></div>`).join('')}`;
+  } else body = finPathH(A, B, finPath(f.hist, um.h), finPath(f.hist, um.a));
+  const zm = f.liga ? `Rodada decisiva: ${me().name} joga a vida ${finC(f.k).e} contra ${opp.name}` : `Decisão! ${H.name} x ${Aw.name} vale a taça ${finC(f.k).d}`;
+  const xi = yth ? '' : `<div class="lab">Escalações</div><div class="fxis"><div>${finXI(H)}</div><div>${finXI(Aw)}</div></div>`;
+  const opts = yth ? '' : `<div class="lab">Véspera ${f.liga ? 'da decisão' : 'da final'}: como preparar o grupo?</div>${FINOPT.map((o, i) => `<div class="fopt" data-a="finopt" data-i="${i}"><span>${o[0]}</span><div><b>${o[1]}</b><small>${o[2]}</small><small class="gold">${finEff(o[3])}</small></div></div>`).join('')}`;
+  openModal(`${X()}<div class="fpre"><div class="fkick">${lg}<div><b>${f.liga ? 'RODADA DECISIVA' : vol ? 'FINAL • JOGO DE VOLTA' : 'GRANDE FINAL'}</b><small>${nwe(cn)} ${G.year} • ${fd(ev.date)}</small></div></div>
+    ${finVs(A, B, 62, mid)}${l1}<div class="fstad">🏟️ ${nwe(arena)}${neu && !f.liga ? ' • campo neutro' : ''}</div>
+    <div class="fzm"><small>🔔 Zona Mista • Pré-jogo</small>${nwe(zm)}</div>${body}${xi}${opts}
+    <div class="sp"></div><div class="grid2"><button class="btn" data-a="finskip">⏭ Pular e ir ao jogo</button><button class="btn gold" data-a="finskip" data-e="1">⚽ Entrar em campo</button></div></div>`, f.liga ? f.k : f.k);
+  FIN.cur = f;
+}
+// pós-final: pódio, entrega da taça e capa especial do jornal
+function finPostModal(r, follow) {
+  const C = r.ch === 'A' ? r.A : r.B, V = r.ch === 'A' ? r.B : r.A, mine = r.user && C.id === G.me, lost = r.user && V.id === G.me, lg = compLogo(r.k, r.nm) || '🏆';
+  const sc = `${r.sc[0]} x ${r.sc[1]}`, pen = r.pen ? `<div class="mu" style="font-size:13px">Pênaltis: ${r.pen[0]} x ${r.pen[1]}</div>` : '', agg = r.two ? '<div class="mu" style="font-size:12px">placar agregado</div>' : '';
+  const third = r.third ? `<div class="pd p3">${r.third.cr(38)}<div class="blk">3</div><small>${nwe(r.third.s || r.third.n)}</small></div>` : '';
+  const cap = (() => { if (!C.id || r.liga) return ''; try { const t = T(C.id), lu = t.id === G.me ? getLineup(t) : autoLineup(t, t.form), p = lu.map(P).filter(Boolean).sort((a, b) => b.age - a.age || b.ovr - a.ovr)[0]; return p ? ' O capitão ' + p.name + ' levanta o troféu' : ''; } catch (e) { return ''; } })();
+  const vt = C.id ? tmv(T(C.id)) : { n: C.n, O: C.n, o: C.n }, cm = r.liga ? finC(r.k) : r.k === 'oly' || r.k === 'wc' || !CONTN[r.k] ? { n: r.nm, d: 'de ' + r.nm, o: r.nm } : finC(r.k);
+  const hl = mine ? 'É CAMPEÃO!' : lost ? 'Faltou pouco' : (C.n + ' é ' + (C.id ? vt.c || 'campeão' : 'campeão') + '!').toUpperCase();
+  const sub = mine ? `${me().name} ${r.liga ? 'fecha a campanha e conquista' : 'vence ' + V.n + ' por ' + (r.ch === 'A' ? r.sc[0] + 'x' + r.sc[1] : r.sc[1] + 'x' + r.sc[0]) + ' e conquista'} ${cm.o || cm.n} ${r.yr}` : lost ? `${C.n} fica com a taça ${cm.d || ''}; ${me().name} termina como vice` : `Na decisão ${cm.d || ''} ${r.yr}, ${C.n} supera ${V.n}`;
+  const conf = mine || follow ? `<div class="fconf" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 13) % 20) / 10}s;--c:${['#ffd34d', '#ffffff', '#3ad07a', '#4aa8ff', '#ff5a5a'][i % 5]}"></i>`).join('')}</div>` : '';
+  openModal(`${X()}<div class="fpost">${conf}<div class="fkick">${lg}<div><b>${r.liga ? 'FIM DO CAMPEONATO' : 'FINAL'}${follow ? ' • EM DESTAQUE' : ''}</b><small>${nwe(r.nm)} ${r.yr}${r.arena ? ' • ' + nwe(r.arena) : ''}</small></div></div>
+    ${r.liga ? '' : finVs(r.A, r.B, 46, `<div class="fsc">${sc}</div>${agg}${pen}`)}
+    <div class="podium">${`<div class="pd p2">${V.cr(44)}<div class="blk">2</div><small>${nwe(V.s || V.n)}</small></div>`}<div class="pd p1"><div class="trw">${finTrophy(54, 'flift')}</div>${C.cr(58)}<div class="blk">1</div><small>${nwe(C.s || C.n)}</small></div>${third}</div>
+    <div class="msg ${mine ? 'ok' : ''}" style="text-align:center">🏆 Entrega da taça${r.arena && !r.liga ? ' no ' + nwe(r.arena) : ''}.${cap ? nwe(cap) + '.' : ''}${mine ? ' A festa é sua!' : ''}</div>
+    <div class="jrn finjr"><div class="jr-mast"><small>Edição especial • ${fd(G.date)}</small><h2>Jornal da Rodada</h2><small>${nwe(r.nm)}</small></div>
+    <div class="jr-main"><div class="jr-cr">${C.cr(46)}${mine ? '<div class="jr-stamp">Extra!</div>' : ''}</div><div><small class="kick">${r.liga ? 'Campeonato' : 'Final'}</small><h3 class="jr-h">${nwe(hl)}</h3><p class="jr-ld">${nwe(sub)}.</p></div></div>
+    <div class="jr-ft">Jornal fictício: notícias geradas pela simulação do jogo.</div></div>
+    <div class="sp"></div><button class="btn gold" style="width:100%" data-a="close">Continuar</button></div>`, r.k);
+}
+// cartão da final em destaque (só acompanhando): pré-jogo e, num toque, a decisão
+function finFollowModal(r) {
+  FIN.cur = r; const lg = compLogo(r.k, r.nm) || '🏆';
+  openModal(`${X()}<div class="fpre"><div class="fkick">${lg}<div><b>FINAL EM DESTAQUE</b><small>${nwe(r.nm)} ${r.yr}</small></div></div>
+    ${finVs(r.A, r.B, 56, finTrophy(64, 'fup'))}${r.arena ? `<div class="fstad">🏟️ ${nwe(r.arena)}</div>` : ''}
+    <div class="fzm"><small>🔔 Zona Mista • Pré-jogo</small>Decisão! ${nwe(r.A.n)} x ${nwe(r.B.n)} valem a taça ${r.k === 'oly' ? 'olímpica' : nwe(finC(r.k).d || r.nm)}</div>
+    ${finPathH(r.A, r.B, r.pa, r.pb)}<div class="sp"></div><div class="grid2"><button class="btn ghost" data-a="close">Pular</button><button class="btn gold" data-a="finrev">▶ Ver a decisão</button></div></div>`, r.k);
+}
+// chamado por A.play depois de advance(): pódio da sua final ou cartão da final em destaque
+function finAfter(out, ev) {
+  const L = FINQ.splice(0); if (!finCfg().on) return;
+  let mine = L.find(r => r.user);
+  const lf = FIN.liga; FIN.liga = null;
+  if (!mine && lf && out.user) {   // rodada decisiva: pódio com os três primeiros
+    const st = standings(lf.key); if (st.length >= 3) mine = { liga: 1, user: 1, k: lf.k, nm: out.user.m.comp, A: finTm(st[0].id), B: finTm(st[1].id), third: finTm(st[2].id), sc: [0, 0], ch: 'A', yr: G.year };
+  }
+  if (mine) {
+    out.fin = mine;
+    if (FIN.bet && (mine.ch === 'A' ? mine.B : mine.A).id === G.me) { G.board.fans = R.clamp(G.board.fans - 5, 0, 100); pushNews('A torcida cobra: a promessa da coletiva antes da final não se cumpriu.', 'club'); }
+    FIN.bet = 0; queue.unshift(() => finPostModal(mine)); return;
+  }
+  FIN.bet = 0;
+  if (finCfg().on < 2) return;
+  const c = L.filter(r => !(r.yth && r.k !== 'cop') && (r.w >= 1 || r.mine)).sort((a, b) => (b.w + (b.mine ? 1 : 0)) - (a.w + (a.mine ? 1 : 0)))[0];
+  if (c) queue.unshift(() => finFollowModal(c));
+}
+Object.assign(A, {
+  finopt(d) { const o = FINOPT[+d.i]; if (!o) return; const e = o[3]; if (e.mor) moraleAdd(e.mor); if (e.fans) G.board.fans = R.clamp(G.board.fans + e.fans, 0, 100); FIN.bet = e.bet ? 1 : 0; pushNews('Véspera da decisão: ' + o[1].toLowerCase() + '.', 'club'); A.finskip(); },
+  finskip() { const f = FIN.cur; FIN.go = G.ci; FIN.liga = f && f.liga ? f : null; $('#modal').innerHTML = ''; A.play(); },
+  finrev() { if (FIN.cur) finPostModal(FIN.cur, true); },
+  finset() { const c = finCfg(); c.on = c.on === 2 ? 1 : c.on === 1 ? 0 : 2; save(); render(); }
+});
+Object.assign(NWTP, {
+  fin_pre: [
+    ['jr', 'Decisão: {A.n} x {B.n} valem a taça {C.d}', 'Está definida a final {C.d} {yr}. Local da decisão: {loc}. Caminho {A.d}: {pa}. Caminho {B.d}: {pb}.'],
+    ['apf', 'É final! {A.O} e {B.o} decidem {C.o}', 'Os dois finalistas {C.d} {yr} se enfrentam em busca da taça. Local: {loc}. {A.O} chegou com {pa}; {B.o}, com {pb}.'],
+    ['rf', 'Semana de decisão: {A.n} x {B.n} pela taça {C.d}', 'A torcida já conta as horas para o jogo do título ({loc}). Retrospecto até aqui: {A.n} ({pa}) e {B.n} ({pb}).']]
+});
+Object.assign(TC, { fin_pre: 'pre' }); Object.assign(TI, { fin_pre: 4 });
 
 G = null; render();
 </script>
