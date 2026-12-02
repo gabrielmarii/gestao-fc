@@ -5,6 +5,9 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -13,6 +16,9 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import androidx.webkit.WebViewAssetLoader;
+
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Abre o jogo (arquivos em assets/www) dentro de um WebView, sem internet.
@@ -25,6 +31,11 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private long lastBack = 0;
+
+    // Backup do save: escolher arquivo (restaurar) e "Salvar como" (exportar).
+    private static final int REQ_PICK = 41, REQ_CREATE = 42;
+    private ValueCallback<Uri[]> pickCb;
+    private String pendingExport;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -63,9 +74,74 @@ public class MainActivity extends Activity {
             }
         });
 
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (pickCb != null) pickCb.onReceiveValue(null);
+                pickCb = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                try {
+                    startActivityForResult(Intent.createChooser(i, "Escolha o backup do save"), REQ_PICK);
+                } catch (Exception e) {
+                    pickCb = null;
+                    return false;
+                }
+                return true;
+            }
+        });
+        web.addJavascriptInterface(new Bridge(), "GFCAndroid");
+
         setContentView(web);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(START);
+    }
+
+    /** Chamado pelo jogo (window.GFCAndroid.saveFile) para exportar o save. */
+    private class Bridge {
+        @JavascriptInterface
+        public void saveFile(final String name, final String content) {
+            runOnUiThread(() -> {
+                pendingExport = content;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("application/octet-stream");
+                i.putExtra(Intent.EXTRA_TITLE, name);
+                try {
+                    startActivityForResult(i, REQ_CREATE);
+                } catch (Exception e) {
+                    pendingExport = null;
+                    exportDone(false);
+                }
+            });
+        }
+    }
+
+    private void exportDone(boolean ok) {
+        web.evaluateJavascript("try{bkDone(" + ok + ")}catch(e){}", null);
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        Uri uri = (res == RESULT_OK && data != null) ? data.getData() : null;
+        if (req == REQ_PICK) {
+            if (pickCb != null) pickCb.onReceiveValue(uri != null ? new Uri[]{uri} : null);
+            pickCb = null;
+        } else if (req == REQ_CREATE) {
+            String txt = pendingExport;
+            pendingExport = null;
+            if (uri == null || txt == null) return;   // usuário cancelou
+            boolean ok = false;
+            try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                if (out != null) {
+                    out.write(txt.getBytes(StandardCharsets.UTF_8));
+                    ok = true;
+                }
+            } catch (Exception ignored) { }
+            exportDone(ok);
+        }
     }
 
     @Override
