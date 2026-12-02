@@ -892,7 +892,7 @@ const CUPV = [['Maracanã', 'Rio de Janeiro'], ['Mineirão', 'Belo Horizonte'], 
 const LIBV = [['Maracanã', 'Rio de Janeiro'], ['Estadio Monumental', 'Buenos Aires'], ['Estadio Centenario', 'Montevidéu'], ['Estadio Nacional', 'Santiago'], ['Estadio Monumental', 'Lima'], ['Defensores del Chaco', 'Assunção'], ['Estadio Monumental Banco Pichincha', 'Guayaquil'], ['Estadio Metropolitano', 'Barranquilla'], ['Estádio do Morumbi', 'São Paulo'], ['Estadio Hernando Siles', 'La Paz']];
 const venueStr = v => v ? v[0] + ' (' + v[1] + ')' : '';
 const rotV = (L, off) => L[(((G.year - 2027 + off) % L.length) + L.length) % L.length];
-function pickVenues() { G.venues = { y: G.year, copa: rotV(CUPV, 0), lib: rotV(LIBV, 3) }; }
+function pickVenues() { G.venues = { y: G.year, copa: rotV(CUPV, 0), lib: rotV(LIBV, 3) }; sedeVenues(); }
 
 function startSeason(first) {
   const y = G.year; G.f2 = 1; G.ci = 0; G.date = y + (G.f2 ? "-01-02" : "-01-16"); G.ledger = {}; G.ledM = {}; G.mlog = []; G.cupOut = null; G.summary = G.summary || null;
@@ -908,7 +908,7 @@ function startSeason(first) {
   let top = G.div[1].map(T).sort((a, b) => b.rep - a.rep).slice(0, 16);
   if (me.div === 1 && !top.includes(me)) top[15] = me;
   G.cup = { teams: top.map(t => t.id), alive: top.map(t => t.id), stage: 0, ties: [], hist: [], champ: null };
-  G.cup.two = 1; pickVenues(); pushNews('Sorteios de ' + G.year + ' realizados: Copa do Brasil, Libertadores e Sul-Americana com datas definidas. Final da Copa do Brasil no ' + venueStr(G.venues.copa) + ' e da Libertadores no ' + venueStr(G.venues.lib) + '.', 'club'); drawCup(); buildCont(); buildExtra(); buildCal();
+  G.cup.two = 1; pickVenues(); pushNews('Sorteios de ' + G.year + ' realizados: Copa do Brasil, Libertadores e Sul-Americana com datas definidas. Final da Copa do Brasil no ' + venueStr(G.venues.copa) + ' e da Libertadores no ' + venueStr(G.venues.lib) + '.', 'club'); drawCup(); buildCont(); buildExtra(); buildCal(); sedeNews();
   // os estaduais não fazem parte do jogo (o período é ocupado por amistosos de pré-temporada)
   G.estWin = 0; G.estCur = {}; G.estName = null;
   // patrocínio, base, mercado
@@ -1061,13 +1061,58 @@ const CITY = { 'Santos': ['Santos', -23.96, -46.33], 'Bragantino': ['Bragança P
 const CTRY = { AR: ['Buenos Aires', -34.6, -58.38], UY: ['Montevidéu', -34.9, -56.16], CL: ['Santiago', -33.45, -70.67], EC: ['Quito', -.18, -78.47, 2850], PY: ['Assunção', -25.26, -57.58], CO: ['Bogotá', 4.71, -74.07, 2640], BO: ['La Paz', -16.5, -68.15, 3640], PE: ['Lima', -12.05, -77.04], VE: ['Caracas', 10.48, -66.9],
   ENG: ['Inglaterra', 51.5, -.12], ESP: ['Espanha', 40.42, -3.7], ITA: ['Itália', 41.9, 12.5], GER: ['Alemanha', 50.5, 9], FRA: ['França', 48.86, 2.35], POR: ['Portugal', 38.72, -9.14], NED: ['Holanda', 52.37, 4.9], BEL: ['Bélgica', 50.85, 4.35], TUR: ['Turquia', 41.01, 28.98], SCO: ['Escócia', 55.86, -4.25], AUT: ['Áustria', 47.8, 13.04], GRE: ['Grécia', 37.98, 23.73], UKR: ['Ucrânia', 50.45, 30.52], CZE: ['Tchéquia', 50.08, 14.44], KSA: ['Arábia Saudita', 24.71, 46.68], JPN: ['Japão', 35.68, 139.69], EGY: ['Egito', 30.04, 31.24], MAR: ['Marrocos', 33.57, -7.59], RSA: ['África do Sul', -25.75, 28.19], MEX: ['México', 19.43, -99.13, 2240], USA: ['Estados Unidos', 40.71, -74.01], NZL: ['Nova Zelândia', -36.85, 174.76] };
 const VCITY = { 'Rio de Janeiro': UFC.RJ, 'Belo Horizonte': UFC.MG, 'São Paulo': UFC.SP, 'Brasília': UFC.DF, 'Salvador': UFC.BA, 'Porto Alegre': UFC.RS, 'Curitiba': UFC.PR, 'Recife': UFC.PE, 'Fortaleza': UFC.CE, 'Cuiabá': UFC.MT, 'Manaus': UFC.AM, 'Buenos Aires': CTRY.AR, 'Montevidéu': CTRY.UY, 'Santiago': CTRY.CL, 'Lima': CTRY.PE, 'Assunção': CTRY.PY, 'Guayaquil': CITY['Barcelona SC'], 'Barranquilla': CITY['Junior Barranquilla'], 'La Paz': CTRY.BO };
+// ---------- sedes únicas: Mundial de Clubes, Copa Intercontinental e Mundial Feminino (país, estádios e datas sorteados no começo de cada temporada) ----------
+// [país, [[estádio, cidade, lat, lon, altitude]...]]; o 1º estádio é o principal e recebe a final
+const SEDES = {
+  USA: ['Estados Unidos', [['MetLife Stadium', 'Nova Jersey', 40.81, -74.07], ['Hard Rock Stadium', 'Miami', 25.96, -80.24], ['Rose Bowl', 'Pasadena', 34.16, -118.17], ['Lincoln Financial Field', 'Filadélfia', 39.9, -75.17], ['Mercedes-Benz Stadium', 'Atlanta', 33.76, -84.4], ['Lumen Field', 'Seattle', 47.6, -122.33], ['Bank of America Stadium', 'Charlotte', 35.23, -80.85], ['Camping World Stadium', 'Orlando', 28.54, -81.4]]],
+  BR: ['Brasil', [['Maracanã', 'Rio de Janeiro'], ['Estádio do Morumbi', 'São Paulo'], ['Mineirão', 'Belo Horizonte'], ['Estádio Mané Garrincha', 'Brasília'], ['Arena Fonte Nova', 'Salvador'], ['Beira-Rio', 'Porto Alegre'], ['Arena Pernambuco', 'Recife'], ['Arena Castelão', 'Fortaleza']]],
+  KSA: ['Arábia Saudita', [['Estádio Internacional Rei Fahd', 'Riad', 24.79, 46.84], ['Cidade Esportiva Rei Abdullah', 'Jidá', 21.76, 39.17], ['Estádio Príncipe Mohammed bin Fahd', 'Damã', 26.43, 50.09], ['Estádio Príncipe Sultan bin Abdulaziz', 'Abha', 18.22, 42.5, 2270], ['Estádio Universitário Rei Saud', 'Riad', 24.79, 46.84]]],
+  ESP: ['Espanha', [['Santiago Bernabéu', 'Madri', 40.45, -3.69], ['Camp Nou', 'Barcelona', 41.38, 2.12], ['Estadio Metropolitano', 'Madri', 40.45, -3.69], ['La Cartuja', 'Sevilha', 37.42, -6.0], ['San Mamés', 'Bilbao', 43.26, -2.95], ['Mestalla', 'Valência', 39.47, -.36]]],
+  MAR: ['Marrocos', [['Grand Stade Hassan II', 'Casablanca', 33.57, -7.59], ['Estádio Príncipe Moulay Abdellah', 'Rabat', 33.96, -6.89], ['Grand Stade de Marrakech', 'Marrakech', 31.6, -8.03], ['Grand Stade de Tânger', 'Tânger', 35.74, -5.86], ['Grand Stade d\'Agadir', 'Agadir', 30.43, -9.55], ['Complexo Esportivo de Fez', 'Fez', 34.0, -4.98]]],
+  QAT: ['Catar', [['Estádio Lusail', 'Lusail', 25.42, 51.49], ['Estádio Al Bayt', 'Al Khor', 25.65, 51.49], ['Estádio Education City', 'Al Rayyan', 25.31, 51.42], ['Estádio Internacional Khalifa', 'Doha', 25.26, 51.45], ['Estádio Al Janoub', 'Al Wakrah', 25.16, 51.57], ['Estádio Ahmad bin Ali', 'Al Rayyan', 25.31, 51.42]]],
+  JPN: ['Japão', [['Estádio Nacional', 'Tóquio', 35.68, 139.71], ['Nissan Stadium', 'Yokohama', 35.51, 139.61], ['Estádio Panasonic Suita', 'Osaka', 34.81, 135.54], ['Toyota Stadium', 'Toyota', 35.08, 137.17], ['Saitama Stadium', 'Saitama', 35.9, 139.72]]],
+  MEX: ['México', [['Estadio Azteca', 'Cidade do México', 19.3, -99.15, 2240], ['Estadio Akron', 'Guadalajara', 20.68, -103.46, 1560], ['Estadio BBVA', 'Monterrey', 25.67, -100.24], ['Estadio Cuauhtémoc', 'Puebla', 19.08, -98.17, 2150]]],
+  ENG: ['Inglaterra', [['Wembley', 'Londres', 51.56, -.28], ['Old Trafford', 'Manchester', 53.46, -2.29], ['Anfield', 'Liverpool', 53.43, -2.96], ['St James\' Park', 'Newcastle', 54.98, -1.62], ['Villa Park', 'Birmingham', 52.51, -1.88], ['Tottenham Hotspur Stadium', 'Londres', 51.56, -.28]]],
+  UAE: ['Emirados Árabes', [['Estádio Mohammed bin Zayed', 'Abu Dhabi', 24.42, 54.45], ['Estádio Al Maktoum', 'Dubai', 25.26, 55.32], ['Estádio Hazza bin Zayed', 'Al Ain', 24.24, 55.72]]],
+  EGY: ['Egito', [['Estádio Internacional do Cairo', 'Cairo', 30.07, 31.31], ['Estádio Borg El Arab', 'Alexandria', 30.93, 29.73], ['Estádio 30 de Junho', 'Cairo', 30.07, 31.31]]]
+};
+const VSD = {};   // cidade-sede -> país
+Object.keys(SEDES).forEach(c => SEDES[c][1].forEach(s => { if (s[2] != null && !VCITY[s[1]]) VCITY[s[1]] = [s[1], s[2], s[3], s[4] || 0]; VSD[s[1]] = c; }));
+const MUNDP = ['USA', 'BR', 'KSA', 'ESP', 'MAR', 'QAT', 'JPN', 'MEX'], INTP = ['QAT', 'KSA', 'UAE', 'USA', 'MAR', 'EGY', 'JPN'], FMUNDP = ['USA', 'ENG', 'ESP', 'BR', 'JPN', 'MAR'];
+function sedeDraw(pool, prev, n, force) {   // sorteia o país-sede e os estádios (o principal sempre entra e recebe a final)
+  const c = force && SEDES[force] ? force : R.pick(pool.filter(k => k !== prev)), L = SEDES[c][1];
+  return { c, n: SEDES[c][0], vs: [L[0]].concat(R.shuffle(L.slice(1))).slice(0, n).map(v => v[0] + ' (' + v[1] + ')') };
+}
+const sdIn = c => ({ BR: 'no Brasil', USA: 'nos Estados Unidos', KSA: 'na Arábia Saudita', ESP: 'na Espanha', MAR: 'no Marrocos', QAT: 'no Catar', JPN: 'no Japão', MEX: 'no México', ENG: 'na Inglaterra', UAE: 'nos Emirados Árabes', EGY: 'no Egito' })[c] || 'em sede única';
+function sedeVenues(force) {
+  const V = G.venues, H = G.sedeH = G.sedeH || {}, y = G.year, f = force || {};
+  if (mundYear(y)) { V.mund = sedeDraw(MUNDP, H.mund, 6, f.mund); V.mund.d0 = R.rnd(1, 2); H.mund = V.mund.c; }
+  V.inter = sedeDraw(INTP, H.inter, 3, f.inter); V.inter.fd = y + '-12-' + R.rnd(17, 20); H.inter = V.inter.c;
+  if (fxMundYear(y)) { V.fmund = sedeDraw(FMUNDP, H.fmund, 4); H.fmund = V.fmund.c; }
+  V.sx = 1;
+}
+function sedeApply() {   // aplica a sede sorteada às competições já montadas (saves antigos)
+  const V = G.venues || {}; if (!G.cx) return;
+  ['mund', 'inter'].forEach(k => { const C = G.cx[k], s = V[k]; if (!C || !C.v2 || !s) return; C.neu = 1; delete C.neuFrom; C.vs = s.vs; C.venue = s.vs[0]; C.sede = s.n; C.sc = s.c; });
+}
+function sedeMigrate() {   // saves antigos: Mundial e Intercontinental passam a ter sede única
+  if (!G.venues || G.venues.sx) return; const f = {}, m = G.cx && G.cx.mund, mh = m && /^Sede: (.+)$/.exec(m.venue || '');
+  if (mh) f.mund = Object.keys(SEDES).find(c => SEDES[c][0] === mh[1]); if (G.cx && G.cx.inter && /Doha/.test(G.cx.inter.venue || '')) f.inter = 'QAT';
+  sedeVenues(f); sedeApply();
+}
+function sedeNews() {
+  const V = G.venues || {}, rg = k => { const e = G.cal.filter(x => x.type === 'x' && x.k === k); return e.length ? 'de ' + fd(e[0].date).slice(0, 5) + ' a ' + fd(e[e.length - 1].date).slice(0, 5) : ''; }, my = k => G.cx && G.cx[k] && G.cx[k].teams.includes(G.me);
+  if (V.mund && G.cx.mund) pushNews('Sorteio do Mundial de Clubes ' + G.year + ': sede única ' + sdIn(V.mund.c) + ', ' + rg('mund') + ', em ' + V.mund.vs.length + ' estádios. Final no ' + V.mund.vs[0] + '.', my('mund') ? 'club' : 'result');
+  if (V.inter && G.cx.inter) pushNews('Copa Intercontinental ' + G.year + ' sorteada ' + sdIn(V.inter.c) + ': todas as fases ' + rg('inter') + ', final em ' + fd(V.inter.fd).slice(0, 5) + ' no ' + V.inter.vs[0] + '.', 'result');
+  if (V.fmund) pushNews('Mundial de Clubes Feminino ' + G.year + ' terá sede única ' + sdIn(V.fmund.c) + ', com final no ' + V.fmund.vs[0] + '.', 'result');
+}
 const LOCC = new WeakMap();
 function locOf(t) {   // { c: cidade, la, lo, alt, br: no Brasil? } ou null
   if (!t || typeof t !== 'object') return null; if (LOCC.has(t)) return LOCC.get(t);
-  const r = CITY[t.name] || UFC[t.uf] || CTRY[t.uf] || null, o = r ? { c: r[0], la: r[1], lo: r[2], alt: r[3] || 0, br: !!UFC[t.uf] } : null;
+  const r = CITY[t.name] || UFC[t.uf] || CTRY[t.uf] || null, o = r ? { c: r[0], la: r[1], lo: r[2], alt: r[3] || 0, br: !!UFC[t.uf], k: UFC[t.uf] ? 'BR' : ctryOf(t.id) } : null;
   LOCC.set(t, o); return o;
 }
-const vLoc = s => { const m = s && String(s).match(/\(([^)]+)\)$/), r = m && VCITY[m[1]]; return r ? { c: r[0], la: r[1], lo: r[2], alt: r[3] || 0, br: Object.values(UFC).includes(r) } : null; };
+const vLoc = s => { const m = s && String(s).match(/\(([^)]+)\)$/), r = m && VCITY[m[1]]; return r ? { c: r[0], la: r[1], lo: r[2], alt: r[3] || 0, br: Object.values(UFC).includes(r), k: VSD[m[1]] || null, sd: !!VSD[m[1]] } : null; };
 function kmBetween(a, b) {   // haversine, em km (estrada/rota aérea ~ linha reta)
   if (!a || !b) return 0; const R0 = 6371, rd = Math.PI / 180, dLa = (b.la - a.la) * rd, dLo = (b.lo - a.lo) * rd;
   const x = Math.sin(dLa / 2) ** 2 + Math.cos(a.la * rd) * Math.cos(b.la * rd) * Math.sin(dLo / 2) ** 2;
@@ -1076,15 +1121,15 @@ function kmBetween(a, b) {   // haversine, em km (estrada/rota aérea ~ linha re
 // Regra do meio de transporte: ônibus até 500 km (Séries A e B) ou 800 km (Séries C e D, orçamento menor); acima disso, avião.
 const busMax = t => t && t.div >= 3 ? 800 : 500;
 const TRSC = { 1: 1, 2: .6, 3: .38, 4: .25 };
-function tripOf(t, to) {   // viagem do clube t até o local da partida
-  const fr = locOf(t); if (!fr || !to) return null;
-  const km0 = kmBetween(fr, to), road = Math.round(km0 * 1.25), intl = (!to.br || !fr.br) && to.c !== fr.c, ic = km0 > 5000;
+function tripOf(t, to, from) {   // viagem do clube t até o local da partida (from: saindo de outra cidade-sede, numa sede única)
+  const fr = from || locOf(t); if (!fr || !to) return null;
+  const km0 = kmBetween(fr, to), road = Math.round(km0 * 1.25), intl = to.sd && fr.k && to.k ? fr.k !== to.k : (!to.br || !fr.br) && to.c !== fr.c, ic = km0 > 5000;
   const bus = !intl && road <= busMax(t), km = bus ? road : km0, s = TRSC[t.div] || 1;
   const nights = km < 150 ? 0 : ic ? 3 : km <= 1200 ? 1 : 2;
   const move = bus ? (.008 + km * .00003) * s : ((.06 + km * .00011) * (intl ? 1.3 : 1) + (intl ? .05 : 0)) * s;
   const hotel = nights * (intl ? .045 : .03) * s;
   const wear = km < 500 ? 0 : km < 1500 ? 1 : km < 3000 ? 2 : 3, alt = to.alt >= 2000 && fr.alt < 1500;
-  return { km, md: bus ? 'b' : 'p', intl, ic, nights, move, hotel, cost: Math.round((move + hotel) * 1000) / 1000, wear, alt, to: to.c, la: to.la, lo: to.lo };
+  return { km, md: bus ? 'b' : 'p', intl, ic, nights, move, hotel, cost: Math.round((move + hotel) * 1000) / 1000, wear, alt, to: to.c, la: to.la, lo: to.lo, k: to.k || null, sd: to.sd ? 1 : 0, fc: from ? from.c : null, fla: from ? from.la : null, flo: from ? from.lo : null };
 }
 const WEARN = ['Sem desgaste', 'Desgaste leve', 'Desgaste moderado', 'Desgaste alto'];
 // desgaste da viagem para o visitante (vale para todos os jogos, menos em campo neutro): -0,5 a -1,5 de ataque/defesa, mais -1,5 na altitude
@@ -1098,20 +1143,30 @@ const matchLoc = um => (um.arena && vLoc(um.arena)) || locOf(T(um.h));
 function seasonTrips() {
   const me = T(G.me), out = [];
   (G.mlog || []).forEach(m => { if (m.trip) out.push({ date: m.date, comp: m.comp, opp: m.h === G.me ? m.a : m.h, done: true, m, tp: m.trip }); });
+  const UT = upTrips(); Object.keys(UT).forEach(i => { const ev = G.cal[i], um = UT[i].um; out.push({ date: ev.date, comp: um.comp, k: um.k, opp: um.h === G.me ? um.a : um.h, done: false, tp: UT[i].tp }); });
+  return out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+}
+// sede única: entre dois jogos seguidos da mesma competição o clube viaja de uma cidade-sede para a outra, sem voltar para casa
+const sdLoc = tr => ({ c: tr.to, la: tr.la, lo: tr.lo, alt: 0, br: tr.k === 'BR', k: tr.k, sd: true });
+function upTrips() {   // viagens previstas: índice do calendário -> { tp, um }
+  const me = T(G.me), out = {}, m0 = (G.mlog || [])[0]; let last = m0 && m0.trip && m0.trip.sd && !m0.fr ? { comp: m0.comp, loc: sdLoc(m0.trip) } : null;
   for (let i = G.ci; i < G.cal.length; i++) {
     const ev = G.cal[i], um = userMatchOf(ev); if (!um || YOUTH.includes(um.k)) continue;
-    if (um.h === G.me && !um.arena) continue;
-    const tp = tripOf(me, matchLoc(um)); if (!tp || tp.cost <= 0) continue;
-    out.push({ date: ev.date, comp: um.comp, k: um.k, opp: um.h === G.me ? um.a : um.h, done: false, tp });
+    if (um.h === G.me && !um.arena) { last = null; continue; }
+    const to = matchLoc(um), tp = tripOf(me, to, to && to.sd && last && last.comp === um.comp ? last.loc : null);
+    last = to && to.sd ? { comp: um.comp, loc: to } : null;
+    if (tp && tp.cost > 0) out[i] = { tp, um };
   }
-  return out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  return out;
 }
 // cobra a viagem de uma partida do técnico (fora de casa ou em campo neutro) e guarda no histórico da partida
 function chargeTrip(m, res, me, opp) {
   const home = res.h === me.id; if (home && !res.neu) return;
   const to = res.arena ? vLoc(res.arena) || locOf(T(res.h)) : locOf(T(res.h)); if (!to) return;
-  const tp = tripOf(me, to); if (!tp || tp.cost <= 0 || (home && tp.km < 1)) return;
+  const pv = G.mlog[1], from = to.sd && pv && !pv.fr && pv.comp === m.comp && pv.trip && pv.trip.sd ? sdLoc(pv.trip) : null;
+  const tp = tripOf(me, to, from); if (!tp || tp.cost <= 0 || (home && tp.km < 1 && !from)) return;
   m.trip = { km: tp.km, md: tp.md, cost: tp.cost, nights: tp.nights, wear: tp.wear, alt: tp.alt ? 1 : 0, to: tp.to, la: tp.la, lo: tp.lo, intl: tp.intl ? 1 : 0 };
+  if (tp.sd) { m.trip.sd = 1; m.trip.k = tp.k; if (from) { m.trip.fc = tp.fc; m.trip.fla = tp.fla; m.trip.flo = tp.flo; } }
   fin('viag', -tp.cost);
 }
 
@@ -1421,22 +1476,28 @@ function nextTies2(C, w, st) {
   return t;
 }
 const tiesOf = (C, st) => C.ties.concat(C.po && st === C.poSt ? C.po : []);
+function cArena(C, h, a, st, md) {   // estádio de cada jogo; na sede única cada grupo roda entre duas cidades e a final fica no estádio principal
+  if (!C.vs || !C.vs.length) return C.venue || 'Campo neutro'; const L = C.vs.length;
+  if (st === 'g') { const gi = C.groups ? C.groups.findIndex(g => g.includes(h)) : -1; return C.vs[((gi < 0 ? 0 : gi) * 2 + (md || 0) % 2) % L]; }
+  if (st === C.ko.length - 1) return C.vs[0];
+  let x = st * 7; String(h + '-' + a).split('').forEach(c => { x = (x * 31 + c.charCodeAt(0)) % 100003; }); return C.vs[x % L];
+}
 const neuAt = (C, st) => !!(C.neu || (C.neuF && st === C.ko.length - 1) || (C.neuFrom != null && st >= C.neuFrom));
 function compMatch2(C, ev) {
   const me = G.me;
-  if (ev.phase === 'g') { if (C.stage !== 'g' || !C.fix[ev.md]) return null; const m = C.fix[ev.md].find(x => x[0] === me || x[1] === me); return m ? { h: m[0], a: m[1], arena: C.neu && C.venue ? C.venue : undefined } : null; }
+  if (ev.phase === 'g') { if (C.stage !== 'g' || !C.fix[ev.md]) return null; const m = C.fix[ev.md].find(x => x[0] === me || x[1] === me); return m ? { h: m[0], a: m[1], arena: C.neu && C.venue ? cArena(C, m[0], m[1], 'g', ev.md) : undefined } : null; }
   if (C.champ || C.done || C.stage !== ev.stage) return null; if (C.k === 'inter') interPrep(C);
   const t = tiesOf(C, ev.stage).find(x => (x.h === me || x.a === me) && x.w == null); if (!t) return null;
   if (ev.leg === 1) return t.l1 && !t.l2 ? { h: t.a, a: t.h } : null;
   if (ev.leg === 0) return t.l1 ? null : { h: t.h, a: t.a };
-  return { h: t.h, a: t.a, arena: neuAt(C, ev.stage) ? (C.venue || 'Campo neutro') : undefined };
+  return { h: t.h, a: t.a, arena: neuAt(C, ev.stage) ? cArena(C, t.h, t.a, ev.stage) : undefined };
 }
 function playV2(k, ev, out) {
   const C = getC(k); if (!C || C.champ || C.done) return; const rr = [], nmk = CONTN[k];
   if (ev.phase === 'g') {
     if (C.stage !== 'g' || !C.fix[ev.md]) return; const pz = C.pz || CP[k] || [], lab = (C.lp ? 'Fase de liga' : 'Grupos') + ' • Jogo ' + (ev.md + 1);
     C.fix[ev.md].forEach(([h, a]) => {
-      const res = simC(k, T(h), T(a), { nl: true, neu: C.neu }); if (C.neu && C.venue) res.arena = C.venue;
+      const res = simC(k, T(h), T(a), { nl: true, neu: C.neu }); if (C.neu && C.venue) res.arena = cArena(C, h, a, 'g', ev.md);
       [[h, res.hg, res.ag], [a, res.ag, res.hg]].forEach(([id, gf, gc]) => { const s = C.st[id]; s.j++; s.gp += gf; s.gc += gc; if (gf > gc) { s.v++; s.p += 3; } else if (gf === gc) { s.e++; s.p++; } else s.d++; });
       rr.push({ h, a, hg: res.hg, ag: res.ag });
       if (h === G.me || a === G.me) { const gf = h === G.me ? res.hg : res.ag, gc = h === G.me ? res.ag : res.hg; fin('prem', gf > gc ? pz[0] || 0 : gf === gc ? pz[1] || 0 : 0); if (!YOUTH.includes(k)) out.user = { res, m: userResult(res, nmk, lab, 0) }; else if (res.ym) { res.ym.round = lab; yLog(res.ym); if (!yAuto()) out.user = { res, m: res.ym }; } }
@@ -1467,7 +1528,7 @@ function koRun2(k, C, ev, out, rr) {
     const neu = neuAt(C, st);
     all.forEach(t => {
       if (t.w != null) return;
-      const res = simC(k, T(t.h), T(t.a), { cup: true, nl: true, neu }); if (neu) res.arena = C.venue || 'Campo neutro';
+      const res = simC(k, T(t.h), T(t.a), { cup: true, nl: true, neu }); if (neu) res.arena = cArena(C, t.h, t.a, st);
       t.hg = res.hg; t.ag = res.ag; t.pen = res.pen; t.w = res.w; rr.push({ h: t.h, a: t.a, hg: t.hg, ag: t.ag, pen: t.pen });
       if (mine(t)) user(res, nm);
     });
@@ -1634,8 +1695,6 @@ function qualEU2() {
 
 // ---------- Mundial de Clubes (32 clubes, a cada 4 anos) e Copa Intercontinental (anual) ----------
 const mundYear = y => y >= 2029 && (y - 2029) % 4 === 0;
-const MUNDH = [['Estados Unidos', 'USA'], ['Arábia Saudita', 'KSA'], ['Brasil', 'BR'], ['Espanha', 'ESP']];   // sede em rodízio (a FIFA ainda não definiu as próximas)
-const mundHost = y => MUNDH[Math.floor((y - 2029) / 4) % MUNDH.length];
 function mundQual32(y) {
   const H = k => (G.hist[k] || []).filter(h => h.y >= y - 4 && h.y < y).map(h => h.champ).reverse();
   const out = [], used = new Set(), cnt = {};
@@ -1643,22 +1702,23 @@ function mundQual32(y) {
   const conf = (pred, champs, n) => { let k = 0; champs.forEach(id => { if (k < n && add(id, false)) k++; }); G.teams.filter(pred).sort((a, b) => b.rep - a.rep).forEach(t => { if (k < n && add(t.id, true)) k++; }); };
   conf(t => t.conf === 'EU' && !t.l2, H('ucl'), 12); conf(t => t.foreign || (!t.ext && t.div === 1), H('lib'), 6);
   conf(t => t.ext === 'AS', [], 4); conf(t => t.ext === 'AF', [], 4); conf(t => t.ext === 'CN', [], 4); conf(t => t.ext === 'OC', [], 1);
-  const hc = mundHost(y)[1]; G.teams.filter(t => ctryOf(t.id) === hc && (hc !== 'BR' || t.div === 1)).sort((a, b) => b.rep - a.rep).some(t => add(t.id, false));
   G.teams.filter(t => (t.conf === 'EU' && !t.l2) || (!t.ext && t.div === 1)).sort((a, b) => b.rep - a.rep).forEach(t => { if (out.length < 32) add(t.id, false); });
   return out.slice(0, 32);
 }
 function buildMund2() {
   const y = G.year, q = G.qual || {}; if (!mundYear(y)) return;
   const ids = (q.mund32 && q.mund32.length === 32 ? q.mund32 : mundQual32(y)).filter(id => T(id)); if (ids.length < 32) return;
-  const groups = drawGroups(ids, 8, { key: confOf, max: c => c === 'EU' ? 2 : 1 }), h = mundHost(y);
-  G.cx.mund = mkC2('mund', { groups, fix: grpFix(groups, 3), ko: ['Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], x: { adv: 'mund', neu: 1, venue: 'Sede: ' + h[0], pz: CP.mund2 } });
+  const S = (G.venues && G.venues.mund) || sedeDraw(MUNDP, null, 6), hc = S.c;
+  if (!ids.some(id => ctryOf(id) === hc)) { const h = G.teams.filter(t => ctryOf(t.id) === hc && (hc !== 'BR' || t.div === 1) && !ids.includes(t.id)).sort((a, b) => b.rep - a.rep)[0]; if (h) ids[ids.length - 1] = h.id; }   // vaga do país-sede
+  const groups = drawGroups(ids, 8, { key: confOf, max: c => c === 'EU' ? 2 : 1 });
+  G.cx.mund = mkC2('mund', { groups, fix: grpFix(groups, 3), ko: ['Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], x: { adv: 'mund', neu: 1, venue: S.vs[0], vs: S.vs, sede: S.n, sc: S.c, pz: CP.mund2 } });
   enter('mund', 'Fase de grupos');
 }
 function buildInter2() {
   const draw = kd => { const pool = G.teams.filter(t => t.ext === kd); if (!pool.length) return null; const tot = pool.reduce((s, t) => s + t.rep * t.rep, 0); let r = Math.random() * tot; for (const t of pool) { r -= t.rep * t.rep; if (r <= 0) return t.id; } return pool[0].id; };
   const AS = draw('AS'), AF = draw('AF'), CNC = draw('CN'), OC = draw('OC'); if (!AS || !AF || !CNC || !OC) return;
-  const odd = G.year % 2 === 1, r1 = odd ? AF : AS, r2 = odd ? AS : AF;
-  G.cx.inter = mkC2('inter', { teams: [OC, r1, r2, CNC], ko: ['Primeira Fase', 'Copa Afro-Ásia-Pacífico', 'Dérbi das Américas', 'Copa Challenger', 'Final'], ties: [newTie(r1, OC)], x: { neuFrom: 2, venue: 'Doha (Catar)', reps: { AS, AF, CN: CNC, OC }, r2, wn: [], pz: CP.inter2 } });
+  const odd = G.year % 2 === 1, r1 = odd ? AF : AS, r2 = odd ? AS : AF, S = (G.venues && G.venues.inter) || sedeDraw(INTP, null, 3);
+  G.cx.inter = mkC2('inter', { teams: [OC, r1, r2, CNC], ko: ['Primeira Fase', 'Copa Afro-Ásia-Pacífico', 'Dérbi das Américas', 'Copa Challenger', 'Final'], ties: [newTie(r1, OC)], x: { neu: 1, venue: S.vs[0], vs: S.vs, sede: S.n, sc: S.c, reps: { AS, AF, CN: CNC, OC }, r2, wn: [], pz: CP.inter2 } });
 }
 function interPrep(C) {
   if (C.ties.length || C.champ || !C.wn) return; const s = C.stage, wn = C.wn;
@@ -1834,15 +1894,17 @@ function addCal2(cal, L0) {
   GR('verde', [8, 9, 10, 11, 12].map(w => wk(w, 1))); KO('verde', [wk(13, 1), W2(14, 1), W2(16, 1)]);
   GR('ss', [8, 9, 10, 11, 12, 13].map(w => wk(w, 1))); KO('ss', [W2(14, 1), W2(16, 1)]);
   // Mundial de Clubes (junho e julho) e Intercontinental (setembro a dezembro)
-  GR('mund', [19, 20, 21].map(w => wk(w, 5))); KO('mund', [wk(22, 5), wk(23, 5), wk(24, 5), wk(25, 5)]);
-  KO('inter', [wk(33, 5), wk(38, 5), dt('12-10'), dt('12-13'), dt('12-17')]);
+  // datas sorteadas no começo da temporada; o Brasileirão para durante o Mundial (semanas 18 a 21)
+  { const V = G.venues || {}, s0 = wk(18, V.mund && V.mund.d0 != null ? V.mund.d0 : 1), fi = (V.inter && V.inter.fd) || dt('12-18');
+    GR('mund', [0, 4, 8].map(o => addDays(s0, o))); KO('mund', [12, 16, 20, 24].map(o => addDays(s0, o)));
+    KO('inter', [-14, -11, -7, -4, 0].map(o => addDays(fi, o))); }
   // Europa: supercopas na abertura, copas nacionais ao longo do ano
   KO('sesp', ['01-14', '01-18'].map(dt)); KO('sita', ['01-15', '01-19'].map(dt)); KO('tdc', [dt('01-22')]); KO('dfls', [dt('01-23')]); KO('csh', [dt('01-25')]); KO('usup', [wk(1, 3)]);
   KO('facup', [3, 10, 20, 34, 40].map(w => wk(w, 4))); KO('eflc', [wk(1, 5), wk(6, 5), wk(12, 5), W2(16, 5), wk(27, 5)]);
   KO('cdr', [wk(2, 4), wk(6, 4), wk(12, 4), W2(21, 4), wk(35, 4)]); KO('dfb', [2, 9, 14, 23, 35].map(w => wk(w, 4))); KO('cdf', [3, 8, 12, 23, 35].map(w => wk(w, 4)));
   KO('cit', [wk(1, 4), wk(3, 4), wk(5, 4), wk(9, 4), W2(21, 4), wk(35, 4)]);
   // Série C (final depois da última rodada, quando a 1ª fase tem 26 rodadas)
-  if (G.lowf && G.lowf.cL + 7 > 37) { const e = wk(42, 0); cal.push({ type: 'x', aux: true, k: 'c', phase: 'k', stage: 0, date: addDays(e, 3) }); cal.push({ type: 'x', aux: true, k: 'c', phase: 'k', stage: 1, date: addDays(e, 7) }); }
+  if (G.lowf && G.lowf.cL + 7 > 37) { const lr = cal.filter(x => x.type === 'liga'), e = lr.length ? lr[lr.length - 1].date : wk(42, 0); cal.push({ type: 'x', aux: true, k: 'c', phase: 'k', stage: 0, date: addDays(e, 3) }); cal.push({ type: 'x', aux: true, k: 'c', phase: 'k', stage: 1, date: addDays(e, 7) }); }
 }
 // ---------- vagas do Brasil (regulamento de 2026) ----------
 function qualBR2(s1) {
@@ -1990,7 +2052,7 @@ function compMatch(C, ev) {
 // partida do técnico em um evento do calendário (ou null)
 function userMatchOf(ev) {
   const me = G.me, t = T(me);
-  if (ev.type === 'fr') return { h: ev.h, a: ev.a, comp: 'Amistoso', k: 'fr' };
+  if (ev.type === 'fr') return ev.nou ? null : { h: ev.h, a: ev.a, comp: 'Amistoso', k: 'fr' };
   if (ev.type === 'liga') { const fx = G.fix[lkey(t)], m = fx && fx[ev.round] && fx[ev.round].find(x => x[0] === me || x[1] === me); return m ? { h: m[0], a: m[1], comp: DNF[dv(t)], k: DK[dv(t)] } : null; }
   if (ev.type === 'copa') { if (G.cup.stage === ev.stage && !G.cup.champ) { const lg = ev.leg, tie = G.cup.ties.find(x => (x.h === me || x.a === me) && x.w == null && (lg === undefined || (lg === 0 ? !x.l1 : !!x.l1 && !x.l2))); if (tie) return lg === 1 ? { h: tie.a, a: tie.h, comp: 'Copa do Brasil', k: 'copa' } : { h: tie.h, a: tie.a, comp: 'Copa do Brasil', k: 'copa', arena: ev.stage === 3 ? venueStr((G.venues || {}).copa) : undefined }; } return null; }
   for (const k of (ev.type === 'cont' ? GK : [ev.k])) {
@@ -2293,8 +2355,9 @@ function buildCal() {
   if (G.cx.sup && !f2) cal.push({ type: 'x', aux: true, k: 'sup', phase: 'k', stage: 0, date: addDays(L0, -6) });
   if (G.cx.rec && !f2) { cal.push({ type: 'x', aux: true, k: 'rec', phase: 'k', stage: 0, date: addDays(L0, -4) }); cal.push({ type: 'x', aux: true, k: 'rec', phase: 'k', stage: 1, date: addDays(L0, -2) }); }
   const NEG = [1, 5, 9], NEK = [12, 16, 20], VK = G.cx.verde && G.cx.verde.ko.length === 4 ? [3, 8, 14, 18] : [8, 14, 18], MK = [14, 16, 18, 20], SUBG = { sub20: [2, 5, 8], sub17: [19, 22, 25], copa20: [], cop: [], uyl: [] }, SUBK = { sub20: [11, 14, 17], sub17: [28, 31, 34], copa20: [4, 9, 20, 26, 32], cop: [], uyl: [] }; let st = 0, i;
+  const MP = f2 && G.cx.mund && G.cx.mund.v2 ? [19, 20, 21] : [], inM = MP.length && G.cx.mund.teams.includes(G.me);   // pausa do Mundial de Clubes
   for (let r = 0; r < 38; r++) {
-    while (FWK.includes(w)) { const p = fp[fi++]; if (p) cal.push({ type: 'fr', tag: 'fifa', h: p.h, a: p.a, date: addDays(L0, w * 7) }); w++; }   // liga parada: data FIFA
+    while (FWK.includes(w) || MP.includes(w)) { if (MP.includes(w)) { w++; continue; } const p = fp[fi++]; if (p) cal.push(inM && w === 18 ? { type: 'fr', tag: 'fifa', aux: true, nou: 1, date: addDays(L0, w * 7) } : { type: 'fr', tag: 'fifa', h: p.h, a: p.a, date: addDays(L0, w * 7) }); w++; }   // liga parada: data FIFA (quem vai ao Mundial já está na sede)
     d = addDays(L0, w * 7);
     cal.push({ type: 'liga', round: r, date: d });
     if (G.cx.ne && !f2) { if ((i = NEG.indexOf(r)) >= 0) X('ne', 'g', i, 1); if ((i = NEK.indexOf(r)) >= 0) X('ne', 'k', i, 1); }
@@ -2321,6 +2384,7 @@ function skipLead() {
 function runEv0(ev, out) {
   const me = T(G.me);
   if (ev.type === 'fr') {
+    if (ev.nou) return;
     const res = simMatch(T(ev.h), T(ev.a), { fr: true });
     out.user = { res, m: userResult(res, 'Amistoso', FRN[ev.tag], 0, true) };
   } else if (ev.type === 'liga') {
@@ -2780,7 +2844,7 @@ function fxMundBuild(quiet) {
   const ids = direct.concat(pin.map(t => t.w)); direct.forEach(i => used.add(i)); if (ids.length !== 16 || new Set(ids).size !== 16) return;
   const S = G.fx.mund = fxMkTour('mund', ids, { g: [1, 2, 3], k: [4, 5, 6] }); S.pin = pin; S.teams = ids.concat(pin.flatMap(t => [t.h, t.a]).filter(i => !ids.includes(i)));
   const mine = S.teams.some(fxMine); if (mine) pushNews('Seu clube tem time feminino no ' + FXN.mund + ' ' + G.year + '!', 'club');
-  if (!quiet) nwNow('fx_open', { comp: FXN.mund, yr: G.year, txt: 'A edição de ' + G.year + ' reúne 19 clubes de todos os continentes: 16 em 4 grupos de 4 (com 3 vagas decididas num play-in) e mata-mata a partir das quartas, em sede neutra. Favorito pela força do elenco: ' + fxNm(ids.slice().sort((a, b) => fxStr(b) - fxStr(a))[0]) + '.' }, 'fem', [], mine, G.nwd || G.date);
+  if (!quiet) nwNow('fx_open', { comp: FXN.mund, yr: G.year, txt: 'A edição de ' + G.year + ' reúne 19 clubes de todos os continentes: 16 em 4 grupos de 4 (com 3 vagas decididas num play-in) e mata-mata a partir das quartas, em sede única ' + ((G.venues && G.venues.fmund) ? sdIn(G.venues.fmund.c) + ' (final no ' + G.venues.fmund.vs[0] + ')' : '') + '. Favorito pela força do elenco: ' + fxNm(ids.slice().sort((a, b) => fxStr(b) - fxStr(a))[0]) + '.' }, 'fem', [], mine, G.nwd || G.date);
 }
 function fxTour(k, S, r, quiet) {
   const gi = S.sch.g.indexOf(r); if (gi >= 0 && S.stage === 'g') fxGrp(k, S, gi, quiet);
@@ -3173,7 +3237,7 @@ function olyFinish(O, champ, silver) {
   }
 }
 function cupMigrate() {   // saves antigos: a Copa do Brasil passa a ter ida e volta e a final em local fixo
-  if (!G.cup) return; if (!G.venues || G.venues.y !== G.year) pickVenues();
+  if (!G.cup) return; if (!G.venues || G.venues.y !== G.year) pickVenues(); sedeMigrate();
   if (G.cup.two || !G.cal) return; G.cup.two = 1;
   const rd = {}; G.cal.forEach(e => { if (e.type === 'liga') rd[e.round] = e.date; });
   for (let i = G.ci; i < G.cal.length; i++) {
@@ -5334,9 +5398,10 @@ const MES3 = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OU
 function calItems() {
   const D = {}, me = T(G.me), add = (d, x) => (D[d] = D[d] || []).push(x);
   (G.mlog || []).forEach(m => { if (m.date && m.date.slice(0, 4) == G.year) add(m.date, { done: true, m, opp: m.h === G.me ? m.a : m.h, home: m.home, comp: m.comp, tp: m.trip }); });
+  const UT = upTrips();
   for (let i = G.ci; i < G.cal.length; i++) {
     const ev = G.cal[i], um = userMatchOf(ev); if (!um) continue;
-    const yth = YOUTH.includes(um.k), home = um.h === G.me && !um.arena, tp = !yth && !home ? tripOf(me, matchLoc(um)) : null;
+    const yth = YOUTH.includes(um.k), home = um.h === G.me && !um.arena, tp = !yth && !home && UT[i] ? UT[i].tp : null;
     add(ev.date, { done: false, ev, um, idx: i, opp: um.h === G.me ? um.a : um.h, home: um.h === G.me, comp: um.comp, yth, tp: tp && tp.cost > 0 ? tp : null, nxt: i === G.ci });
   }
   return D;
@@ -5351,7 +5416,7 @@ const tripIc = tp => tp ? (tp.md === 'b' ? '🚌' : '✈️') : '';
 const kmS = km => km.toLocaleString('pt-BR') + ' km';
 function calRow(x) {
   const o = T(x.opp), sc = x.done ? (x.m.h === G.me ? x.m.hg + '-' + x.m.ag : x.m.ag + '-' + x.m.hg) : '';
-  const where = x.done ? (x.home ? 'Em casa' : 'Fora') : x.um.arena ? 'Campo neutro • ' + x.um.arena : x.home ? 'Em casa' : 'Fora • ' + (locOf(o) || {}).c;
+  const sdC = !x.done && G.cx && G.cx[x.um.k] && G.cx[x.um.k].sede, where = x.done ? (x.home ? 'Em casa' : x.m.trip && x.m.trip.sd ? '🌍 ' + x.m.trip.to : 'Fora') : x.um.arena ? (sdC ? '🌍 Sede: ' + sdC + ' • ' : 'Campo neutro • ') + x.um.arena : x.home ? 'Em casa' : 'Fora • ' + (locOf(o) || {}).c;
   const trv = x.tp ? ` • ${tripIc(x.tp)} ${kmS(x.tp.km)}` : '';
   const bc = !x.done && !x.yth ? ' • 📺 ' + bcOf(x.um.k, x.ev, x.um.h, x.um.a).join(', ') : '';
   const lg = compLogo(x.done ? '' : x.um.k, x.comp);
@@ -5508,8 +5573,8 @@ const QTXT = {
     ucl: 'Fase de liga com 36 clubes: cada um faz 8 jogos (2 adversários de cada um dos 4 potes, 4 em casa e 4 fora, sem rivais do mesmo país). Do 1º ao 8º vão direto às oitavas; do 9º ao 24º jogam os playoffs; do 25º ao 36º estão eliminados. Mata-mata em ida e volta e final única em campo neutro. Vagas: 4 de Inglaterra, Espanha, Itália e Alemanha, 3 da França, o campeão anterior, o campeão da Europa League e clubes de outros países.',
     uel: 'Fase de liga com 36 clubes e 8 jogos (4 potes), como na Champions: 1º ao 8º às oitavas, 9º ao 24º aos playoffs. Vagas das 5 grandes ligas: 5º colocado (4º na França) e campeão da copa nacional; também o campeão da Conference League e clubes de outros países.',
     uecl: 'Fase de liga com 36 clubes e 6 jogos (1 adversário de cada um dos 6 potes): 1º ao 8º às oitavas, 9º ao 24º aos playoffs. Vagas: 6º colocado de Espanha, Itália e Alemanha, 5º da França, campeão da Copa da Liga Inglesa e clubes de outros países.',
-    mund: 'Formato da FIFA desde 2025: 32 clubes a cada 4 anos (2029, 2033…), em junho e julho, numa sede só. Vagas pelos títulos continentais dos 4 anos anteriores e pelo ranking: UEFA 12, CONMEBOL 6, Ásia 4, África 4, Concacaf 4, Oceania 1 e 1 do país-sede (máximo de 2 clubes por país, salvo campeões). 8 grupos de 4 em turno único; os 2 primeiros vão às oitavas; mata-mata em jogo único.',
-    inter: 'Copa Intercontinental da FIFA (anual): Primeira Fase entre o campeão da Oceania e o da África ou Ásia (alternando), Copa Afro-Ásia-Pacífico, Dérbi das Américas (campeão da Concacaf x campeão da Libertadores), Copa Challenger e a final contra o campeão da Champions, em dezembro, em Doha. Jogos únicos.',
+    mund: 'Formato da FIFA desde 2025: 32 clubes a cada 4 anos (2029, 2033…), em junho e julho, numa sede única (país, estádios e datas sorteados no começo da temporada; o Brasileirão para durante o torneio). Vagas pelos títulos continentais dos 4 anos anteriores e pelo ranking: UEFA 12, CONMEBOL 6, Ásia 4, África 4, Concacaf 4, Oceania 1 e 1 do país-sede (máximo de 2 clubes por país, salvo campeões). 8 grupos de 4 em turno único; os 2 primeiros vão às oitavas; mata-mata em jogo único.',
+    inter: 'Copa Intercontinental da FIFA (anual): Primeira Fase entre o campeão da Oceania e o da África ou Ásia (alternando), Copa Afro-Ásia-Pacífico, Dérbi das Américas (campeão da Concacaf x campeão da Libertadores), Copa Challenger e a final contra o campeão da Champions, em dezembro, todas as fases numa sede única (país, estádios e datas sorteados no começo da temporada). Jogos únicos.',
     usup: 'Campeão da Champions x campeão da Europa League da temporada anterior, em jogo único em campo neutro, na abertura da temporada.',
     facup: '32 clubes (Premier League e Championship), a partir da 4ª fase, como na edição real em que os clubes da elite já estão em campo. Todos os jogos são únicos (sem replays desde 2024-25); semifinais e final em Wembley. O campeão vai à Europa League.',
     eflc: 'Copa da Liga Inglesa (EFL Cup): 32 clubes a partir da 3ª fase, jogos únicos, semifinal em ida e volta e final em Wembley. O campeão vai à Conference League.',
@@ -5592,6 +5657,7 @@ function compHead(k) {
     if (C && C.promo) st += `<div class="msg">✅ Acesso garantido à ${k === 'c' ? 'Série B' : 'Série C'} ${G.year + 1}: ${C.promo.map(tn).join(', ')}</div>`;
     if (!C) st += `<div class="msg">${k === 'c' ? 'Os quadrangulares são definidos ao fim da 1ª fase.' : 'O mata-mata é definido ao fim da fase de grupos.'}</div>`;
   }
+  if (C && C.sede) st += `<div class="msg">🌍 Sede única: <b>${C.sede}</b>, sorteada no começo da temporada. Final no <b>${C.venue}</b>.<div class="mu" style="font-size:12px;margin-top:4px">Estádios: ${C.vs.join(' • ')}</div></div>`;
   if (C && C.champ) champ = `<div class="cl" style="justify-content:center;font-size:20px;margin:6px 0">${cr(C.champ, 50)}<div><b class="gold">${tn(C.champ)}</b><div class="mu" style="font-size:12px">Campeão${C.vice ? ' • Vice: ' + tn(C.vice) : ''}</div></div></div>`;
   if (K.t === 'K' && !C && k !== 'copa') st += `<div class="msg">${k === 'inter' ? 'Os participantes são definidos ao fim das finais da Champions e da Libertadores.' : k === 'copa20' ? 'A primeira edição começa em ' + (G.year + 1) + '.' : 'Ainda sem edição: depende dos campeões da temporada anterior, e começa em ' + (G.year + 1) + '.'}</div>`;
   const bl = bcAll(k), tv = bl.length ? `<div class="mu" style="font-size:12px;margin-top:8px">Onde assistir</div><div class="bcw" style="margin-top:4px">${bcChips(bl)}</div>` : '';
@@ -5750,9 +5816,20 @@ function viewDraw() {
   const contR = G.f2 ? xR(['libp', 'lib']) : [...cg.map((e, i) => ['Fase de grupos • rodada ' + (i + 1), e]), ...ck.map((e, i) => [CONTST[e.stage] || 'Fase final', e])], sulR = G.f2 ? xR(['sulap', 'sula']) : contR;
   return panel('Copa do Brasil ' + G.year, '🥇', `<div class="msg">🏟️ Final em jogo único no <b>${venueStr(V.copa)}</b>, em campo neutro. O local muda todo ano.</div>${tb(copaR)}<div class="mu" style="font-size:12px;margin:6px 0">Oitavas, quartas e semifinal em ida e volta (agregado, gols fora e pênaltis).</div>${o8.length ? '<div class="lab">Sorteio das oitavas de final</div>' + tieTbl(o8) : ''}`)
     + panel('Copa Libertadores ' + G.year, '🌎', `<div class="msg">🏟️ Final em jogo único no <b>${venueStr(V.lib)}</b>, em campo neutro. O local muda todo ano.</div>${tb(contR)}${grp(G.cont && G.cont.lib, 'lib')}`)
-    + panel('Copa Sul-Americana ' + G.year, '🌍', `${G.f2 && G.cont.sula && G.cont.sula.venue ? `<div class="msg">🏟️ Final em jogo único no <b>${G.cont.sula.venue}</b>, em campo neutro.</div>` : ''}${tb(sulR)}${grp(G.cont && G.cont.sula, 'sula')}${G.f2 ? '' : '<div class="mu" style="font-size:12px;margin-top:6px">As datas das rodadas e das fases finais são as mesmas da Libertadores.</div>'}`);
+    + panel('Copa Sul-Americana ' + G.year, '🌍', `${G.f2 && G.cont.sula && G.cont.sula.venue ? `<div class="msg">🏟️ Final em jogo único no <b>${G.cont.sula.venue}</b>, em campo neutro.</div>` : ''}${tb(sulR)}${grp(G.cont && G.cont.sula, 'sula')}${G.f2 ? '' : '<div class="mu" style="font-size:12px;margin-top:6px">As datas das rodadas e das fases finais são as mesmas da Libertadores.</div>'}`)
+    + sedePanels(tb);
 }
-function drawModal() { openModal(`${X()}<h3>🎲 Sorteio de ${G.year}</h3><div class="mu" style="font-size:13px">Grupos, chaveamento, datas de todas as fases e locais das finais já estão definidos. Eles ficam em Competições › Brasil › Sorteio e datas.</div>${viewDraw()}<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`); }
+function sedePanels(tb) {   // Mundial, Intercontinental e Mundial Feminino: sede única e datas sorteadas
+  const V = G.venues || {}, box = s => `<div class="msg">🌍 Sede única ${sdIn(s.c)}. Todos os jogos ficam no país; a final é no <b>${s.vs[0]}</b>.</div><div class="mu" style="font-size:12px;margin:6px 0">Estádios: ${s.vs.join(' • ')}</div>`;
+  const xr = k => { const C = G.cx && G.cx[k]; return G.cal.filter(e => e.type === 'x' && e.k === k).map(e => [e.phase === 'g' ? 'Fase de grupos • rodada ' + (e.md + 1) : (C && C.ko[e.stage]) || '', e]); };
+  let h = '';
+  if (V.mund && G.cx && G.cx.mund && G.cx.mund.sede) h += panel('Mundial de Clubes ' + G.year, '🌐', box(V.mund) + tb(xr('mund')));
+  if (V.inter && G.cx && G.cx.inter && G.cx.inter.sede) h += panel('Copa Intercontinental ' + G.year, '🏆', box(V.inter) + tb(xr('inter')));
+  if (V.fmund) { const lr = r => G.cal.find(e => e.type === 'liga' && e.round === r), rows = [['Play-in', 0], ['Fase de grupos • rodada 1', 1], ['Fase de grupos • rodada 2', 2], ['Fase de grupos • rodada 3', 3], ['Quartas de Final', 4], ['Semifinal', 5], ['Final', 6]].map(([l, r]) => [l, lr(r)]).filter(x => x[1]);
+    h += panel('Mundial de Clubes Feminino ' + G.year, '🌐', box(V.fmund) + tb(rows)); }
+  return h;
+}
+function drawModal() { openModal(`${X()}<h3>🎲 Sorteio de ${G.year}</h3><div class="mu" style="font-size:13px">Grupos, chaveamento, datas de todas as fases, locais das finais e as sedes do Mundial e da Intercontinental já estão definidos. Eles ficam em Competições › Brasil › Sorteio e datas.</div>${viewDraw()}<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`); }
 function viewOly() {
   const u = ui(), ws = (G.oly || []).slice().sort((a, b) => b.y - a.y), B = n => n === 'Brasil' ? 'neon' : '', nx = olyNext(), O = G.olyCur;
   const info = panel('Como funciona', '📖', '<span class="mu">Torneio de futebol masculino das Olimpíadas, a cada 4 anos (2028, 2032…), em julho e agosto. 12 seleções sub-23 (cada uma pode levar até 3 jogadores acima da idade): anfitrião, UEFA 3, CONMEBOL 2, África 2, Ásia 2, Concacaf 1 e Oceania 1. Três grupos de 4; os 2 primeiros e os 2 melhores terceiros vão às quartas de final, seguidas de semifinais, disputa do bronze e final. Em 2028: grupos em 10, 13 e 16/7, quartas em 20/7, semifinais em 24/7, bronze em 27/7 e final em 28/7. O Brasil precisa se classificar e, se você comanda a Seleção, a campanha conta no seu cargo. É simulado automaticamente. Próxima edição: <b>' + nx + '</b>.</span>');
@@ -6460,7 +6537,7 @@ const FXK = ['fcb', 'flib', 'fmund'], FXKK = { fcb: 'cb', flib: 'lib', fmund: 'm
 const FX_REG = {
   cb: '64 clubes (a edição real tem 66, de três divisões): os 26 clubes das Séries A1 e A2 e 38 convidados, com elencos genéricos. 1ª fase, 2ª fase e oitavas em jogo único, com o mando do clube menos cotado e pênaltis em caso de empate; quartas de final, semifinais e final em ida e volta (agregado e pênaltis), com a decisão em casa para o clube mais forte. De abril a novembro. Premiação ao time feminino do seu clube: R$ 2 milhões ao campeão e R$ 1 milhão ao vice.',
   lib: '16 clubes de 10 países: Brasil com 3 vagas (campeã, vice e 3ª colocada do Brasileirão Feminino), Argentina, Chile, Colômbia e Paraguai com 2 cada, e Uruguai, Peru, Bolívia, Equador e Venezuela com 1. 4 grupos de 4 em turno único (os 2 primeiros avançam), depois quartas, semifinais e final em jogo único e sede única, com pênaltis em caso de empate. Em outubro e novembro. Premiação ao time feminino do seu clube: R$ 3 milhões à campeã e R$ 1,5 milhão à vice.',
-  mund: 'Primeira edição em 2028, depois a cada 4 anos (janeiro e fevereiro). Formato da FIFA adaptado: 13 clubes classificados direto (UEFA 5; Ásia, África, Concacaf e Conmebol 2 cada) e 3 vagas decididas num play-in entre 6 clubes. 4 grupos de 4 e mata-mata (quartas, semifinais e final) em jogo único e sede neutra. As vagas da Conmebol vão para a campeã e a vice da Libertadores Feminina. Premiação ao time feminino do seu clube: R$ 5 milhões à campeã e R$ 2,5 milhões à vice.'
+  mund: 'Primeira edição em 2028, depois a cada 4 anos (janeiro e fevereiro). Formato da FIFA adaptado: 13 clubes classificados direto (UEFA 5; Ásia, África, Concacaf e Conmebol 2 cada) e 3 vagas decididas num play-in entre 6 clubes. 4 grupos de 4 e mata-mata (quartas, semifinais e final) em jogo único, numa sede única (país e estádios sorteados no começo da temporada). As vagas da Conmebol vão para a campeã e a vice da Libertadores Feminina. Premiação ao time feminino do seu clube: R$ 5 milhões à campeã e R$ 2,5 milhões à vice.'
 };
 const fxS = k => G.fx && G.fx.y === G.year ? G.fx[FXKK[k]] : null;
 function fxStatus(k) {
@@ -6475,6 +6552,7 @@ function fxHead(k) {
   const S = fxS(k), kk = FXKK[k]; let st = '';
   if (S) st = S.teams.some(fxMine) ? `<div class="msg ok">✅ O time feminino do seu clube disputa esta edição${S.champ == null ? ': <b>' + (S.stage === 'g' ? 'fase de grupos' : S.ko[S.stage]) + '</b>' : ''}</div>` : `<div class="msg">O seu clube não tem time feminino nesta edição. Acompanhe a disputa.</div>`;
   else st = `<div class="msg">${fxStatus(k)}. A competição é simulada automaticamente junto com o calendário.</div>`;
+  if (k === 'fmund' && G.venues && G.venues.fmund && fxMundYear(G.year)) st += `<div class="msg">🌍 Sede única ${sdIn(G.venues.fmund.c)} • final no <b>${G.venues.fmund.vs[0]}</b><div class="mu" style="font-size:12px;margin-top:4px">Estádios: ${G.venues.fmund.vs.join(' • ')}</div></div>`;
   const ch = S && S.champ != null ? `<div class="cl" style="justify-content:center;font-size:20px;margin:6px 0">${fxCr(S.champ, 50)}<div><b class="gold">${nwe(fxNm(S.champ))}</b><div class="mu" style="font-size:12px">Campeã • Vice: ${nwe(fxNm(S.vice))}</div></div></div>` : '';
   return panel(CONTN[k] + ' ' + G.year, cIcon(k), st + ch + `<div class="mu" style="font-size:12px">${FX_REG[kk]}</div><div class="mu" style="font-size:12px;margin-top:8px">Onde assistir</div><div class="bcw" style="margin-top:4px">${bcChips(k === 'fcb' ? ['sportv', 'GE TV', 'TV Brasil'] : ['sportv', 'GE TV', 'CazéTV'])}</div>`);
 }
