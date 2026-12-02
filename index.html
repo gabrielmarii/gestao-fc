@@ -2786,7 +2786,8 @@ const _IP = {
   bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21a2 2 0 0 0 4 0"/>',
   chevronD: '<path d="m5 9 7 7 7-7"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h0"/>',
-  cap: '<path d="m2 9 10-5 10 5-10 5zM6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5M22 9v6"/>'
+  cap: '<path d="m2 9 10-5 10 5-10 5zM6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5M22 9v6"/>',
+  drop: '<path d="M12 3s-6 6.5-6 11a6 6 0 0 0 12 0c0-4.5-6-11-6-11z"/>'
 };
 const _svg = (n, c) => `<svg class="ei${c ? ' ' + c : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${_IP[n]}</svg>`;
 const _sw = (col, cls) => `<i class="sw${cls ? ' ' + cls : ''}" style="background:${col}"></i>`;
@@ -2798,7 +2799,7 @@ const EMO = {
   '📈': _svg('trend'), '📋': _svg('clipboard'), '📰': _svg('news'), '🔔': _svg('bell'), '🆓': _svg('tag'), '🗞': _svg('news'), '📜': _svg('scroll'), '✅': _svg('check', 'ok'), '🌵': _svg('sun'), '🌿': _svg('leaf'), '🌱': _svg('leaf'),
   '💼': _svg('briefcase'), '📡': _svg('signal'), '📱': _svg('phone'), '▶': _svg('play'), '✕': _svg('x'), '⚙': _svg('sliders'), '🧭': _svg('compass'), '🏷': _svg('tag'), '🔍': _svg('search'),
   '🛡': _svg('shield'), '🏠': _svg('home'), '⏩': _svg('skip'), '⏭': _svg('skip'), '⏸': _svg('pause'), '🥅': _svg('target'), '🏁': _svg('flag'), '🪑': _svg('seat'), '📨': _svg('mail'),
-  '🎟': _svg('ticket'), '📝': _svg('edit'), '✍': _svg('edit'), '💾': _svg('save'), '⚠': _svg('alert'), '▾': _svg('chevronD'), 'ℹ': _svg('info'), '🎓': _svg('cap', 'go')
+  '🎟': _svg('ticket'), '📝': _svg('edit'), '✍': _svg('edit'), '💾': _svg('save'), '⚠': _svg('alert'), '▾': _svg('chevronD'), 'ℹ': _svg('info'), '🎓': _svg('cap', 'go'), '💧': _svg('drop')
 };
 const _EMO_RE = new RegExp('(<[^>]*>)|(' + Object.keys(EMO).join('|') + ')[\\uFE0F\\uFE0E]?', 'gu');
 const EI = h => String(h).replace(_EMO_RE, (m, tag, e) => tag ? tag : (EMO[e] || m));
@@ -3510,7 +3511,7 @@ function slotModal(i) {
 
 // ---------- PARTIDA AO VIVO ----------
 function liveMatch(out) {
-  const r = out.user.res, m = out.user.m; const H = T(r.h), A = T(r.a); let min = 0, sh = 0, sa = 0, speed = 1; const evs = r.ev.slice(); let ei = 0;
+  const r = out.user.res, m = out.user.m; const H = T(r.h), A = T(r.a); let min = 0, sh = 0, sa = 0, speed = 1, paused = false, skipping = false, brT = null; const evs = r.ev.slice(); let ei = 0;
   const tx = e => { const tm = T(e.team).short; return e.t === 'g' ? `⚽ <b>GOL!</b> ${e.name} (${tm})` : e.t === 'y' ? `🟨 Cartão amarelo: ${e.name} (${tm})` : e.t === 'r' ? `🟥 Expulsão: ${e.name} (${tm})` : `🏥 Lesão: ${e.name} (${tm}) — ${e.w} semana(s)`; };
   openModal(`<div class="mu" style="text-align:center">${m.comp}${typeof m.round === 'number' ? ' • Rodada ' + m.round : m.round ? ' • ' + m.round : ''} • ${H.arena}</div>
   <div class="scoreb"><div>${crest(H, 60)}<div class="tn num" style="font-size:18px">${H.name}</div></div><div><div class="sc"><span id="sh">0</span> - <span id="sa">0</span></div><div class="gold" id="mn" style="font-weight:700">0'</div></div><div>${crest(A, 60)}<div class="tn num" style="font-size:18px">${A.name}</div></div></div>
@@ -3529,9 +3530,23 @@ function liveMatch(out) {
     min++; const mn = $('#mn'); if (!mn) { clearInterval(liveTimer); return; } mn.textContent = min + "'";
     if (min === 45) log(45, '⏸ Intervalo'); if (min === 46) log(46, '▶ Começa o 2º tempo');
     while (ei < evs.length && evs[ei].m <= min) { const e = evs[ei++]; if (e.t === 'g') { if (e.team === r.h) sh++; else sa++; $('#sh').textContent = sh; $('#sa').textContent = sa; } log(e.m, tx(e)); }
+    if (min === 30 || min === 75) hydra(min);
     if (min >= 90) { if (r.pen) log(90, '🥅 Disputa de pênaltis: ' + r.pen[0] + ' x ' + r.pen[1]); finish(); }
   };
-  window.__skip = () => { while (min < 90) tick(); }; window.__speed = () => { speed = speed === 1 ? 3 : speed === 3 ? 8 : 1; $('#spb').textContent = 'Velocidade ×' + speed; clearInterval(liveTimer); liveTimer = setInterval(tick, 110 / speed); };
+  // pausa para hidratação no meio de cada tempo: o relógio para por alguns segundos (ou até tocar em "Voltar ao jogo")
+  const resume = () => {
+    if (!paused) return; paused = false; clearTimeout(brT); brT = null; const p = $('#post'); if (p) p.innerHTML = '';
+    if (!$('#mn')) return; log(min, '▶ Bola rolando de novo'); clearInterval(liveTimer); liveTimer = setInterval(tick, 110 / speed);
+  };
+  const hydra = mm => {
+    log(mm, `💧 <b>Pausa para hidratação</b>${mm < 45 ? ' no 1º tempo' : ' no 2º tempo'}`);
+    if (skipping) return;
+    paused = true; clearInterval(liveTimer); liveTimer = null;
+    $('#post').innerHTML = EI(`<div class="msg" style="text-align:center;margin-top:8px">💧 <b>Pausa para hidratação</b><div class="mu" style="font-size:13px">Os jogadores vão até a beira do campo para beber água e ouvir as orientações da comissão técnica.</div><div class="sp"></div><button class="btn sm" data-a="hydraGo" style="width:100%">▶ Voltar ao jogo</button></div>`);
+    brT = setTimeout(resume, Math.max(1200, 4000 / speed));
+  };
+  window.__hydraGo = resume;
+  window.__skip = () => { skipping = true; if (paused) { paused = false; clearTimeout(brT); brT = null; $('#post').innerHTML = ''; } while (min < 90) tick(); }; window.__speed = () => { speed = speed === 1 ? 3 : speed === 3 ? 8 : 1; $('#spb').textContent = 'Velocidade ×' + speed; if (paused) return; clearInterval(liveTimer); liveTimer = setInterval(tick, 110 / speed); };
   liveTimer = setInterval(tick, 110);
 }
 const isLowRes = x => x.div === 3 || (typeof x.div === 'string' && /^D\d/.test(x.div));
@@ -3678,7 +3693,7 @@ const A = {
   savegame() { alert2(save(true) ? 'Jogo salvo!' : 'Não foi possível salvar: o navegador bloqueou ou lotou o armazenamento. Tente fora do modo anônimo ou libere espaço.'); },
   newgame() { if (!G || G.fired) { G = null; $('#modal').innerHTML = ''; render(); return; } openModal(`${X()}<h3>Novo jogo?</h3><div class="mu">O progresso atual será perdido.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="newgo">Sim, recomeçar</button>`); },
   newgo() { clearTimeout(saveT); saveT = null; try { localStorage.removeItem('gestaofc5'); } catch (e) { } G = null; $('#modal').innerHTML = ''; queue = []; render(); },
-  speed() { window.__speed(); }, skip() { window.__skip(); },
+  speed() { window.__speed(); }, skip() { window.__skip(); }, hydraGo() { if (window.__hydraGo) window.__hydraGo(); },
   preg(d) { A.pdiv({ v: d.v === 'eu' ? 'ENG' : '1' }); },
   pdiv(d) { const v = /^\d$/.test(d.v) ? +d.v : d.v; pick.div = v; pick.id = typeof v === 'string' ? extId(EXT.map((c, j) => ({ c, j })).filter(x => x.c[7] === v).sort((a, b) => b.c[5] - a.c[5] || a.j - b.j)[0].j) : pick.div >= 3 ? lowId(LOW.map((c, j) => ({ c, j })).filter(x => x.c[7] === pick.div).sort((a, b) => b.c[5] - a.c[5] || a.j - b.j)[0].j) : CLUBS.map((c, i) => ({ c, i })).filter(x => x.c[6] === pick.div).sort((a, b) => b.c[5] - a.c[5] || a.i - b.i)[0].i + 1; startScreen(); }, pteam(d) { if (pick.id === +d.id) return; pick.id = +d.id; startScreen(); const e = document.querySelector('#tlist .tm.on'); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
   pdiff(d) { pick.diff = +d.v; startScreen(); }, pinj(d) { pick.inj = injClean(d.v); const e = document.getElementById('injv'); if (e) e.value = ''; injSync(); }, psort(d) { pick.sort = d.v; startScreen(); },
