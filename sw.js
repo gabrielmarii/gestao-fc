@@ -1,11 +1,11 @@
 /* Gestão FC — service worker (modo offline). A versão é preenchida no build. */
 'use strict';
-const VERSION = 'juridico-modos-escalacao-2026-12-02-v19';
+const VERSION = 'modo-online-2026-12-02-v20';
 const CACHE = 'gestaofc-app-' + VERSION;
 const FONTS = 'gestaofc-fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
-const CORE = ['./', './index.html', './manifest.webmanifest', './pwa.js',
+const CORE = ['./', './index.html', './manifest.webmanifest', './pwa.js', './online.js', './privacidade.html',
   './favicon.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 async function cacheFonts() {
@@ -59,6 +59,16 @@ self.addEventListener('fetch', e => {
   }
 
   if (url.origin !== self.location.origin) return;
+
+  // outras páginas (política de privacidade): rede primeiro, cópia guardada sem internet
+  if (req.mode === 'navigate' && /\/[^/]+\.html$/.test(url.pathname) && !/\/index\.html$/.test(url.pathname)) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      try { const res = await fetch(req); if (res.ok) c.put(req, res.clone()); return res; }
+      catch (err) { return (await c.match(req, { ignoreSearch: true })) || new Response('Sem conexão.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }); }
+    })());
+    return;
+  }
 
   if (req.mode === 'navigate') {
     e.respondWith((async () => {

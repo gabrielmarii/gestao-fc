@@ -31,7 +31,8 @@ jobs:
         run: |
           W=android/app/src/main/assets/www
           mkdir -p "$W"
-          cp index.html manifest.webmanifest favicon.png icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png "$W"/
+          cp index.html manifest.webmanifest favicon.png icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png online.js privacidade.html "$W"/
+          mkdir -p "$W/vendor" && cp vendor/*.js "$W/vendor/"
           # No app não há instalação nem service worker: remove o pwa.js.
           sed -i 's#<script src="pwa.js" defer></script>##' "$W/index.html"
           ! grep -q 'pwa.js' "$W/index.html"

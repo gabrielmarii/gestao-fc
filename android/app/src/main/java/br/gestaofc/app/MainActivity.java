@@ -17,6 +17,8 @@ import android.widget.Toast;
 
 import androidx.webkit.WebViewAssetLoader;
 
+import org.json.JSONObject;
+
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -65,6 +67,11 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView view, String url) {
+                deliverAuth();
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if (HOST.equals(u.getHost())) return false;
@@ -96,6 +103,33 @@ public class MainActivity extends Activity {
         setContentView(web);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(START);
+        pendingAuth = authQuery(getIntent());
+    }
+
+    // Modo online: o login com Google abre no navegador e volta por br.gestaofc.app://auth?code=...
+    private String pendingAuth;
+
+    private static String authQuery(Intent i) {
+        Uri u = i != null ? i.getData() : null;
+        if (u == null || !"br.gestaofc.app".equals(u.getScheme()) || !"auth".equals(u.getHost())) return null;
+        String q = u.getEncodedQuery();
+        if (q == null) q = u.getEncodedFragment();
+        return q != null ? q : "";
+    }
+
+    private void deliverAuth() {
+        if (pendingAuth == null) return;
+        final String js = "(function(q){var n=0;(function t(){if(window.GFCOn){GFCOn.appReturn(q)}else if(n++<50){setTimeout(t,200)}})()})(" + JSONObject.quote(pendingAuth) + ")";
+        pendingAuth = null;
+        web.evaluateJavascript(js, null);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String q = authQuery(intent);
+        if (q != null) { pendingAuth = q; deliverAuth(); }
     }
 
     /** Chamado pelo jogo (window.GFCAndroid.saveFile) para exportar o save. */
