@@ -774,6 +774,7 @@ function startSeason(first) {
   aiTactics(); jobExpire(); if (!first) { try { scSeason(); } catch (e) { NWERR.push('olheiros: ' + e.message); } }
   nwPreview();
   try { regAnnounce(); } catch (e) { NWERR.push('regulamento: ' + e.message); }
+  try { fkSeason(); } catch (e) { NWERR.push('feminino/kings: ' + e.message); }
 }
 function drawCup() {
   const c = G.cup; const al = R.shuffle(c.alive); const ties = [];
@@ -1485,6 +1486,7 @@ function runEv0(ev, out) {
       G.res[l][ev.round] = rr; out.results.push({ div: l, rr });
     });
     lowLeagues(ev, out);
+    try { fkRound(ev); } catch (e) { NWERR.push('feminino/kings: ' + e.message); }
     fin('sal', -payroll(me) / 38); fin('spon', me.spon.val / 38); fin('tv', tvRights(me) / 38);
     if (ev.round === 29) { const ex = me.squad.map(P).filter(p => p.contract <= 1 && !p.loan); if (ex.length) pushNews('Contratos terminando: ' + ex.slice(0, 4).map(p => p.name).join(', ') + (ex.length > 4 ? ' e outros' : '') + '. Renove antes do fim da temporada!', 'market'); }
   } else if (ev.type === 'cont') { GK.forEach(k => { if (G.cont[k]) playGK(k, ev, out); });
@@ -1516,6 +1518,272 @@ function finalizeHist(s1, s2, rec) {
   LGS.forEach(l => { if (G.res[l] && G.res[l].length) { const st = standings(l); H(l, st[0].id, st[1].id, tx(st[0])); T(st[0].id).tl.push([y, l]); rec[l] = st[0].id; } });
 }
 
+// ===================== FUTEBOL FEMININO E KINGS LEAGUE =====================
+// Dois "mundos" paralelos, simulados automaticamente junto com as rodadas do Brasileirão (o técnico acompanha, não escala):
+// • Brasileirão Feminino A1 (regulamento de 2026): 18 clubes em turno único (17 rodadas); os 8 primeiros vão às quartas;
+//   quartas, semifinal e final em ida e volta (agregado e pênaltis); as 2 últimas caem para a A2 e as 2 melhores da A2 sobem.
+//   Elencos reais de 2026 (jogadoras que se aposentam dão lugar a jovens da base, com nomes gerados).
+// • Kings League Brasil: 10 times de criadores de conteúdo, futebol 7, 2 tempos de 20 min, dado no minuto 18, armas secretas,
+//   pênalti do presidente, bola de ouro/gol em dobro nos 2 minutos finais e shootout no empate (3/2/1/0 pontos).
+//   Dois splits por temporada: 9 rodadas (turno único) e playoffs (1º direto na semifinal; 2º a 7º nas quartas).
+const FKK = ['fem', 'kl'];
+// [nome, sigla, UF, cor1, cor2, padrão, força, clube correspondente no jogo, elenco "G:..|D:..|M:..|A:.."]
+const FEMC = [
+  ['Corinthians', 'COR', 'SP', '#111111', '#ffffff', 'h', 86, 'Corinthians', 'G:Nicole,Letícia,Rillary,Ana Morganti|D:Agustina Barroso,Thaís Regina,Thaís Ferreira,Juliete,Gi Fernandes,Duda Mineira,Rafa Rocha,Tamires,Érika|M:Gisela Robledo,Gabi Zanotti,Letícia Monteiro,Paola García,Duda Sampaio,Dayana Rodríguez,Ana Vitória|A:Andressa Alves,Jhonson,Ariel Godoi,Ivana Fuso,Victória,Belén Aquino,Rhaizza,Jaqueline,Carol Nogueira'],
+  ['São Paulo', 'SAO', 'SP', '#ffffff', '#d71920', 'h', 85, 'São Paulo', 'G:Anna Bia,Carlinha,Yasmin Souza|D:Bruna Calderan,Carol Gil,Tayla,Clara,Ana Beatriz,Camila Barbosa,Ravena,Bia Menezes,Rafa Soares,Luiza Calazans|M:Karla Alves,Serrana,Camilinha,Cris,Maricel Pereyra,Vanina Preininger,Robinha,Vi Amaral|A:Gadú,Isa,Késia Sena,Giovanna Crivelari,Soraya França,Vitorinha,Anita Melo,Mylena'],
+  ['Palmeiras', 'PAL', 'SP', '#0b6b34', '#ffffff', 's', 84, 'Palmeiras', 'G:Tainá,Bruna Hirata,Natascha|D:Ana Guzmán,Poliana,Giovanna Campiolo,Fe Palermo,Pati Maldaner,Emily Assis,Carla Tays,Ana Guimarães,Raíssa Bahia|M:Ingryd Lima,Brena Carolina,Diany Martins,Duda Santos,Duda Basílio,Isadora Amaral,Laís Melo,Andressinha,Lais Estevam,Lorena Benítez,Ana Flávia|A:Gláucia,Bia Zaneratto,Taina Maranhão,Layssa Santos,Greicy Landazury,Victoria Liss,Rhay Coutinho'],
+  ['Ferroviária', 'FER', 'SP', '#7a1230', '#ffffff', 's', 80, 'Ferroviária', 'G:Luciana,Amanda Coimbra,Isa Faichel|D:Kati,Monique,Luana,Grazy,Camila,Fátima Dutra,Sissi,Kédima,Sarah,Andressa Pereira,Fogaça|M:Nicoly,Maressa,Micaelly,Ana Hansen,Fernanda,Brenda Pinheiro|A:Patricia Seteco,Natália Vendito,Mariana Santos,Pâmela dos Santos,Júlia Beatriz,Dudinha,Thayslane,Naná,Pyetra,Rhaissa,Tainá'],
+  ['Cruzeiro', 'CRU', 'MG', '#1e3fa8', '#ffffff', 's', 79, 'Cruzeiro', 'G:Leilane,Camila Rodrigues,Cláudia|D:Tainara,Paloma Maciel,Gisseli,Laura Felipe,Ketlin,Vitória Calhau,Letícia Alves|M:Lorena Bedoya,Isabela Capelinha,Rafa Levis,Ana Flávia,Pri Back,Gaby Soares|A:Vanessinha,Letícia Ferreira,Byanca Brasil,Gaby Rodríguez,Millene Fernandes,Fabiola Sandoval,Marília Furiel,Milena Ferreira,Mari Andrade,Ravenna'],
+  ['Flamengo', 'FLA', 'RJ', '#c8102e', '#111111', 'h', 77, 'Flamengo', 'G:Vivi Holzel,Karol Alves,Bibi|D:Monalisa,Núbia,Chai,Fabi Simões,Bruna,Flávia Mota,Maisa,Layza Cavalcanti,Ana Laura,Sofia,Jucinara,Nicoli|M:Thaisa,Djeni,Mariana,Ana Donato,Kaylane,Emilly,Ju Ferreira,Laysa,Anna Luiza,Duda Cerqueira,Letícia,Nina Garrit|A:Cristiane,Fernanda,Brendha,Maria Fernanda,Leane Souza'],
+  ['Internacional', 'INT', 'RS', '#c8102e', '#ffffff', 's', 76, 'Internacional', 'G:Gabi Barbieri,Mari Ribeiro,Kelly Chiavaro,Bárbara|D:Bruna Benites,Sorriso,Bianca Martins,Débora,Paulinha,Eskerdinha,Sarah Maciel,Vanessa Arnaboldi,Gi Santos|M:Julia Bianchi,Joana,Pati Llanos,Mayara Vaz,Alice Santos,Jordana|A:Darlene,Paola,Sole Jaimes,Caty,Clara Guell,Julieta Morales,Valéria Cantuário,Aninha,Alice Goedert,Soll,Gabi Inácio'],
+  ['Santos', 'SAN', 'SP', '#ffffff', '#111111', 'v', 74, 'Santos', 'G:Stefane,Mayara,Michelle,Taty Amaro|D:Larissa Vasconcelos,Rafa Martins,Ana Alice,Isa Cardoso,Barbara Cuzzuol,Letícia Santos,Ingryd Avancini,Evellyn Marques,Carol Lara,Pardal|M:Nath Pitbull,Suzane Pires,Thaisinha,Vivian,Anna Cury,Giulia Giovanna,Yoreli Rincón,Rafa Andrade,Gabi Leveque|A:Ketlen,Carol Baiana,Laryh,Samara,Analuyza,Mariana Larroquette,Eudimilla,Ana Barboza,Evelin Bonifácio'],
+  ['Grêmio', 'GRE', 'RS', '#1e8ee0', '#111111', 'v', 74, 'Grêmio', 'G:Raíssa,Lucilene,Sol|D:Allyne,Mayerli Rodríguez,Iza,Camila Arrieta,Mónica Ramos,Brito,Camila Santos,Dani Barão,Emile|M:Amanda Brunner,Daniela Montoya,Camila Pini,Drika,Leidiane,Iara,Dudinha,Kika Moreno,Rafa Marques,Bia Santos|A:Valeria Paula,Brenda Woch,Yamila Rodríguez,Luana Spindler,Maria,Julia Martins,Gisele,Maria Dias,Giovaninha'],
+  ['Red Bull Bragantino', 'RBB', 'SP', '#ffffff', '#d71920', 's', 72, 'Bragantino', 'G:Manu Souza,Thalya Nobre,Letícia Rodrigues,Amanda|D:Tamires Lima,Gabi Medeiros,Carol Tavares,Jéssica Soares,Ilana Mendonça,Géssica Nascimento,Camila Ambrozio,Stella Terra,Catarina Ferreira|M:Laura Valverde,Mylena Pedroso,Ana Carla,Rafa Mineira,Miriã dos Santos,Karol Bermúdez,Gio Korneiczuk,Marzia Coutinho|A:Jane Tavares,Martina Del Trecco,Gaby Santos,Ester Marcelino,Janyele Almeida,Duda Rodrigues,Lurdinha'],
+  ['Fluminense', 'FLU', 'RJ', '#7a1230', '#0b6b34', 'v', 71, 'Fluminense', 'G:Letícia Bussatto,Jany Dias,Thaina|D:Bruna,Gislaine,Nathalia,Altamires,Keké|M:Kah,Estefanía Palomar,Claudinha,Camila,Veronica,Paloma,Camilla,Raquel Fernandes|A:Kamilla,Lelê,Chú,Kathleen Luane,Nath Rodrigues,Maria Luisa,Carina,Dedé'],
+  ['Bahia', 'BAH', 'BA', '#1e57c9', '#d71920', 'h', 70, 'Bahia', 'G:Yanne,Isa Cruz,Kerolyn,Mary Camilo|D:Dan,Aila,Natalie Nalon,Anaju,Mila Santos,Rute,Carol Martins,Tchula,Isa Fernandes|M:Ángela Gómez,Treyci,Vilma,Raquel,Martina Terra,Eduarda Tosti,Suelen,Helô Faria|A:Wendy Rosa,Gica,Taty Sena,Dany Silva,Roque,Ellen,Cássia,Ju Oliveira'],
+  ['Atlético-MG', 'CAM', 'MG', '#111111', '#ffffff', 'v', 69, 'Atlético-MG', 'G:Maike Weber,Iasmin Paixão,Isabel Ortiz|D:Nine,Vanessa López,Káren Bender,Diovanna,Bárbara Melo,Karol Dias,Hingredy,Karen Cristina,Giovanna Barraca,Tayane Fabiano|M:Ju Pacheco,Laura Maria,Isa Freitas,Larissa Nunes,Marta,Cindy Ramos,Lari Sanchez,Carol Arbeláez,Maiara|A:Kélen Bender,Anny Marabá,Day Silva,Amália,Thalita,Kaiuska,Pimenta'],
+  ['Mixto', 'MIX', 'MT', '#111111', '#ffffff', 'h', 66, 'Mixto', 'G:Nágila,Thais Helena|D:Suyane,Silvana,Lorena,Natalia,Isabela Mello|M:Sara,Andressa,Priscila,Fany Gauto,Gessica|A:Debinha,Isa Rangel'],
+  ['Juventude', 'JUV', 'RS', '#0b6b34', '#ffffff', 's', 66, 'Juventude', 'G:Renata May,Thaís Amorim,Kai|D:Grazi,Joice Scatola,Maiza,Andressa Kreski,Carla Beatriz,Limpia Fretes,Carol Ladaga,Bell Silva,Apoliana|M:Tefinha,Nicole Marussi,Luciene Baião,Laura Pigatin,Leka,Aninha Bigeschi,Bruna Emília,Joyce Manfio,Ana Luiza|A:Teté,Taysa Félix,Duda Calazans,Flávia Giovana,Martha Figueiredo'],
+  ['América-MG', 'AME', 'MG', '#0b6b34', '#111111', 'h', 65, 'América-MG', 'G:Sandy,Taluane,Karol Araújo,Tainá|D:Julinha,Duda Nascimento,Lana,Alice,Duda Teixeira,Laís,Thaíni,Lorranny,Ana Clara,Pâmella,Mimi,Olívia|M:Gaby,Rafinha,Kaylaine,Luaninha,Emily Dubai|A:Dani Ortolan,Radija,Ket,Anna Júlia'],
+  ['Botafogo', 'BOT', 'RJ', '#111111', '#ffffff', 'v', 64, 'Botafogo', 'G:Yasmim,Lara Silva,Isadora Ramires|D:Sinara,Yasmin Cosmann,Thaynara,Fran Bonfanti,Thaiane Camurça,Letícia Debiasi,Natane Locatelli,Kaila Gomes,Paola Kichler,Sassá|M:Vitorinha,Bebê,Paty Alves,Nayara,Cabral,Kika Brandino,Tauane Zóio,Rita Bove,Kewllen|A:Ana Caroline,Tipa,Dandara,Shashá,Rebeca,Tailane,Júlia Moreira'],
+  ['Vitória', 'VIT', 'BA', '#c8102e', '#111111', 'h', 63, 'Vitória', 'G:Lorrana|D:Vic Moura,Vanessa Pipoca,Raiara,Yasmin Índia|M:Duda Anjos,Luciana Gómez,Katy Costa,Dudinha,Larisse,Bárbara|A:Mari Pires,Iana,Sheilinha,Milena Monteiro'],
+  // Série A2 (sobem 2 por temporada): elencos gerados
+  ['Real Brasília', 'RBR', 'DF', '#f6c63a', '#1e3fa8', 's', 62, ''], ['Fortaleza', 'FOR', 'CE', '#1e57c9', '#d71920', 'h', 62, 'Fortaleza'],
+  ['Sport', 'SPO', 'PE', '#c8102e', '#111111', 'h', 61, 'Sport'], ['Vasco', 'VAS', 'RJ', '#111111', '#ffffff', 'd', 61, 'Vasco'],
+  ['Athletico-PR', 'CAP', 'PR', '#c8102e', '#111111', 'v', 60, 'Athletico-PR'], ['Ceará', 'CEA', 'CE', '#111111', '#ffffff', 'v', 59, 'Ceará'],
+  ['3B da Amazônia', '3B', 'AM', '#0b6b34', '#f6c63a', 's', 58, ''], ['Mirassol', 'MIR', 'SP', '#f6c63a', '#0b6b34', 's', 58, 'Mirassol']
+];
+const FEM_A1 = 18, FEM_STAR = { 'Bia Zaneratto': 8, 'Gabi Zanotti': 7, 'Andressa Alves': 6, 'Cristiane': 6, 'Tamires': 5, 'Yoreli Rincón': 6, 'Marília Furiel': 6, 'Jhonson': 5, 'Duda Sampaio': 5, 'Gadú': 4, 'Érika': 4, 'Lorena Benítez': 4, 'Ariel Godoi': 4, 'Sole Jaimes': 4, 'Mariana Larroquette': 4, 'Thaisa': 4 };
+// campeões reais (2018–2026) — a carreira começa em 2027
+const FEM_H0 = [[2018, 'Corinthians', 'Rio Preto'], [2019, 'Ferroviária', 'Corinthians'], [2020, 'Corinthians', 'Kindermann'], [2021, 'Corinthians', 'Palmeiras'], [2022, 'Corinthians', 'Internacional'], [2023, 'Corinthians', 'Ferroviária'], [2024, 'Corinthians', 'São Paulo'], [2025, 'Corinthians', 'Cruzeiro'], [2026, 'São Paulo', 'Corinthians', 'Marília Furiel', 11]];
+const FNF = ['Ana', 'Bia', 'Carol', 'Duda', 'Gabi', 'Júlia', 'Larissa', 'Letícia', 'Mariana', 'Camila', 'Bruna', 'Isa', 'Lara', 'Manu', 'Rafa', 'Yasmin', 'Vitória', 'Giovanna', 'Thaís', 'Luana', 'Clara', 'Alice', 'Sofia', 'Helena', 'Laura', 'Nathália', 'Jéssica', 'Amanda', 'Kamila', 'Raquel'];
+const FEM_QF = [[0, 7], [3, 4], [1, 6], [2, 5]];   // quartas: 1º x 8º, 4º x 5º, 2º x 7º, 3º x 6º (vencedores dos 2 primeiros e dos 2 últimos se cruzam na semi)
+const FEM_KR = [[18, 19, 'Quartas de Final'], [21, 22, 'Semifinal'], [24, 25, 'Final']];   // rodadas do Brasileirão masculino em que cada fase é jogada (ida, volta)
+
+// [nome, sigla, cor1, cor2, padrão, presidentes, elenco (draft), curingas]
+const KLC = [
+  ['FURIA F.C.', 'FUR', '#111111', '#ffffff', 'd', 'Neymar e Cris Guedes', 'Matheus dos Santos,Victor Hugo da Silva,João Pelegrini,Guilherme Monagatti,Gabriel Pastuch,Ryan Lima,Caio Carvalho,Murillo Donato,Matheus Ayosa,Andrey Wurthmann', 'Jeffinho,Lipão,Leleti'],
+  ['Fluxo FC', 'FLX', '#5b2d8e', '#ffffff', 's', 'Cerol e Nobru', 'Vinícius Almeida (Melequinha),Vinicius Alexandre,Victor Martins (VB),Gabriel de Souza (Intera),Caio Sanchez,Julio Cesar de Carvalho,Sergio Filho,Murillo Menetti,Thiago Leandro,Thiago De Oliveira', 'Zé Roberto'],
+  ['LOUD SC', 'LOU', '#13c44a', '#111111', 's', 'Coringa', 'Lucas Henrique,Higor da Costa,Lucas Japa,Júlio César Rodrigues,Josué Dos Santos,Matheus Lisboa,Kelvis Nunes,Luis Henrique De Simoni,Nathan Lucas,Gabriel Kawakami', ''],
+  ['G3X FC', 'G3X', '#e8112d', '#111111', 'h', 'Gaules e Kelvin Oliveira', 'Wembley Luiz,Kenu Gonçalves,Victor Sampaio,Igor Rezende,Luiz Galindo Neto,Felipe Cassiano,Nikolas Oliveira,Lucas Silva,Bruno Agnello,Gabriel Dias Braga', 'Kelvin Oliveira,Andreas,Rufino'],
+  ['Nyvelados FC', 'NYV', '#e4007c', '#ffffff', 's', 'Nyvi Estephan', 'Ivo Alves,Breno Arantes,Bruno dos Santos,Matheus Neres,Gustavo Simon,Nicolas Barutti,Caio Garcia,Bruno Mendes,Vinicius Miranda,Renan Crespo', 'Choco,Léo Gol'],
+  ['Funkbol Clube', 'FKB', '#f7c600', '#111111', 'h', 'Kond, Michel Elias e MC Hariel', 'Douglas Gurgel,Luiz Paulo,Jhonatas Goes (Mlk Jhow),Thiago Nascimento,Flávio Stockunas,Odlanier Mádier,Bruno Maia,Marcelo Silva,Vitor Garrido,Guilherme Barros', 'Beto Ribeiro,Luiz Felipe,Rodrigo Rocha'],
+  ['Desimpedidos Goti', 'DGT', '#0057b8', '#f7c600', 'd', 'Toguro e Yuri 22', 'João Pedro Cruz,Gabriel Menoci,Marcello Silva Junior,Lucas Donadi,Fernando da Silva,Luis Felipe De Almeida,Guilherme Bernardinello,Vitor Ferreira,Gustavo Henrique,Carlos Eduardo José', ''],
+  ['Dendele FC', 'DEN', '#ff6a00', '#111111', 'v', 'Paulinho o Loko e LuquEt4', 'Rubens Magalhães,Guilherme da Silva,Thales Vicente,Gabriel da Silva,Renan Assumpção,Mathias Tintino,Vinicius Souza,Breno Teresin,Michael Santos,Flavio Leandro', ''],
+  ['Capim FC', 'CAP', '#2e8b3e', '#f2e205', 'h', 'Jonvlogs e Luva de Pedreiro', 'Maicon Santos,Gabriel Medeiros,David Lira,Henry Japa,Kleber Barreto,Yan Graça,Joao Vitor Regos,Victor Cucio Esteves,Victor Florio,André Dizotti', 'Lucaneta,Negão,Barata'],
+  ['FC Real Elite', 'RLE', '#1d1d6b', '#d4af37', 's', 'Ludmilla e Allan "Estagiário"', 'Matheus Silva,Marlon Ribas,Gustavo Rocha,João Victor Fenato,Andrey Profeta,Gabriel Lisboa,Eduardo Andrade,Lucas Nascimento Zanizzelo,Isaque Sander,Lucas Ancelotti', 'Juninho Antunes,Wellington Rodrigues (Well),Davi Ilario']
+];
+const KL_R = [[3, 11, 12, 13], [25, 33, 34, 35]];   // por split: 1ª e última rodada do Brasileirão com jornada da Kings League, quartas e Final Four
+const KL_CARDS = [['pen', 'Pênalti'], ['sho', 'Pênalti shootout'], ['sus', 'Suspensão de um rival'], ['dob', 'Gol em dobro'], ['est', 'Jogador estrela'], ['cor', 'Coringa']];
+const KL_STARS = ['Fred', 'Kaká', 'Robinho', 'Adriano', 'Diego Souza', 'Ronaldinho', 'Hulk', 'Dentinho', 'Marcelinho Carioca', 'Edmundo'];
+Object.assign(COMPS, { fem: { n: 'Brasileirão Feminino A1', r: 'FE', t: 'F', ic: '⚽' }, kl: { n: 'Kings League Brasil', r: 'KL', t: 'F', ic: '👑' } });
+Object.assign(CONTN, { fem: COMPS.fem.n, kl: COMPS.kl.n });
+// logos no estilo dos demais: troféu do Brasileirão sobre lilás com o "F"; coroa dourada sobre preto e roxo para a Kings League
+LGO.fem = (() => { const c = LGO.liga.split('#009C3B').join('#8E2A8C'); const m = c.match(/>A<\/text>/); return m ? c.replace('>A</text>', '>F</text>').replace('Brasileirão Série A', 'Brasileirão Feminino') : c; })();
+LGO.kl = `<svg class="clg" viewBox="0 0 40 40" role="img" aria-label="Kings League" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="36" height="36" rx="10" fill="#111"/><rect x="4" y="4" width="32" height="32" rx="8" fill="none" stroke="#7B3FE4" stroke-width="2"/><path d="M9 27l-1.5-13 7 6 5.5-10 5.5 10 7-6L31 27z" fill="#F2C230"/><rect x="9" y="28.5" width="22" height="3.5" rx="1.2" fill="#F2C230"/>${[[7.5, 13], [20, 9], [32.5, 13]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9" fill="#fff"/>`).join('')}<text x="20" y="25" font-size="7.5" font-weight="900" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#111">KL</text></svg>`;
+COMPS.fem.ic = LGO.fem; COMPS.kl.ic = LGO.kl;
+
+const fkPos = { G: 'GL', D: 'ZG', M: 'MC', A: 'CA' };
+function fkParse(s) { const out = []; String(s || '').split('|').forEach(b => { const [p, l] = b.split(':'); if (l) l.split(',').forEach(n => { n = n.trim(); if (n) out.push([n, p]); }); }); return out; }
+function femMkP(F, n, p, c, o, a, gen) { const x = { i: ++F.nid, n, p, o: Math.round(R.clamp(o, 40, 90)), a, c, g: 0, as: 0, gt: 0 }; if (gen) x.gen = 1; F.pl.push(x); return x; }
+function femName(F) { let n, k = 0; do { n = R.pick(FNF) + ' ' + R.pick(LN); k++; } while (k < 20 && F.pl.some(p => p.n === n)); return n; }
+function femFill(F, c) {   // garante elenco mínimo (2 goleiras, 5 defensoras, 5 meias e 4 atacantes)
+  const need = { G: 2, D: 5, M: 5, A: 4 }, r = FEMC[c][6];
+  Object.keys(need).forEach(p => { let have = F.pl.filter(x => x.c === c && x.p === p).length; while (have++ < need[p]) femMkP(F, femName(F), p, c, r - 13 + R.rnd(-5, 4), R.rnd(17, 21), true); });
+}
+function femInit() {
+  const F = { y: G.year, nid: 0, pl: [], a1: FEMC.slice(0, FEM_A1).map((x, i) => i), a2: FEMC.map((x, i) => i).slice(FEM_A1), st: {}, fix: [], res: [], ko: null, khist: [], champ: null, vice: null, hist: FEM_H0.map(h => ({ y: h[0], champ: h[1], vice: h[2], art: h[3] ? { name: h[3], club: h[1] === 'São Paulo' ? 'Cruzeiro' : '', g: h[4] } : null })), done: 0, rel: null, up: null };
+  F.hist[F.hist.length - 1].art.club = 'Cruzeiro';
+  FEMC.forEach((c, i) => {
+    const r = c[6], ro = fkParse(c[8]);
+    ro.forEach(([n, p], j) => { const off = { G: -1, D: 0, M: 1, A: 1 }[p] + (j % 3 === 0 ? 2 : 0); femMkP(F, n, p, i, r - 10 + off + R.rnd(-6, 5) + (FEM_STAR[n] || 0), R.rnd(19, 33)); });
+    femFill(F, i);
+  });
+  return F;
+}
+const femT = i => { const c = FEMC[i]; return { name: c[0], short: c[1], uf: c[2], c1: c[3], c2: c[4], pat: c[5], rep: c[6] }; };
+const femCl = i => { const c = FEMC[i]; if (!c || !c[7] || !G) return null; return G.teams.find(t => t.name === c[7] && !t.foreign && !t.ext) || null; };
+const femMine = i => { const t = femCl(i); return !!t && t.id === G.me; };
+function femStr(F, i) {
+  const pl = F.pl.filter(p => p.c === i), top = (p, n) => pl.filter(x => x.p === p).sort((a, b) => b.o - a.o).slice(0, n);
+  const xi = top('G', 1).concat(top('D', 4), top('M', 3), top('A', 3)); if (!xi.length) return FEMC[i][6];
+  return xi.reduce((s, p) => s + p.o, 0) / xi.length * .8 + FEMC[i][6] * .2;
+}
+function femScorer(F, i, ex) {
+  const w = { G: .02, D: .45, M: 1.2, A: 2.6 }, pl = F.pl.filter(p => p.c === i && p !== ex);
+  const tot = pl.reduce((s, p) => s + w[p.p] * Math.pow(p.o / 70, 3), 0); let r = Math.random() * tot;
+  for (const p of pl) { r -= w[p.p] * Math.pow(p.o / 70, 3); if (r <= 0) return p; } return pl[0];
+}
+function femSim(F, h, a) {   // jogo do feminino: força das 11 titulares + mando de campo
+  const sh = femStr(F, h), sa = femStr(F, a);
+  const hg = R.pois(Math.min(5, 1.3 * Math.exp(.06 * (sh - sa)))), ag = R.pois(Math.min(5, 1.0 * Math.exp(.06 * (sa - sh)))), sc = [];
+  [[h, hg], [a, ag]].forEach(([c, n]) => { for (let k = 0; k < n; k++) { const p = femScorer(F, c); p.g++; p.gt++; sc.push(p.i); if (Math.random() < .7) { const q = femScorer(F, c, p); if (q) q.as++; } } });
+  return { h, a, hg, ag, sc };
+}
+function femTab(F, m) {
+  const S = id => (F.st[id] = F.st[id] || { p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }), x = S(m.h), y = S(m.a);
+  x.j++; y.j++; x.gp += m.hg; x.gc += m.ag; y.gp += m.ag; y.gc += m.hg;
+  if (m.hg > m.ag) { x.v++; x.p += 3; y.d++; } else if (m.hg < m.ag) { y.v++; y.p += 3; x.d++; } else { x.e++; y.e++; x.p++; y.p++; }
+}
+function femStand(F) { const S = id => F.st[id] || { p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }; return F.a1.slice().sort((a, b) => { const x = S(a), y = S(b); return y.p - x.p || y.v - x.v || (y.gp - y.gc) - (x.gp - x.gc) || y.gp - x.gp || FEMC[a][0].localeCompare(FEMC[b][0]); }); }
+function femSeason(F) {   // nova edição: elenco envelhece, aposentadorias, mercado, acesso e rebaixamento
+  if (F.up && F.rel) { F.a1 = F.a1.filter(i => !F.rel.includes(i)).concat(F.up); F.a2 = F.a2.filter(i => !F.up.includes(i)).concat(F.rel); }
+  F.pl.forEach(p => { p.a++; p.o = R.clamp(p.o + (p.a <= 22 ? R.rnd(0, 3) : p.a <= 29 ? R.rnd(-2, 2) : p.a <= 32 ? R.rnd(-3, 1) : R.rnd(-5, 0)), 40, 90); p.g = 0; p.as = 0; });
+  const gone = F.pl.filter(p => p.a >= 37 || (p.a >= 33 && Math.random() < .22)); gone.forEach(p => { F.pl.splice(F.pl.indexOf(p), 1); femMkP(F, femName(F), p.p, p.c, FEMC[p.c][6] - 14 + R.rnd(-4, 6), R.rnd(17, 20), true); });
+  const tr = [];   // mercado: destaques dos clubes menores reforçam os grandes
+  for (let k = 0; k < 4; k++) {
+    const cand = F.pl.filter(p => p.o >= 72 && F.a1.includes(p.c) && FEMC[p.c][6] < 80); if (!cand.length) break;
+    const p = R.pick(cand), to = R.pick(F.a1.filter(i => FEMC[i][6] > FEMC[p.c][6] + 4)); if (to == null) continue;
+    tr.push([p.n, FEMC[p.c][0], FEMC[to][0]]); p.c = to;
+  }
+  F.a1.concat(F.a2).forEach(i => femFill(F, i));
+  F.y = G.year; F.st = {}; F.fix = roundRobin(F.a1.slice()).slice(0, F.a1.length - 1); F.res = []; F.ko = null; F.khist = []; F.champ = null; F.vice = null; F.done = 0; F.rel = null; F.up = null; F.stage = -1;
+  const me = T(G.me), mi = F.a1.findIndex(i => femMine(i)); if (mi >= 0) { fin('prem', .72); pushNews('Brasileirão Feminino: o time feminino do ' + me.name + ' recebe a cota de participação da CBF (R$ 720 mil).', 'club'); }
+  if (tr.length) nwNow('fem_mkt', { yr: G.year, list: lstj(tr.map(t => t[0] + ' (' + t[1] + ' → ' + t[2] + ')')) }, 'fem', tr.map(t => (femCl(FEMC.findIndex(c => c[0] === t[2])) || {}).id).filter(Boolean).slice(0, 1), 0, G.date);
+  nwNow('fem_open', { yr: G.year, fav: FEMC[femStand(F).sort((a, b) => femStr(F, b) - femStr(F, a))[0]][0], ch: (F.hist[F.hist.length - 1] || {}).champ || '—' }, 'fem', [], mi >= 0, G.date);
+}
+function femKO(F, ties, nm) { F.ko = { nm, ties: ties.map(([h, a]) => ({ h, a, l1: null, l2: null, pen: null, w: null })) }; }
+function femLeg(F, leg) {
+  const K = F.ko; K.ties.forEach(t => {
+    const m = leg === 0 ? femSim(F, t.a, t.h) : femSim(F, t.h, t.a);   // h = melhor campanha: decide em casa
+    if (leg === 0) t.l1 = [m.ag, m.hg]; else {
+      t.l2 = [m.hg, m.ag]; const x = t.l1[0] + t.l2[0], y = t.l1[1] + t.l2[1];
+      if (x === y) { t.pen = shootout(); t.w = t.pen[0] > t.pen[1] ? t.h : t.a; } else t.w = x > y ? t.h : t.a;
+    }
+  });
+}
+function femStep(F, r, quiet) {   // r = rodada do Brasileirão masculino
+  const mine = i => femMine(i);
+  if (r < F.fix.length) {
+    const rr = F.fix[r].map(([h, a]) => { const m = femSim(F, h, a); femTab(F, m); return m; }); F.res.push(rr.map(m => [m.h, m.a, m.hg, m.ag]));
+    if (!quiet) {
+      const st = femStand(F), ld = st[0], big = rr.slice().sort((x, y) => Math.abs(y.hg - y.ag) - Math.abs(x.hg - x.ag))[0], my = rr.find(m => mine(m.h) || mine(m.a));
+      const sc = (m) => { const top = {}; m.sc.forEach(id => { top[id] = (top[id] || 0) + 1; }); const b = Object.entries(top).sort((x, y) => y[1] - x[1])[0]; const p = b && F.pl.find(q => q.i === +b[0]); return p ? p.n + (b[1] > 1 ? ' marcou ' + b[1] + ' vezes' : ' marcou') : 'Ninguém balançou a rede'; };
+      const m = my || big, W = m.hg >= m.ag ? m.h : m.a, L = W === m.h ? m.a : m.h;
+      if (m.hg !== m.ag && (my || r % 2 === 0)) nwNow('fem_res', { W: tmv({ name: FEMC[W][0] }), L: tmv({ name: FEMC[L][0] }), sc: Math.max(m.hg, m.ag) + ' a ' + Math.min(m.hg, m.ag), rd: r + 1, pl: sc(m), ld: FEMC[ld][0], pts: F.st[ld].p }, 'fem', [femCl(W), femCl(L)].filter(Boolean).map(t => t.id), !!my, G.nwd || G.date);
+    }
+    if (r === F.fix.length - 1) {   // fim da 1ª fase
+      const st = femStand(F); F.rel = st.slice(-2); femKO(F, FEM_QF.map(([x, y]) => [st[x], st[y]]), FEM_KR[0][2]); F.stage = 0;
+      F.up = F.a2.map(i => ({ i, v: FEMC[i][6] + R.f(-8, 8) })).sort((a, b) => b.v - a.v).slice(0, 2).map(x => x.i);
+      if (!quiet) nwNow('fem_f1', { yr: G.year, ld: FEMC[st[0]][0], list: lstj(st.slice(0, 8).map(i => FEMC[i][0])), rel: lstj(F.rel.map(i => FEMC[i][0])), up: lstj(F.up.map(i => FEMC[i][0])) }, 'fem', [femCl(st[0])].filter(Boolean).map(t => t.id), st.slice(0, 8).some(mine) || F.rel.some(mine), G.nwd || G.date);
+    }
+    return;
+  }
+  for (let s = 0; s < FEM_KR.length; s++) {
+    const [r1, r2, nm] = FEM_KR[s]; if (r !== r1 && r !== r2 || !F.ko || F.stage !== s) continue;
+    femLeg(F, r === r1 ? 0 : 1);
+    if (r === r2) {
+      F.khist.push({ nm, ties: F.ko.ties.map(t => Object.assign({}, t)) }); const w = F.ko.ties.map(t => t.w);
+      const my = F.ko.ties.find(t => mine(t.h) || mine(t.a));
+      if (s < 2) {
+        if (!quiet) nwNow('fem_ko', { yr: G.year, nm, list: lstj(w.map(i => FEMC[i][0])) }, 'fem', w.map(i => femCl(i)).filter(Boolean).map(t => t.id).slice(0, 1), !!my, G.nwd || G.date);
+        const pairs = []; for (let k = 0; k < w.length; k += 2) { const a = w[k], b = w[k + 1], st = femStand(F); pairs.push(st.indexOf(a) <= st.indexOf(b) ? [a, b] : [b, a]); }
+        femKO(F, pairs, FEM_KR[s + 1][2]); F.stage = s + 1;
+      } else {
+        const t = F.ko.ties[0]; F.champ = t.w; F.vice = t.w === t.h ? t.a : t.h; F.stage = 3;
+        const art = F.pl.filter(p => p.g > 0).sort((x, y) => y.g - x.g)[0];
+        F.hist.push({ y: G.year, champ: FEMC[F.champ][0], vice: FEMC[F.vice][0], art: art ? { name: art.n, club: FEMC[art.c][0], g: art.g } : null });
+        const ag = [t.l1[0] + t.l2[0], t.l1[1] + t.l2[1]], ci = F.champ, sc = (ci === t.h ? ag[0] + ' a ' + ag[1] : ag[1] + ' a ' + ag[0]) + ' no agregado' + (t.pen ? ' (' + (ci === t.h ? t.pen[0] + ' a ' + t.pen[1] : t.pen[1] + ' a ' + t.pen[0]) + ' nos pênaltis)' : '');
+        const nt = F.hist.filter(h => h.champ === FEMC[ci][0]).length;
+        if (mine(ci)) { fin('prem', 2); pushNews('🏆 O time feminino do ' + me().name + ' é campeão do Brasileirão Feminino ' + G.year + '! Prêmio de R$ 2 milhões.', 'title'); }
+        else if (mine(F.vice)) { fin('prem', 1); pushNews('Brasileirão Feminino: vice-campeonato do time feminino do ' + me().name + ' (prêmio de R$ 1 milhão).', 'club'); }
+        if (!quiet) nwNow('fem_champ', { yr: G.year, C: tmv({ name: FEMC[ci][0] }), V: tmv({ name: FEMC[F.vice][0] }), sc, nt: nt + 'º título', art: art ? art.n + ' (' + FEMC[art.c][0] + '), com ' + art.g + ' gols' : '—' }, 'fem', [femCl(ci)].filter(Boolean).map(t => t.id), mine(ci) || mine(F.vice), G.nwd || G.date);
+      }
+    }
+  }
+}
+
+// ---------- Kings League ----------
+function klInit() {
+  const K = { y: G.year, nid: 0, pl: [], sp: 0, st: {}, fix: [], res: [], po: null, phist: [], champ: null, hist: [], rd: 0 };
+  KLC.forEach((c, i) => {
+    const base = 66 + R.rnd(-3, 5);
+    c[6].split(',').forEach(n => K.pl.push({ i: ++K.nid, n: n.trim(), c: i, o: base + R.rnd(-7, 6), g: 0, as: 0, gt: 0 }));
+    if (c[7]) c[7].split(',').forEach(n => K.pl.push({ i: ++K.nid, n: n.trim(), c: i, o: base + R.rnd(2, 10), g: 0, as: 0, gt: 0, wc: 1 }));
+    K.pl.filter(p => p.c === i).sort((a, b) => a.o - b.o)[0].gk = 1;   // um goleiro por time (sem posições oficiais no draft)
+  });
+  return K;
+}
+const klT = i => { const c = KLC[i]; return { name: c[0], short: c[1], c1: c[2], c2: c[3], pat: c[4] }; };
+function klStr(K, i) { const pl = K.pl.filter(p => p.c === i).sort((a, b) => b.o - a.o).slice(0, 7); return pl.reduce((s, p) => s + p.o, 0) / Math.max(1, pl.length); }
+function klScorer(K, i, ex) { const pl = K.pl.filter(p => p.c === i && p !== ex && !p.gk), w = p => Math.pow(p.o / 60, 4); let r = Math.random() * pl.reduce((s, p) => s + w(p), 0); for (const p of pl) { r -= w(p); if (r <= 0) return p; } return pl[0]; }
+function klMatch(K, h, a) {   // partida minuto a minuto com as regras especiais
+  const s = [klStr(K, h), klStr(K, a)], side = [h, a], g = [0, 0], x = [], card = [R.pick(KL_CARDS)[0], R.pick(KL_CARDS)[0]], cm = [R.rnd(21, 36), R.rnd(21, 36)];
+  const dice = R.rnd(1, 6), dob = [0, 0], sus = [0, 0], star = [0, 0], pres = Math.random() < .45 ? R.rnd(0, 1) : -1, pm = R.rnd(4, 17); let gold = false, end = false;
+  x.push('🎲 Dado no minuto 18: ' + dice + ' contra ' + dice);
+  const goal = (t, v, who, how) => { const p = who || klScorer(K, side[t]); if (p.n) { p.g += v; p.gt += v; } g[t] += v; if (how) x.push(how); if (gold) end = true; return p; };
+  for (let m = 1; m <= 40 && !end; m++) {
+    const onF = m <= 6 ? m + 1 : (m >= 18 && m <= 20 ? dice + 1 : 7);   // entrada escalonada: 1 jogador por minuto até 7
+    for (let t = 0; t < 2 && !end; t++) {
+      if (t === pres && m === pm) { const nm = KLC[side[t]][5].split(/,| e /)[0].trim(); if (Math.random() < .7) goal(t, 1, { n: '' }, '👔 Pênalti do presidente: ' + nm + ' marca para o ' + KLC[side[t]][0]); else x.push('👔 Pênalti do presidente: ' + nm + ' desperdiça para o ' + KLC[side[t]][0]); }
+      if (m === cm[t]) {   // arma secreta do 2º tempo
+        let c = card[t]; if (c === 'cor') c = R.pick(['pen', 'sho', 'sus', 'dob', 'est']);
+        const nm = (KL_CARDS.find(q => q[0] === c) || [0, ''])[1], tm = KLC[side[t]][0];
+        if (c === 'pen') { if (Math.random() < .78) goal(t, 1 + (dob[t] > 0 ? 1 : 0), null, '🃏 ' + tm + ' usa a carta ' + nm + ' e converte'); else x.push('🃏 ' + tm + ' usa a carta ' + nm + ', mas o goleiro defende'); }
+        else if (c === 'sho') { if (Math.random() < .55) goal(t, 1 + (dob[t] > 0 ? 1 : 0), null, '🃏 ' + tm + ' usa a carta ' + nm + ' e marca'); else x.push('🃏 ' + tm + ' usa a carta ' + nm + ' e erra'); }
+        else if (c === 'sus') { sus[1 - t] = 4; x.push('🃏 ' + tm + ' usa ' + nm + ': o adversário fica com um a menos por 4 minutos'); }
+        else if (c === 'dob') { dob[t] = 4; x.push('🃏 ' + tm + ' ativa o Gol em dobro por 4 minutos'); }
+        else { star[t] = 1; x.push('🃏 ' + tm + ' coloca em campo o jogador estrela ' + R.pick(KL_STARS)); }
+        if (card[t] === 'cor') x[x.length - 1] += ' (carta Coringa)';
+      }
+      const fewer = 1 + (7 - onF) * .07, adv = Math.exp(.055 * (s[t] - s[1 - t])) * (sus[t] ? .65 : 1) * (sus[1 - t] ? 1.4 : 1) * (star[t] ? 1.15 : 1);
+      if (Math.random() < .068 * fewer * adv) { const v = (dob[t] > 0 ? 2 : 1) * (m >= 39 && !gold ? 2 : 1); goal(t, v); }
+    }
+    [0, 1].forEach(t => { if (dob[t] > 0) dob[t]--; if (sus[t] > 0) sus[t]--; });
+    if (m === 38) { if (g[0] === g[1]) { gold = true; x.push('🟡 Minuto 38: placar empatado, entra a bola de ouro (quem marcar vence)'); } else x.push('🔴 Minuto 38: gols valem em dobro até o fim'); }
+  }
+  let pen = null; if (g[0] === g[1]) { pen = shootout(); x.push('🥅 Empate: decisão em shootout (' + pen[0] + ' a ' + pen[1] + ')'); }
+  const w = pen ? (pen[0] > pen[1] ? h : a) : g[0] > g[1] ? h : a;
+  return { h, a, hg: g[0], ag: g[1], pen, w, x };
+}
+function klTab(K, m) {
+  const S = id => (K.st[id] = K.st[id] || { p: 0, j: 0, v: 0, vs: 0, ds: 0, d: 0, gp: 0, gc: 0 }), x = S(m.h), y = S(m.a);
+  x.j++; y.j++; x.gp += m.hg; x.gc += m.ag; y.gp += m.ag; y.gc += m.hg; const W = m.w === m.h ? x : y, L = W === x ? y : x;
+  if (m.pen) { W.vs++; W.p += 2; L.ds++; L.p += 1; } else { W.v++; W.p += 3; L.d++; }
+}
+function klStand(K) { const S = id => K.st[id] || { p: 0, v: 0, gp: 0, gc: 0 }; return KLC.map((c, i) => i).sort((a, b) => { const x = S(a), y = S(b); return y.p - x.p || y.v - x.v || (y.gp - y.gc) - (x.gp - x.gc) || y.gp - x.gp || a - b; }); }
+function klSplit(K, sp) {
+  K.sp = sp; K.st = {}; K.fix = roundRobin(KLC.map((c, i) => i)).slice(0, KLC.length - 1); K.res = []; K.po = null; K.phist = []; K.champ = null; K.rd = 0;
+  K.pl.forEach(p => { p.g = 0; p.as = 0; });
+}
+function klNewYear(K) { K.y = G.year; K.pl.forEach(p => { p.o = R.clamp(p.o + Math.round(((p.wc ? 74 : 67) - p.o) * .3) + R.rnd(-3, 3), 50, 90); }); K.lst = null; klSplit(K, 0); }
+function klPlayRound(K, quiet) {
+  const rr = K.fix[K.rd].map(([h, a]) => { const m = klMatch(K, h, a); klTab(K, m); return m; }); K.res.push(rr.map(m => ({ h: m.h, a: m.a, hg: m.hg, ag: m.ag, pen: m.pen, x: m.x }))); K.rd++;
+  if (!quiet) { const m = rr.slice().sort((p, q) => (q.hg + q.ag) - (p.hg + p.ag))[0], W = m.w, L = W === m.h ? m.a : m.h, wg = W === m.h ? m.hg : m.ag, lg = W === m.h ? m.ag : m.hg;
+    nwNow('kl_res', { W: KLC[W][0], L: KLC[L][0], sc: wg + ' a ' + lg + (m.pen ? ' (shootout ' + Math.max(...m.pen) + ' a ' + Math.min(...m.pen) + ')' : ''), sp: K.sp + 1, rd: K.rd, ld: KLC[klStand(K)[0]][0], hi: (m.x.find(s => /🃏|👔/.test(s)) || m.x[0]).replace(/^\S+\s/, '') }, 'kl', [], 0, G.nwd || G.date); }
+}
+function klPlayoff(K, stage, quiet) {
+  const st = klStand(K), P = K.po || (K.po = { qf: null, sf: null, f: null });
+  const play = (h, a) => { const m = klMatch(K, h, a); return { h, a, hg: m.hg, ag: m.ag, pen: m.pen, w: m.w, x: m.x }; };
+  if (stage === 0) { P.qf = [[st[1], st[6]], [st[2], st[5]], [st[3], st[4]]].map(([h, a]) => play(h, a)); K.phist.push({ nm: 'Quartas de final', ms: P.qf }); return; }
+  P.sf = [play(st[0], P.qf[2].w), play(P.qf[0].w, P.qf[1].w)]; K.phist.push({ nm: 'Semifinais (Final Four)', ms: P.sf });
+  P.f = play(P.sf[0].w, P.sf[1].w); K.phist.push({ nm: 'Final', ms: [P.f] });
+  const c = P.f.w, v = c === P.f.h ? P.f.a : P.f.h; K.champ = c;
+  const art = K.pl.filter(p => p.g > 0).sort((x, y) => y.g - x.g)[0], sn = K.sp === 0 ? 'Split 1' : 'Split 2';
+  K.hist.push({ y: G.year, sp: K.sp + 1, champ: KLC[c][0], vice: KLC[v][0], art: art ? { name: art.n, club: KLC[art.c][0], g: art.g } : null });
+  if (!quiet) nwNow('kl_champ', { yr: G.year, sn, C: KLC[c][0], V: KLC[v][0], pr: KLC[c][5], sc: (c === P.f.h ? P.f.hg + ' a ' + P.f.ag : P.f.ag + ' a ' + P.f.hg) + (P.f.pen ? ' (shootout)' : ''), art: art ? art.n + ' (' + KLC[art.c][0] + '), ' + art.g + ' gols' : '—' }, 'kl', [], 0, G.nwd || G.date);
+}
+function klStep(K, r, quiet) {
+  for (let sp = 0; sp < KL_R.length; sp++) {
+    const [r0, r1, rq, rf] = KL_R[sp];
+    if (r === r0 && K.sp !== sp) klSplit(K, sp);
+    if (K.sp !== sp) continue;
+    if (r >= r0 && r <= r1 && K.rd < K.fix.length) klPlayRound(K, quiet);
+    if (r === rq && !K.po) klPlayoff(K, 0, quiet);
+    if (r === rf && K.po && !K.po.f) klPlayoff(K, 1, quiet);
+  }
+}
+// ---------- integração com o calendário ----------
+function fkSeason() {   // chamada no início de cada temporada (e em saves antigos, na primeira rodada jogada)
+  if (!G.fem) { G.fem = femInit(); G.fem.y = G.year - 1; G.fem.r = 99; }
+  if (!G.kl) { G.kl = klInit(); G.kl.y = G.year - 1; G.kl.r = 99; }
+  if (G.fem.y !== G.year) { const r = G.fem.r || 0; for (let i = r; i < 26; i++) femStep(G.fem, i, true); femSeason(G.fem); G.fem.r = 0; }
+  if (G.kl.y !== G.year) { const r = G.kl.r || 0; for (let i = r; i < 38; i++) klStep(G.kl, i, true); klNewYear(G.kl); G.kl.r = 0; }
+}
+function fkRound(ev) {   // a cada rodada do Brasileirão: joga o que estiver pendente até esta rodada
+  if (!G.fem || !G.kl || G.fem.y !== G.year || G.kl.y !== G.year) fkSeason();
+  const r = ev.round; [[G.fem, femStep], [G.kl, klStep]].forEach(([S, f]) => { let i = S.r || 0; const late = r - i > 1; for (; i <= r; i++) f(S, i, late && i < r); S.r = r + 1; });
+}
 // ===================== v11: táticas, moral, coletiva, empregos, Seleção, olheiros e conquistas =====================
 // ---------- táticas: formação + estilo de jogo (bônus em ataque, defesa e meio) ----------
 const FMOD = { '4-4-2': [0, 0, 0], '4-3-3': [2.5, -1, .5], '4-2-3-1': [1.5, .5, 1], '3-5-2': [1.5, -1.5, 2], '3-4-3': [4, -3, .5], '4-5-1': [-.5, 1.5, 2], '5-3-2': [-1, 3.5, -.5] };
@@ -3296,6 +3564,7 @@ const cIcon = k => k === 'wc' ? '🌍' : k === 'prizes' ? '💰' : k === 'awards
 const divOf = k => k === 'liga' ? 1 : k === 'b' ? 2 : k === 'c' ? 3 : k;
 const dgOf = () => { const g = G.dgs || [], u = ui(); return g.includes(u.dg) ? u.dg : (me().div === 4 ? me().grp : g[0]); };
 function compStatus(k) {
+  if (FKK.includes(k)) return fkStatus(k);
   if (k === 'prizes') return 'Valores e regras';
   if (k === 'wc') { const w = (G.wc || [])[(G.wc || []).length - 1]; return w ? '🏆 ' + w.champ + ' (' + w.y + ')' : 'Próxima: ' + wcNext(); }
   if (k === 'archive') { const n = new Set((G.champs || []).map(r => r.year)).size; return n ? n + (n > 1 ? ' temporadas' : ' temporada') : 'Sem temporadas ainda'; }
@@ -3490,6 +3759,7 @@ function viewWC() {
   return sel + head + hist + ko + gr + info;
 }
 function compView(k) {
+  if (FKK.includes(k)) return fkView(k);
   if (k === 'wc') return viewWC();
   if (k === 'archive') return viewArchive();
   if (k === 'prizes') return viewPrizes();
@@ -3976,6 +4246,134 @@ document.addEventListener('change', e => { const t = e.target.closest('[data-c]'
 document.addEventListener('input', e => { const t = e.target.closest('[data-c="price"]'); if (t) C.price(t.value); const p = e.target.closest('[data-c="pq"],[data-c="pcoach"],[data-c="cpname"],[data-c="cpage"],[data-c="cpat"],[data-c="cpovr"],[data-c="cppot"],[data-c="pinj"]'); if (p) C[p.dataset.c](p.value, p); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && saveT && G) save(true); });
 window.addEventListener('pagehide', () => { if (saveT && G) save(true); });
+// ---------- FUTEBOL FEMININO E KINGS LEAGUE: telas ----------
+Object.assign(NWKN, { fem: 'Feminino', kl: 'Kings League' });
+Object.assign(NWTP, {
+  fem_res: [
+    ['apf', 'Feminino: {W.O} vence {L.o} por {sc}', '{pl}. Pela {rd}ª rodada do Brasileirão Feminino, {W.o} somou mais três pontos. Na ponta, {ld} tem {pts} pontos.'],
+    ['n10', 'Brasileirão Feminino: {W.O} bate {L.o} ({sc})', 'Resultado da {rd}ª rodada: {pl}. {ld} segue na liderança, com {pts} pontos.'],
+    ['rf', '{L.O} cai diante {W.d} no Brasileirão Feminino', 'Placar de {sc} na {rd}ª rodada. {pl}. A líder é {ld} ({pts} pontos).']],
+  fem_f1: [
+    ['apf', 'Brasileirão Feminino {yr}: {ld} termina a 1ª fase na liderança', 'Classificadas às quartas: {list}. Caem para a Série A2: {rel}. Sobem da A2: {up}.'],
+    ['jr', 'Definidas as quartas do Brasileirão Feminino', 'Avançam {list}. Na outra ponta, {rel} foram rebaixadas, e {up} conquistaram o acesso.']],
+  fem_ko: [
+    ['n10', 'Brasileirão Feminino: definidos os classificados das {nm}', 'Seguem vivas: {list}. Os confrontos são em ida e volta, com pênaltis se o agregado empatar.'],
+    ['apf', '{nm} do Feminino: {list} avançam', 'O mata-mata do Brasileirão Feminino {yr} segue em ida e volta.']],
+  fem_champ: [
+    ['apf', '{C.O} é {C.c} do Brasileirão Feminino {yr}!', 'Na final contra {V.o}, {sc}. É o {nt} {C.d} na competição. Artilheira: {art}.'],
+    ['jr', 'Taça do Brasileirão Feminino fica com {C.o}', '{C.O} superou {V.o} na decisão: {sc}. Artilheira do campeonato: {art}.']],
+  fem_open: [
+    ['n10', 'Começa o Brasileirão Feminino {yr}', '18 clubes em turno único; as oito melhores vão às quartas e as duas últimas caem. Atual campeão: {ch}. Favorito pela força do elenco: {fav}.']],
+  fem_mkt: [
+    ['bq', 'Mercado do futebol feminino agita a pré-temporada {yr}', 'Transferências de destaque: {list}.']],
+  kl_res: [
+    ['bq', 'Kings League: {W} vence {L} por {sc}', 'Jornada {rd} do Split {sp}. Lance da partida: {hi}. Líder: {ld}.'],
+    ['rf', 'Caos na Kings League: {W} {sc} {L}', 'Na jornada {rd} do Split {sp}, {hi}. {ld} lidera a tabela.']],
+  kl_champ: [
+    ['bq', '{C} é campeão da Kings League Brasil ({sn} {yr})!', 'Na final, {C} venceu {V} por {sc}. Festa dos presidentes {pr}. Artilheiro do split: {art}.'],
+    ['rf', 'Deu {C}! Título do {sn} da Kings League', '{C} superou {V} na grande final ({sc}). Artilheiro: {art}.']]
+});
+REGS.splice(REGS.findIndex(r => r[0] === 'PR'), 0, ['FE', 'Feminino'], ['KL', 'Kings League']);
+NWCH.splice(NWCH.findIndex(c => c[0] === 'log'), 0, ['fem', 'Feminino'], ['kl', 'Kings League']);
+const FEM_REG = '18 clubes em turno único (17 rodadas), 3 pontos por vitória; desempate por vitórias, saldo e gols marcados. As 8 primeiras vão às quartas de final (1º x 8º, 4º x 5º, 2º x 7º, 3º x 6º). Quartas, semifinal e final em ida e volta: a melhor campanha decide em casa e, se o agregado empatar, a vaga vai para os pênaltis. As 2 últimas caem para a Série A2 e as 2 melhores da A2 sobem. Premiação da CBF: R$ 2 milhões ao campeão, R$ 1 milhão ao vice e cota de R$ 720 mil por clube; as finalistas vão à Libertadores Feminina. Simulado automaticamente: se o seu clube tem time feminino na A1, ele aparece em destaque e as premiações entram no seu caixa.';
+const KL_REG = [
+  ['⚽', 'Futebol 7 (goleiro + 6), dois tempos de 20 minutos. O jogo começa com 1 contra 1 e entra um jogador por minuto até completar os times.'],
+  ['🎲', 'Minuto 18: o dado gigante define quantos jogadores ficam em campo (de 1x1 a 6x6) até o intervalo.'],
+  ['🃏', 'Armas secretas: cada presidente escolhe uma carta para o 2º tempo: Pênalti, Pênalti shootout (sai do meio-campo e tem 5 segundos para finalizar), Suspensão de um rival (4 minutos), Gol em dobro (4 minutos), Jogador estrela (ex-profissional entra em campo) ou Coringa (vale qualquer uma).'],
+  ['👔', 'Pênalti do presidente: o dono do time desce ao campo para bater um pênalti.'],
+  ['🔴', 'Minuto 38: se o jogo estiver empatado entra a bola de ouro (quem marcar vence); se não, os gols valem em dobro até o fim.'],
+  ['🥅', 'Não existe empate: o jogo vai para o shootout. Pontos: vitória no tempo normal 3, vitória no shootout 2, derrota no shootout 1, derrota 0.'],
+  ['🏆', 'Dois splits por temporada, com 10 times em turno único (9 jornadas). Playoffs em jogo único: o 1º vai direto à semifinal; 2º x 7º, 3º x 6º e 4º x 5º nas quartas; semifinais e final no mesmo dia (Final Four).'],
+  ['ℹ️', 'Elencos do draft da Kings League Brasil (mais os curingas). Simulada automaticamente; o seu clube não participa.']
+];
+const femCr = (i, s) => { const t = femCl(i); return crest(t || femT(i), s); };
+const klCr = (i, s) => crest(klT(i), s);
+const fkOn = k => k === 'fem' ? !!(G.fem && G.fem.y === G.year) : !!(G.kl && G.kl.y === G.year);
+function fkStatus(k) {
+  if (!fkOn(k)) return k === 'fem' ? 'Começa em fevereiro' : 'Começa em março';
+  if (k === 'fem') { const F = G.fem; if (F.champ != null) return '🏆 ' + FEMC[F.champ][0]; if (F.ko) return F.ko.nm; return F.res.length ? 'Rodada ' + F.res.length + ' • líder ' + FEMC[femStand(F)[0]][1] : 'Não iniciado'; }
+  const K = G.kl, h = K.hist.filter(x => x.y === G.year), sn = 'Split ' + (K.sp + 1);
+  if (K.champ != null && h.length) return '🏆 ' + h[h.length - 1].champ + ' (' + sn + ')';
+  if (K.po) return sn + ' • Playoffs'; return K.rd ? sn + ' • jornada ' + K.rd : (h.length ? '🏆 ' + h[h.length - 1].champ + ' (Split ' + h[h.length - 1].sp + ')' : 'Não iniciado');
+}
+const fkRow = (cr, name, mine, cells, col) => `<tr class="${mine ? 'me' : ''}"><td style="border-left:3px solid ${col || 'transparent'}">${cells[0]}</td><td class="l"><div class="cl">${cr}<span class="n">${nwe(name)}</span></div></td>${cells.slice(1).map((c, i) => `<td>${i === 0 ? '<b>' + c + '</b>' : c}</td>`).join('')}</tr>`;
+function femHead() {
+  const F = G.fem; let st = '';
+  const mi = fkOn('fem') ? F.a1.findIndex(i => femMine(i)) : -1;
+  if (mi >= 0) { const i = F.a1[mi], s = F.st[i]; st = `<div class="msg ok">✅ O time feminino do seu clube disputa a A1${s ? ': <b>' + (femStand(F).indexOf(i) + 1) + 'º</b> • ' + s.p + ' pontos' : ''}</div>`; }
+  else st = `<div class="msg">O seu clube não tem time na Série A1 do feminino. Acompanhe a disputa entre as 18 melhores do país.</div>`;
+  const ch = F.champ != null ? `<div class="cl" style="justify-content:center;font-size:20px;margin:6px 0">${femCr(F.champ, 50)}<div><b class="gold">${nwe(FEMC[F.champ][0])}</b><div class="mu" style="font-size:12px">Campeão • Vice: ${nwe(FEMC[F.vice][0])}</div></div></div>` : '';
+  return panel('Brasileirão Feminino A1 ' + G.year, cIcon('fem'), st + ch + `<div class="mu" style="font-size:12px">${FEM_REG}</div><div class="mu" style="font-size:12px;margin-top:8px">Onde assistir</div><div class="bcw" style="margin-top:4px">${bcChips(['Globo', 'sportv', 'TV Brasil', 'N Sports', 'GE TV'])}</div>`);
+}
+function femTable() {
+  const F = G.fem, st = femStand(F), S = i => F.st[i] || { p: 0, j: 0, v: 0, gp: 0, gc: 0 }, n = st.length;
+  return panelNP('Classificação', '📋', `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>V</th><th>SG</th></tr>${st.map((i, k) => { const s = S(i); return fkRow(femCr(i, 20), FEMC[i][0], femMine(i), [k + 1, s.p, s.j, s.v, s.gp - s.gc], k < 8 ? '#2DD36F' : k >= n - 2 ? '#EF5B5B' : ''); }).join('')}</table><div class="pb mu" style="font-size:11px">🟩 Quartas de final • 🟥 Rebaixamento para a A2</div>`);
+}
+function femRounds() {
+  const F = G.fem, n = F.res.length; if (!n) return panel('Rodadas', '🗓️', '<span class="mu">Nenhuma rodada disputada.</span>');
+  const r = ui().fkrd != null ? R.clamp(ui().fkrd, 0, n - 1) : n - 1;
+  return panelNP('Rodadas', '🗓️', `<div style="padding:8px 10px"><select class="sel" data-c="fkrd">${F.res.map((x, i) => `<option value="${i}" ${i === r ? 'selected' : ''}>Rodada ${i + 1}</option>`).join('')}</select></div><table class="tbl">${F.res[r].map(([h, a, hg, ag]) => `<tr class="${femMine(h) || femMine(a) ? 'me' : ''}"><td class="l" style="text-align:right">${nwe(FEMC[h][0])}</td><td>${femCr(h, 20)}</td><td class="num" style="font-size:18px;width:60px"><b>${hg} - ${ag}</b></td><td>${femCr(a, 20)}</td><td class="l">${nwe(FEMC[a][0])}</td></tr>`).join('')}</table>`);
+}
+function femKOView() {
+  const F = G.fem, ph = F.khist.slice(); if (F.ko && F.champ == null && !ph.some(x => x.nm === F.ko.nm)) ph.push({ nm: F.ko.nm, ties: F.ko.ties });
+  if (!ph.length) return panel('Mata-mata', '🥇', '<span class="mu">As quartas de final começam depois da 17ª rodada, com as 8 melhores da primeira fase.</span>');
+  const leg = (t, l) => t[l] ? `${t[l][0]} - ${t[l][1]}` : '—';
+  return ph.map(p => panelNP(p.nm, '🥇', `<table class="tbl"><tr><th class="l">Melhor campanha</th><th>Ida</th><th>Volta</th><th class="l">Adversário</th></tr>${p.ties.map(t => `<tr class="${femMine(t.h) || femMine(t.a) ? 'me' : ''}"><td class="l"><div class="cl">${femCr(t.h, 20)}<span class="n ${t.w === t.h ? 'gold' : ''}">${nwe(FEMC[t.h][0])}</span></div></td><td class="num">${leg(t, 'l1')}</td><td class="num">${leg(t, 'l2')}${t.pen ? `<div style="font-size:10px" class="mu">pên. ${t.pen[0]}-${t.pen[1]}</div>` : ''}</td><td class="l"><div class="cl">${femCr(t.a, 20)}<span class="n ${t.w === t.a ? 'gold' : ''}">${nwe(FEMC[t.a][0])}</span></div></td></tr>`).join('')}</table><div class="pb mu" style="font-size:11px">Placar da ida e da volta do ponto de vista da melhor campanha (que decide em casa).</div>`)).join('');
+}
+function fkScorers(k) {
+  const S = k === 'fem' ? G.fem : G.kl, l = S.pl.filter(p => p.g > 0).sort((a, b) => b.g - a.g || a.n.localeCompare(b.n)).slice(0, 20);
+  const nm = i => k === 'fem' ? FEMC[i][0] : KLC[i][0], c = (i, s) => k === 'fem' ? femCr(i, s) : klCr(i, s);
+  return panelNP(k === 'fem' ? 'Artilharia' : 'Artilharia do split', '⚽', `<table class="tbl"><tr><th>#</th><th class="l">${k === 'fem' ? 'Jogadora' : 'Jogador'}</th><th>Clube</th><th>Gols</th>${k === 'fem' ? '<th>Assist.</th>' : ''}</tr>${l.map((p, i) => `<tr class="${k === 'fem' && femMine(p.c) ? 'me' : ''}"><td>${i + 1}</td><td class="l n">${nwe(p.n)}<div class="mu" style="font-size:11px">${nwe(nm(p.c))}</div></td><td>${c(p.c, 20)}</td><td><b>${p.g}</b></td>${k === 'fem' ? '<td>' + p.as + '</td>' : ''}</tr>`).join('') || '<tr><td colspan=5 class="mu">Sem gols ainda.</td></tr>'}</table>`);
+}
+function femSquads() {
+  const F = G.fem, list = F.a1.slice().sort((a, b) => FEMC[a][0].localeCompare(FEMC[b][0])), mi = F.a1.find(i => femMine(i));
+  const c = ui().fkcl != null && list.includes(ui().fkcl) ? ui().fkcl : (mi != null ? mi : list[0]);
+  const PN = { G: 'GL', D: 'DEF', M: 'MEI', A: 'ATA' }, PS = { G: 'gk', D: 'df', M: 'md', A: 'at' }, ord = { G: 0, D: 1, M: 2, A: 3 };
+  const pl = F.pl.filter(p => p.c === c).sort((a, b) => ord[a.p] - ord[b.p] || b.o - a.o);
+  return panelNP('Elencos', '👥', `<div style="padding:8px 10px"><select class="sel" data-c="fkcl">${list.map(i => `<option value="${i}" ${i === c ? 'selected' : ''}>${nwe(FEMC[i][0])}</option>`).join('')}</select></div><div class="cl" style="padding:0 10px 6px">${femCr(c, 34)}<div><b>${nwe(FEMC[c][0])}</b><div class="mu" style="font-size:12px">Força do time: ${Math.round(femStr(F, c))} • ${pl.length} jogadoras</div></div></div><table class="tbl"><tr><th>Pos</th><th class="l">Jogadora</th><th>Idade</th><th>Gols</th><th>OVR</th></tr>${pl.map(p => `<tr><td><span class="pos ${PS[p.p]}">${PN[p.p]}</span></td><td class="l n">${nwe(p.n)}${p.gen ? ' <span class="mu" style="font-size:10px">(base)</span>' : ''}</td><td>${p.a}</td><td>${p.g}</td><td>${ov(p.o)}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:11px">Elencos reais da temporada 2026. Jogadoras que se aposentam dão lugar a jovens da base (nomes gerados).</div>`);
+}
+function fkHist(k) {
+  const S = k === 'fem' ? G.fem : G.kl, h = S.hist.slice().reverse(), cnt = {};
+  S.hist.forEach(x => { cnt[x.champ] = (cnt[x.champ] || 0) + 1; });
+  const rk = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const ci = n => k === 'fem' ? FEMC.findIndex(c => c[0] === n) : KLC.findIndex(c => c[0] === n), cc = n => { const i = ci(n); return i < 0 ? '' : k === 'fem' ? femCr(i, 20) : klCr(i, 20); };
+  return (rk.length ? panelNP('Maiores campeões', '🏆', `<table class="tbl">${rk.map(([n, c], i) => `<tr><td>${i + 1}</td><td class="l"><div class="cl">${cc(n)}<span class="n">${nwe(n)}</span></div></td><td><b>${c}</b> título${c > 1 ? 's' : ''}</td></tr>`).join('')}</table>`) : '') +
+    panelNP('Histórico de campeões', '📜', `<table class="tbl"><tr><th>${k === 'fem' ? 'Ano' : 'Edição'}</th><th class="l">Campeão</th><th class="l">Vice</th><th class="l">Artilharia</th></tr>${h.map(x => `<tr><td>${x.y}${x.sp ? '<div class="mu" style="font-size:10px">Split ' + x.sp + '</div>' : ''}</td><td class="l"><div class="cl">${cc(x.champ)}<span class="n">${nwe(x.champ)}</span></div></td><td class="l n" style="font-size:12px">${nwe(x.vice || '—')}</td><td class="l n" style="font-size:12px">${x.art ? nwe(x.art.name) + ' (' + x.art.g + ')' : '—'}</td></tr>`).join('') || '<tr><td colspan=4 class="mu">Nenhuma edição concluída ainda.</td></tr>'}</table>${k === 'fem' ? '<div class="pb mu" style="font-size:11px">Campeãs reais de 2018 a 2026; a partir de 2027, a história é a da sua carreira.</div>' : ''}`);
+}
+function klHead() {
+  const K = G.kl, h = fkOn('kl') ? K.hist.filter(x => x.y === G.year) : [];
+  const ch = h.map(x => `<div class="cl" style="justify-content:center;margin:6px 0">${klCr(KLC.findIndex(c => c[0] === x.champ), 40)}<div><b class="gold">${nwe(x.champ)}</b><div class="mu" style="font-size:12px">Campeão do Split ${x.sp} • Vice: ${nwe(x.vice)}</div></div></div>`).join('');
+  return panel('Kings League Brasil ' + G.year + (fkOn('kl') ? ' • Split ' + (K.sp + 1) : ''), cIcon('kl'), ch + `<div class="mu" style="font-size:12px">Futebol 7 com regras próprias: dado no minuto 18, armas secretas, pênalti do presidente e shootout no empate. 10 times de criadores de conteúdo, dois splits por temporada (março a maio e agosto a outubro), sempre com playoffs e Final Four.</div><div class="mu" style="font-size:12px;margin-top:8px">Onde assistir</div><div class="bcw" style="margin-top:4px">${bcChips(['CazéTV', 'YouTube', 'Twitch'])}</div>`);
+}
+function klTable() {
+  const K = G.kl, st = klStand(K), S = i => K.st[i] || { p: 0, j: 0, v: 0, vs: 0, ds: 0, d: 0, gp: 0, gc: 0 };
+  return panelNP('Classificação • Split ' + (K.sp + 1), '📋', `<table class="tbl"><tr><th>#</th><th class="l">Time</th><th>P</th><th>J</th><th>V</th><th>VS</th><th>DS</th><th>SG</th></tr>${st.map((i, k) => { const s = S(i); return fkRow(klCr(i, 20), KLC[i][0], false, [k + 1, s.p, s.j, s.v, s.vs, s.ds, s.gp - s.gc], k === 0 ? '#F0BE4B' : k < 7 ? '#2DD36F' : ''); }).join('')}</table><div class="pb mu" style="font-size:11px">🟨 Direto na semifinal • 🟩 Quartas de final • V: vitória (3 pts) • VS: vitória no shootout (2) • DS: derrota no shootout (1)</div>`);
+}
+const klLine = m => `<tr><td class="l" style="text-align:right">${nwe(KLC[m.h][0])}</td><td>${klCr(m.h, 20)}</td><td class="num" style="font-size:17px;width:66px"><b>${m.hg} - ${m.ag}</b>${m.pen ? `<div style="font-size:10px" class="mu">shootout ${m.pen[0]}-${m.pen[1]}</div>` : ''}</td><td>${klCr(m.a, 20)}</td><td class="l">${nwe(KLC[m.a][0])}</td></tr><tr><td colspan=5 class="l mu" style="font-size:11px;padding-top:0">${(m.x || []).map(nwe).join('<br>')}</td></tr>`;
+function klRounds() {
+  const K = G.kl, n = K.res.length; if (!n) return panel('Jornadas', '🗓️', '<span class="mu">Nenhuma jornada disputada neste split.</span>');
+  const r = ui().fkrd != null ? R.clamp(ui().fkrd, 0, n - 1) : n - 1;
+  return panelNP('Jornadas', '🗓️', `<div style="padding:8px 10px"><select class="sel" data-c="fkrd">${K.res.map((x, i) => `<option value="${i}" ${i === r ? 'selected' : ''}>Jornada ${i + 1}</option>`).join('')}</select></div><table class="tbl">${K.res[r].map(klLine).join('')}</table>`);
+}
+function klPO() {
+  const K = G.kl; if (!K.phist.length) return panel('Playoffs', '🥇', '<span class="mu">Os playoffs começam depois da 9ª jornada: o líder vai direto à semifinal e do 2º ao 7º disputam as quartas.</span>');
+  return K.phist.map(p => panelNP(p.nm, '🥇', `<table class="tbl">${p.ms.map(klLine).join('')}</table>`)).join('');
+}
+function klTeams() {
+  const K = G.kl;
+  return KLC.map((c, i) => { const pl = K.pl.filter(p => p.c === i).sort((a, b) => b.o - a.o); return panelNP(c[0], '👑', `<div class="cl" style="padding:8px 10px">${klCr(i, 34)}<div><div class="mu" style="font-size:12px">Presidência</div><b>${nwe(c[5])}</b></div></div><table class="tbl">${pl.map(p => `<tr><td class="l n">${nwe(p.n)}${p.wc ? ' <span class="badge" style="font-size:10px">curinga</span>' : ''}${p.gk ? ' <span class="mu" style="font-size:10px">(goleiro)</span>' : ''}</td><td>${p.g ? p.g + ' gols' : ''}</td><td>${ov(p.o)}</td></tr>`).join('')}</table>`); }).join('');
+}
+function fkView(k) {
+  if (k === 'fem' ? !G.fem : !G.kl) return panel(cName(k), cIcon(k), '<span class="mu">Começa na primeira rodada do Brasileirão.</span>');
+  const u = ui(), tabs = k === 'fem' ? [['tab', 'Classificação'], ['rd', 'Rodadas'], ['ko', 'Mata-mata'], ['art', 'Artilharia'], ['el', 'Elencos'], ['hist', 'Campeãs']] : [['tab', 'Classificação'], ['rd', 'Jornadas'], ['ko', 'Playoffs'], ['art', 'Artilharia'], ['el', 'Times'], ['hist', 'Campeões'], ['reg', 'Regras']];
+  let sb = u.sub.fsub; if (!tabs.some(x => x[0] === sb)) sb = tabs[0][0];
+  let body;
+  if (k === 'fem') body = sb === 'tab' ? femTable() : sb === 'rd' ? femRounds() : sb === 'ko' ? femKOView() : sb === 'art' ? fkScorers('fem') : sb === 'el' ? femSquads() : fkHist('fem');
+  else body = sb === 'tab' ? klTable() : sb === 'rd' ? klRounds() : sb === 'ko' ? klPO() : sb === 'art' ? fkScorers('kl') : sb === 'el' ? klTeams() : sb === 'hist' ? fkHist('kl') : panelNP('Regras da Kings League', '📘', `<table class="tbl">${KL_REG.map(([i, t]) => `<tr><td style="font-size:18px">${i}</td><td class="l" style="font-size:13px">${t}</td></tr>`).join('')}</table>`);
+  return (k === 'fem' ? femHead() : klHead()) + subs(tabs, sb, 'fsub') + body;
+}
+C.fkrd = v => { ui().fkrd = +v; render(); };
+C.fkcl = v => { ui().fkcl = +v; render(); };
 // ---------- v11: telas das novidades ----------
 const jobDiv = t => t.lg ? EUN[t.lg] : DN[t.div] || 'Série A';
 function jobRow(j, fired) {
