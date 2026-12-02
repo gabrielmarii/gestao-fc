@@ -290,7 +290,10 @@ const FORMS = {
   '4-4-2': ['GL', 'LD', 'ZG', 'ZG', 'LE', 'MD', 'MC', 'MC', 'ME', 'CA', 'CA'],
   '4-3-3': ['GL', 'LD', 'ZG', 'ZG', 'LE', 'VL', 'MC', 'MD', 'AE', 'CA', 'AD'],
   '3-5-2': ['GL', 'ZG', 'ZG', 'ZG', 'MD', 'VL', 'MC', 'ME', 'MC', 'CA', 'CA'],
-  '4-5-1': ['GL', 'LD', 'ZG', 'ZG', 'LE', 'MD', 'VL', 'MC', 'ME', 'MC', 'CA']
+  '4-5-1': ['GL', 'LD', 'ZG', 'ZG', 'LE', 'MD', 'VL', 'MC', 'ME', 'MC', 'CA'],
+  '4-2-3-1': ['GL', 'LD', 'ZG', 'ZG', 'LE', 'VL', 'VL', 'MD', 'MC', 'ME', 'CA'],
+  '3-4-3': ['GL', 'ZG', 'ZG', 'ZG', 'MD', 'MC', 'MC', 'ME', 'AE', 'CA', 'AD'],
+  '5-3-2': ['GL', 'LD', 'ZG', 'ZG', 'ZG', 'LE', 'VL', 'MC', 'MC', 'CA', 'CA']
 };
 const NEARV = { 'LD-LE': .88, 'ZG-VL': .85, 'MC-VL': .93, 'MC-MD': .93, 'MC-ME': .93, 'MD-ME': .9, 'AD-AE': .92, 'AD-CA': .86, 'AE-CA': .86, 'MD-AD': .86, 'ME-AE': .86, 'LD-MD': .8, 'LE-ME': .8, 'ZG-LD': .85, 'ZG-LE': .85, 'MC-AD': .8, 'MC-AE': .8, 'MC-CA': .78, 'VL-MD': .88, 'VL-ME': .88 };
 function fit(pos, slot) {
@@ -680,14 +683,14 @@ const QUAL0 = { lib: ['Flamengo', 'Palmeiras', 'Cruzeiro', 'Fluminense'], sula: 
 const INJ_PRE = [0, 50, 200, 500, 1000], INJ_MAX = 5000;   // injeção de capital na criação do jogo (R$ milhões)
 const injClean = v => { v = Math.round(+v); return isFinite(v) ? Math.max(0, Math.min(INJ_MAX, v)) : 0; };
 function newGame(meId, coach, diff, cpTpl, inj) {
-  G = { v: 10, nw: [], nwId: 0, nwSeen: 0, nst: null, aw: [], hof: [], year: 2027, nid: 1, players: {}, teams: [], hist: {}, sc: {}, cx: {}, coach: { name: coach || 'Júnior', rep: 40, hist: [] }, diff: diff == null ? 1 : diff, news: [], offers: [], seasonHist: [], free: [], ledger: {}, ui: {} };
+  G = { v: 11, nw: [], nwId: 0, nwSeen: 0, nst: null, aw: [], hof: [], year: 2027, nid: 1, players: {}, teams: [], hist: {}, sc: {}, cx: {}, coach: { name: coach || 'Júnior', rep: 40, hist: [] }, diff: diff == null ? 1 : diff, news: [], offers: [], seasonHist: [], free: [], ledger: {}, ui: {} };
   CLUBS.forEach((c, i) => {
     const t = { id: i + 1, name: c[0], short: c[1], uf: c[2], c1: c[3], c2: c[4], rep: c[5], div: c[6], pat: c[7], form: '4-4-2', pop: R.clamp(c[5] * .85 + R.rnd(-4, 4), 15, 98), money: startMoney(c[5]), cap: Math.round((11000 + c[5] * 380) / 500) * 500, price: 50, titlesSeed: 0, lineup: null, youthLvl: 1 };
     if (ARENAS[c[0]]) { t.arena = ARENAS[c[0]][0]; t.cap = ARENAS[c[0]][1]; } else t.arena = 'Estádio ' + c[0];
     G.teams.push(t); if (c[0] === 'Ceará') G.cearaId = t.id;
   });
   FOREIGN.forEach((c, i) => { const t = { id: 41 + i, name: c[0], short: c[1], uf: c[2], c1: c[3], c2: c[4], rep: c[5], div: 0, foreign: true, pat: c[6], form: '4-4-2', pop: c[5] * .85, money: Math.round(c[5] * c[5] / 60 + 10), cap: Math.round((11000 + c[5] * 380) / 500) * 500, price: 50, lineup: null, youthLvl: 1, arena: 'Estadio ' + c[0] }; G.teams.push(t); });
-  G.teams.forEach(fillTeam); addExt(); addLow();
+  initV11(); G.teams.forEach(fillTeam); addExt(); addLow();
   G.me = meId; const me = T(meId);
   me.money = Math.max(me.money, 40); if (me.lg) me.money = Math.max(me.money, startMoney(me.rep));
   inj = injClean(inj); if (inj > 0) { me.money += inj; G.inj = inj; }   // injeção de capital escolhida na criação do jogo
@@ -741,6 +744,7 @@ function startSeason(first) {
   genYouth();
   G.offers = []; G.mlog = [];
   if (!first) { for (let i = 0; i < 20; i++) { const p = mkPlayer(R.pick(POS), R.rnd(38, 68), R.rnd(23, 34), null); G.free.push(p.id); } if (G.free.length > 80) { const cut = G.free.slice(0, G.free.length - 80), kp = cut.filter(id => G.players[id] && G.players[id].cp); cut.forEach(id => { const p = G.players[id]; if (p && !p.club && !p.cp) delete G.players[id]; }); G.free = kp.concat(G.free.slice(-80)); } }
+  aiTactics(); jobExpire(); if (!first) { try { scSeason(); } catch (e) { NWERR.push('olheiros: ' + e.message); } }
   nwPreview();
   try { regAnnounce(); } catch (e) { NWERR.push('regulamento: ' + e.message); }
 }
@@ -795,6 +799,7 @@ const SW = { GL: 0, ZG: .4, LD: .35, LE: .35, VL: .5, MC: 1, MD: 1.3, ME: 1.3, A
 function simMatch(h, a, opt) {
   opt = opt || {};
   const hl = getLineup(h), al = getLineup(a); const sh = strengthOf(h, hl), sa = strengthOf(a, al);
+  { const oh = { ovr: sh.ovr }, oa = { ovr: sa.ovr }; tacApply(h, sh, a, oa); tacApply(a, sa, h, oh); }
   const dA = [-2, 0, 3][G.diff == null ? 1 : G.diff];
   if (h.id === G.me) { sa.atk += dA; sa.def += dA; } if (a.id === G.me) { sh.atk += dA; sh.def += dA; }
   const lh = Math.min(4.5, 1.45 * Math.exp(.035 * (sh.atk - sa.def))), la = Math.min(4.5, 1.1 * Math.exp(.035 * (sa.atk - sh.def)));
@@ -816,10 +821,10 @@ function simMatch(h, a, opt) {
   };
   goals(h, hl, hg); goals(a, al, ag);
   const cards = (t, lu) => {
-    const ny = R.pois(1.7); for (let i = 0; i < ny; i++) { const p = P(R.pick(lu)); ev.push({ m: R.rnd(5, 90), t: 'y', team: t.id, pid: p.id, name: p.name }); }
+    const ny = R.pois(1.7 + (t.style === 'pre' ? .6 : t.style === 'ret' ? .2 : 0)); for (let i = 0; i < ny; i++) { const p = P(R.pick(lu)); ev.push({ m: R.rnd(5, 90), t: 'y', team: t.id, pid: p.id, name: p.name }); }
     if (opt.fr) return;   // amistoso: sem expulsões nem lesões
     if (Math.random() < .07) { const p = P(R.pick(lu)); ev.push({ m: R.rnd(20, 90), t: 'r', team: t.id, pid: p.id, name: p.name }); }
-    lu.forEach(id => { if (Math.random() < .0075) { const p = P(id); ev.push({ m: R.rnd(3, 88), t: 'i', team: t.id, pid: id, name: p.name, w: R.rnd(2, 9) }); } });
+    lu.forEach(id => { if (Math.random() < .0075 * (t.style === 'pre' ? 1.5 : 1)) { const p = P(id); ev.push({ m: R.rnd(3, 88), t: 'i', team: t.id, pid: id, name: p.name, w: R.rnd(2, 9) }); } });
   };
   cards(h, hl); cards(a, al);
   ev.sort((x, y) => x.m - y.m);
@@ -837,7 +842,7 @@ function simMatch(h, a, opt) {
     if (conc) return; const gi = FORMS[t.form || '4-4-2'].indexOf('GL'), gk = P(lu[gi]); if (gk) { gk.cs = (gk.cs || 0) + 1; gk.cl = (gk.cl || 0) + (opt.cup || opt.nl ? 0 : 1); }
   });
   const res = { h: h.id, a: a.id, hg, ag, ev, hl, al, sus0 };
-  const poss = R.clamp(Math.round(50 + (sh.mid - sa.mid) * 1.1 + 3 + R.rnd(-3, 3)), 28, 72);
+  const poss = R.clamp(Math.round(50 + (sh.mid - sa.mid) * 1.1 + 3 + ((PSH[h.style] || 0) - (PSH[a.style] || 0)) * .6 + R.rnd(-3, 3)), 25, 75);
   const shH = Math.round(lh * 3.6 + R.rnd(2, 7)), shA = Math.round(la * 3.6 + R.rnd(2, 7));
   res.st = { poss, shH: Math.max(shH, hg), shA: Math.max(shA, ag), onH: Math.max(hg, Math.round(shH * .42)), onA: Math.max(ag, Math.round(shA * .42)), fH: R.rnd(8, 18), fA: R.rnd(8, 18), ch: sh.ovr, ca: sa.ovr };
   if (opt.cup && hg === ag) {
@@ -886,6 +891,7 @@ function userResult(res, compName, round, div, fr) {
   G.board.dir = R.clamp(G.board.dir + (r === 'V' ? 2.2 : r === 'E' ? -.2 : -3) + surprise, 0, 100);
   G.board.fans = R.clamp(G.board.fans + (r === 'V' ? 2.8 : r === 'E' ? -.6 : -3.4) + surprise, 0, 100);
   me.pop = R.clamp(me.pop + (r === 'V' ? .15 : r === 'D' ? -.1 : 0), 10, 99);
+  moraleMatch(r, gf, gc); stMatch(r, gf, gc);
   // finanças da partida
   if (home) {
     const att = attendance(me, opp); m.att = att; const rev = att * me.price / 1e6;
@@ -1400,6 +1406,320 @@ function finalizeHist(s1, s2, rec) {
   LGS.forEach(l => { if (G.res[l] && G.res[l].length) { const st = standings(l); H(l, st[0].id, st[1].id, tx(st[0])); T(st[0].id).tl.push([y, l]); rec[l] = st[0].id; } });
 }
 
+// ===================== v11: táticas, moral, coletiva, empregos, Seleção, olheiros e conquistas =====================
+// ---------- táticas: formação + estilo de jogo (bônus em ataque, defesa e meio) ----------
+const FMOD = { '4-4-2': [0, 0, 0], '4-3-3': [2.5, -1, .5], '4-2-3-1': [1.5, .5, 1], '3-5-2': [1.5, -1.5, 2], '3-4-3': [4, -3, .5], '4-5-1': [-.5, 1.5, 2], '5-3-2': [-1, 3.5, -.5] };
+const FDESC = { '4-4-2': 'Clássica e equilibrada.', '4-3-3': 'Pontas abertas: mais ataque, um pouco menos de proteção.', '4-2-3-1': 'Dois volantes e meia ofensiva: sólida em todos os setores.', '3-5-2': 'Domina o meio-campo, mas expõe os lados da defesa.', '3-4-3': 'Ultraofensiva: muitos gols marcados e sofridos.', '4-5-1': 'Meio-campo povoado e ataque mais leve.', '5-3-2': 'Defesa reforçada, pouca criação.' };
+const STY = { eq: ['Equilibrado', 'Sem riscos: o time alterna momentos de pressão e de recomposição.'], pre: ['Pressão alta', 'Marca lá em cima e rouba bolas no campo de ataque. Leva mais cartões e cansa mais (lesões). Forte contra quem gosta da posse.'], pos: ['Posse de bola', 'Troca passes e controla o jogo. Ótima contra retrancas, sofre contra a pressão alta.'], ctr: ['Contra-ataque', 'Espera e sai rápido. Rende mais contra times melhores e contra quem se lança ao ataque; sofre contra retrancas.'], ret: ['Retranca', 'Fecha a defesa e joga pelo empate. Muito difícil de ser vazada, mas cria pouco.'] };
+const SMOD = { eq: [0, 0, 0], pre: [1.5, -1, 1.5], pos: [.5, .5, 2.5], ctr: [-.5, 1.5, -2], ret: [-3, 3, -1.5] };
+const TACV = { pre: { pos: [2, 0], ret: [-1, 0] }, ctr: { pre: [2.5, 0], pos: [1.5, 0], ret: [-1.5, 0] }, pos: { ret: [2, 0], ctr: [0, -1] }, ret: { pre: [0, 1.5] } };   // [ataque, defesa] do estilo da linha contra o da coluna
+const PSH = { pos: 7, pre: 3, eq: 0, ctr: -6, ret: -8 };   // efeito na posse de bola
+const moraleMod = () => R.clamp(((G.morale == null ? 60 : G.morale) - 60) / 15, -2.5, 2.5);
+function tacApply(t, s, o, so) {
+  const f = FMOD[t.form] || FMOD['4-4-2'], st = STY[t.style] ? t.style : 'eq', m = SMOD[st], x = (TACV[st] || {})[o.style || 'eq'] || [0, 0];
+  s.atk += f[0] + m[0] + x[0]; s.def += f[1] + m[1] + x[1]; s.mid += f[2] + m[2];
+  if (so.ovr - s.ovr > 3) { if (st === 'ctr') s.atk += 1.5; if (st === 'ret') s.def += 1.5; }   // armas do azarão
+  if (t.id === G.me) { const mo = moraleMod(); s.atk += mo; s.def += mo; s.mid += mo * .5; }
+}
+const AIFORM = ['4-4-2', '4-4-2', '4-3-3', '4-3-3', '4-2-3-1', '4-2-3-1', '3-5-2', '4-5-1', '5-3-2', '3-4-3'];
+function aiTactics() {   // clubes da IA escolhem formação e estilo conforme a força relativa na própria liga
+  const grp = {}; G.teams.forEach(t => { const k = t.lg || t.div || (t.foreign ? 'F' : 'X'); (grp[k] = grp[k] || []).push(t); });
+  Object.values(grp).forEach(ts => {
+    const av = ts.reduce((s, t) => s + t.rep, 0) / ts.length;
+    ts.forEach(t => {
+      if (t.id === G.me) { if (!STY[t.style]) t.style = 'eq'; if (!FORMS[t.form]) t.form = '4-4-2'; return; }
+      const d = t.rep - av;
+      t.style = d >= 8 ? R.pick(['pos', 'pre', 'eq', 'pos']) : d <= -8 ? R.pick(['ctr', 'ret', 'eq', 'ctr']) : R.pick(['eq', 'eq', 'pre', 'ctr', 'pos']);
+      t.form = t.style === 'ret' ? R.pick(['5-3-2', '4-5-1', '4-4-2']) : t.style === 'ctr' ? R.pick(['4-4-2', '4-5-1', '4-2-3-1', '5-3-2']) : R.pick(AIFORM);
+    });
+  });
+}
+
+// ---------- moral do elenco ----------
+function moraleAdd(v) { G.morale = R.clamp((G.morale == null ? 60 : G.morale) + v, 0, 100); }
+function moraleMatch(r, gf, gc) { moraleAdd((r === 'V' ? 3 : r === 'D' ? -3.5 : 0) + (r === 'V' && gf - gc >= 3 ? 1.5 : 0) + (60 - G.morale) * .05); }
+
+// ---------- conquistas ----------
+const ACH = [
+  ['v1', '⚽', 'Primeira vitória', 'Vença seu primeiro jogo oficial.'],
+  ['ws5', '📈', 'Embalado', 'Vença 5 jogos oficiais seguidos.'],
+  ['unb15', '🛡', 'Muralha', 'Fique 15 jogos oficiais sem perder.'],
+  ['gol5', '🥅', 'Goleada histórica', 'Vença um jogo oficial por 5 ou mais gols de diferença.'],
+  ['v100', '⭐', 'Centenário', 'Some 100 vitórias oficiais na carreira.'],
+  ['t1', '🏆', 'Primeira taça', 'Conquiste o seu primeiro título.'],
+  ['liga', '🏆', 'Campeão brasileiro', 'Vença o Brasileirão Série A.'],
+  ['copa', '🥇', 'Rei de copas', 'Vença a Copa do Brasil.'],
+  ['lib', '🌎', 'Glória eterna', 'Vença a Copa Libertadores.'],
+  ['mund', '🌐', 'O mundo é nosso', 'Vença o Mundial de Clubes.'],
+  ['ucl', '⭐', 'Noite europeia', 'Vença a UEFA Champions League.'],
+  ['dob', '🏅', 'Dobradinha', 'Ganhe 2 títulos na mesma temporada.'],
+  ['tri', '🏅', 'Tríplice coroa', 'Ganhe 3 ou mais títulos na mesma temporada.'],
+  ['t10', '🏆', 'Colecionador', 'Some 10 títulos na carreira.'],
+  ['up', '📈', 'Acesso!', 'Suba de divisão com o seu clube.'],
+  ['up2', '📈', 'Escalada', 'Conquiste 2 acessos na carreira.'],
+  ['s5', '📅', 'Veterano', 'Complete 5 temporadas como treinador.'],
+  ['s10', '📅', 'Uma década no banco', 'Complete 10 temporadas como treinador.'],
+  ['rep90', '🌟', 'Lenda', 'Chegue a 90 de reputação.'],
+  ['job', '💼', 'Novos ares', 'Aceite a proposta de outro clube.'],
+  ['back', '🔄', 'Volta por cima', 'Seja contratado por outro clube depois de uma demissão.'],
+  ['eu', '🌍', 'Aventura europeia', 'Treine um clube europeu.'],
+  ['sel', '🛡', 'Comandante da Seleção', 'Assuma a Seleção Brasileira.'],
+  ['ca', '🏆', 'Rei da América', 'Vença a Copa América com a Seleção.'],
+  ['wc', '🌟', 'Campeão do mundo', 'Vença a Copa do Mundo com a Seleção.'],
+  ['press', '📰', 'Bom de microfone', 'Dê 10 entrevistas coletivas.'],
+  ['scout', '🔍', 'Caça-talentos', 'Contrate 3 promessas encontradas pelos olheiros.'],
+  ['cash', '💰', 'Cofre cheio', 'Tenha R$300M em caixa.']
+];
+const ACHM = {}; ACH.forEach(a => { ACHM[a[0]] = a; });
+function achGet(id, silent) {
+  G.ach = G.ach || {}; if (G.ach[id] || !ACHM[id]) return false;
+  G.ach[id] = G.year; if (silent) return true;
+  (G.achQ = G.achQ || []).push(id); pushNews('Conquista desbloqueada: ' + ACHM[id][2] + ' (' + ACHM[id][3].replace(/\.$/, '') + ').', 'title'); return true;
+}
+function achCheck(silent) {   // conquistas que dependem só do estado atual
+  const s = G.st || {}, h = G.coach.hist || [], tl = h.reduce((a, x) => a + (x.titles || 0), 0);
+  if (s.wins >= 1) achGet('v1', silent); if (s.wins >= 100) achGet('v100', silent);
+  if (s.bws >= 5) achGet('ws5', silent); if (s.bunb >= 15) achGet('unb15', silent); if (s.big >= 5) achGet('gol5', silent);
+  if (tl >= 1) achGet('t1', silent); if (tl >= 10) achGet('t10', silent);
+  if (h.length >= 5) achGet('s5', silent); if (h.length >= 10) achGet('s10', silent);
+  if (G.coach.rep >= 90) achGet('rep90', silent);
+  if ((s.ups || 0) >= 1) achGet('up', silent); if ((s.ups || 0) >= 2) achGet('up2', silent);
+  if ((s.press || 0) >= 10) achGet('press', silent); if ((s.scout || 0) >= 3) achGet('scout', silent);
+  if (T(G.me).money >= 300) achGet('cash', silent); if (T(G.me).lg) achGet('eu', silent); if (G.sel) achGet('sel', silent);
+  h.forEach(x => { const t = x.tl || []; if (t.length >= 2) achGet('dob', silent); if (t.length >= 3) achGet('tri', silent); t.forEach(n => { const k = achTitleKey(n); if (k) achGet(k, silent); }); });
+  ((G.sel && G.sel.tl) || []).concat(G.selTl || []).forEach(x => achGet(x.k, silent));
+}
+function achTitleKey(n) {   // nome do título (como sai no resumo da temporada) → conquista
+  if (/Brasileiro Série A/.test(n)) return 'liga'; if (/Copa do Brasil/.test(n)) return 'copa'; if (/Libertadores/.test(n)) return 'lib';
+  if (CONTN.mund && n.indexOf(CONTN.mund) >= 0) return 'mund'; if (CONTN.ucl && n.indexOf(CONTN.ucl) >= 0) return 'ucl'; return null;
+}
+function stMatch(r, gf, gc) {   // contadores de carreira (jogos oficiais)
+  const s = G.st = G.st || {};
+  if (r === 'V') { s.wins = (s.wins || 0) + 1; s.ws = (s.ws || 0) + 1; s.big = Math.max(s.big || 0, gf - gc); } else s.ws = 0;
+  if (r !== 'D') s.unb = (s.unb || 0) + 1; else s.unb = 0;
+  s.bws = Math.max(s.bws || 0, s.ws); s.bunb = Math.max(s.bunb || 0, s.unb);
+  achCheck();
+}
+
+// ---------- coletiva de imprensa ----------
+const PRESS = {
+  V: [['O mérito é todo dos jogadores. Eles deram a vida em campo.', { mor: 5, fans: 1 }, 'divide os méritos com o elenco'],
+    ['O plano de jogo funcionou exatamente como treinamos.', { mor: -1, dir: 2, rep: 1 }, 'destaca o próprio plano tático'],
+    ['Não ganhamos nada ainda. É manter os pés no chão.', { mor: 2, dir: 3, fans: -1 }, 'pede pés no chão'],
+    ['Hoje a festa é da nossa torcida. Recado dado!', { fans: 6, mor: 2, dir: -3 }, 'provoca o adversário e incendeia a torcida']],
+  E: [['O grupo lutou até o fim. Estou orgulhoso.', { mor: 4, fans: -1 }, 'defende o grupo'],
+    ['Faltou atitude de alguns jogadores.', { mor: -5, dir: 2, fans: 2 }, 'cobra publicamente alguns jogadores'],
+    ['Resultado justo. Agora é pensar no próximo jogo.', { mor: 1, dir: 1 }, 'adota o tom protocolar'],
+    ['A arbitragem nos prejudicou de novo.', { fans: 3, dir: -3, mor: 1, fine: 1 }, 'reclama da arbitragem']],
+  D: [['A responsabilidade é minha. Eu respondo pela derrota.', { mor: 5, dir: -2, fans: 1 }, 'assume a culpa pela derrota'],
+    ['Alguns jogadores não correram o suficiente.', { mor: -6, fans: 3, dir: 1 }, 'critica o empenho do elenco'],
+    ['A arbitragem decidiu o jogo.', { fans: 4, dir: -4, mor: 2, fine: 1 }, 'culpa a arbitragem'],
+    ['Faz parte. Vamos trabalhar e dar a volta por cima.', { mor: 2, dir: 1, fans: -1 }, 'promete reação']]
+};
+function pressCheck(ev, m) {   // depois de um jogo grande o técnico é chamado para a coletiva
+  const s = G.st = G.st || {}; s.n = (s.n || 0) + 1;
+  const mt = T(G.me), opp = T(m.h === G.me ? m.a : m.h), gf = m.home ? m.hg : m.ag, gc = m.home ? m.ag : m.hg;
+  const ko = ev.type === 'copa' || ev.phase === 'k', fin = ko && evInfo(ev).st === 'Final';
+  const riv = nwRiv(mt, opp), big = opp.rep >= mt.rep + 4, gol = Math.abs(gf - gc) >= 3;
+  const kind = fin ? 'final' : riv ? 'classico' : ko ? 'mata' : gol ? 'goleada' : big ? 'grande' : null;
+  if (!kind || (s.n - (s.pl == null ? -9 : s.pl) < 3 && kind !== 'final')) return;
+  s.pl = s.n;
+  const r = m.r, sc = gf + 'x' + gc, on = opp.name;
+  const Q = {
+    final: { V: 'Professor, que sensação é vencer uma final como esta?', E: 'Professor, como avalia a decisão contra o ' + on + '?', D: 'Professor, o que faltou para ficar com a taça?' },
+    classico: { V: 'Vitória no ' + riv + '! O que esse resultado representa?', E: 'Empate no ' + riv + '. Ficou bom para quem?', D: 'Derrota no ' + riv + '. A torcida está na bronca. O que você tem a dizer?' },
+    mata: { V: 'Classificação no mata-mata contra o ' + on + '. Qual foi a chave do jogo?', E: 'Jogo duro no mata-mata. Como avalia?', D: 'Eliminação/derrota no mata-mata contra o ' + on + '. O que deu errado?' },
+    goleada: { V: 'Goleada por ' + sc + '! O time chegou no ponto ideal?', E: 'Jogo maluco contra o ' + on + '. Como explicar?', D: 'Derrota por ' + sc + '. Como explicar um placar desses?' },
+    grande: { V: 'Vitória sobre o ' + on + ', um dos grandes. Dá para sonhar?', E: 'Empate contra o ' + on + '. Ficou satisfeito?', D: 'Derrota para o ' + on + '. O time ainda não está pronto para os grandes jogos?' }
+  }[kind][r];
+  const opts = PRESS[r].map((o, i) => i);   // os quatro tons de resposta
+  if (r === 'V' && !riv && kind !== 'final') opts.splice(3, 1);   // provocação só em clássico ou final
+  G.press = { q: Q, r, kind, opp: opp.id, sc, comp: m.comp, w: kind === 'final' || kind === 'classico' ? 1.4 : kind === 'mata' ? 1.2 : 1, opts, d: G.date };
+}
+function pressAnswer(i) {
+  const p = G.press; if (!p) return null; const o = PRESS[p.r][i]; if (!o || !p.opts.includes(i)) return null;
+  const e = o[1], w = p.w; G.press = null; G.st = G.st || {}; G.st.press = (G.st.press || 0) + 1;
+  moraleAdd((e.mor || 0) * w); G.board.fans = R.clamp(G.board.fans + (e.fans || 0) * w, 0, 100); G.board.dir = R.clamp(G.board.dir + (e.dir || 0) * w, 0, 100);
+  if (e.rep) G.coach.rep = R.clamp(G.coach.rep + e.rep, 5, 100);
+  let fine = 0; if (e.fine && Math.random() < .35) { fine = .1 + T(G.me).rep / 400; fin('comp', -fine); }
+  pushNews('Coletiva: ' + G.coach.name + ' ' + o[2] + ' após o ' + p.sc + ' contra o ' + T(p.opp).name + '.' + (fine ? ' A declaração rendeu multa de ' + money(fine) + '.' : ''), 'club');
+  achCheck();
+  const eff = []; const f = (v, n) => { v = Math.round(v * w); if (v) eff.push((v > 0 ? '+' : '') + v + ' ' + n); };
+  f(e.mor || 0, 'moral do elenco'); f(e.fans || 0, 'torcida'); f(e.dir || 0, 'diretoria'); if (e.rep) eff.push('+' + e.rep + ' reputação'); if (fine) eff.push('multa de ' + money(fine));
+  return eff;
+}
+
+// ---------- propostas de emprego ----------
+const brClub = t => !t.ext && !t.foreign;
+function jobPool(mode) {
+  const mt = T(G.me), cr = G.coach.rep, have = new Set((G.jobs || []).map(j => j.club));
+  return G.teams.filter(t => t.id !== G.me && !have.has(t.id) && (brClub(t) || (t.lg && cr >= 72 && mode !== 'fired'))).filter(t =>
+    mode === 'fired' ? t.rep <= mt.rep - 2 && t.rep <= cr + 12 && t.rep >= Math.min(mt.rep - 25, cr * .5)
+      : mode === 'mid' ? t.rep >= mt.rep + 6 && t.rep <= cr + 22
+        : t.rep >= mt.rep - 4 && t.rep <= cr + 20 && (t.rep >= mt.rep + 3 || Math.random() < .35));
+}
+function jobOffers(mode, n, exp) {
+  if (n <= 0) return [];
+  const pool = jobPool(mode).map(t => [t, t.rep + R.rnd(0, 18)]).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+  G.jobs = G.jobs || []; G.jobN = G.jobN || 0;
+  const out = pool.map(t => ({ id: ++G.jobN, club: t.id, exp, mode }));
+  out.forEach(j => { G.jobs.push(j); pushNews('Proposta de emprego: o ' + T(j.club).name + ' quer contratar ' + G.coach.name + '.', 'market'); });
+  return out;
+}
+function jobsSeason(y, pos, exp, titles) {   // fim de temporada: propostas conforme o desempenho; convite da Seleção
+  G.jobs = []; const perf = (exp - pos) + titles * 4 + (G.coach.rep >= 60 ? 1 : 0);
+  const n = perf >= 6 ? 3 : perf >= 2 ? 2 : perf >= -1 ? (Math.random() < .6 ? 1 : 0) : 0;
+  jobOffers('season', n, (y + 1) + '-02-26');
+  if (!G.sel && G.coach.rep >= 68 && (titles || G.coach.rep >= 80) && !(G.selBan && y - G.selBan < 3) && Math.random() < .7) {
+    G.selInv = { exp: (y + 1) + '-02-26' }; pushNews('A CBF quer ' + G.coach.name + ' no comando da Seleção Brasileira!', 'title');
+  }
+}
+function jobsFired() {   // demitido: clubes menores ainda apostam no técnico
+  G.jobs = []; const n = G.coach.rep >= 45 ? 3 : G.coach.rep >= 20 ? 2 : 1;
+  let o = jobOffers('fired', n, addDays(G.date, 45));
+  if (!o.length) { const mt = T(G.me), alt = G.teams.filter(t => brClub(t) && t.id !== G.me && t.div >= Math.min(4, (mt.div || 1) + 1)).sort(() => Math.random() - .5).slice(0, 1); alt.forEach(t => { G.jobs.push({ id: ++G.jobN, club: t.id, exp: addDays(G.date, 45), mode: 'fired' }); }); }
+}
+function jobExpire() {
+  if (G.jobs && G.jobs.length) G.jobs = G.jobs.filter(j => j.exp >= G.date && T(j.club) && j.club !== G.me);
+  if (G.selInv && G.selInv.exp < G.date) G.selInv = null;
+}
+function sponFor(t) { const b = sponBase(t); return [{ name: 'Banco Nacional', val: +(b * .85).toFixed(1), bonus: 0 }, { name: 'Telecom Brasil', val: +b.toFixed(1), bonus: +(b * .15).toFixed(1) }, { name: 'Cervejaria Sol', val: +(b * .7).toFixed(1), bonus: +(b * .6).toFixed(1) }]; }
+function switchClub(nid) {   // o técnico assume outro clube (vale no meio da temporada: o calendário já inclui todos os clubes)
+  const old = T(G.me), nt = T(nid); if (!nt || nid === G.me) return 'Clube inválido.';
+  const wasFired = !!G.fired;
+  G.me = nid; G.fired = false; G.offers = []; G.ledger = {}; G.jobs = []; G.press = null;
+  old.lineup = null; if (!FORMS[nt.form]) nt.form = '4-4-2'; if (!STY[nt.style]) nt.style = 'eq';
+  seedH2H(nt); nt.lineup = autoLineup(nt, nt.form); nt.money = Math.max(nt.money, 5);
+  G.sponOffers = sponFor(nt); if (!nt.spon) nt.spon = Object.assign({}, G.sponOffers[1], { base: sponBase(nt) });
+  genYouth();
+  for (let i = G.ci; i < G.cal.length; i++) { const e = G.cal[i]; if (e.type !== 'fr') continue; if (e.h === nid || e.a === nid) { if (e.h === nid) e.h = old.id; else e.a = old.id; } else { if (e.h === old.id) e.h = nid; if (e.a === old.id) e.a = nid; } }   // amistosos marcados passam para o novo clube
+  const c = G.cup; if (c && c.stage === 0 && !c.champ && nt.div === 1 && !c.teams.includes(nid) && c.ties.every(x => x.w == null)) {   // Copa do Brasil ainda não começou: o novo clube da Série A entra na vaga do mais fraco
+    const v = c.teams.filter(id => id !== old.id).map(T).sort((a, b) => a.rep - b.rep)[0] || T(c.teams[0]), sw = a => a === v.id ? nid : a;
+    c.teams = c.teams.map(sw); c.alive = c.alive.map(sw); c.ties.forEach(x => { x.h = sw(x.h); x.a = sw(x.a); });
+  }
+  G.board = { dir: 72, fans: R.clamp(55 + (nt.rep - old.rep) * .2, 40, 70) }; G.morale = 62;
+  (G.coach.moves = G.coach.moves || []).push({ y: G.year, d: G.date, from: old.id, to: nid, fired: wasFired });
+  const u = G.ui || {}; u.h2h = null; u.tab = 'next';
+  pushNews(G.coach.name + ' é o novo técnico do ' + nt.name + (wasFired ? ', depois da demissão do ' + old.name : ', deixando o ' + old.name) + '.', 'title');
+  achGet(wasFired ? 'back' : 'job'); achCheck();
+  skipLead(); return null;
+}
+function jobAccept(id) {
+  const j = (G.jobs || []).find(x => x.id === id); if (!j) return 'Proposta expirada.';
+  if (j.club === G.me) return 'Você já treina este clube.'; return switchClub(j.club);
+}
+function jobReject(id) { G.jobs = (G.jobs || []).filter(x => x.id !== id); }
+
+// ---------- Seleção Brasileira (cargo acumulado com o clube) ----------
+const NATS = [['Argentina', 87, 'AS'], ['França', 87], ['Espanha', 86], ['Inglaterra', 85], ['Portugal', 84], ['Alemanha', 83], ['Holanda', 82], ['Itália', 81], ['Bélgica', 80], ['Uruguai', 80, 'AS'], ['Croácia', 79], ['Colômbia', 79, 'AS'], ['Marrocos', 78], ['Suíça', 77], ['Dinamarca', 77], ['Estados Unidos', 76], ['México', 76], ['Japão', 76], ['Senegal', 76], ['Equador', 75, 'AS'], ['Sérvia', 75], ['Coreia do Sul', 74], ['Paraguai', 74, 'AS'], ['Nigéria', 74], ['Canadá', 74], ['Austrália', 73], ['Chile', 72, 'AS'], ['Peru', 71, 'AS'], ['Venezuela', 70, 'AS'], ['Bolívia', 66, 'AS']];
+function selStr() {   // força da Seleção: base dos convocados do exterior + melhores jogadores dos clubes brasileiros + reputação do técnico
+  const pl = []; G.teams.forEach(t => { if (brClub(t) && t.div <= 2) t.squad.forEach(id => { const p = P(id); if (p && !p.inj) pl.push(p.ovr); }); });
+  pl.sort((a, b) => b - a); const dom = pl.length ? pl.slice(0, 11).reduce((s, x) => s + x, 0) / Math.min(11, pl.length) : 74;
+  return R.clamp(80 + (dom - 74) * .3 + (G.coach.rep - 70) * .05 + (G.selMor || 0), 76, 87.5);
+}
+function natGame(a, b, ko) {   // força a x força b → [gols a, gols b, pênaltis?]
+  const la = 1.3 * Math.exp(.07 * (a - b)), lb = 1.3 * Math.exp(.07 * (b - a)); let x = R.pois(Math.min(4, la)), y = R.pois(Math.min(4, lb)), pen = null;
+  if (ko && x === y) { const pa = R.rnd(2, 5), pb = R.rnd(2, 5); pen = pa === pb ? (Math.random() < .5 + (a - b) * .01 ? [pa + 1, pb] : [pa, pb + 1]) : [pa, pb]; }
+  return [x, y, pen];
+}
+function selRec(opp, g, comp) {   // registra um jogo da Seleção
+  const s = G.sel; s.j++; const r = g[0] > g[1] || (g[2] && g[2][0] > g[2][1]) ? 'V' : g[0] < g[1] || g[2] ? 'D' : 'E';
+  s[r === 'V' ? 'v' : r === 'E' ? 'e' : 'd']++; s.gp += g[0]; s.gc += g[1];
+  s.log.unshift({ y: G.year, d: G.date, opp: opp[0], gf: g[0], ga: g[1], pen: g[2], comp }); if (s.log.length > 15) s.log.length = 15;
+  G.selMor = R.clamp((G.selMor || 0) + (r === 'V' ? .3 : r === 'D' ? -.4 : 0), -1.5, 1.5); return r;
+}
+function selFifa() {   // data FIFA: amistoso ou Eliminatórias
+  const s = G.sel; if (!s) return; const elim = G.year % 4 !== 2, pool = NATS.filter(n => elim ? n[2] === 'AS' : true), opp = R.pick(pool);
+  const comp = elim ? 'Eliminatórias' : 'Amistoso internacional', home = Math.random() < .5, g = natGame(selStr() + (home ? 1.5 : -1.5), opp[1]);
+  const r = selRec(opp, g, comp);
+  pushNews('Seleção: ' + (r === 'V' ? 'vitória' : r === 'D' ? 'derrota' : 'empate') + ' por ' + g[0] + 'x' + g[1] + ' sobre/contra a ' + opp[0] + ' (' + comp + ').', 'result');
+}
+function selTournament(y, sum) {   // Copa do Mundo (anos 2030, 2034…) ou Copa América (2028, 2032…), no fim da temporada
+  const s = G.sel; if (!s || y % 2) return; const wc = y % 4 === 2, nm = wc ? 'Copa do Mundo ' + y : 'Copa América ' + y, br = selStr();
+  const pool = R.shuffle(NATS.filter(n => wc ? true : n[2] === 'AS' || ['México', 'Estados Unidos', 'Canadá'].includes(n[0])));
+  const grp = pool.slice(0, 3), ko = pool.slice(3).sort((a, b) => b[1] - a[1]);
+  let pts = 0; const lines = [];
+  grp.forEach(o => { const g = natGame(br, o[1]); const r = selRec(o, g, nm); pts += r === 'V' ? 3 : r === 'E' ? 1 : 0; lines.push(g[0] + 'x' + g[1] + ' ' + o[0]); });
+  const st = wc ? ['Oitavas', 'Quartas', 'Semifinal', 'Final'] : ['Quartas', 'Semifinal', 'Final']; let res = 'Fase de grupos', champ = false;
+  if (pts >= 4 || (pts === 3 && Math.random() < .5)) {
+    for (let i = 0; i < st.length; i++) {
+      const o = ko[Math.min(ko.length - 1, Math.max(0, st.length - 1 - i + R.rnd(0, 4)))], g = natGame(br, o[1], true), r = selRec(o, g, nm + ' • ' + st[i]);
+      lines.push(st[i] + ': ' + g[0] + 'x' + g[1] + (g[2] ? ' (pên. ' + g[2][0] + '-' + g[2][1] + ')' : '') + ' ' + o[0]);
+      if (r !== 'V') { res = st[i]; break; } if (i === st.length - 1) { res = 'Campeão'; champ = true; }
+    }
+  }
+  const dr = champ ? 8 : res === 'Final' ? 4 : res === 'Semifinal' ? 2 : res === 'Fase de grupos' ? -5 : 0;
+  G.coach.rep = R.clamp(G.coach.rep + dr, 5, 100);
+  s.cups = s.cups || []; s.cups.push({ y, nm, res });
+  if (champ) { s.tl.push({ y, k: wc ? 'wc' : 'ca', n: nm }); achGet(wc ? 'wc' : 'ca'); pushNews((wc ? 'É CAMPEÃO DO MUNDO! ' : 'Campeão da Copa América! ') + 'O Brasil de ' + G.coach.name + ' conquista a ' + nm + '.', 'title'); }
+  else pushNews('Seleção: ' + nm + ' termina em ' + (res === 'Fase de grupos' ? 'eliminação na fase de grupos' : 'eliminação na ' + res.toLowerCase()) + '.', 'result');
+  if (sum) sum.sel = { nm, res, lines };
+  if ((wc && res === 'Fase de grupos') || (s.j >= 8 && s.v / s.j < .4)) selLeave(true);
+}
+function selAccept() { if (!G.selInv || G.sel) return 'Convite expirado.'; G.selInv = null; G.sel = { y0: G.year, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, log: [], tl: [] }; G.coach.rep = R.clamp(G.coach.rep + 3, 5, 100); pushNews(G.coach.name + ' aceita o convite e passa a comandar também a Seleção Brasileira.', 'title'); achGet('sel'); return null; }
+function selLeave(fired) {
+  const s = G.sel; if (!s) return; (G.selHist = G.selHist || []).push({ y0: s.y0, y1: G.year, j: s.j, v: s.v, e: s.e, d: s.d, tl: s.tl.slice() }); G.selTl = (G.selTl || []).concat(s.tl);
+  G.sel = null; if (fired) { G.selBan = G.year; G.coach.rep = R.clamp(G.coach.rep - 3, 5, 100); }
+  pushNews(fired ? 'A CBF demite ' + G.coach.name + ' do comando da Seleção Brasileira.' : G.coach.name + ' deixa o comando da Seleção Brasileira.', fired ? 'injury' : 'club');
+}
+
+// ---------- olheiros por região ----------
+const SCR = {
+  SE: { n: 'Sudeste', d: 'Muitas opções, de todas as posições.', pos: null, q: 1, c: 1 },
+  S: { n: 'Sul', d: 'Zagueiros, laterais, volantes e goleiros fortes.', pos: ['ZG', 'ZG', 'LD', 'LE', 'VL', 'GL'], q: 0, c: .8 },
+  NE: { n: 'Nordeste', d: 'Atacantes e meias habilidosos.', pos: ['AD', 'AE', 'CA', 'MC', 'MD', 'ME'], q: 0, c: .7 },
+  NCO: { n: 'Norte e Centro-Oeste', d: 'Mercado barato e pouco explorado: de vez em quando, uma joia.', pos: null, q: -2, c: .5, gem: .12 },
+  AS: { n: 'América do Sul', d: 'Promessas do continente: talento alto, preço alto.', pos: null, q: 3, c: 1.6, f: true }
+};
+const SCLV = [.4, 1, 2.2], SCW = [8, 5, 2];   // custo anual (× fator da região) e margem de erro do potencial, por nível
+const scCost = (r, l) => +(SCR[r].c * SCLV[l - 1]).toFixed(2);
+function scState() { const s = G.scout = G.scout || {}; s.list = s.list || {}; s.found = s.found || []; return s; }
+function scHire(r, l) {
+  const s = scState(), cur = s.list[r] || 0; if (!SCR[r] || l < 1 || l > 3 || l <= cur) return 'Indisponível.';
+  const c = scCost(r, l) - (cur ? scCost(r, cur) : 0); if (T(G.me).money < c) return 'Orçamento insuficiente.';
+  fin('base', -c); s.list[r] = l; pushNews((cur ? 'Olheiro promovido' : 'Olheiro contratado') + ' para a região ' + SCR[r].n + ' (nível ' + l + ').', 'club'); return null;
+}
+function scFire(r) { const s = scState(); if (!s.list[r]) return; delete s.list[r]; pushNews('Olheiro da região ' + SCR[r].n + ' dispensado.', 'club'); }
+function scTick() {   // a cada rodada da liga, cada olheiro pode mandar um relatório
+  const s = scState(); s.found = s.found.filter(x => x.exp >= G.date);
+  Object.entries(s.list).forEach(([r, l]) => {
+    if (Math.random() > .1 + .06 * l) return; const R0 = SCR[r];
+    const pos = R0.pos ? R.pick(R0.pos) : R.pick(POS), age = R.rnd(15, 19), ovr = R.clamp(R.rnd(30, 44) + l * 2 + R0.q + (age - 15) * 2, 25, 62);
+    const pot = R.clamp(ovr + R.rnd(14, 30) + l * 3 + R0.q + (R0.gem && Math.random() < R0.gem ? 10 : 0), 45, 96), w = SCW[l - 1], lo = R.clamp(pot - R.rnd(0, w), 40, 99);
+    const name = R0.f ? R.pick(FNE) + ' ' + R.pick(LNE) : R.pick(FN) + ' ' + R.pick(LN);
+    const fee = Math.max(.05, +(plVal({ ovr, age, pot }) * .8 + (R0.f ? .3 : 0)).toFixed(2));
+    s.found.unshift({ id: 's' + (s.n = (s.n || 0) + 1), name, pos, age, ovr, pot, lo, hi: Math.min(99, lo + w), r, fee, d: G.date, exp: addDays(G.date, 70) });
+    if (s.found.length > 12) s.found.length = 12;
+    if (pot >= 80) pushNews('Olheiro (' + R0.n + '): "Achei um garoto especial, ' + name + ', ' + age + ' anos, ' + pos + '."', 'market');
+  });
+}
+function scSign(id) {
+  const s = scState(), x = s.found.find(y => y.id === id), mt = T(G.me); if (!x) return 'Relatório expirado.';
+  if (mt.squad.length >= 32) return 'Elenco cheio (máx. 32). Venda ou dispense alguém.'; if (mt.money < x.fee) return 'Orçamento insuficiente.';
+  fin('comp', -x.fee); const p = mkPlayer(x.pos, x.ovr, x.age, G.me, { pot: x.pot, name: x.name, contract: 3 }); p.pot = Math.max(p.ovr, x.pot); p.wage = Math.max(.04, wageOf(p) * .7); mt.squad.push(p.id);
+  s.found = s.found.filter(y => y.id !== id); G.st = G.st || {}; G.st.scout = (G.st.scout || 0) + 1;
+  pushNews('Olheiros: ' + p.name + ' (' + p.age + ' anos, ' + p.pos + ') assina com o ' + mt.name + ' por ' + money(x.fee) + '.', 'market'); achCheck(); return null;
+}
+function scSeason() {   // início de temporada: renova os olheiros (custo anual) se houver caixa
+  const s = scState(); s.found = s.found.filter(x => x.exp >= G.date); const regs = Object.keys(s.list); if (!regs.length) return;
+  const tot = regs.reduce((a, r) => a + scCost(r, s.list[r]), 0);
+  if (T(G.me).money >= tot) { fin('base', -tot); pushNews('Rede de olheiros renovada para ' + G.year + ' (' + money(tot) + ').', 'club'); }
+  else { s.list = {}; pushNews('Sem caixa para renovar os olheiros: a rede de observação foi desfeita.', 'injury'); }
+}
+
+// ---------- estado inicial e migração para saves antigos ----------
+function initV11() {
+  if (G.morale == null) G.morale = 60; G.jobs = G.jobs || []; G.jobN = G.jobN || 0; if (G.sel === undefined) G.sel = null; G.selInv = G.selInv || null;
+  scState(); G.ach = G.ach || {}; G.achQ = G.achQ || []; G.st = G.st || { wins: 0, ws: 0, unb: 0, bws: 0, bunb: 0, big: 0, press: 0, scout: 0, ups: 0, n: 0 }; G.press = G.press || null;
+  G.coach.moves = G.coach.moves || [];
+}
+function migrate11() {   // v10 → v11: valores padrão das novidades; conquistas já obtidas na carreira são reconhecidas em silêncio
+  initV11(); aiTactics();
+  (G.mlog || []).filter(m => !m.fr).slice().reverse().forEach(m => { const s = G.st; if (m.r === 'V') { s.wins++; s.ws++; } else s.ws = 0; if (m.r !== 'D') s.unb++; else s.unb = 0; s.bws = Math.max(s.bws, s.ws); s.bunb = Math.max(s.bunb, s.unb); });
+  try { achCheck(true); } catch (e) { }
+  G.achQ = []; G.v = 11;
+}
+
 // ---------- compatibilidade com saves antigos (v5 → v6) ----------
 function migrate() {
   G.cx = {}; G.hist = {}; G.sc = {}; G.qual = G.qual || { lib: [], sula: [] }; G.contOut = G.contOut || {};
@@ -1461,8 +1781,9 @@ function advance() {
     out.user.res.ev.filter(e => e.t === 'r' && e.team === G.me).forEach(e => pushNews('Expulso: ' + e.name + ' está suspenso.', 'injury'));
   }
   marketTick();
-  G.date = addDays(ev.date, 1);
-  if (G.board.dir < 8 && G.ci > 8) G.fired = true;
+  try { if (ev.type === 'liga') scTick(); if (ev.type === 'fr' && ev.tag === 'fifa') selFifa(); if (out.user && !out.user.m.fr) pressCheck(ev, out.user.m); } catch (e) { NWERR.push('novidades: ' + e.message); }
+  G.date = addDays(ev.date, 1); jobExpire();
+  if (G.board.dir < 8 && G.ci > 8 && !G.fired) { G.fired = true; try { jobsFired(); } catch (e) { NWERR.push('demissão: ' + e.message); } }
   G.ci++;
   skipLead();   // competições de apoio que não envolvem o seu clube são simuladas sozinhas
   if (G.ci >= G.cal.length) endSeason();
@@ -2123,7 +2444,7 @@ function allTime(kind, br) {   // kind: 'g' gols, 'a' assistências; br: só clu
 
 // ---------- fim de temporada ----------
 function endSeason() {
-  const me = T(G.me); const y = G.year; const sum = { year: y, lines: [], titles: [] };
+  const me = T(G.me); const y = G.year; const div0 = me.div, lg0 = me.lg; const sum = { year: y, lines: [], titles: [] };
   const s1 = standings(1), s2 = standings(2), s3 = standings(3);
   const tops = G.div[1].map(T).flatMap(t => t.squad.map(P)).concat(G.div[2].map(T).flatMap(t => t.squad.map(P))).filter(p => p.gl > 0);
   const art = tops.filter(p => T(p.club) && T(p.club).div === 1).sort((a, b) => b.gl - a.gl)[0];
@@ -2236,6 +2557,11 @@ function endSeason() {
   });
   // reputação dos clubes pela colocação
   s1.forEach((t, i) => { if (t.id !== G.me) t.rep = R.clamp(t.rep + (i < 4 ? 1 : i > 15 ? -1 : 0), 20, 99); });
+  try {
+    if (!lg0 && me.div < div0) G.st.ups = (G.st.ups || 0) + 1;
+    G.morale = 60 + ((G.morale == null ? 60 : G.morale) - 60) * .5;
+    achCheck(); jobsSeason(y, pos, exp, titles.length); selTournament(y, sum); achCheck(); G.jobNew = !!(G.jobs.length || G.selInv);
+  } catch (e) { NWERR.push('fim de temporada (novidades): ' + e.message); }
   G.seasonHist.push({ year: y, pos, club: me.name, titles });
   G.summary = sum;
   { const ch = me.lg ? standings(me.lg)[0] : s1[0]; pushNews('Fim da temporada ' + y + '! ' + ch.name + (me.lg ? ' é o campeão da ' + EUN[me.lg] + '.' : ' é o campeão brasileiro.'), ch.id === G.me ? 'title' : 'club'); }
@@ -2345,7 +2671,7 @@ function save(now) {   // agrupa gravações seguidas (a compressão leva uma fr
   if (now) { clearTimeout(saveT); saveT = null; try { if (G) { localStorage.setItem(SKEY, packSave(G)); return true; } } catch (e) { } return false; }
   if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) localStorage.setItem(SKEY, packSave(G)); } catch (e) { } }, 2500);
 }
-function load() { try { const s = localStorage.getItem('gestaofc5'); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); return true; } catch (e) { return false; } }
+function load() { try { const s = localStorage.getItem('gestaofc5'); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); return true; } catch (e) { return false; } }
 </script>
 <script>
 'use strict';
@@ -2583,7 +2909,7 @@ function navBar() {
   return `<div class="nav">${it.map(([p, i, l]) => `<div class="${u.page === p ? 'on' : ''}" data-a="nav" data-p="${p}"><b>${i}</b>${l}</div>`).join('')}</div>`;
 }
 function actBar() {
-  if (G.fired) return `<div class="act"><div class="t"><b class="red">Você foi demitido</b></div><button class="btn red" data-a="newgame">Novo jogo</button></div>`;
+  if (G.fired) return `<div class="act"><div class="t"><b class="red">Você foi demitido</b>${(G.jobs || []).length ? '<span class="mu">Há clubes interessados em você</span>' : ''}</div>${(G.jobs || []).length ? '<button class="btn gold" data-a="firedinfo">Propostas</button>' : '<button class="btn red" data-a="newgame">Novo jogo</button>'}</div>`;
   const nm = nextUserMatch(), ev = G.cal[G.ci]; let t1, t2, bt;
   if (nm && nm.idx === G.ci) { const o = nm.h === G.me ? nm.a : nm.h; t1 = (nm.h === G.me ? 'vs ' : '@ ') + tn(o); t2 = nm.comp + ' • ' + fd(ev.date); bt = '▶ Jogar'; }
   else { t1 = 'Rodada sem jogo do seu clube'; t2 = evInfo(ev).n + ' • ' + fd(ev.date); bt = '⏩ Simular'; }
@@ -2610,9 +2936,9 @@ const stBadge = p => (p.inj ? `<span class="badge b-i">🏥 ${p.inj}s</span> ` :
 
 // ---------- INÍCIO ----------
 function pHome() {
-  const u = ui(); const tabs = [['next', '⚽ Próximo Jogo'], ['h2h', '📊 Confrontos'], ['camp', '🏆 Campeões'], ['stats', '📈 Estatísticas'], ['news', '📰 Notícias' + nwBadge()], ['career', '🧭 Carreira']];
+  const u = ui(); const tabs = [['next', '⚽ Próximo Jogo'], ['h2h', '📊 Confrontos'], ['camp', '🏆 Campeões'], ['stats', '📈 Estatísticas'], ['news', '📰 Notícias' + nwBadge()], ['career', '🧭 Carreira'], ['jobs', '💼 Propostas' + ((G.jobs || []).length + (G.selInv ? 1 : 0) ? ' (' + ((G.jobs || []).length + (G.selInv ? 1 : 0)) + ')' : '')], ['ach', '🏅 Conquistas']];
   let b = '';
-  if (u.tab === 'next') b = tNext(); else if (u.tab === 'h2h') b = tH2H(); else if (u.tab === 'camp') b = tCamp(); else if (u.tab === 'stats') b = tStats(); else if (u.tab === 'news') b = tNews(); else b = tCareer();
+  if (u.tab === 'next') b = tNext(); else if (u.tab === 'h2h') b = tH2H(); else if (u.tab === 'camp') b = tCamp(); else if (u.tab === 'stats') b = tStats(); else if (u.tab === 'news') b = tNews(); else if (u.tab === 'jobs') b = tJobs(); else if (u.tab === 'ach') b = tAch(); else b = tCareer();
   return `<div class="tabs">${tabs.map(([k, l]) => `<div class="tab ${u.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${l}</div>`).join('')}</div>` + b;
 }
 function tNext() {
@@ -2629,7 +2955,8 @@ function tNext() {
   const stn = standings(lkey(me())); const shown = stn.slice(0, 6); if (stn.indexOf(me()) > 5) shown.push(me());
   const clsP = panelNP('Classificação', '📋', `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>J</th><th>SG</th><th>P</th></tr>${shown.map(t => { const k = stn.indexOf(t); return `<tr class="${t.id === G.me ? 'me' : ''}" data-a="club" data-id="${t.id}"><td style="border-left:3px solid ${k < (me().lg ? SLOTS.ucl[me().lg] : me().div === 1 && ruleAt('lib5', G.year + 1) ? 5 : ZN[me().div] || 4) ? '#2DD36F' : 'transparent'}">${k + 1}</td><td class="l"><div class="cl">${crest(t, 20)}<span class="n">${t.name}</span></div></td><td>${t.s.j}</td><td>${t.s.gp - t.s.gc}</td><td><b>${t.s.p}</b></td></tr>`; }).join('')}</table>`, DN[dv(me())] + (me().div === 4 ? ' • ' + grpN(me().grp) : ''));
   const tg = (h, c) => h.replace('class="panel"', 'class="panel ' + c + '"');
-  return `<div class="nx"><div class="c1">${tg(match, 'm1')}${tg(panelNP('Meu Elenco', '👥', el, 'Top 10'), 'sq')}</div><div class="c2">${quick.replace('class="grid3"', 'class="grid3 qk"')}${tg(clsP, 'cls')}${nwMini()}</div></div>`;
+  const jn = (G.jobs || []).length + (G.selInv ? 1 : 0), ban = jn ? `<div class="msg ok" data-a="tab" data-v="jobs" style="cursor:pointer;margin:10px 16px 0">💼 Você tem ${jn} proposta(s) de emprego. Toque para ver.</div>` : '';
+  return `${ban}<div class="nx"><div class="c1">${tg(match, 'm1')}${tg(panelNP('Meu Elenco', '👥', el, 'Top 10'), 'sq')}</div><div class="c2">${quick.replace('class="grid3"', 'class="grid3 qk"')}${tg(clsP, 'cls')}${nwMini()}</div></div>`;
 }
 function tH2H() {
   const u = ui(); const t = me(); const nm = nextUserMatch(); let oid = u.h2h || (nm ? (nm.h === G.me ? nm.a : nm.h) : G.teams.find(x => x.id !== G.me).id);
@@ -2967,14 +3294,15 @@ function pSquad() {
   else if (sb === 'market') b = pMarket();
   else if (sb === 'offers') b = pOffers();
   else if (sb === 'cp') b = pCp();
+  else if (sb === 'scout') b = scoutPanel();
   else b = pYouth();
-  return subs([['list', 'Elenco'], ['lineup', 'Escalação'], ['market', 'Mercado'], ['offers', 'Propostas' + (G.offers.length ? ' (' + G.offers.length + ')' : '')], ['youth', 'Base'], ['cp', 'Meu jogador']], sb, 'squad') + b;
+  return subs([['list', 'Elenco'], ['lineup', 'Escalação'], ['market', 'Mercado'], ['offers', 'Propostas' + (G.offers.length ? ' (' + G.offers.length + ')' : '')], ['youth', 'Base'], ['scout', 'Olheiros'], ['cp', 'Meu jogador']], sb, 'squad') + b;
 }
 function pLineup() {
   const t = me(), slots = FORMS[t.form]; const lu = getLineup(t); const st = strengthOf(t, lu);
   const rows = lu.map((id, i) => { const p = P(id), e = p.ovr * fit(p.pos, slots[i]); return `<div class="rowb" data-a="slot" data-i="${i}"><div style="width:34px;font-weight:700" class="gold">${slots[i]}</div><div class="g"><b>${p.name}</b> <small>${p.pos} • ${p.age} anos</small><div>${stBadge(p)}</div></div>${ov(e)}</div>`; }).join('');
   const bench = t.squad.map(P).filter(p => !lu.includes(p.id)).sort((a, b) => b.ovr - a.ovr).slice(0, 7);
-  return panel('Escalação', '📋', `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><select class="sel" data-c="form" style="flex:1">${Object.keys(FORMS).map(f => `<option ${f === t.form ? 'selected' : ''}>${f}</option>`).join('')}</select><button class="btn sm" data-a="auto">Automático</button></div><div class="grid3" style="margin-bottom:6px"><div class="tile"><b>${Math.round(st.ovr)}</b><span>Overall</span></div><div class="tile"><b>${Math.round(st.atk)}</b><span>Ataque</span></div><div class="tile"><b>${Math.round(st.def)}</b><span>Defesa</span></div></div><div class="mu" style="font-size:12px">Toque numa posição para trocar o jogador.</div>${rows}`)
+  return tacPanel() + panel('Escalação', '📋', `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><select class="sel" data-c="form" style="flex:1">${Object.keys(FORMS).map(f => `<option ${f === t.form ? 'selected' : ''}>${f}</option>`).join('')}</select><button class="btn sm" data-a="auto">Automático</button></div><div class="grid3" style="margin-bottom:6px"><div class="tile"><b>${Math.round(st.ovr)}</b><span>Overall</span></div><div class="tile"><b>${Math.round(st.atk)}</b><span>Ataque</span></div><div class="tile"><b>${Math.round(st.def)}</b><span>Defesa</span></div></div><div class="mu" style="font-size:12px">Toque numa posição para trocar o jogador.</div>${rows}`)
     + panelNP('Banco de reservas', '🪑', `<table class="tbl">${bench.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}</td><td>${p.age}</td><td>${ov(p.ovr)}</td><td>${stBadge(p)}</td></tr>`).join('')}</table>`);
 }
 function marketList() {
@@ -3152,7 +3480,7 @@ function summaryModal() {
   ${s.titles.map(t => `<div class="msg ok">🏆 ${t}</div>`).join('')}${s.lines.map(l => `<div class="msg">${l[0]} ${l[1] ? '• ' + l[1] : ''}</div>`).join('')}${s.champU ? '' : `<div class="msg">Copa do Brasil: ${s.cup}</div>`}${(s.cont || []).map(c => `<div class="msg">🌎 ${c}</div>`).join('')}${(s.base || []).map(c => `<div class="msg">🎓 ${c}</div>`).join('')}${(s.awards || []).map(c => `<div class="msg ok">🏅 ${c}</div>`).join('')}${s.ups && s.ups.length ? `<div class="msg">📈 Maiores evoluções: ${s.ups.join(', ')}</div>` : ''}
   ${s.world && s.world.length ? '<div class="lab">Campeões da temporada</div>' + s.world.map(([n, c]) => `<div style="display:flex;justify-content:space-between;padding:2px 0;font-size:13px"><span>${n}</span><b>${c}</b></div>`).join('') : ''}<div class="mu" style="font-size:13px">Jogadores envelheceram e evoluíram, contratos foram atualizados e novas promessas chegaram à base. Confira o mercado e a escalação antes da próxima temporada!</div><div class="sp"></div><button class="btn" style="width:100%" data-a="close">Começar temporada ${G.year}</button>`);
 }
-function firedModal() { openModal(`<h3 class="red">Você foi demitido</h3><div class="msg err">A diretoria perdeu a confiança no seu trabalho no ${me().name}.</div><button class="btn" style="width:100%" data-a="newgame">Começar nova carreira</button>`); }
+function firedModal() { const jobs = G.jobs || []; openModal(`<h3 class="red">Você foi demitido</h3><div class="msg err">A diretoria perdeu a confiança no seu trabalho no ${me().name}.</div>${jobs.length ? `<div class="lab">Clubes interessados em você</div>${jobs.map(j => jobRow(j, true)).join('')}` : ''}<div class="sp"></div><button class="btn ${jobs.length ? 'ghost' : ''}" style="width:100%" data-a="newgame">Começar nova carreira</button>`); }
 
 // ---------- TELA INICIAL ----------
 let pick = { id: 1, coach: 'Júnior', diff: 1, div: 1, sort: 'rep', q: '', inj: 0 };
@@ -3259,6 +3587,9 @@ const A = {
     const out = advance(); const hadSummary = !!G.summary;
     if (G.fired) queue.push(firedModal);
     if (hadSummary) queue.unshift(summaryModal);
+    if (G.press) queue.push(pressModal);
+    if (G.achQ && G.achQ.length) queue.push(achModal);
+    if (G.jobNew) queue.push(jobsModal);
     if (out.user) liveMatch(out); else resultsModal(out);
   },
   slot(d) { slotModal(+d.i); },
@@ -3390,6 +3721,79 @@ document.addEventListener('change', e => { const t = e.target.closest('[data-c]'
 document.addEventListener('input', e => { const t = e.target.closest('[data-c="price"]'); if (t) C.price(t.value); const p = e.target.closest('[data-c="pq"],[data-c="pcoach"],[data-c="cpname"],[data-c="cpage"],[data-c="cpat"],[data-c="cpovr"],[data-c="cppot"],[data-c="pinj"]'); if (p) C[p.dataset.c](p.value, p); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && saveT && G) save(true); });
 window.addEventListener('pagehide', () => { if (saveT && G) save(true); });
+// ---------- v11: telas das novidades ----------
+const jobDiv = t => t.lg ? EUN[t.lg] : DN[t.div] || 'Série A';
+function jobRow(j, fired) {
+  const t = T(j.club), mt = me(), up = t.rep - mt.rep;
+  return `<div class="rowb" style="cursor:default">${crest(t, 36)}<div class="g"><b>${t.name}</b><div><small>${jobDiv(t)} • reputação ${Math.round(t.rep)} (${up >= 0 ? '+' : ''}${Math.round(up)} que o seu clube) • caixa ${money(t.money)}</small></div><div><small>Válida até ${fd(j.exp)}</small></div></div><button class="btn sm gold" data-a="jobacc" data-id="${j.id}">Aceitar</button>${fired ? '' : `<button class="btn sm ghost" data-a="jobrej" data-id="${j.id}">✕</button>`}</div>`;
+}
+function selBlock() {
+  const s = G.sel, inv = G.selInv; let b = '';
+  if (inv) b += `<div class="msg ok">🛡 A CBF convida ${G.coach.name} para comandar a <b>Seleção Brasileira</b> junto com o seu clube (convite até ${fd(inv.exp)}). Você disputa Eliminatórias e amistosos nas datas FIFA e a Copa América/Copa do Mundo no fim da temporada. Resultados ruins podem custar o cargo.</div><button class="btn gold" style="width:100%" data-a="selacc">Aceitar o convite</button>`;
+  if (s) {
+    const cups = (s.cups || []).slice(-4).reverse().map(c => `<tr><td class="l">${c.nm}</td><td>${c.res}</td></tr>`).join('');
+    b += `<div class="grid3"><div class="tile"><b>${s.j}</b><span>Jogos</span></div><div class="tile"><b>${s.v}V ${s.e}E ${s.d}D</b><span>Campanha</span></div><div class="tile"><b>${Math.round(selStr())}</b><span>Força da Seleção</span></div></div>
+    <div class="mu" style="font-size:12px;margin-top:8px">Desde ${s.y0}. Gols: ${s.gp} pró, ${s.gc} contra. Títulos pela Seleção: ${s.tl.length}.</div>
+    ${cups ? `<table class="tbl"><tr><th class="l">Torneio</th><th>Resultado</th></tr>${cups}</table>` : ''}
+    ${s.log.length ? `<div class="lab">Últimos jogos</div>${s.log.slice(0, 5).map(x => `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px"><span>${x.opp}</span><b>${x.gf} x ${x.ga}${x.pen ? ' (pên ' + x.pen[0] + '-' + x.pen[1] + ')' : ''}</b><span class="mu">${x.comp}</span></div>`).join('')}` : ''}
+    <div class="sp"></div><button class="btn red sm" data-a="selquit">Deixar a Seleção</button>`;
+  }
+  if (!inv && !s) b = '<div class="mu" style="font-size:13px">A CBF só convida técnicos de reputação alta (68+), de preferência campeões. Ganhe títulos e o convite pode chegar ao fim de uma temporada.' + ((G.selHist || []).length ? ' Passagens anteriores: ' + G.selHist.map(x => x.y0 + '–' + x.y1 + ' (' + x.v + 'V ' + x.e + 'E ' + x.d + 'D)').join(', ') + '.' : '') + '</div>';
+  return panel('Seleção Brasileira', '🛡', b);
+}
+function tJobs() {
+  const jobs = G.jobs || [];
+  const mv = (G.coach.moves || []).map(m => `<tr><td>${m.y}</td><td class="l">${tn(m.from)} → ${tn(m.to)}</td><td>${m.fired ? 'Demissão' : 'Proposta'}</td></tr>`).join('');
+  return panel('Propostas de emprego', '💼', (jobs.length ? jobs.map(j => jobRow(j, false)).join('') : '<div class="mu" style="font-size:13px">Nenhuma proposta no momento. Clubes olham para o seu desempenho: bons resultados, títulos e reputação alta atraem convites, geralmente ao fim da temporada. Se aceitar, você assume o novo clube na hora (a diretoria nova começa com confiança 72%).</div>'))
+    + selBlock() + (mv ? panelNP('Passagens por clubes', '🧭', `<table class="tbl"><tr><th>Ano</th><th class="l">Transferência</th><th>Motivo</th></tr>${mv}</table>`) : '');
+}
+function tAch() {
+  G.ach = G.ach || {}; const n = Object.keys(G.ach).length;
+  return panel('Conquistas da carreira', '🏅', `<div class="mu" style="font-size:13px;margin-bottom:8px"><b class="gold">${n}</b> de ${ACH.length} desbloqueadas</div><div class="bar"><i style="width:${n / ACH.length * 100}%"></i></div>`)
+    + `<div class="panel"><div class="pb">${ACH.map(a => { const y = G.ach[a[0]]; return `<div class="rowb" style="cursor:default;opacity:${y ? 1 : .5}"><div style="font-size:22px;width:34px;text-align:center">${y ? a[1] : '🔒'}</div><div class="g"><b>${a[2]}</b><div><small>${a[3]}</small></div></div><span class="${y ? 'gold' : 'mu'}" style="font-size:12px">${y || ''}</span></div>`; }).join('')}</div></div>`;
+}
+function pressModal() {
+  const p = G.press; if (!p) return; const o = T(p.opp);
+  openModal(`<h3>🎙 Coletiva de imprensa</h3><div class="mu" style="margin-bottom:6px">${p.comp}: ${p.sc} contra ${o.name}</div><div class="msg"><b>Repórter:</b> ${p.q}</div><div class="lab">Como você responde?</div>${p.opts.map(i => `<div class="rowb" data-a="pressans" data-i="${i}"><div class="g">${PRESS[p.r][i][0]}</div></div>`).join('')}<div class="mu" style="font-size:12px;margin-top:8px">A resposta mexe com o moral do elenco, a torcida e a diretoria. Em clássicos e finais o efeito é maior.</div>`);
+}
+function pressResult(eff) { openModal(`${X()}<h3>🎙 Repercussão</h3>${eff.length ? eff.map(e => `<div class="msg">${e}</div>`).join('') : '<div class="msg">Sem grandes efeitos.</div>'}<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`); }
+function achModal() {
+  const q = (G.achQ || []).slice(); G.achQ = []; if (!q.length) return;
+  openModal(`${X()}<h3 class="gold">🏅 ${q.length > 1 ? 'Conquistas desbloqueadas' : 'Conquista desbloqueada'}</h3>${q.map(id => `<div class="msg ok"><b>${ACHM[id][1]} ${ACHM[id][2]}</b><br><span style="font-size:12px">${ACHM[id][3]}</span></div>`).join('')}<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`);
+}
+function jobsModal() {
+  G.jobNew = false; const jobs = G.jobs || []; if (!jobs.length && !G.selInv) return;
+  openModal(`${X()}<h3>💼 Propostas de emprego</h3><div class="mu" style="margin-bottom:6px">Seu trabalho chamou a atenção. Você pode responder agora ou depois, na aba Início › Propostas.</div>${jobs.map(j => jobRow(j, false)).join('')}${G.selInv ? `<div class="msg ok">🛡 A CBF convida você para a Seleção Brasileira.</div><button class="btn gold sm" data-a="selacc">Aceitar a Seleção</button>` : ''}<div class="sp"></div><button class="btn ghost" style="width:100%" data-a="close">Decidir depois</button>`);
+}
+function scoutPanel() {
+  const s = scState(), t = me();
+  const regs = Object.keys(SCR).map(r => { const l = s.list[r] || 0, R0 = SCR[r]; return `<div class="rowb" style="cursor:default"><div class="g"><b>${R0.n}</b> <small>${l ? 'nível ' + l : 'sem olheiro'}</small><div><small>${R0.d}</small></div></div><div style="display:flex;gap:4px;align-items:center">${l ? `<button class="btn sm ghost" data-a="scfire" data-r="${r}">✕</button>` : ''}${l < 3 ? `<button class="btn sm" data-a="schire" data-r="${r}" data-l="${l + 1}">${l ? 'Subir (' : 'Contratar ('}${money(scCost(r, l + 1) - (l ? scCost(r, l) : 0))})</button>` : '<span class="gold" style="font-size:12px">máx.</span>'}</div></div>`; }).join('');
+  const tot = Object.keys(s.list).reduce((a, r) => a + scCost(r, s.list[r]), 0);
+  const fnd = s.found.map(x => `<div class="rowb" style="cursor:default"><div class="g"><b>${x.name}</b> <small>${x.pos} • ${x.age} anos • ${SCR[x.r].n}</small><div><small>Overall ${x.ovr} • potencial <b class="gold">${x.lo}–${x.hi}</b> • até ${fd(x.exp)}</small></div></div><button class="btn sm" data-a="scsign" data-id="${x.id}">Contratar ${money(x.fee)}</button></div>`).join('');
+  return panel('Rede de olheiros', '🔍', `<div class="mu" style="font-size:13px">Cada olheiro observa uma região e manda relatórios de jovens promessas durante a temporada. Níveis maiores acham mais, melhores e com estimativa de potencial mais precisa. Custo anual: <b class="gold">${money(tot)}</b>${tot ? ' (cobrado na renovação de cada temporada)' : ''}.</div>${regs}`)
+    + panelNP('Relatórios dos olheiros', '📋', fnd || '<div class="pb mu">Nenhum relatório no momento. Contrate olheiros e acompanhe as rodadas.</div>');
+}
+function tacPanel() {
+  const t = me(), f = FMOD[t.form] || [0, 0, 0], st = STY[t.style] ? t.style : 'eq', m = SMOD[st], sg = v => (v > 0 ? '+' : '') + v.toFixed(1).replace('.0', '').replace('.', ',');
+  const mo = G.morale == null ? 60 : G.morale, mm = moraleMod();
+  return panel('Tática e estilo de jogo', '🧠', `<div class="lab">Estilo de jogo</div><select class="sel" data-c="style" style="max-width:100%;width:100%">${Object.keys(STY).map(k => `<option value="${k}" ${k === st ? 'selected' : ''}>${STY[k][0]}</option>`).join('')}</select><div class="mu" style="font-size:12px;margin:6px 0">${STY[st][1]}</div>
+  <div class="mu" style="font-size:12px;margin-bottom:6px"><b>${t.form}</b>: ${FDESC[t.form] || ''}</div>
+  <div class="grid3"><div class="tile"><b>${sg(f[0] + m[0])}</b><span>Ataque</span></div><div class="tile"><b>${sg(f[1] + m[1])}</b><span>Defesa</span></div><div class="tile"><b>${sg(f[2] + m[2])}</b><span>Meio-campo</span></div></div>
+  <div class="mu" style="font-size:12px;margin-top:8px">Bônus da formação + estilo. Estilos também jogam contra o estilo do adversário (pressão vence posse, contra-ataque vence pressão, posse vence retranca).</div>
+  <div class="lab">Moral do elenco: <b class="${mo >= 60 ? 'neon' : 'red'}">${Math.round(mo)}%</b> <span class="mu">(${sg(mm)} em ataque e defesa)</span></div><div class="bar ${mo < 35 ? 'low' : ''}"><i style="width:${mo}%"></i></div><div class="mu" style="font-size:12px;margin-top:4px">Sobe com vitórias e boas respostas na coletiva; cai com derrotas e críticas ao grupo.</div>`);
+}
+A.firedinfo = function () { firedModal(); };
+A.pressans = function (d) { const eff = pressAnswer(+d.i); if (!eff) { closeModal(); return; } pressResult(eff); };
+A.jobacc = function (d) { const r = jobAccept(+d.id); if (r) { alert2(r); return; } queue = []; $('#modal').innerHTML = ''; lastPage = null; ui().page = 'home'; render(); openModal(`${X()}<h3>💼 Novo desafio!</h3><div class="msg ok">Você agora é o técnico do <b>${me().name}</b>. Confira o elenco, a escalação e o calendário.</div><button class="btn" style="width:100%" data-a="close">Começar</button>`); if (G.achQ && G.achQ.length) queue.push(achModal); };
+A.jobrej = function (d) { jobReject(+d.id); render(); };
+A.selacc = function () { const r = selAccept(); if (r) alert2(r); else { closeModal(); ui().tab = 'jobs'; render(); if (G.achQ && G.achQ.length) queue.push(achModal); } };
+A.selquit = function () { openModal(`${X()}<h3>Deixar a Seleção?</h3><div class="mu">Você volta a se dedicar só ao clube.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="selquitgo">Sim, deixar</button>`); };
+A.selquitgo = function () { selLeave(false); closeModal(); };
+A.schire = function (d) { const r = scHire(d.r, +d.l); if (r) alert2(r); else render(); };
+A.scfire = function (d) { scFire(d.r); render(); };
+A.scsign = function (d) { const r = scSign(d.id); if (r) alert2(r); else { render(); if (G.achQ && G.achQ.length) achModal(); } };
+C.style = function (v) { me().style = v; render(); };
+
 G = null; render();
 </script>
 <script src="pwa.js" defer></script>
