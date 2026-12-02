@@ -212,6 +212,41 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 .nmini .hh{font-size:13.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nmini .nmt{margin-top:3px}
 .nleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.nleg span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2)}
+/* ----- portal Zona Mista ----- */
+.nmast{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 10px;background:linear-gradient(120deg,#0e2a1a,#14301f 55%,#0b1b12);border-bottom:2px solid var(--ac)}
+.nlogo{display:flex;align-items:center;gap:10px;color:var(--ac)}.nlogo b{display:block;font:700 26px/1 var(--disp);letter-spacing:.06em;color:#fff}.nlogo small{display:block;font:600 10.5px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#9fd8b0;margin-top:2px}
+.nmd{font:600 11px var(--ui);color:#9fd8b0;text-align:right;text-transform:capitalize}
+.ntick{display:flex;align-items:center;background:#0a1510;border-bottom:1px solid var(--bd);overflow:hidden}.ntick .tkl{flex:0 0 auto;padding:6px 10px;background:var(--da);color:#fff;font:800 11px var(--ui);letter-spacing:.08em}
+.trk{overflow:hidden;flex:1;white-space:nowrap}.trki{display:inline-block;animation:nwtk 70s linear infinite;padding-left:14px}.trki span{font-size:12px;color:var(--tx2);margin-right:34px}.trki span::before{content:"●";color:var(--ac);margin-right:8px;font-size:8px;vertical-align:2px}
+@keyframes nwtk{to{transform:translateX(-50%)}}
+.nday{margin:12px 12px 0;border:1px solid var(--bd2);border-radius:16px;overflow:hidden;background:var(--s1);cursor:pointer;animation:nwin .35s ease}.nday .nart{height:150px;border-radius:0}
+.ndb{padding:12px 14px 14px}.ndt{display:flex;gap:8px;align-items:center}.ndt span{font:800 11px var(--ui);letter-spacing:.12em;color:#07110b;background:var(--cc);padding:3px 9px;border-radius:5px}.ndt em{font:800 10px var(--ui);letter-spacing:.08em;color:#fff;background:var(--da);padding:3px 7px;border-radius:5px;font-style:normal;animation:nwpulse 1.4s infinite}
+.ndh2{font:700 24px/1.14 var(--disp);margin:9px 0 6px;text-wrap:balance}.ndl{font-size:13.5px;line-height:1.48;color:var(--tx2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ndf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.ndf small{color:var(--tx3)}
+@keyframes nwpulse{50%{opacity:.55}}@keyframes nwin{from{opacity:0;transform:translateY(8px)}}
+.nchips{overflow-x:auto;flex-wrap:nowrap!important;padding-bottom:6px;scrollbar-width:thin;margin-top:10px}.nchips .chip{white-space:nowrap;flex:0 0 auto}.nchips .chip.on[style]{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 20%,transparent)}.cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.ntool{display:flex;flex-wrap:wrap;gap:8px;padding:4px 12px 8px}.nwq{flex:1 1 100%;background:var(--s2);border:1px solid var(--bd2);border-radius:10px;padding:10px 12px;color:var(--tx);font:14px var(--ui)}.ntool .sel{flex:1 1 42%;min-width:0;max-width:none;width:auto}
+.ndh{padding:12px 16px 4px;font:700 12px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ac);border-top:1px solid var(--bd)}.ncnt{padding:2px 16px;font-size:11px;color:var(--tx3)}
+.ncd{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--bd);cursor:pointer;animation:nwin .3s ease;border-left:3px solid transparent}.ncd:active{background:var(--s2)}.ncd:hover{border-left-color:var(--cc)}
+.ncd .nart{flex:0 0 92px;height:92px}.ncd .nbd{min-width:0;flex:1}.ncd .hh{font:600 15px/1.28 var(--ui);margin:5px 0 3px;text-wrap:balance}.ncd .ld{font-size:12.5px;line-height:1.42;color:var(--tx2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ncd.rd .hh{color:var(--tx2);font-weight:500}.ncd.big{flex-direction:column;gap:8px;padding:12px}.ncd.big .nart{flex:none;height:128px;width:100%}.ncd.big .hh{font:700 20px/1.16 var(--disp)}.ncd.big .ld{-webkit-line-clamp:3;font-size:13px}
+.nart{position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(115deg,var(--c1),var(--c2));display:flex;align-items:center;justify-content:center}
+.nart::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 10px,transparent 10px 22px),linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.62))}
+.nart>*{position:relative}.nart .ns{display:flex;align-items:center;gap:8px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}.nart .ns b{font:800 22px var(--disp);color:#fff;letter-spacing:.02em}.nart.big .ns b{font-size:38px}.nart .ns i{font-style:normal;opacity:.7;margin:0 3px}.nart .ni{font-size:34px}
+.nart .nav{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;font:800 17px var(--disp);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}.nart.big .nav{width:78px;height:78px;font-size:28px}.nart .nsc{margin-left:-8px;align-self:flex-end;margin-bottom:6px}
+.nct{position:absolute!important;left:6px;bottom:5px;font:700 9.5px var(--ui);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.55);border-left:3px solid var(--cc);padding:2px 6px;border-radius:3px}.ncd:not(.big) .nct{display:none}
+.ncat{padding:1px 7px;border-radius:999px;font-weight:700;color:#07110b;background:var(--cc)}.nurg{padding:1px 6px;border-radius:4px;background:var(--da);color:#fff;font:800 9.5px var(--ui);letter-spacing:.06em;animation:nwpulse 1.4s infinite}
+.o-zm{background:#8ae1d0}.fv{margin-left:auto;font-size:18px;line-height:1;color:var(--tx3);cursor:pointer;padding:0 2px}.fv.on{color:var(--go)}
+.nlink{color:var(--ac);font-weight:600;cursor:pointer}
+.nwm .nart.big{height:150px;width:100%}.nwm .lead{font-weight:600;font-size:16px}.nwact{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.nrel{display:flex;gap:8px;align-items:center;padding:8px 4px;border-top:1px solid var(--bd);cursor:pointer;font-size:13.5px}.nrel i{width:4px;align-self:stretch;border-radius:2px;flex:0 0 auto}
+.mxb{border:1px solid var(--bd2);border-radius:14px;padding:12px;margin:10px 0;background:var(--s2)}.mxh{font:800 13px var(--ui);letter-spacing:.14em;color:var(--ac);text-align:center}
+.mxs{display:flex;align-items:center;justify-content:space-around;gap:6px;margin:8px 0 4px;text-align:center}.mxs>div{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;font-size:12.5px}.mxs b{font:800 34px var(--disp)}.mxs i{font-style:normal;opacity:.5;margin:0 4px}
+.mxm{text-align:center;font-size:12px;color:var(--tx3)}.mxgl{font-size:13px;padding:2px 0}.mxgl.r{text-align:right}.mxv{display:flex;align-items:center;gap:6px;font-size:14px}.mxi{font-size:13.5px;color:var(--tx2)}
+.mxr{padding:7px 0;border-top:1px solid var(--bd)}.mxr:first-of-type{border-top:0}.mxr1{display:flex;align-items:center;gap:6px;justify-content:center;font-size:13px}.mxr1 .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mxr1 .t.r{text-align:right}.mxr small{display:block;text-align:center;color:var(--tx3);margin-top:2px}
+#ntf{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:9999;width:min(94vw,440px);display:flex;flex-direction:column;gap:6px;transition:transform .35s ease;pointer-events:none}#ntf.on{transform:translate(-50%,0);pointer-events:auto}
+.nti{background:#0d1f15;border:1px solid var(--bd2);border-left:4px solid var(--cc);border-radius:12px;padding:9px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);cursor:pointer;color:#fff}.nti b{display:block;font:700 10.5px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--cc);margin-bottom:2px}.nti span{font:600 13.5px/1.25 var(--ui)}
+@media (prefers-reduced-motion:reduce){.trki,.nurg,.ndt em,.ncd,.nday{animation:none}}
 /* ----- competições ----- */
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 0}
 .ccard{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--bd);border-radius:14px;background:var(--s1);cursor:pointer;min-width:0}
@@ -2084,7 +2119,7 @@ function advance() {
   runEv(ev, out);
   // pós-evento
   if (ev.type !== 'fr') sus0.forEach(id => { const p = P(id); if (p && p.susp > 0) p.susp--; });   // amistoso não cumpre suspensão
-  Object.values(G.players).forEach(p => { if (p.inj > 0) p.inj--; });
+  Object.values(G.players).forEach(p => { if (p.inj > 0) { p.inj--; if (!p.inj) { try { nwBack(p); } catch (e) { } } } });
   if (out.user) {
     const m = out.user.m; const opp = T(m.h === G.me ? m.a : m.h);
     const txt = (m.yth ? 'Base: ' : '') + (m.r === 'V' ? 'Vitória' : m.r === 'D' ? 'Derrota' : 'Empate') + ' ' + (m.h === G.me ? m.hg + 'x' + m.ag : m.ag + 'x' + m.hg) + ' ' + (m.home ? 'contra ' : 'em ') + opp.name + ' (' + m.comp + ').';
@@ -2095,10 +2130,11 @@ function advance() {
   marketTick();
   try { if (ev.type === 'liga') scTick(); if (ev.type === 'fr' && ev.tag === 'fifa') selFifa(); if (out.user && !out.user.m.fr && !out.user.m.yth) pressCheck(ev, out.user.m); } catch (e) { NWERR.push('novidades: ' + e.message); }
   G.date = addDays(ev.date, 1); jobExpire();
-  if (G.board.dir < 8 && G.ci > 8 && !G.fired) { G.fired = true; try { jobsFired(); } catch (e) { NWERR.push('demissão: ' + e.message); } }
+  if (G.board.dir < 8 && G.ci > 8 && !G.fired) { G.fired = true; try { nwNow('ufired', { A: tmv(T(G.me)), co: G.coach.name }, 'clube', [G.me], 1, G.date); } catch (e) { } try { jobsFired(); } catch (e) { NWERR.push('demissão: ' + e.message); } }
   G.ci++;
   skipLead();   // competições de apoio que não envolvem o seu clube são simuladas sozinhas
   if (G.ci >= G.cal.length) endSeason();
+  try { nwAfter(); } catch (e) { NWERR.push('depois do evento: ' + e.message); }
   save();
   return out;
 }
@@ -2432,32 +2468,40 @@ const NWTP = {
 const NPOS = { GL: 'goleiro', ZG: 'zagueiro', LD: 'lateral-direito', LE: 'lateral-esquerdo', VL: 'volante', MC: 'meia', MD: 'meia', ME: 'meia', AD: 'ponta', AE: 'ponta', CA: 'centroavante' };
 const lstj = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
 const nwNst = () => ({ lead: {}, st: {}, z4: {}, rel: {}, champ: {}, ts: {}, sk: {}, tp: {} });
+// ---- motor: texto, criação de itens ----
 function nwT(type, v, avoid) {
   const L = NWTP[type]; if (!L) { NWERR.push('tipo desconhecido ' + type); return null; }
   const st = (G.nst = G.nst || nwNst()), lt = (st.tp = st.tp || {});
   let c = L.filter((x, i) => i !== lt[type] && x[0] !== avoid); if (!c.length) c = L.slice();
   const x = R.pick(c); lt[type] = L.indexOf(x);
-  const h = nwf(x[1], v), b = nwf(x[2], v);
-  if (/[{}]|undefined|NaN|null/.test(h + b)) NWERR.push('texto inválido em ' + type + ': ' + h + ' | ' + b);
-  return { o: x[0], h, b };
+  let h = nwf(x[1], v), b = nwf(x[2], v); const xx = x[3] ? nwf(x[3], v) : '', K = NWKICK[type];
+  if (K && Math.random() < .5 && !/^[A-ZÀ-Ú0-9 ,?'"-]{5,}[!?:]/.test(h)) { const lk = lt['k' + type], kc = K.filter((k, i) => i !== lk), kk = R.pick(kc.length ? kc : K); lt['k' + type] = K.indexOf(kk); h = kk + ' ' + h; }
+  if (/[{}]|undefined|NaN|null/.test(h + b + xx)) NWERR.push('texto inválido em ' + type + ': ' + h + ' | ' + b);
+  return { o: x[0], h, b, x: xx };
 }
-function nwPush(it, d) { it.i = ++G.nwId; it.d = d || G.nwd || G.date; G.nw.unshift(it); if (G.nw.length > 300) G.nw.length = 300; return it; }
+function nwMk(type, v, k, tm, u) {
+  const t = nwT(type, v); if (!t) return null;
+  const it = { ty: type, o: t.o, k, h: t.h, b: t.b, tm: tm || [], u: u ? 1 : 0 };
+  if (t.x) it.x = t.x; const cp = nwCp(v); if (cp) it.cp = cp; if (v && v.$x) Object.assign(it, v.$x);
+  return it;
+}
 // publicação imediata (ações do jogador, fim de temporada)
-function nwNow(type, v, k, tm, u, d) { const t = nwT(type, v); if (!t) return; return nwPush({ ty: type, o: t.o, k, h: t.h, b: t.b, tm: tm || [], u: u ? 1 : 0 }, d || G.date); }
+function nwNow(type, v, k, tm, u, d) { const it = nwMk(type, v, k, tm, u); if (!it) return null; return nwPush(it, d || G.date); }
 // candidatas do evento: no fim do evento entram só as de maior relevância
 function nwAdd(type, v, score, k, tm, u, avoid) {
-  const t = nwT(type, v, avoid); if (!t) return null;
-  const it = { s: score + (u ? 6 : 0) + Math.random() * .6, ty: type, o: t.o, k, h: t.h, b: t.b, tm: tm || [], u: u ? 1 : 0 };
+  const it = nwMk(type, v, k, tm, u); if (!it) return null;
+  it.s = score + (u ? 6 : 0) + Math.random() * .6; if (!it.imp && !TI[type]) it.imp = Math.max(1, Math.min(5, Math.round(score / 2.4) + (u ? 1 : 0)));
   nwq.push(it); return it;
 }
 function nwFlush(max, d) {
   if (!nwq.length) return; const cnt = {}, sel = [];
   nwq.sort((a, b) => b.s - a.s);
-  for (const it of nwq) { if (sel.length >= max) break; if ((cnt[it.ty] = (cnt[it.ty] || 0) + 1) > (it.u ? 2 : 1)) continue; sel.push(it); }
+  const evc = {};
+  for (const it of nwq) { if (sel.length >= max) break; if (it.ev && !it.u && TC[it.ty] === 'pos') { if (evc[it.ev]) continue; evc[it.ev] = 1; } if ((cnt[it.ty] = (cnt[it.ty] || 0) + 1) > (it.u ? 2 : 1)) continue; sel.push(it); }
   for (let i = sel.length - 1; i >= 0; i--) { const it = sel[i]; delete it.s; nwPush(it, d); }
   nwq.length = 0;
 }
-function nwBegin(ev) { nwq.length = 0; NWQ.on = true; NWQ.k = null; NWQ.d = ev.date; G.nwd = ev.date; }
+function nwBegin(ev) { NWR = { m: [], pl: {} }; nwq.length = 0; NWQ.on = true; NWQ.k = null; NWQ.d = ev.date; G.nwd = ev.date; }
 function nwEnd(ev, out) {
   try { nwEvent(ev, out); } catch (e) { NWERR.push(e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : String(e)); }
   nwq.length = 0; NWQ.on = false;
@@ -2467,7 +2511,8 @@ function runEv(ev, out) { nwBegin(ev); try { runEv0(ev, out); } finally { nwEnd(
 function nwEvent(ev, out) {
   if (ev.type === 'liga') nwTable(ev);
   if (out.user && !out.user.m.yth) nwUser(out, ev);
-  nwFlush(ev.type === 'liga' ? 6 : 4, ev.date);
+  nwPortal(ev, out);
+  nwFlush(ev.type === 'liga' ? 10 : 7, ev.date);
   if (ev.type === 'liga') jrBuild(ev);
 }
 // ---------- JORNAL DA RODADA: capa de jornal (fictício) no dia seguinte a cada rodada dos campeonatos ----------
@@ -2505,7 +2550,7 @@ const nwNt = n => n === 3 ? 'um hat-trick' : n + ' gols';
 const nwPl = s => s ? (s.n >= 2 ? s.name + ' marcou ' + s.n + ' gols.' : s.name + ' marcou o gol.') : '';
 
 // ---- cada partida simulada (chamada no fim de simMatch) ----
-function nwMatch(res) {
+function nwMatch0(res) {
   const k = NWQ.k; if (!k) return;
   if (k === 'liga' || k === 'b') nwStreak(res, k);
   if (res.h === G.me || res.a === G.me) return;   // partidas do seu clube: nwUser
@@ -2607,7 +2652,7 @@ function nwPanV(div, rd) {
   return { C: cmv(k), rd, top3: lstj(st.slice(0, 3).map(f)), bot3: lstj(st.slice(-3).map(f)), art: ts ? ts[0].name + ' (' + ts[1] + ')' : 'indefinido', def: df.name };
 }
 // ---- o seu clube ----
-function nwUser(out, ev) {
+function nwUser0(out, ev) {
   const { res, m } = out.user, me = T(G.me), home = res.h === G.me, opp = T(home ? res.a : res.h), gf = home ? res.hg : res.ag, gc = home ? res.ag : res.hg, df = gf - gc;
   const isL = typeof m.round === 'number' && (m.comp.indexOf('Brasileirão') === 0 || m.comp === EUN[me.lg]), k = m.fr ? 'amistoso' : isL ? DK[dv(me)] : (Object.keys(CONTN).find(x => CONTN[x] === m.comp) || 'copa');
   const kd = k === 'amistoso' ? 'clube' : nwKind(k), sg = nwScorers(res, G.me), top = sg[0], gap = opp.rep - me.rep;
@@ -2664,9 +2709,10 @@ function nwPreview(skipMkt) {
   const best = me.squad.map(P).sort((a, b) => b.ovr - a.ovr)[0];
   nwNow('preview_me', { A: tmv(me), co: G.coach.name, goal, goalc, yr, P: best ? best.name : 'o elenco', squad: 'O time titular tem overall médio de ' + Math.round(teamOvr(me)) + '.' }, 'clube', [G.me], 1, d);
   if (!skipMkt) nwWindow('pre', d);
+  try { nwPreGame(); } catch (e) { NWERR.push('pré-jogo: ' + e.message); }
 }
 // ---- mercado entre clubes de IA: movimentos reais nos elencos ----
-function nwWindow(win, d) {
+function nwWindow0(win, d) {
   const pool = G.teams.filter(t => !t.ext && t.id !== G.me), eu = G.teams.filter(t => t.ext && t.conf === 'EU' && t.rep >= 72);
   let n = win === 'pre' ? 6 : 4, tries = 0, ex = 0; const done = [];
   const fill = (t, pos) => { if (t.squad.filter(i => P(i) && P(i).pos === pos).length < COMP[pos]) t.squad.push(mkPlayer(pos, Math.max(40, bov(t) + R.rnd(-4, 2)), R.rnd(19, 29), t.id, { name: nameFor(t) }).id); };
@@ -2705,6 +2751,7 @@ function nwSeasonEnd(s1, s2) {
   if (s1.slice(16).some(t => t.id === G.me)) nwNow('udown', { A: tmv(T(G.me)) }, 'liga', [G.me], 1, d);
   const dn = s1.slice(16); nwNow('s_rel', { list: lstj(dn.map(t => t.name)), yr }, 'liga', dn.map(t => t.id), dn.some(t => t.id === G.me), d);
   const up = s2.slice(0, 4); nwNow('s_acc', { list: lstj(up.map(t => t.name)), yr, yr1: yr + 1 }, 'liga', up.map(t => t.id), up.some(t => t.id === G.me), d);
+  try { nwSeasonX(s1, s2); } catch (e) { NWERR.push('temporada: ' + e.message); }
 }
 function nwQual() { if (!G.qual || !G.qual.lib) return; nwNow('s_lib', { yr1: G.year + 1, list: lstj(G.qual.lib.slice(0, 6).map(id => T(id).name)) }, 'copas', G.qual.lib.slice(0, 3), G.qual.lib.includes(G.me), G.nwd); }
 function nwAward(ty, sn, k, div) {
@@ -2715,6 +2762,497 @@ function nwCoachAward(c, k) { if (!c) return; const t = T(c.club), pos = (k === 
 function nwRetire(p, t) {
   if ((p.cg || 0) + (p.cas || 0) < 60) return;
   nwNow('retire', { P: p.name, age: p.age, j: p.ca || 0, g: p.cg || 0, as: p.cas || 0, pos: NPOS[p.pos], A: tmv(t) }, 'premios', [t.id], t.id === G.me, G.nwd);
+}
+
+// ================= PORTAL ESPORTIVO "ZONA MISTA" =================
+// Camada editorial sobre o sistema de notícias: categorias, prioridade, deduplicação, imagens, repercussão, notificações e interação.
+// Todo fato vem da simulação (partidas, tabela, mercado, lesões, prêmios); nada é publicado sem acontecer no jogo.
+const NWC = {   // categoria: [rótulo, cor, ícone]
+  pos: ['Pós-jogo', '#2dff5a', '⚽'], pre: ['Pré-jogo', '#5ac8fa', '🕒'], mer: ['Mercado da bola', '#f6c63a', '💼'], tra: ['Transferências confirmadas', '#ff9f43', '✅'],
+  bas: ['Bastidores', '#b48cff', '🎙️'], ent: ['Entrevistas', '#4ee3c1', '🎤'], dec: ['Declarações de treinadores', '#8ab4ff', '🗣️'], tor: ['Repercussão da torcida', '#ff6b81', '📣'],
+  nac: ['Competições nacionais', '#7bd88f', '🏆'], intl: ['Competições internacionais', '#4dabf7', '🌎'], cri: ['Crise nos clubes', '#ff5252', '🚨'], des: ['Destaques individuais', '#ffd43b', '⭐'],
+  est: ['Estatísticas', '#74c0fc', '📊'], prem: ['Premiações', '#fcc419', '🏅'], pol: ['Polêmicas', '#ff8787', '🟥'], his: ['Notícias históricas', '#d0b27a', '📜'], hum: ['Humor e memes', '#ffa94d', '😂']
+};
+const NWCS = { pos: 'Pós-jogo', pre: 'Pré-jogo', mer: 'Mercado', tra: 'Contratações', bas: 'Bastidores', ent: 'Entrevistas', dec: 'Treinadores', tor: 'Torcida', nac: 'Nacionais', intl: 'Internacionais', cri: 'Crise', des: 'Destaques', est: 'Estatísticas', prem: 'Premiações', pol: 'Polêmicas', his: 'Históricas', hum: 'Humor' };
+const _tc = (c, l) => l.split(' ').forEach(t => { TC[t] = c; });
+const TC = {};
+_tc('pos', 'goleada jogaco zebra classico_w classico_d ko_zebra ko_pen uwin_ap uwin uwin_g uwin_z udraw_nil udraw_big udraw_up udraw uloss uloss_vex uloss_g upen_w upen_l uko_w uko_l ufr uclassic_w uclassic_d uclassic_l pj virada uvirada rod_res');
+_tc('des', 'hat uhat art_lider volta marca gk_show estreia craque_rod sel_rod conv');
+_tc('est', 'seq_w seq_u art_marca panorama turno s_nums est_rod est_temp lider');
+_tc('nac', 'z4 campeao_antec rebx c_quad d_grp low_acc low_rel s_champ s_rel s_acc reg_new ulead ug4 uz4 uz4out uacc udown grp_end grp_gigante s_lib final youth_final ufin');
+_tc('cri', 'seq_l sack upress utorc umoney press_ai afast cobra futuro respaldo recup sack_rep mudancas ufired uinsat');
+_tc('bas', 'hire inj_star uinj ured uspon ustad uoffer_c uquer');
+_tc('pol', 'red_star pol_red');
+_tc('tra', 'transf export ubuy usell uloanin uloanout urelease urenew upromo window_pre window_mid apres ren_ai');
+_tc('mer', 'rumor uoffer uexp neg_int neg_prop neg_av neg_disp neg_rec urefuse ucounter uoffer_rej');
+_tc('prem', 'aw_craque aw_art aw_ast aw_gk aw_rev aw_coach aw_ball aw_young');
+_tc('his', 'retire his_titulo recorde');
+_tc('pre', 'preview_fav preview_me pre_u pre_cl');
+_tc('hum', 'meme_w meme_l meme_0 meme_gol meme_zebra meme_hat');
+_tc('dec', 'dec_w dec_d dec_l dec_pre dec_ai');
+_tc('tor', 'tor_w tor_d tor_l tor_ai');
+_tc('ent', 'ent_p');
+_tc('pos', 'ana_w ana_d ana_l');
+const TI = { final: 5, youth_final: 3, s_champ: 5, campeao_antec: 5, ufin: 5, sack: 4, ufired: 5, recorde: 5, uclassic_w: 4, uclassic_l: 4, uclassic_d: 3, uvirada: 4, virada: 3, uwin_g: 4, uloss_g: 4, goleada: 3, zebra: 3, classico_w: 3, classico_d: 3, hat: 3, uhat: 4,
+  ubuy: 4, usell: 4, transf: 3, export: 4, upress: 4, ulead: 4, uz4: 4, udown: 5, uacc: 5, uinj: 4, udraw_nil: 2, rumor: 2, neg_av: 3, neg_disp: 3, apres: 3, craque_rod: 3, sel_rod: 2, marca: 3, conv: 3, ko_zebra: 3, aw_ball: 4, aw_craque: 3, retire: 3, pj: 3, pre_u: 3, pre_cl: 2, futuro: 4, press_ai: 3, afast: 3, hire: 2, s_rel: 3, s_acc: 3, s_nums: 2, est_temp: 3, rod_res: 2, est_rod: 1 };
+const NWNOT = new Set(['ubuy', 'usell', 'ufired', 'uclassic_w', 'uclassic_l', 'uclassic_d', 'uinj', 'ulead', 'udown', 'uacc', 'recorde', 'final', 'ufin', 's_champ', 'campeao_antec', 'uvirada', 'sack']);   // eventos que geram notificação
+const NWHB = { uclassic_w: 8, uclassic_l: 8, uclassic_d: 6, classico_w: 7, classico_d: 5, goleada: 6, uwin_g: 6, uloss_g: 6, virada: 8, uvirada: 9, final: 11, youth_final: 4, ufin: 10, s_champ: 11, campeao_antec: 10, transf: 5, export: 6, ubuy: 7, usell: 6, sack: 7, ufired: 9, recorde: 10, zebra: 6, ko_zebra: 5, uz4: 4, ulead: 5, udown: 8, uacc: 8, hat: 4, uhat: 5, aw_ball: 7, marca: 5 };
+const nwIntl = cp => !!(cp && COMPS[cp] && COMPS[cp].r !== 'BR');
+function nwCp(v) {   // chave da competição a partir do {C} usado no texto
+  const c = v && v.C; if (!c || typeof c !== 'object' || !c.n) return '';
+  if (!nwCp.m) { nwCp.m = {}; Object.keys(CONTN).forEach(k => { nwCp.m[CONTN[k]] = k; }); }
+  return nwCp.m[c.n] || '';
+}
+function nwCat(n) {
+  if (n.cat) return n.cat; let c = TC[n.ty];
+  if (!c) c = n.k === 'mercado' ? 'mer' : n.k === 'premios' ? 'prem' : n.k === 'mundo' ? 'intl' : n.k === 'clube' ? 'bas' : 'nac';
+  if ((c === 'nac') && nwIntl(n.cp)) c = 'intl';
+  return (n.cat = c);
+}
+const nwImp = n => n.imp || (n.imp = TI[n.ty] || 2);
+const nwCfg = () => (G.nwc = G.nwc || { nt: 1 });
+const nwHr = n => n.hr || '';
+const NWBASEH = { pre: 560, mer: 640, tra: 665, bas: 770, ent: 840, dec: 905, tor: 1060, pos: 1300, hum: 1110, des: 1180, est: 980, prem: 720, cri: 940, pol: 1140, nac: 1000, intl: 1020, his: 690 };
+function nwPush(it, d) {
+  const st = (G.nst = G.nst || nwNst()), c = (G.nwc = G.nwc || { nt: 1 });
+  it.d = d || G.nwd || G.date;
+  const dd = (c.dd = c.dd || {}), key = it.ev ? it.ty + '|' + it.ev + '|' + (it.pl || '') + '|' + (it.dk || '') : it.ty + '|' + it.d + '|' + it.h;
+  if (dd[key]) return null;   // mesmo acontecimento, mesma notícia: não repete
+  const cat = nwCat(it), imp = nwImp(it);
+  const fc = (c.fc = c.fc || {}), tk = it.d + '|' + (it.tm && it.tm[0]);
+  if (!it.u && imp < 4 && it.tm && it.tm.length && (fc[tk] || 0) >= 3) return null;   // controle de frequência: no máximo 3 matérias por clube e dia
+  fc[tk] = (fc[tk] || 0) + 1; dd[key] = it.d;
+  const tcn = (c.tc = c.tc || {}), k = tcn[it.d] = (tcn[it.d] || 0) + 1, mm = (NWBASEH[cat] || 1000) + (k * 17) % 90 + (imp >= 4 ? 0 : 7);
+  it.hr = String(Math.floor(Math.min(mm, 1435) / 60)).padStart(2, '0') + ':' + String(Math.min(mm, 1435) % 60).padStart(2, '0');
+  it.i = ++G.nwId; G.nw.unshift(it);
+  if (G.nw.length > 600) { for (let i = G.nw.length - 1; i >= 0 && G.nw.length > 600; i--) if (!G.nw[i].f) G.nw.splice(i, 1); }
+  if (Object.keys(dd).length > 900) { const lim = addDays(G.date, -50); [dd, fc, tcn].forEach(o => Object.keys(o).forEach(x => { if ((typeof o[x] === 'string' ? o[x] : x.slice(0, 10)) < lim) delete o[x]; })); }
+  if (c.nt && NTQ.length < 4 && ((imp >= 4 && NWNOT.has(it.ty) && (it.u || imp >= 5)) || (it.ty === 'lider' && it.cp === 'liga'))) NTQ.push(it.i);
+  return it;
+}
+const NTQ = [];
+// ---- modelos novos (4º item: parágrafo extra da matéria completa) ----
+Object.assign(NWO, { zm: ['Zona Mista', 'ZM'] });
+const NWKICK = {   // chamadas de impacto que podem abrir a manchete (varia o estilo: dramático, descontraído, jornalístico)
+  uwin: ['VITÓRIA GIGANTE!', 'DEU ELES!', 'PODE COMEMORAR, TORCEDOR!'], uwin_ap: ['SOFREU, MAS LEVOU!', 'TRÊS PONTOS DE OURO!'], uwin_g: ['ATROPELO!', 'SHOW DE BOLA!', 'QUE ISSO, RAPAZ?!'], uwin_z: ['ZEBRA NA ÁREA!', 'DEU ELES!'],
+  uloss: ['NOITE PARA ESQUECER!', 'ALERTA LIGADO!', 'PRESSÃO AUMENTA!'], uloss_g: ['NOITE DE HORROR!', 'NÃO DEU NEM PRO CHEIRO!'], uloss_vex: ['VEXAME!', 'NÃO DEU NEM PRO CHEIRO!'],
+  udraw: ['TUDO IGUAL!', 'EMPATE AMARGO!'], udraw_nil: ['TUDO IGUAL!'], udraw_big: ['JOGAÇO!'], udraw_up: ['PONTO VALIOSO!'],
+  uclassic_w: ['O DONO DA CIDADE!', 'CLÁSSICO É CLÁSSICO!'], uclassic_l: ['CLÁSSICO É CLÁSSICO!', 'DOR DE CLÁSSICO!'], uclassic_d: ['CLÁSSICO É CLÁSSICO!'],
+  goleada: ['ATROPELO!', 'GOLEADA HISTÓRICA!', 'SHOW DE BOLA!'], zebra: ['ZEBRA!', 'QUE ISSO, RAPAZ?!'], classico_w: ['CLÁSSICO É CLÁSSICO!', 'O DONO DA CIDADE!'], classico_d: ['CLÁSSICO É CLÁSSICO!'],
+  hat: ['NOITE HISTÓRICA!', 'QUE ISSO, RAPAZ?!'], seq_l: ['CRISE INSTALADA!', 'PRESSÃO TOTAL!'], sack: ['CAIU!', 'FUTURO EM ABERTO!'], virada: ['VIRADA ESPETACULAR!'], uvirada: ['VIRADA ESPETACULAR!'], final: ['É CAMPEÃO!', 'NOITE HISTÓRICA!'],
+  upress: ['PRESSÃO TOTAL!'], futuro: ['FUTURO EM ABERTO!'], press_ai: ['PRESSÃO TOTAL!']
+};
+Object.assign(NWTP, {
+  pj: [['apf', 'FIM DE JOGO! {H.n} {hg} X {ag} {V.n}', '{A.O} {rs} {B.o} {C.p}, na {rl}. {pl} {mv} {ctx}', 'O resultado fecha mais um capítulo da temporada. {A.O} segue para o próximo compromisso com {fm}.']],
+  virada: [['apf', 'VIRADA ESPETACULAR! {W.O} reage e vence {L.o} por {sc}', 'Perdendo no placar {C.e}, {W.o} foi buscar o resultado e virou o jogo diante {L.d}. {pl}', 'Em desvantagem de {df} gol(s) em algum momento, o time mostrou força de reação e levou os três pontos.'],
+    ['rf', 'Virou! {W.O} cai para cima {L.d} e sai com a vitória', 'Pensava que estava tudo resolvido, {L.n}? Não estava. {W.O} reagiu e fechou em {sc} {C.p}. {pl}']],
+  uvirada: [['apf', 'VIRADA ESPETACULAR! {A.O} reage e vence {B.o} por {s}', 'Em desvantagem {C.e}, o time do professor {co} foi buscar o resultado e virou o jogo. {pl} {ctx}', 'A torcida {A.d} viveu uma montanha-russa de emoções antes do apito final.'],
+    ['rf', 'PODE COMEMORAR, TORCEDOR! {A.O} vira o jogo contra {B.o}', 'Parecia perdido, mas a reação veio. {s} no placar e muita festa na arquibancada. {pl} {ctx}']],
+  ana_w: [['zm', 'Análise: como {A.o} controlou o jogo contra {B.o}', '{A.O} teve {poss}% de posse e finalizou {sh} vezes ({on} no alvo) contra {shb} do adversário. {pl}', 'O encaixe do time do professor {co} fez diferença {C.e}: defesa organizada, saída de bola limpa e eficiência perto da área.']],
+  ana_d: [['zm', 'Análise: por que {A.o} não passou do empate com {B.o}', 'Com {poss}% de posse e {sh} finalizações ({on} no alvo), {A.o} esbarrou na organização rival e dividiu os pontos. {pl}', 'Faltou capricho no último passe e sobrou cautela. O professor {co} terá de mexer para aumentar a produção ofensiva.']],
+  ana_l: [['zm', 'Análise: onde {A.o} perdeu o jogo contra {B.o}', '{B.O} foi mais eficiente: {shb} finalizações, {gc} gol(s) e controle dos momentos decisivos. {A.O} finalizou {sh} vezes. {pl}', 'Os erros pontuais pesaram. O treinador {co} tem pela frente uma semana de correção de falhas.']],
+  dec_w: [['bq', '{co}: "Premiado o esforço do grupo"', 'Depois de vencer {B.o}, o treinador {A.d} elogiou a entrega dos jogadores e pediu os pés no chão. "O time fez o que a gente treinou", disse {co}.'],
+    ['rf', 'PODE COMEMORAR! {co} exalta atuação {A.d}', '"Foi um jogo de intensidade e personalidade", afirmou o técnico depois do {s} {C.p}. Para o próximo compromisso, o discurso é de humildade.']],
+  dec_d: [['bq', '{co} fala sobre o empate: "Faltou um detalhe"', 'O treinador {A.d} avaliou o {s} com {B.o}: "Criamos, mas faltou o último passe. Seguimos trabalhando".'],
+    ['apf', 'Técnico {A.d} pede calma depois do empate', '"Resultado justo pelo que o jogo foi", disse {co}. O time volta aos treinos já pensando na sequência.']],
+  dec_l: [['bq', '{co} assume responsabilidade: "A conta é minha"', 'Depois do {s} contra {B.o}, o treinador {A.d} não fugiu das perguntas: "Fomos mal e preciso corrigir. A cobrança é justa".'],
+    ['rf', 'PRESSÃO AUMENTA! {co} promete reação {A.d}', '"Quem joga aqui sabe o peso da camisa", afirmou o técnico após o {s} {C.p}. O vestiário promete resposta no próximo jogo.']],
+  dec_pre: [['bq', '{co} projeta {B.n}: "Jogo grande, atenção total"', 'Antes de enfrentar {B.o} {C.e}, o treinador {A.d} falou sobre o adversário e pediu concentração. "Não existe jogo fácil, vamos com respeito e ambição".']],
+  dec_ai: [['bq', '{co} fala após derrota: "Não podemos aceitar esse resultado"', 'O treinador {A.d} reconheceu a má atuação diante {W.d} ({sc}) e prometeu mudanças para o próximo jogo.'],
+    ['apf', '{co}, {A.d}, admite falhas depois de perder {C.e}', 'Depois de ser superado por {W.o}, o técnico pediu foco e disse que o grupo precisa reagir com rapidez.']],
+  tor_w: [['rf', 'PODE COMEMORAR, TORCEDOR! Festa {A.d} nas redes após vitória', 'A torcida {A.d} acordou animada: o {s} sobre {B.o} virou assunto e o clima é de otimismo para a sequência.'],
+    ['apf', 'Torcida {A.d} exalta time após vitória sobre {B.o}', 'Cantos até o fim e aplausos na saída de campo. A confiança no trabalho de {co} cresce.']],
+  tor_d: [['rf', 'Torcida {A.d} divide opiniões depois do empate', 'Metade viu um ponto valioso, metade queria mais. O {s} contra {B.o} rendeu debate.']],
+  tor_l: [['rf', 'Torcida {A.d} cobra reação após derrota para {B.o}', 'O {s} deixou a arquibancada insatisfeita e as redes ferveram. A cobrança agora é por resposta rápida.'],
+    ['apf', 'Vaias e cobrança: torcida {A.d} reage ao {s}', 'Depois da derrota {C.p}, o clima é de preocupação e a torcida pede mudanças no time.']],
+  tor_ai: [['rf', 'Torcida {A.d} vai às redes após {sc} para {W.o}', 'O resultado {C.e} azedou o clima. O torcedor pede explicações e cobra o elenco para a sequência.']],
+  futuro: [['bq', 'FUTURO EM ABERTO: diretoria avalia trabalho de {co}', 'Com {n} derrota(s) nos últimos jogos, a conversa nos bastidores {A.d} é sobre o futuro do treinador. O clube promete decidir com calma, mas a pressão cresce.']],
+  cobra: [['bq', 'Elenco cobra melhores resultados no {A.n}', 'Em conversa interna, lideranças do vestiário pediram mais comprometimento depois de {n} jogo(s) sem vitória. O clima é de cobrança.']],
+  respaldo: [['apf', 'Diretoria dá respaldo a {co} e pede tranquilidade', 'Mesmo com a fase irregular, o {A.n} confirmou a manutenção do treinador. "É hora de apoiar", disse um dirigente.']],
+  recup: [['jr', '{A.O} reage e inicia recuperação depois da fase ruim', 'A vitória sobre {B.o} ({sc}) interrompe a sequência negativa e devolve a confiança ao grupo {A.d}.']],
+  press_ai: [['bq', 'PRESSÃO TOTAL! {co} é cobrado no {A.n}', 'Depois de {n} derrotas seguidas, o treinador {A.d} vê a pressão crescer. O time ocupa a {pos}ª posição {C.d}.']],
+  afast: [['bq', '{P} é afastado do grupo {A.d}', 'Em meio à fase ruim, o {pos} foi afastado por {n} rodadas. A diretoria quer "reorganizar o ambiente".']],
+  sack_rep: [['rf', 'Torcida {A.d} reage à demissão do treinador', 'A saída do treinador dividiu opiniões: parte dos torcedores aprovou, parte lamentou o momento. O clima pede reação imediata.']],
+  mudancas: [['apf', 'Diretoria {A.d} anuncia mudanças internas', 'Depois da troca de comando, o clube promete reformulações no departamento de futebol para reerguer a equipe.']],
+  ufired: [['apf', 'Diretoria demite {co} e encerra trabalho {A.e}', 'Depois de resultados abaixo do esperado, o clube anunciou o desligamento do treinador. {co} fica livre para ouvir novas propostas.']],
+  uinsat: [['bq', 'Jogador insatisfeito: {P} reclama da reserva {A.e}', 'O {pos} de {age} anos soma {n} rodadas fora da escalação e quer mais minutos. Os bastidores {A.d} acompanham o caso.']],
+  uquer: [['rf', '{P} deseja deixar {A.o}', 'Sem espaço no time, o {pos} procura uma saída e já avisou à diretoria. O clube avalia as opções.']],
+  meme_w: [['rf', 'HOJE TEM RESENHA! {A.O} {s} {B.o} e a internet já escolheu o assunto', 'A vitória rendeu piada para todo lado. O torcedor {A.d} pediu: "ninguém me acorde desse sonho".']],
+  meme_l: [['rf', 'NÃO DEU NEM PRO CHEIRO! Memes tomam conta após {s} para {B.o}', 'A derrota {C.p} virou combustível para a zoeira. Quem pode, ri; quem torce, sofre.']],
+  meme_0: [['rf', 'Resenha: {A.n} {s} {B.n} vira "jogo de ver o relógio"', 'Quem esperava gols pagou caro. Na internet, o 0x0 rendeu piadas e pedidos de reembolso de emoção.']],
+  meme_gol: [['rf', 'QUE ISSO, RAPAZ?! {sc} vira festival de memes', '{W.O} atropelou {L.o} {C.e} e as redes não perdoaram. O goleiro adversário já virou figurinha.']],
+  meme_zebra: [['rf', 'Zebra no pasto! {W.O} bate {L.o} e a zoeira come solta', 'Ninguém previu, mas {W.o} fez {sc} {C.e}. A resenha {L.d} promete ser longa.']],
+  meme_hat: [['rf', '{P} faz {nt} e vira meme do dia', 'O atacante que resolveu o jogo sozinho já tem edição de vídeo, música e bandeira.']],
+  pol_red: [['rf', 'Expulsão muda o jogo e gera debate em {A.n} x {B.n}', 'O cartão vermelho para {P} ({T.o}) mexeu com o clima {C.e}. O lance rendeu discussão sobre a decisão da arbitragem.'],
+    ['apf', 'Polêmica {C.e}: {P} é expulso e jogo ferve', 'A expulsão de {P} foi o ponto de virada em {A.n} {sc} {B.n}. O debate continua na saída do estádio.']],
+  ent_p: [['zm', '{P} fala após {rs}: "O mais importante é o grupo"', 'Em entrevista depois do jogo, {P} destacou o trabalho coletivo {A.d}. "A gente sabe a responsabilidade, o torcedor merece", disse o {pos}. {pl}'],
+    ['rf', 'ENTREVISTA: {P} comenta {s} contra {B.o}', '"Foi um dia especial e quero agradecer aos companheiros", afirmou o {pos}. {pl}']],
+  pre_u: [['zm', 'PRÉ-JOGO: {A.n} x {B.n} {C.e}, {rl}', '{A.O} enfrenta {B.o} {mando} em {dt}. {fm} {ps} {h2} {dq}', 'Para o professor {co}, o confronto é uma oportunidade de ajustar o time para a sequência. {ex}']],
+  pre_cl: [['zm', 'Pré-jogo do {rv}: {A.n} x {B.n} agita a rodada', 'A {rd}ª rodada {C.d} tem {rv}: {A.o} recebe {B.o}. {A.O} é o {pa}º colocado e {B.o} aparece em {pb}º. A rivalidade promete esquentar o jogo.']],
+  rod_res: [['jr', 'Rodada {rd} {C.d}: confira todos os resultados', '{n} jogos e {g} gols na rodada. {mx} Os resultados completos, com autores dos gols, estão na matéria.']],
+  est_rod: [['n10', 'A rodada {rd} {C.d} em números', '{g} gols em {n} jogos (média de {avg}). Foram {mand} vitórias de mandantes, {emp} empate(s) e {vis} de visitantes. {top}']],
+  craque_rod: [['apf', '{P} é o craque da rodada {rd} {C.d}', '{why} O {pos} {A.d} foi o melhor em campo e lidera a seleção da semana.']],
+  sel_rod: [['n10', 'Seleção da rodada {rd}: {P} lidera escalação ideal', '{list}. {A.O} é o clube com mais jogadores na seleção ({nc}).']],
+  conv: [['jr', 'CONVOCAÇÃO: {list} são chamados para a Seleção', 'A comissão técnica divulgou a lista para a data FIFA. {u}']],
+  volta: [['bq', '{P} está de volta! {A.O} recupera o {pos}', 'Depois de se recuperar de lesão, o jogador de {age} anos volta a ficar à disposição do treinador {A.d}.']],
+  marca: [['n10', 'MARCA HISTÓRICA: {P} chega a {m} gols na carreira', 'O {pos} {A.d} alcançou {m} gols como profissional, em {j} jogos. O número entra para a história do campeonato.']],
+  gk_show: [['apf', 'PAREDÃO! {P} faz atuação espetacular {C.e}', 'O goleiro {A.d} brilhou, parou {on} finalizações no alvo e garantiu o jogo sem sofrer gols diante {B.d}: {sc}.']],
+  estreia: [['n10', 'Jovem promessa estreia: {P}, de {age} anos, entra em campo {C.e}', 'O {pos} {A.d} fez a primeira partida como profissional e chama atenção pelo potencial.']],
+  recorde: [['apf', 'NOITE HISTÓRICA! {P} bate o recorde de gols {C.d} com {g}', 'O {pos} {A.d} superou a marca de {pg} gols em uma única edição, que pertencia a {pn} ({py}).']],
+  est_temp: [['n10', 'Temporada {yr} {C.d} em números: {g} gols', 'Foram {g} gols em {n} jogos (média de {avg}). Melhor ataque: {atk}. Melhor defesa: {def}. {art}']],
+  his_titulo: [['zm', 'RELEMBRE: {A.o} foi {A.c} {C.d} em {y}', 'A conquista de {y} segue na memória da torcida {A.d}. O clube soma {nt} título(s) no registro do jogo.']],
+  neg_int: [['bq', 'Segundo apurou o BQ: {B.o} demonstra interesse em {P}', 'O {pos} de {age} anos, de {A.o}, é visto como reforço ideal. Ainda não há proposta oficial.']],
+  neg_prop: [['bq', 'Proposta enviada! {B.o} oferece {fee} por {P}', 'O clube formalizou o interesse. {A.O} analisa a oferta e deve responder antes da próxima janela de transferências.']],
+  neg_av: [['bq', 'Negociação avançada: {P} pode trocar {A.o} por {B.o}', 'As conversas evoluíram nos últimos dias, mas nada foi assinado. O desfecho deve sair na próxima janela.']],
+  neg_disp: [['rf', 'Disputa por {P}: {B.o} e {D.o} entram na briga', 'Dois clubes querem o {pos} de {A.o}. O jogador avalia o cenário e o valor pedido pode subir.']],
+  neg_rec: [['apf', 'Proposta recusada: {A.o} diz não a {B.o} por {P}', '{A.O} considerou a oferta insuficiente e decidiu manter o jogador. O assunto, por enquanto, está encerrado.']],
+  apres: [['bq', 'Apresentado! {P} veste a camisa {A.d}', 'O {pos} de {age} anos foi apresentado oficialmente e já treina com o elenco. "Estou muito feliz", disse o jogador.']],
+  ren_ai: [['apf', '{P} renova com {A.o} até {end}', 'O {pos} estende o vínculo e fica mais tempo no clube. A diretoria destacou a importância do jogador no projeto esportivo.']],
+  urefuse: [['bq', 'Proposta recusada: {B.o} rejeita oferta por {P}', 'O seu clube ofereceu {fee}, mas a resposta foi negativa. {B.O} considera o valor abaixo da avaliação do jogador.']],
+  ucounter: [['bq', 'Negociação avançada por {P}: {B.o} pede {ask}', 'O clube aceita conversar, mas quer {ask} pelo {pos}. A decisão agora é da diretoria {A.d}.']],
+  uoffer_rej: [['bq', '{A.O} recusa proposta de {B.o} por {P}', 'A diretoria considerou a oferta de {fee} insuficiente e decidiu manter o {pos}.']],
+  uapres: [['bq', 'Apresentado! {P} veste a camisa {A.d}', 'O {pos} de {age} anos foi apresentado ao elenco do {A.n} e já participa dos treinos.']],
+  ufin: [['apf', 'ESTAMOS NA FINAL! {A.O} elimina {B.o} {C.e}', 'Vitória por {s} garante o time na decisão {C.d}. A torcida já sonha com o título.']]
+});
+// ---- coleta de dados de cada partida: melhor jogador, ficha, rodada ----
+let NWR = { m: [], pl: {} };
+const nwRL = ev => ev ? (ev.type === 'liga' ? (ev.round + 1) + 'ª rodada' : (evInfo(ev).st || '')) : '';
+const nwEvKey = res => 'm' + NWQ.d + ':' + res.h + '-' + res.a;
+function nwMvp(res) {
+  const sc = {}, g = {}, a = {}, info = {};
+  [[res.hl, res.h, res.ag, res.st && res.st.onA], [res.al, res.a, res.hg, res.st && res.st.onH]].forEach(([lu, tid, conc, faced]) => {
+    const t = T(tid), won = res.w === tid, F = FORMS[t.form || '4-4-2'];
+    (lu || []).forEach((id, i) => { const p = P(id); if (!p) return; const slot = F[i] || '';
+      sc[id] = p.ovr / 22 + (won ? .7 : res.w ? 0 : .3) + Math.random() * .5 + (conc === 0 ? (slot === 'GL' ? 2.2 + (faced || 0) * .25 : /ZG|LD|LE|VL/.test(slot) ? .7 : 0) : 0);
+      info[id] = { tid, slot, cs: conc === 0 && slot === 'GL', faced: faced || 0 }; });
+  });
+  res.ev.forEach(e => {
+    if (e.t === 'g' && sc[e.pid] != null) { sc[e.pid] += 3; g[e.pid] = (g[e.pid] || 0) + 1; if (e.ast && sc[e.ast] != null) { sc[e.ast] += 1.5; a[e.ast] = (a[e.ast] || 0) + 1; } }
+    else if (e.t === 'r' && sc[e.pid] != null) sc[e.pid] -= 2;
+  });
+  let best = null; for (const id in sc) if (best == null || sc[id] > sc[best]) best = id;
+  let why = '';
+  if (best != null) { const n = g[best] || 0, q = a[best] || 0, inf = info[best];
+    why = n ? (n === 1 ? '1 gol' : n + ' gols') + (q ? ' e ' + q + (q > 1 ? ' assistências' : ' assistência') : '') : q ? q + (q > 1 ? ' assistências' : ' assistência') : inf.cs ? 'defesas decisivas e gol não sofrido' : 'atuação consistente'; }
+  return { best, sc, g, a, info, why };
+}
+function nwMx(res, k, mvr) {
+  const mv = mvr || nwMvp(res), b = mv.best != null ? P(+mv.best) : null, s = res.st || {};
+  return { h: res.h, a: res.a, hg: res.hg, ag: res.ag, pen: res.pen || null, cp: k, rd: nwRL(G.cal[G.ci]), dt: NWQ.d || G.date,
+    gl: res.ev.filter(e => e.t === 'g').map(e => [e.m, e.name, e.team, e.astName || '']), mv: b ? [b.name, mv.info[b.id].tid, mv.why, b.id] : null,
+    st: [s.poss, s.shH, s.shA, s.onH, s.onA, s.fH, s.fA] };
+}
+function nwRoundAcc(res, k) {
+  const mv = nwMvp(res); const mx = nwMx(res, k, mv);
+  if (k === 'liga' || k === 'b') NWR.m.push({ k, h: res.h, a: res.a, hg: res.hg, ag: res.ag, gl: mx.gl.map(x => [x[0], x[1], x[2]]) });
+  if (k === 'liga') for (const id in mv.sc) { const p = P(+id); if (p) NWR.pl[id] = { r: mv.sc[id] + (mv.g[id] || 0) * .3, t: mv.info[id].tid, pos: p.pos, g: mv.g[id] || 0, a: mv.a[id] || 0, cs: mv.info[id].cs }; }
+  return mx;
+}
+const nwPlN = (res, id) => { const p = P(id); return p ? p.name : ''; };
+function nwMatchX(res, k, mx, ev) {
+  if (res.h === G.me || res.a === G.me) return;
+  const H = T(res.h), A = T(res.a), kd = nwKind(k), C = cmv(k), w = NWW[k] || .5, tm = [res.h, res.a], df = Math.abs(res.hg - res.ag), sc = res.hg + 'x' + res.ag;
+  const Wn = res.w ? T(res.w) : null, Ln = Wn ? (Wn.id === H.id ? A : H) : null, all = nwScorers(res);
+  const add = (ty, v, s, tms) => { const it = nwAdd(ty, v, s, kd, tms || tm, 0); if (it) { it.ev = ev; it.mx = mx; } return it; };
+  if (Wn && res.hg !== res.ag) {   // virada: o vencedor chegou a perder
+    let h = 0, a = 0, md = 0; res.ev.forEach(e => { if (e.t !== 'g') return; e.team === res.h ? h++ : a++; const d = Wn.id === res.h ? a - h : h - a; if (d > md) md = d; });
+    if (md >= 1) { const pw = nwScorers(res, Wn.id)[0]; add('virada', { W: tmv(Wn), L: tmv(Ln), C, sc: Math.max(res.hg, res.ag) + 'x' + Math.min(res.hg, res.ag), pl: nwPl(pw), df: md }, (3.2 + md * .7) * w); }
+  }
+  const rd = res.ev.find(e => e.t === 'r');
+  if (rd && df <= 1 && w >= .5 && !nwq.some(x => x.ty === 'red_star' && x.ev === ev)) add('pol_red', { A: tmv(H), B: tmv(A), P: rd.name, T: tmv(T(rd.team)), C, sc }, 1.9 * w);
+  if (Wn && res.hg !== res.ag && df >= 5) add('meme_gol', { W: tmv(Wn), L: tmv(Ln), C, sc: Math.max(res.hg, res.ag) + 'x' + Math.min(res.hg, res.ag) }, 1.8 * w);
+  if (Wn && Ln.rep - Wn.rep >= 20 && Math.random() < .4) add('meme_zebra', { W: tmv(Wn), L: tmv(Ln), C, sc: Math.max(res.hg, res.ag) + 'x' + Math.min(res.hg, res.ag) }, 1.7 * w);
+  const ht = all.find(s => s.n >= 3); if (ht && Math.random() < .5) add('meme_hat', { P: ht.name, nt: nwNt(ht.n) }, 1.8 * w, [ht.team]);
+  if (Wn && res.hg !== res.ag && (nwRiv(H, A) || df >= 4 || Ln.rep - Wn.rep >= 20) && Math.random() < .6 && kd !== 'base') {
+    const ty = Math.random() < .5 ? 'dec_ai' : 'tor_ai';
+    add(ty, { A: tmv(Ln), W: tmv(Wn), C, sc: Math.max(res.hg, res.ag) + 'x' + Math.min(res.hg, res.ag), co: coachOf(Ln) }, 2.2 * w, [Ln.id, Wn.id]);
+  }
+  all.forEach(s => { const p = P(s.pid); if (!p || p.cg == null) return; const M = [50, 100, 150, 200, 250, 300, 400, 500].find(m => p.cg >= m && p.cg - s.n < m);
+    if (M) { const it = add('marca', { P: p.name, m: M, pos: NPOS[p.pos], A: tmv(T(s.team)), j: p.ca || 0, C }, (3 + M / 200) * w, [s.team]); if (it) it.pl = p.id; } });
+  [[res.h, res.ag, res.st && res.st.onA, res.hl], [res.a, res.hg, res.st && res.st.onH, res.al]].forEach(([tid, conc, on, lu]) => {
+    if (conc !== 0 || !(on >= 6) || !lu) return; const t = T(tid), gk = P(lu[FORMS[t.form || '4-4-2'].indexOf('GL')]); if (!gk) return;
+    const it = add('gk_show', { P: gk.name, A: tmv(t), B: tmv(T(tid === res.h ? res.a : res.h)), on, sc, C }, (2.2 + on * .1) * w, [tid]); if (it) it.pl = gk.id; });
+  const yg = (res.hl || []).concat(res.al || []).map(P).find(p => p && p.ca === 1 && p.age <= 20 && p.pot >= 76);
+  if (yg && !nwq.some(x => x.ty === 'estreia')) { const it = add('estreia', { P: yg.name, age: yg.age, pos: NPOS[yg.pos], A: tmv(T(yg.club)), C }, 2.1 * w, [yg.club]); if (it) it.pl = yg.id; }
+}
+function nwMatch(res) {
+  const k = NWQ.k; if (!k) return;
+  const n0 = nwq.length, mx = nwRoundAcc(res, k), ev = nwEvKey(res);
+  nwMatch0(res);
+  for (let i = n0; i < nwq.length; i++) { const it = nwq[i]; it.ev = it.ev || ev; if (TC[it.ty] === 'pos') it.mx = mx; }
+  nwMatchX(res, k, mx, ev);
+}
+// ---- o seu clube: ficha, repercussão (análise, treinador, torcida, entrevista, memes, pressão) ----
+function nwUser(out, ev) {
+  const n0 = nwq.length; nwUser0(out, ev);
+  const { res, m } = out.user, me = T(G.me), home = res.h === G.me, opp = T(home ? res.a : res.h), gf = home ? res.hg : res.ag, gc = home ? res.ag : res.hg, df = gf - gc;
+  const isL = typeof m.round === 'number' && (m.comp.indexOf('Brasileirão') === 0 || m.comp === EUN[me.lg]), k = m.fr ? 'amistoso' : isL ? DK[dv(me)] : (Object.keys(CONTN).find(x => CONTN[x] === m.comp) || 'copa');
+  const kd = k === 'amistoso' ? 'clube' : nwKind(k), C = k === 'amistoso' ? { n: '', p: '', d: '', e: '', a: '' } : cmv(k), evk = nwEvKey(res), str = typeof m.round === 'string' ? m.round : '';
+  const koSt = !isL && !m.fr && str && !/^Grupos|^Jogo de/.test(str), mvr = nwMvp(res), mx = nwMx(res, k === 'amistoso' ? 'fr' : k, mvr); mx.u = 1; if (typeof m.round === 'number') mx.rd = m.round + 'ª rodada'; else if (str) mx.rd = str;
+  if (koSt && !/ida|volta/i.test(str) && str !== 'Final') mx.im = m.r === 'V' ? 'O resultado classifica o time para a próxima fase.' : 'O resultado elimina o time da competição.';
+  for (let i = n0; i < nwq.length; i++) { const it = nwq[i]; it.ev = evk; if (TC[it.ty] === 'pos') it.mx = mx; }
+  const st = res.st || {}, mine = home ? [st.poss, st.shH, st.shA, st.onH] : [100 - st.poss, st.shA, st.shH, st.onA], sg = nwScorers(res, G.me), top = sg[0], mvp = mx.mv;
+  const mlog = (G.mlog || []).filter(x => !x.fr); let prevL = 0; for (let i = 1; i < mlog.length; i++) { if (mlog[i].r === 'D') prevL++; else break; }
+  let sl = 0; for (let i = 0; i < mlog.length; i++) { if (mlog[i].r === 'D') sl++; else break; }
+  let nw = 0; for (let i = 0; i < mlog.length; i++) { if (mlog[i].r !== 'V') nw++; else break; }
+  const rv = nwRiv(me, opp), big = Math.abs(df) >= 3, sig = rv ? 3 : koSt ? 2 : big ? 2 : 1, mvTeam = mvp && mvp[1] === G.me;
+  const v = { A: tmv(me), B: tmv(opp), H: tmv(T(res.h)), V: tmv(T(res.a)), hg: res.hg, ag: res.ag, C, s: gf + 'x' + gc, sc: gf + 'x' + gc, co: G.coach.name, poss: mine[0], sh: mine[1], shb: mine[2], on: mine[3], gc, pl: nwPl(top), P: mvTeam ? mvp[0] : top ? top.name : '', pos: mvTeam ? NPOS[P(mvp[3]).pos] : top ? NPOS[(P(top.pid) || {}).pos] || 'jogador' : 'jogador', n: sl, rl: mx.rd, rs: m.r === 'V' ? 'vence' : m.r === 'D' ? 'perde para' : 'empata com', fm: '', ctx: isL ? nwPosLine(me) : '', mv: mvp ? 'Melhor em campo: ' + mvp[0] + ' (' + mvp[2] + ').' : '' };
+  const fl = mlog.slice(0, 5).map(x => x.r).reverse().join('-'); v.fm = fl ? 'sequência recente de ' + fl : 'a sequência da temporada';
+  if (k === 'amistoso') return;
+  const add = (ty, vv, s, avoid) => { const it = nwAdd(ty, vv, s, kd, [G.me, opp.id], 1, avoid); if (it) it.ev = evk; return it; };
+  if (!nwq.slice(n0).some(x => TC[x.ty] === 'pos')) { const it = add('pj', v, 10); if (it) it.mx = mx; }
+  const sfx = df > 0 || (res.pen && m.r === 'V') ? 'w' : df < 0 || (res.pen && m.r === 'D') ? 'l' : 'd';
+  if (sig >= 2 || Math.random() < .55) add('dec_' + sfx, v, 7.5);
+  if (sfx !== 'd' ? (sig >= 2 || Math.random() < .65) : Math.random() < .3) add('tor_' + sfx, v, 6.5);
+  if (sig >= 2 || Math.random() < .35) add('ana_' + sfx, v, 6);
+  if (v.P && ((top && top.n >= 2) || (sig >= 2 && sfx === 'w') || Math.random() < .2)) add('ent_p', v, 5.5);
+  if (df >= 4) add('meme_w', v, 4); else if (df <= -4) add('meme_l', v, 4); else if (gf === 0 && gc === 0 && Math.random() < .6) add('meme_0', v, 4);
+  if (sfx === 'l' && sl >= 3 && (G.board.dir < 45 || sl >= 4)) add('futuro', v, 8.5);
+  if (nw >= 3 && sfx !== 'w' && Math.random() < .5) add('cobra', Object.assign({}, v, { n: nw }), 7);
+  if (sfx === 'w' && prevL >= 3) add('recup', v, 7.5);
+  if (sfx === 'w' && G.nst.pr && G.nst.rs !== G.nst.pr) { G.nst.rs = G.nst.pr; add('respaldo', v, 7); }
+  if (df > 0 && !res.pen) { let h = 0, a = 0, md = 0; res.ev.forEach(e => { if (e.t !== 'g') return; e.team === res.h ? h++ : a++; const d = home ? a - h : h - a; if (d > md) md = d; }); if (md >= 1) add('uvirada', v, 9.5); }
+  if (koSt && /semi/i.test(str) && m.r === 'V') add('ufin', v, 12);
+  const rd = res.ev.find(e => e.t === 'r');
+  if (rd && Math.abs(df) <= 1) add('pol_red', Object.assign({ P: rd.name, T: tmv(T(rd.team)), sc: res.hg + 'x' + res.ag }, v, { A: tmv(T(res.h)), B: tmv(T(res.a)) }), 4.5);
+  for (let i = n0; i < nwq.length; i++) { const it = nwq[i]; if (!it.mx && it.ty !== 'ufin' && TC[it.ty] === 'pos') it.mx = mx; }
+}
+// ---- rodada: impacto na tabela, resultados, craque, seleção, crises, bastidores, mercado, recordes ----
+function nwImpact(mx) {
+  if (mx.cp !== 'liga' && mx.cp !== 'b') return; const tid = mx.u ? G.me : mx.hg > mx.ag ? mx.h : mx.ag > mx.hg ? mx.a : mx.h, t = T(tid), div = t.div; if (div !== 1 && div !== 2) return;
+  const pos = standings(div).indexOf(t) + 1, prev = (G.nwc.pp || {})[tid], nm = t.name;
+  mx.im = prev ? (pos < prev ? nm + ' sobe do ' + prev + 'º para o ' + pos + 'º lugar' : pos > prev ? nm + ' cai do ' + prev + 'º para o ' + pos + 'º lugar' : nm + ' se mantém em ' + pos + 'º lugar') + ', com ' + t.s.p + ' pontos.' : nm + ' ocupa a ' + pos + 'ª posição, com ' + t.s.p + ' pontos.';
+}
+function nwRoundX(ev) {
+  const c = (G.nwc = G.nwc || { nt: 1 }), nst = G.nst, rd = ev.round + 1, me = T(G.me), pp = (c.pp = c.pp || {});
+  nwq.forEach(it => { if (it.mx) nwImpact(it.mx); if (it.ty === 'sack' || it.ty === 'hire') it.ev = 'c' + it.tm[0] + ':' + rd; });
+  // resultados da rodada (todas as partidas, com autores dos gols)
+  [[1, 'liga'], [2, 'b']].forEach(([div, k]) => {
+    if (div === 2 && me.div !== 2) return; const ms = NWR.m.filter(x => x.k === k); if (!ms.length) return;
+    const g = ms.reduce((s, x) => s + x.hg + x.ag, 0), big = ms.slice().sort((a, b) => Math.abs(b.hg - b.ag) - Math.abs(a.hg - a.ag))[0], C = cmv(k), st = standings(div);
+    nwNow('rod_res', { C, rd, n: ms.length, g, mx: big && Math.abs(big.hg - big.ag) >= 3 ? 'A maior goleada foi ' + T(big.hg > big.ag ? big.h : big.a).name + ' ' + Math.max(big.hg, big.ag) + 'x' + Math.min(big.hg, big.ag) + '.' : 'Líder da rodada: ' + st[0].name + '.', $x: { ev: 'r' + k + rd + ':' + G.year, mx: { dg: 1, cp: k, rd: rd + 'ª rodada', dt: ev.date, rr: ms.map(x => [x.h, x.a, x.hg, x.ag, x.gl]) }, u: me.div === div ? 1 : 0, imp: 2 } }, 'liga', st.slice(0, 2).map(t => t.id), 0, ev.date);
+    if (div === 1 && rd % 4 === 0) { const mand = ms.filter(x => x.hg > x.ag).length, vis = ms.filter(x => x.ag > x.hg).length, art = topScorers('liga', 1)[0];
+      nwNow('est_rod', { C, rd, n: ms.length, g, avg: (g / ms.length).toFixed(1).replace('.', ','), mand, emp: ms.length - mand - vis, vis, top: art ? 'Artilheiro do campeonato: ' + art[0].name + ' (' + art[1] + ' gols).' : '', $x: { ev: 'e' + rd + ':' + G.year } }, 'liga', [], 0, ev.date); }
+  });
+  // craque e seleção da rodada (Série A)
+  const pl = Object.entries(NWR.pl).map(([id, o]) => Object.assign({ id: +id }, o)).filter(o => P(o.id));
+  if (pl.length > 10) {
+    const best = pl.slice().sort((a, b) => b.r - a.r)[0], bp = P(best.id), bt = T(best.t);
+    nwNow('craque_rod', { P: bp.name, rd, C: cmv('liga'), A: tmv(bt), pos: NPOS[bp.pos], why: best.g ? 'Marcou ' + (best.g === 1 ? 'um gol' : best.g + ' gols') + (best.a ? ' e deu ' + best.a + ' assistência(s)' : '') + '.' : best.a ? 'Deu ' + best.a + ' assistência(s) e comandou o time.' : best.cs ? 'Fechou o gol e garantiu o resultado.' : 'Teve atuação de gala.', $x: { ev: 'cr' + rd + ':' + G.year, pl: bp.id, pn: bp.name } }, 'premios', [best.t], bt.id === G.me, ev.date);
+    const grp = (re, n) => pl.filter(o => re.test(o.pos)).sort((a, b) => b.r - a.r).slice(0, n), sel = [].concat(grp(/^GL$/, 1), grp(/^ZG$/, 2), grp(/^LD$/, 1), grp(/^LE$/, 1), grp(/^(VL|MC|MD|ME)$/, 3), grp(/^(AD|AE|CA)$/, 3));
+    if (sel.length >= 9) { const cnt = {}; sel.forEach(o => { cnt[o.t] = (cnt[o.t] || 0) + 1; }); const tt = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], mine = sel.filter(o => o.t === G.me);
+      nwNow('sel_rod', { P: P(sel.slice().sort((a, b) => b.r - a.r)[0].id).name, rd, list: sel.map(o => P(o.id).name + ' (' + T(o.t).short + ')').join(', '), A: tmv(T(+tt)), nc: cnt[tt], $x: { ev: 'sr' + rd + ':' + G.year } }, 'premios', [+tt], mine.length > 0, ev.date); }
+  }
+  // crises e bastidores
+  const cr = (nst.cr = nst.cr || {});
+  Object.entries(nst.st || {}).forEach(([sid, s]) => {
+    const id = +sid, t = T(id); if (!t || (t.div !== 1 && t.div !== 2) || id === G.me) return; const evk = 'c' + id + ':' + rd, pos = standings(t.div).indexOf(t) + 1, A = tmv(t), C = cmv(t.div === 1 ? 'liga' : 'b');
+    if (nst.sk[id] === rd) { delete cr[id]; nwNow('sack_rep', { A, old: (nwq.find(x => x.ty === 'sack' && x.tm[0] === id) || {}).old || 'o treinador', $x: { ev: evk } }, 'liga', [id], 0, ev.date); if (Math.random() < .35) nwNow('mudancas', { A, $x: { ev: evk } }, 'liga', [id], 0, ev.date); }
+    else if (s.l === 3 && !cr[id]) { cr[id] = rd; nwAdd('press_ai', { A, co: coachOf(t), n: 3, pos, C }, 3.3 * (t.div === me.div ? 1.2 : 1), 'liga', [id]).ev = evk;
+      if (Math.random() < .3) { const p = t.squad.map(P).filter(p => p && p.ovr >= 70 && !p.susp && !p.inj).sort((a, b) => b.ovr - a.ovr)[R.rnd(0, 2)]; if (p) { p.susp = Math.max(p.susp || 0, 2); nwAdd('afast', { P: p.name, A, pos: NPOS[p.pos], n: 2 }, 3, 'liga', [id]).ev = evk; } } }
+    else if (cr[id] && s.l === 0) { delete cr[id]; const mm = NWR.m.find(x => x.h === id || x.a === id);
+      if (s.w >= 1 && mm) nwAdd('recup', { A, B: tmv(T(mm.h === id ? mm.a : mm.h)), sc: Math.max(mm.hg, mm.ag) + 'x' + Math.min(mm.hg, mm.ag) }, 3.1, 'liga', [id]).ev = evk;
+      else if (Math.random() < .6) nwAdd('respaldo', { A, co: coachOf(t) }, 3, 'liga', [id]).ev = evk; }
+  });
+  // jogador insatisfeito com a reserva
+  try {
+    const lu = new Set(getLineup(me)), lim = me.squad.map(P).map(p => p.ovr).sort((a, b) => b - a)[10] || 0;
+    me.squad.map(P).forEach(p => { if (!p) return; if (!lu.has(p.id) && !p.inj && !p.susp && !p.loan && p.ovr >= lim - 2 && p.age >= 21) p.bn = (p.bn || 0) + 1; else p.bn = 0;
+      const A = tmv(me), vv = { P: p.name, A, pos: NPOS[p.pos], age: p.age, n: p.bn };
+      if (p.bn === 5) nwAdd('uinsat', Object.assign({ $x: { pl: p.id, ev: 'b' + p.id + ':' + rd } }, vv), 6.5, 'clube', [G.me], 1);
+      else if (p.bn === 9 && Math.random() < .6) nwAdd('uquer', Object.assign({ $x: { pl: p.id, ev: 'q' + p.id + ':' + rd } }, vv), 7, 'clube', [G.me], 1); });
+    if (rd % 3 === 0) { const t = R.pick(G.teams.filter(t => t.div === 1 && t.id !== G.me)), lt = new Set(getLineup(t)), p = t.squad.map(P).filter(p => p && p.ovr >= 68 && !lt.has(p.id) && !p.inj && p.age >= 21).sort((a, b) => b.ovr - a.ovr)[0];
+      if (p) nwAdd('uinsat', { P: p.name, A: tmv(t), pos: NPOS[p.pos], age: p.age, n: R.rnd(4, 7), $x: { pl: p.id, ev: 'b' + p.id + ':' + rd } }, 2.4, 'liga', [t.id]); }
+  } catch (e) { NWERR.push('banco: ' + e.message); }
+  nwPipe(ev, rd); nwRecord(rd, ev);
+  if (rd % 5 === 2) { const t = R.pick(G.teams.filter(t => t.div === 1 && t.id !== G.me)), p = t.squad.map(P).filter(p => p && p.ovr >= 72 && p.contract <= 1 && !p.loan && p.age <= 33).sort((a, b) => b.ovr - a.ovr)[0];
+    if (p) { p.contract = R.rnd(2, 4); p.wage = Math.max(p.wage, wageOf(p) * 1.05); nwNow('ren_ai', { P: p.name, pos: NPOS[p.pos], A: tmv(t), end: String(G.year + p.contract), $x: { pl: p.id, ev: 'ren' + p.id + ':' + G.year } }, 'mercado', [t.id], 0, ev.date); } }
+  if (rd % 6 === 0) nwHist(ev.date);
+  nwq.forEach(it => { if (it.mx) nwImpact(it.mx); });
+  (c.pp = {}); [1, 2].forEach(div => standings(div).forEach((t, i) => { c.pp[t.id] = i + 1; }));
+}
+function nwHist(d) {
+  const yr = G.year, cand = []; G.teams.forEach(t => { if (t.ext || t.foreign) return; (t.tl || []).forEach(x => { if (x[0] <= yr - 3 && (x[1] === 'liga' || x[1] === 'copa' || x[1] === 'lib')) cand.push([t, x]); }); });
+  if (!cand.length) return; const [t, x] = R.pick(cand), nt = t.tl.filter(z => z[1] === x[1]).length;
+  nwNow('his_titulo', { A: tmv(t), C: cmv(x[1]), y: x[0], nt, $x: { ev: 'h' + t.id + x[0] + x[1] + ':' + yr } }, 'liga', [t.id], t.id === G.me, d);
+}
+function nwRecord(rd, ev) {
+  const c = G.nwc, ts = topScorers('liga', 1)[0]; if (!ts || !c.rec) return; const p = ts[0], g = ts[1];
+  if (g > c.rec.g && c.rcy !== G.year && g >= 20) { c.rcy = G.year; nwNow('recorde', { P: p.name, g, pos: NPOS[p.pos], A: tmv(T(p.club)), C: cmv('liga'), pg: c.rec.g, pn: c.rec.n, py: c.rec.y, $x: { pl: p.id, ev: 'rec' + G.year, imp: 5 } }, 'liga', [p.club], p.club === G.me, ev.date); }
+}
+function nwSeasonX(s1, s2) {
+  const c = (G.nwc = G.nwc || { nt: 1 }), ts = topScorers('liga', 1)[0], d = G.nwd;
+  const gp = s1.reduce((s, t) => s + t.s.gp, 0), n = s1.reduce((s, t) => s + t.s.j, 0) / 2, atk = s1.slice().sort((a, b) => b.s.gp - a.s.gp)[0], def = s1.slice().sort((a, b) => a.s.gc - b.s.gc)[0];
+  nwNow('est_temp', { yr: G.year, C: cmv('liga'), g: gp, n, avg: (gp / n).toFixed(2).replace('.', ','), atk: atk.name + ' (' + atk.s.gp + ')', def: def.name + ' (' + def.s.gc + ')', art: ts ? 'Artilheiro: ' + ts[0].name + ' (' + ts[1] + ' gols).' : '', $x: { ev: 'et' + G.year } }, 'liga', [atk.id], 0, d);
+  if (ts && (!c.rec || ts[1] > c.rec.g)) c.rec = { g: ts[1], n: ts[0].name, y: G.year };
+}
+// ---- mercado: do interesse à confirmação, sempre acompanhando o estado real ----
+function nwNegStart(win) {
+  const ng = (G.nwneg = G.nwneg || []), pool = G.teams.filter(t => !t.ext && !t.foreign && t.id !== G.me && t.div === 1);
+  for (let k = 0, made = 0; k < 20 && made < 2; k++) {
+    const a = R.pick(pool), p = a.squad.map(P).filter(p => p && p.ovr >= 68 && p.age <= 31 && !p.loan && !ng.some(n => n.pid === p.id)).sort((x, y) => y.ovr - x.ovr)[R.rnd(0, 2)]; if (!p) continue;
+    const bs = pool.filter(b => b.id !== a.id && b.rep >= a.rep - 4 && b.squad.length < 29); if (!bs.length) continue;
+    const b = R.pick(bs), c = Math.random() < .3 ? R.pick(bs.filter(x => x.id !== b.id)) : null;
+    const r = win === 'mid' ? [3, 8, 12] : [22, 27, 31]; ng.push({ pid: p.id, a: a.id, b: b.id, c: c ? c.id : 0, w: win, r1: r[0], r2: r[1], r3: r[2], fee: money(plVal(p) * R.f(1, 1.3)) }); made++;
+  }
+}
+function nwPipe(ev, rd) {
+  const r0 = ev.round, ng = (G.nwneg = G.nwneg || []); if (r0 === 3) nwNegStart('mid'); if (r0 === 22) nwNegStart('pre');
+  ng.forEach(n => {
+    if (n.done) return; const p = P(n.pid); if (!p || p.club !== n.a) { n.done = 1; return; }
+    const v = { P: p.name, pos: NPOS[p.pos], age: p.age, A: tmv(T(n.a)), B: tmv(T(n.b)), D: n.c ? tmv(T(n.c)) : '', fee: n.fee, $x: { pl: p.id } };
+    const go = (ty, st) => nwNow(ty, Object.assign({}, v, { $x: { pl: p.id, ev: 'n' + p.id + ':' + st + ':' + G.year } }), 'mercado', [n.a, n.b], 0, ev.date);
+    if (r0 === n.r1) go('neg_int', 1); else if (r0 === n.r2) go(n.c ? 'neg_disp' : 'neg_prop', 2); else if (r0 === n.r3) go('neg_av', 3);
+  });
+}
+function nwPipeResolve(win, d) {
+  const ng = G.nwneg || [], fill = (t, pos) => { if (t.squad.filter(i => P(i) && P(i).pos === pos).length < COMP[pos]) t.squad.push(mkPlayer(pos, Math.max(40, bov(t) + R.rnd(-4, 2)), R.rnd(19, 29), t.id, { name: nameFor(t) }).id); };
+  ng.forEach(n => {
+    if (n.done || n.w !== win) return; n.done = 1; const p = P(n.pid), a = T(n.a); if (!p || p.club !== n.a) return;
+    const b = T(n.c && Math.random() < .5 ? n.c : n.b), v = { P: p.name, pos: NPOS[p.pos], age: p.age, A: tmv(a), B: tmv(b), fee: n.fee }, evk = 'n' + p.id + ':4:' + G.year;
+    if (Math.random() < .68 && b.squad.length < 29) {
+      const yrs = R.rnd(2, 4); transfer(p, b.id, yrs, wageOf(p)); fill(a, p.pos);
+      while (b.squad.length > 27) { const w = dropCand(b); if (!w) break; transfer(w, null, 0); G.free.push(w.id); }
+      nwNow('transf', Object.assign({}, v, { end: String(G.year + yrs), $x: { pl: p.id, ev: evk, imp: p.ovr >= 76 ? 4 : 3 } }), 'mercado', [a.id, b.id], 0, d);
+      (G.nwapr = G.nwapr || []).push({ pid: p.id, club: b.id, due: G.ci + 1 });
+    } else nwNow('neg_rec', Object.assign({}, v, { $x: { pl: p.id, ev: evk } }), 'mercado', [a.id, b.id], 0, d);
+  });
+  G.nwneg = ng.filter(n => !n.done);
+}
+function nwWindow(win, d) { try { nwPipeResolve(win, d); } catch (e) { NWERR.push('negociações: ' + e.message); } nwWindow0(win, d); }
+// ---- depois de cada evento: apresentações, pré-jogo ----
+function nwPreGame() {
+  const c = (G.nwc = G.nwc || { nt: 1 }), me = T(G.me); let i = G.ci, um = null, ev = null;
+  for (; i < G.cal.length && i < G.ci + 60; i++) { ev = G.cal[i]; um = userMatchOf(ev); if (um) break; }
+  if (!um || c.pg === G.year + ':' + i) return; c.pg = G.year + ':' + i;
+  const opp = T(um.h === G.me ? um.a : um.h), k = um.k === 'fr' ? 'amistoso' : um.k, C = k === 'amistoso' ? { n: '', p: '', d: '', e: '', a: '' } : cmv(k), mlog = (G.mlog || []).filter(x => !x.fr), rv = nwRiv(me, opp), hh = me.h2h && me.h2h[opp.id];
+  const isLg = ev.type === 'liga', st = isLg ? standings(lkey(me)) : null, inj = me.squad.map(P).filter(p => p && (p.inj || p.susp)).sort((a, b) => b.ovr - a.ovr).slice(0, 3);
+  const ps = isLg && me.s.j >= 3 ? 'O seu clube é o ' + (st.indexOf(me) + 1) + 'º colocado' + (st.includes(opp) ? ' e o adversário aparece em ' + (st.indexOf(opp) + 1) + 'º.' : '.') : '';
+  const o1 = Math.round(teamOvr(me)), o2 = Math.round(teamOvr(opp)), v = { A: tmv(me), B: tmv(opp), C, co: G.coach.name, rl: nwRL(ev) || um.comp, dt: fd(ev.date), mando: um.h === G.me ? 'em casa' : 'fora de casa',
+    fm: mlog.length ? 'Nos últimos jogos, o time soma ' + mlog.slice(0, 5).map(x => x.r).reverse().join('-') + '.' : '', ps, h2: hh && (hh.w + hh.d + hh.l) ? 'Retrospecto: ' + hh.w + ' vitória(s), ' + hh.d + ' empate(s) e ' + hh.l + ' derrota(s).' : '',
+    dq: inj.length ? 'Desfalques: ' + inj.map(p => p.name).join(', ') + '.' : 'O treinador não tem desfalques importantes.', ex: 'No papel, o time tem overall médio ' + o1 + ' contra ' + o2 + ' do rival.', $x: { ev: 'pre' + i + ':' + G.year, imp: rv || /semi|final/i.test(um.comp + (evInfo(ev).st || '')) ? 4 : 3 } };
+  nwNow('pre_u', v, k === 'amistoso' ? 'clube' : nwKind(k), [G.me, opp.id], 1, G.date);
+  if (rv || (!isLg && /quartas|semi|final/i.test(evInfo(ev).st || ''))) nwNow('dec_pre', Object.assign({}, v, { $x: { ev: 'dp' + i + ':' + G.year } }), 'clube', [G.me, opp.id], 1, G.date);
+  for (let j = G.ci; j < G.cal.length && j < G.ci + 12; j++) {   // clássico da próxima rodada
+    const e2 = G.cal[j]; if (e2.type !== 'liga' || c.pgc === G.year + ':' + e2.round) continue; c.pgc = G.year + ':' + e2.round;
+    const fx = (G.fix[1][e2.round] || []).find(([h, a]) => h !== G.me && a !== G.me && nwRiv(T(h), T(a))); if (fx) { const st1 = standings(1), A = T(fx[0]), B = T(fx[1]);
+      nwNow('pre_cl', { A: tmv(A), B: tmv(B), C: cmv('liga'), rv: nwRiv(A, B), rd: e2.round + 1, pa: st1.indexOf(A) + 1, pb: st1.indexOf(B) + 1, $x: { ev: 'pc' + e2.round + ':' + G.year } }, 'liga', [A.id, B.id], 0, G.date); } break;
+  }
+}
+function nwAfter() {
+  const ap = G.nwapr || [];
+  if (ap.length) G.nwapr = ap.filter(a => { if (G.ci < a.due) return true; const p = P(a.pid); if (p && p.club === a.club && T(a.club)) nwNow(a.club === G.me ? 'uapres' : 'apres', { P: p.name, pos: NPOS[p.pos], age: p.age, A: tmv(T(a.club)), $x: { pl: p.id, ev: 'ap' + p.id + ':' + G.year + ':' + a.due } }, 'mercado', [a.club], a.club === G.me, G.date); return false; });
+  nwPreGame();
+}
+function nwBack(p) {
+  if (!p.club || !T(p.club) || (p.club !== G.me ? p.ovr < 83 : p.ovr < 72)) return;
+  nwNow('volta', { P: p.name, pos: NPOS[p.pos], age: p.age, A: tmv(T(p.club)), $x: { pl: p.id, ev: 'v' + p.id + ':' + G.date } }, 'clube', [p.club], p.club === G.me, G.date);
+}
+function nwConv(ev) {
+  const pl = G.teams.filter(t => brClub(t) && t.div <= 2).flatMap(t => t.squad.map(P)).filter(p => p && !p.inj && p.ovr >= 72).sort((a, b) => b.ovr - a.ovr).slice(0, 6); if (pl.length < 3) return;
+  const mine = pl.filter(p => p.club === G.me);
+  nwNow('conv', { list: pl.map(p => p.name + ' (' + T(p.club).short + ')').join(', '), u: mine.length ? 'Do seu clube: ' + mine.map(p => p.name).join(', ') + '.' : 'Nenhum jogador do seu clube foi chamado.', $x: { ev: 'cv' + ev.date, pl: pl[0].id } }, 'mundo', pl.slice(0, 3).map(p => p.club), mine.length > 0, ev.date);
+}
+function nwPortal(ev, out) {
+  try { if (ev.type === 'liga') nwRoundX(ev); if (ev.type === 'fr' && ev.tag === 'fifa') nwConv(ev); } catch (e) { NWERR.push('portal: ' + (e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
+}
+// ================= PORTAL: interface =================
+const nwNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const nwF = () => { const u = ui(); return (u.nwf = u.nwf || { cat: '', club: 0, cp: '', q: '', sort: 't', fav: 0, unr: 0, n: 30, log: 0 }); };
+const nwAge = d => Math.max(0, Math.round((Date.parse(G.date) - Date.parse(d)) / 864e5));
+const nwUrgent = n => (nwImp(n) >= 5 || ['sack', 'ufired', 'recorde', 'final', 's_champ', 'campeao_antec', 'ufin', 'uvirada', 'udown'].includes(n.ty)) && nwAge(n.d) <= 3;
+const nwDayL = d => JRWD[new Date(d + 'T12:00:00Z').getUTCDay()] + ', ' + fd(d);
+function nwDestaque(l) {
+  let best = null, bs = -1e9;
+  l.slice(0, 160).forEach(n => { if (n.ty === 'rod_res' || n.ty === 'est_rod') return; const a = nwAge(n.d); if (a > 7) return; const s = nwImp(n) * 10 + (NWHB[n.ty] || 0) + (n.u ? 3 : 0) - a * 1.6 + (n.mx ? 1 : 0) + n.i * 1e-4; if (s > bs) { bs = s; best = n; } });
+  return best || l[0] || null;
+}
+function nwArt(n, big) {
+  const cat = nwCat(n), col = NWC[cat][1], tms = (n.tm || []).filter(x => T(x)), a = tms[0] && T(tms[0]), mx = n.mx && !n.mx.dg ? n.mx : null, b = !mx && tms[1] && n.ty !== 'rumor' ? null : (mx ? T(mx.a) : null);
+  const c1 = mx ? T(mx.h).c1 : a ? a.c1 : '#143d24', c2 = mx ? T(mx.a).c1 : a ? a.c2 : '#0b1f14', s = big ? 54 : 34; let mid;
+  const pp = n.pl && P(n.pl);
+  if (mx) mid = `<div class="ns">${crest(T(mx.h), s)}<b>${mx.hg}<i>x</i>${mx.ag}</b>${crest(T(mx.a), s)}</div>`;
+  else if (n.mx && n.mx.dg) mid = `<div class="ns"><span class="ni">📋</span></div>`;
+  else if (pp) { const tt = T(pp.club) || a; mid = `<div class="nav" style="background:${tt ? tt.c1 : '#234'};border-color:${tt ? tt.c2 : '#fff'}">${nwe(pp.name.split(' ').map(x => x[0]).slice(0, 2).join(''))}</div>${tt ? `<div class="nsc">${crest(tt, big ? 34 : 22)}</div>` : ''}`; }
+  else if (a) mid = `<div class="ns">${crest(a, big ? 60 : 38)}${tms[1] && T(tms[1]) && ['rumor', 'neg_disp', 'neg_int', 'neg_prop', 'neg_rec', 'neg_av', 'transf', 'sack_rep'].indexOf(n.ty) < 0 && tms.length === 2 ? crest(T(tms[1]), big ? 60 : 38) : ''}</div>`;
+  else mid = `<div class="ns"><span class="ni">${n.cp && compLogo(n.cp) ? compLogo(n.cp) : NWC[cat][2]}</span></div>`;
+  return `<div class="nart${big ? ' big' : ''}" style="--c1:${c1};--c2:${c2};--cc:${col}">${mid}<span class="nct">${NWC[cat][2]} ${NWCS[cat]}</span></div>`;
+}
+function nwMeta(n, isNew) {
+  const o = NWO[n.o] || NWO.apf, cat = nwCat(n);
+  return `<div class="nmt"><span class="ncat" style="--cc:${NWC[cat][1]}">${NWCS[cat]}</span>${nwUrgent(n) ? '<span class="nurg">URGENTE</span>' : ''}<span class="ob o-${n.o}">${o[1]}</span><span>${fd(n.d).slice(0, 5)}${n.hr ? ' • ' + n.hr : ''}</span>${n.u ? '<span class="mine">Seu clube</span>' : ''}${isNew ? '<i class="nn"></i>' : ''}<span class="fv ${n.f ? 'on' : ''}" data-a="nwfav" data-id="${n.i}" title="Favoritar">${n.f ? '★' : '☆'}</span></div>`;
+}
+function nwCard(n, isNew) {
+  const big = nwImp(n) >= 4;
+  return `<div class="ncd${big ? ' big' : ''}${n.r ? ' rd' : ''}" data-a="nws" data-id="${n.i}" style="--cc:${NWC[nwCat(n)][1]}">${nwArt(n, big)}<div class="nbd">${nwMeta(n, isNew)}<div class="hh">${nwe(n.h)}</div><div class="ld">${nwe(n.b)}</div></div></div>`;
+}
+const nwRow = nwCard, nwHero = nwCard;
+function nwMatchCat(n, c) {
+  const k = nwCat(n);
+  if (c === 'nac') return k === 'nac' || (n.cp && COMPS[n.cp] && COMPS[n.cp].r === 'BR');
+  if (c === 'intl') return k === 'intl' || nwIntl(n.cp);
+  return k === c;
+}
+function nwSorted(F) {
+  const q = nwNorm(F.q.trim()); let l = (G.nw || []).filter(n => (!F.cat || nwMatchCat(n, F.cat)) && (!F.club || (n.tm || []).includes(+F.club)) && (!F.cp || n.cp === F.cp) && (!F.fav || n.f) && (!F.unr || !n.r) && (!q || nwNorm(n.h + ' ' + n.b).includes(q)));
+  if (F.sort === 'i') l = l.slice().sort((a, b) => (nwImp(b) - nwImp(a)) || (b.i - a.i));
+  return l;
+}
+function nwListHtml(F, prev) {
+  const l = nwSorted(F); if (!l.length) return `<div class="pb mu">${F.q || F.fav || F.unr || F.club || F.cp || F.cat ? 'Nenhuma notícia encontrada com esses filtros.' : 'Sem notícias ainda. Avance o calendário para a imprensa ter assunto.'}</div>`;
+  let h = '', ld = ''; l.slice(0, F.n).forEach(x => { if (F.sort === 't' && x.d !== ld) { ld = x.d; h += `<div class="ndh">${nwDayL(x.d)}</div>`; } h += nwCard(x, x.i > prev); });
+  if (l.length > F.n) h += `<div style="padding:10px 16px"><button class="btn ghost" style="width:100%" data-a="nwmore">Ver notícias mais antigas (${l.length - F.n})</button></div>`;
+  return `<div class="ncnt">${Math.min(F.n, l.length)} de ${l.length} matérias</div>` + h;
+}
+function nwRefreshList() { const e = document.getElementById('nwlist'), u = ui(); if (e) e.innerHTML = EI(nwListHtml(nwF(), u.nwPrev || 0)); }
+function tNews() {
+  const u = ui(), F = nwF(), all = G.nw || [];
+  if (u.nwSnap !== G.nwId) { u.nwPrev = G.nwSeen || 0; u.nwSnap = G.nwId; }
+  G.nwSeen = G.nwId;
+  const prev = u.nwPrev || 0, jr = G.jr && G.jr.ed;
+  const mast = `<div class="nmast"><div class="nlogo"><svg width="38" height="38" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 9l7 5-2.6 8h-8.8L13 14z" fill="currentColor"/><path d="M20 9V3M27 14l6-3M25.4 22l4 6M14.6 22l-4 6M13 14l-6-3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><div><b>ZONA MISTA</b><small>Portal de futebol</small></div></div><div class="nmd">${nwDayL(G.date)}</div></div>`;
+  const tk = all.filter(n => nwImp(n) >= 3 && nwAge(n.d) <= 5).slice(0, 8).map(n => nwe(n.h)); const tick = tk.length ? `<div class="ntick"><span class="tkl">AGORA</span><div class="trk"><div class="trki">${tk.concat(tk).map(x => `<span>${x}</span>`).join('')}</div></div></div>` : '';
+  const jrb = jr ? `<div class="jrbn" data-a="jropen"><span style="font-size:26px">📰</span><div><b>Jornal da Rodada</b><small>Edição nº ${jr.n} • ${nwe(jr.cn)} • ${jr.rd}ª rodada • ${fd(jr.d)}</small></div></div>` : '';
+  const hero = F.log ? null : nwDestaque(all);
+  const heroH = hero ? `<div class="nday" data-a="nws" data-id="${hero.i}" style="--cc:${NWC[nwCat(hero)][1]}">${nwArt(hero, true)}<div class="ndb"><div class="ndt"><span>DESTAQUE DO DIA</span>${nwUrgent(hero) ? '<em>URGENTE</em>' : ''}</div><div class="ndh2">${nwe(hero.h)}</div><div class="ndl">${nwe(hero.b)}</div><div class="ndf"><small>${NWO[hero.o][0]} • ${fd(hero.d)}${hero.hr ? ' • ' + hero.hr : ''}</small><span class="btn sm">Ler matéria</span></div></div></div>` : '';
+  const clubs = [...new Set(all.map(n => (n.tm || [])[0]).filter(x => x && T(x)))].sort((a, b) => T(a).name.localeCompare(T(b).name)), cps = [...new Set(all.map(n => n.cp).filter(Boolean))].sort((a, b) => (CONTN[a] || a).localeCompare(CONTN[b] || b));
+  const chip = (act, k, v, lab, on, col) => `<div class="chip ${on ? 'on' : ''}" data-a="${act}" data-k="${k}" data-v="${v}"${col ? ` style="--cc:${col}"` : ''}>${lab}</div>`;
+  const chips = `<div class="subs nchips">${chip('nwf', 'cat', '', 'Últimas notícias', !F.cat && !F.log && !F.fav && !F.unr && F.sort === 't')}${chip('nwf', 'sort', 'i', '🔥 Mais importantes', F.sort === 'i')}${chip('nwf', 'fav', '1', '★ Favoritas', F.fav)}${chip('nwf', 'unr', '1', '● Não lidas', F.unr)}${Object.keys(NWC).map(k => chip('nwf', 'cat', k, `<i class="cdot" style="background:${NWC[k][1]}"></i>${NWCS[k]}`, F.cat === k, NWC[k][1])).join('')}${chip('nwf', 'log', '1', '🔔 Avisos do clube', F.log)}</div>`;
+  const tool = `<div class="ntool"><input id="nwq" class="nwq" type="search" placeholder="Pesquisar manchetes..." value="${nwe(F.q)}" autocomplete="off"><select class="sel" data-nwf="club"><option value="0">Todos os clubes</option>${G.me ? `<option value="${G.me}" ${+F.club === G.me ? 'selected' : ''}>★ Meu clube</option>` : ''}${clubs.filter(c => c !== G.me).map(c => `<option value="${c}" ${+F.club === c ? 'selected' : ''}>${nwe(T(c).name)}</option>`).join('')}</select><select class="sel" data-nwf="cp"><option value="">Todas as competições</option>${cps.map(c => `<option value="${c}" ${F.cp === c ? 'selected' : ''}>${nwe(CONTN[c] || c)}</option>`).join('')}</select></div>`;
+  let body;
+  if (F.log) body = (G.news || []).slice(0, 40).map(n => `<div class="nw"><div style="font-size:20px">${NICON[n.type] || '📰'}</div><div><div>${nwe(n.text)}</div><small>${fd(n.d)}</small></div></div>`).join('') || '<div class="pb mu">Sem avisos.</div>';
+  else body = `<div id="nwlist">${nwListHtml(F, prev)}</div>`;
+  const unread = all.filter(n => !n.r).length;
+  return panelNP(F.log ? 'Avisos do clube' : 'Notícias', F.log ? '🔔' : '📰', mast + tick + jrb + heroH + chips + (F.log ? '' : tool) + body + `<div class="pnote">${unread ? `<span class="nlink" data-a="nwreadall">Marcar todas como lidas (${unread})</span> • ` : ''}As matérias são fictícias, escritas pela simulação a partir do que acontece com os clubes do jogo. Zona Mista e os demais portais são inventados.</div>`, F.log ? '' : all.length + ' matérias');
+}
+function nwMxHtml(mx) {
+  const cn = mx.cp === 'fr' ? 'Amistoso' : CONTN[mx.cp] || mx.cp || '';
+  if (mx.dg) return `<div class="mxb"><div class="mxm">${nwe(cn)} • ${nwe(mx.rd)} • ${fd(mx.dt)}</div>${mx.rr.map(r => { const gl = (r[4] || []).map(g => `${nwe(g[1])} ${g[0]}'`).join(', '); return `<div class="mxr"><div class="mxr1"><span class="t r">${nwe(T(r[0]).short)}</span>${crest(T(r[0]), 18)}<b>${r[2]} x ${r[3]}</b>${crest(T(r[1]), 18)}<span class="t">${nwe(T(r[1]).short)}</span></div>${gl ? `<small>⚽ ${gl}</small>` : ''}</div>`; }).join('')}</div>`;
+  const H = T(mx.h), A = T(mx.a), st = mx.st || [], bar = (l, a, b) => { const t = (a + b) || 1; return `<div class="st"><b>${a}</b><span class="mu">${l}</span><b>${b}</b><div class="bb"><i style="width:${a / t * 100}%"></i><u></u></div></div>`; };
+  const gl = (mx.gl || []).map(g => `<div class="mxgl ${g[2] === mx.h ? '' : 'r'}"><b>${g[0]}'</b> ${nwe(g[1])} <small>(${nwe(T(g[2]).short)})${g[3] ? ' • ass. ' + nwe(g[3]) : ''}</small></div>`).join('');
+  return `<div class="mxb"><div class="mxh">${mx.fr ? 'AMISTOSO' : 'FIM DE JOGO!'}</div><div class="mxs"><div>${crest(H, 46)}<span>${nwe(H.name)}</span></div><b>${mx.hg}<i>x</i>${mx.ag}</b><div>${crest(A, 46)}<span>${nwe(A.name)}</span></div></div>${mx.pen ? `<div class="mxm">Pênaltis: ${mx.pen[0]} x ${mx.pen[1]}</div>` : ''}<div class="mxm">${nwe(cn)}${mx.rd ? ' • ' + nwe(mx.rd) : ''} • ${fd(mx.dt)}</div>
+  ${gl ? `<div class="lab">Gols</div>${gl}` : ''}${mx.mv ? `<div class="lab">Melhor em campo</div><div class="mxv">${crest(T(mx.mv[1]), 20)}<b>${nwe(mx.mv[0])}</b> <small>${nwe(mx.mv[2])}</small></div>` : ''}
+  ${st.length && st[0] != null ? `<div class="lab">Estatísticas</div>${bar('Posse %', st[0], 100 - st[0])}${bar('Finalizações', st[1], st[2])}${bar('No alvo', st[3], st[4])}${bar('Faltas', st[5], st[6])}` : ''}${mx.im ? `<div class="lab">Impacto</div><div class="mxi">${nwe(mx.im)}</div>` : ''}</div>`;
+}
+function nwsModal(id) {
+  const n = (G.nw || []).find(x => x.i === +id); if (!n) return; if (!n.r) { n.r = 1; save(); }
+  const o = NWO[n.o] || NWO.apf, cat = nwCat(n), tms = (n.tm || []).filter(x => T(x)).slice(0, 3), cn = n.cp ? CONTN[n.cp] : '';
+  const rel = (G.nw || []).filter(x => x.i !== n.i && n.ev && x.ev === n.ev).slice(0, 5);
+  const more = rel.length < 3 && tms[0] ? (G.nw || []).filter(x => x.i !== n.i && !rel.includes(x) && (x.tm || []).includes(tms[0])).slice(0, 3 - rel.length) : [];
+  const rl = rel.concat(more).map(x => `<div class="nrel" data-a="nws" data-id="${x.i}"><i style="background:${NWC[nwCat(x)][1]}"></i><span>${nwe(x.h)}</span></div>`).join('');
+  openModal(`${X()}<div class="nwm">${nwArt(n, true)}<div class="nmt" style="margin-top:10px"><span class="ncat" style="--cc:${NWC[cat][1]}">${NWC[cat][0]}</span>${nwUrgent(n) ? '<span class="nurg">URGENTE</span>' : ''}<span class="ob o-${n.o}">${o[1]}</span><b>${o[0]}</b><span>• ${fd(n.d)}${n.hr ? ' às ' + n.hr : ''}</span></div><h3 class="nwt">${nwe(n.h)}</h3>
+  <div class="nwcr">${tms.map(x => `<div class="cl" data-a="club" data-id="${x}">${crest(T(x), 26)}<span>${nwe(T(x).name)}</span></div>`).join('')}${cn ? `<div class="cl">${compLogo(n.cp) || '🏆'}<span>${nwe(cn)}</span></div>` : ''}${n.pl && P(n.pl) ? `<div class="cl" data-a="player" data-id="${n.pl}"><span>👤 ${nwe(P(n.pl).name)}</span></div>` : ''}</div>
+  <p class="nwb lead">${nwe(n.b)}</p>${n.mx ? nwMxHtml(n.mx) : ''}${n.x ? `<p class="nwb">${nwe(n.x)}</p>` : ''}
+  <div class="nwact"><button class="btn sm ${n.f ? 'gold' : 'ghost'}" data-a="nwfav" data-id="${n.i}" data-m="1">${n.f ? '★ Favorita' : '☆ Favoritar'}</button><button class="btn sm ghost" data-a="nwshare" data-id="${n.i}">↗ Compartilhar</button><button class="btn sm ghost" data-a="nwunread" data-id="${n.i}">Marcar como não lida</button></div>
+  ${rl ? `<div class="lab">Veja também</div>${rl}` : ''}<div class="nwfic">Notícia fictícia gerada pela simulação do jogo. ${o[0]} é um portal inventado.</div><button class="btn" style="width:100%" data-a="close">Fechar</button></div>`);
+}
+// ---- notificações dentro do jogo (só depois que a partida ao vivo e os avisos fecham, para não revelar o resultado) ----
+function nwFlash(msg) { let b = document.getElementById('ntf'); if (!b) { b = document.createElement('div'); b.id = 'ntf'; document.body.appendChild(b); } b.innerHTML = `<div class="nti" style="--cc:#2dff5a"><span>${nwe(msg)}</span></div>`; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 2200); }
+function nwToast() {
+  const ids = NTQ.splice(0); if (!G || !nwCfg().nt) return; const its = ids.map(i => (G.nw || []).find(x => x.i === i)).filter(Boolean).slice(0, 3); if (!its.length) return;
+  let b = document.getElementById('ntf'); if (!b) { b = document.createElement('div'); b.id = 'ntf'; document.body.appendChild(b); }
+  b.innerHTML = EI(its.map(n => `<div class="nti" data-a="nws" data-id="${n.i}" style="--cc:${NWC[nwCat(n)][1]}"><b>🔔 Zona Mista • ${NWCS[nwCat(n)]}</b><span>${nwe(n.h)}</span></div>`).join(''));
+  b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 8000);
 }
 
 // ---------- premiações individuais ----------
@@ -2946,13 +3484,14 @@ function tryBuy(pid, offer, years, loan) {
   if (p.ovr > teamOvr(me) + 14 && me.rep < 65 && Math.random() < .5) return { st: 'rej', msg: p.name + ' recusou: quer um clube maior.' };
   if (p.club) {
     const r = offer / ask;
-    if (r < .85) return { st: 'rej', msg: T(p.club).name + ' recusou a proposta.' };
-    if (r < 1) return { st: 'counter', ask, msg: T(p.club).name + ' pede ' + money(ask) + '.' };
+    if (r < .85) { try { nwNow('urefuse', { A: tmv(me), B: tmv(T(p.club)), P: p.name, pos: NPOS[p.pos], fee: money(offer), $x: { pl: p.id } }, 'mercado', [G.me, p.club], 1); } catch (e) { } return { st: 'rej', msg: T(p.club).name + ' recusou a proposta.' }; }
+    if (r < 1) { try { nwNow('ucounter', { A: tmv(me), B: tmv(T(p.club)), P: p.name, pos: NPOS[p.pos], ask: money(ask), $x: { pl: p.id } }, 'mercado', [G.me, p.club], 1); } catch (e) { } return { st: 'counter', ask, msg: T(p.club).name + ' pede ' + money(ask) + '.' }; }
     fin('comp', -offer); T(p.club).money += offer;
   }
   const w = wageOf(p) * 1.15; transfer(p, G.me, years, w);
   pushNews('Contratação: ' + p.name + (offer ? ' por ' + money(offer) : ' (livre)') + '.', 'market');
-  nwNow('ubuy', { A: tmv(me), P: p.name, pos: NPOS[p.pos], age: p.age, fee: offer ? 'por ' + money(offer) : 'sem custos, como jogador livre' }, 'mercado', [G.me], 1);
+  nwNow('ubuy', { A: tmv(me), P: p.name, pos: NPOS[p.pos], age: p.age, fee: offer ? 'por ' + money(offer) : 'sem custos, como jogador livre', $x: { pl: p.id } }, 'mercado', [G.me], 1);
+  (G.nwapr = G.nwapr || []).push({ pid: p.id, club: G.me, due: G.ci + 1 });
   return { st: 'ok', msg: p.name + ' é o novo reforço!' };
 }
 function acceptOffer(oid) {
@@ -3349,33 +3888,6 @@ const NWCH = [['all', 'Todas'], ['club', 'Meu clube'], ['liga', 'Brasileirão'],
 function nwBadge() {
   const u = ui(); if (u.tab === 'news') return ''; const s = G.nwSeen || 0, l = G.nw || [], m = l.filter(x => x.i > s && x.u).length;
   return m ? `<b class="bdg">${m > 9 ? '9+' : m}</b>` : (l.some(x => x.i > s) ? '<i class="dot"></i>' : '');
-}
-const nwMeta = (n, isNew) => { const o = NWO[n.o]; return `<div class="nmt"><span class="ob o-${n.o}">${o[1]}</span><b>${o[0]}</b><span>• ${fd(n.d)}</span>${n.u ? '<span class="mine">Seu clube</span>' : ''}${isNew ? '<i class="nn"></i>' : ''}</div>`; };
-function nwRow(n, isNew) {
-  const t = n.tm && n.tm[0] && T(n.tm[0]);
-  return `<div class="nws" data-a="nws" data-id="${n.i}">${t ? `<div class="cr">${crest(t, 38)}</div>` : ''}<div class="bd">${nwMeta(n, isNew)}<div class="hh">${nwe(n.h)}</div><div class="ld">${nwe(n.b)}</div></div></div>`;
-}
-function nwHero(n, isNew) {
-  const t = n.tm && n.tm[0] && T(n.tm[0]);
-  return `<div class="nhero" data-a="nws" data-id="${n.i}"><div class="top">${t ? crest(t, 52) : ''}<div style="min-width:0">${nwMeta(n, isNew)}</div></div><div class="hh">${nwe(n.h)}</div><div class="ld">${nwe(n.b)}</div></div>`;
-}
-function tNews() {
-  const u = ui(), f = u.sub.nw || 'all';
-  if (u.nwSnap !== G.nwId) { u.nwPrev = G.nwSeen || 0; u.nwSnap = G.nwId; }
-  G.nwSeen = G.nwId;
-  const prev = u.nwPrev || 0, all = G.nw || [], l = f === 'all' ? all : f === 'club' ? all.filter(x => x.u) : all.filter(x => x.k === f);
-  const jr = G.jr && G.jr.ed, chips = (jr ? `<div class="jrbn" data-a="jropen"><span style="font-size:26px">📰</span><div><b>Jornal da Rodada</b><small>Edição nº ${jr.n} • ${nwe(jr.cn)} • ${jr.rd}ª rodada • ${fd(jr.d)}</small></div></div>` : '') + subs(NWCH, f, 'nw');
-  let body;
-  if (f === 'log') body = (G.news || []).slice(0, 40).map(n => `<div class="nw"><div style="font-size:20px">${NICON[n.type] || '📰'}</div><div><div>${nwe(n.text)}</div><small>${fd(n.d)}</small></div></div>`).join('') || '<div class="pb mu">Sem avisos.</div>';
-  else body = l.length ? nwHero(l[0], l[0].i > prev) + `<div style="height:8px"></div>` + l.slice(1, 60).map(n => nwRow(n, n.i > prev)).join('') : '<div class="pb mu">Sem notícias nesta seção ainda. Avance o calendário para a imprensa ter assunto.</div>';
-  const leg = `<div class="nleg">${Object.entries(NWO).map(([k, o]) => `<span><i class="ob o-${k}">${o[1]}</i>${o[0]}</span>`).join('')}</div>`;
-  return panelNP(f === 'log' ? 'Avisos do clube' : 'Notícias', f === 'log' ? '🔔' : '📰', chips + body + `<div class="pnote">Os portais acima são inventados para o jogo. As notícias são fictícias e geradas pela simulação, a partir dos times, resultados e acontecimentos da sua carreira.${leg}</div>`, f === 'log' ? '' : l.length + ' matérias');
-}
-function nwsModal(id) {
-  const n = (G.nw || []).find(x => x.i === +id); if (!n) return; const o = NWO[n.o], tms = (n.tm || []).filter(x => T(x)).slice(0, 3);
-  openModal(`${X()}<div class="nwm"><div class="nmt"><span class="ob o-${n.o}">${o[1]}</span><b>${o[0]}</b><span>• ${fd(n.d)} • ${NWKN[n.k] || ''}</span></div><h3 class="nwt">${nwe(n.h)}</h3>
-  <div class="nwcr">${tms.map(x => `<div class="cl" data-a="club" data-id="${x}">${crest(T(x), 26)}<span>${nwe(T(x).name)}</span></div>`).join('')}</div>
-  <p class="nwb">${nwe(n.b)}</p><div class="nwfic">Notícia fictícia gerada pela simulação do jogo. ${o[0]} é um portal inventado.</div><button class="btn" style="width:100%" data-a="close">Fechar</button></div>`);
 }
 function nwMini() {
   const l = G.nw || []; if (!l.length) return '';
@@ -3867,6 +4379,7 @@ function pSet() {
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
     + panel('Jornal da Rodada', '📰', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Capa de jornal com as notícias, os resultados e a tabela, no dia seguinte a cada rodada do campeonato. ${G.jr && G.jr.ed ? 'A última edição também fica em Início › Notícias.' : ''}</div><button class="btn sm ${!G.jr || G.jr.on ? 'gold' : 'ghost'}" data-a="jrset">${!G.jr || G.jr.on ? 'Ligado' : 'Desligado'}</button></div>`)
     + panel('Backup do save', '📦', `<div class="mu" style="font-size:13px">Guarde sua carreira num arquivo para não perder o progresso ao trocar de celular, limpar os dados do navegador ou reinstalar o app. Para continuar em outro aparelho, abra o jogo lá e use <b>Restaurar backup</b>.</div><div class="sp"></div><div class="grid2"><button class="btn" data-a="exportsave">📤 Exportar</button><button class="btn ghost" data-a="importsave">📂 Restaurar</button></div>${G.bkAt ? `<div class="mu" style="font-size:12px;margin-top:8px">Último backup: ${G.bkAt}</div>` : ''}`)
+    + panel('Portal de notícias', '🔔', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Avisos rápidos na tela para contratações, demissões, títulos, clássicos e recordes. Eles só aparecem depois que a partida termina.</div><button class="btn sm ${nwCfg().nt ? 'gold' : 'ghost'}" data-a="nwnt">${nwCfg().nt ? 'Ligado' : 'Desligado'}</button></div>`)
     + panel('Sobre', 'ℹ️', '<div class="mu" style="font-size:13px">Escudos são gerados (genéricos), sem logos nem fotos oficiais. Mais de 2 mil jogadores reais (Séries A e B, sul-americanos, clubes do mundo e as cinco grandes ligas europeias) aparecem só como nome; overall e valores são estimativas e o elenco pode estar desatualizado. Séries C e D, reservas e base são fictícios. Temporada com amistosos de pré-temporada, 38 rodadas (a liga para nas datas FIFA, quando os clubes fazem amistosos), Copa do Brasil, Libertadores e Sul-Americana, quatro divisões (Séries A a D) com acesso e rebaixamento. O regulamento muda com os anos: a Central de Competições mostra as regras em vigor, as mudanças aprovadas, os recordes de cada competição e o arquivo de temporadas. Os estaduais não são disputados. A aba Notícias reúne matérias fictícias de portais esportivos inventados, escritas pela simulação a partir do que acontece com os clubes do jogo. Você pode criar o seu próprio jogador na tela inicial (antes da carreira) ou em Elenco › Meu jogador: idade, overall, potencial e atributos são de livre escolha, e o foco de treino ajuda o atributo escolhido a crescer a cada temporada.</div>');
 }
 
@@ -4083,7 +4596,7 @@ const A = {
   loanout(d) { const r = loanOut(+d.id); if (r) alert2(r); else closeModal(); },
   release(d) { const p = P(+d.id); openModal(`${X()}<h3>Dispensar ${p.name}?</h3><div class="mu">Multa rescisória: <b class="red">${money(p.wage * Math.max(1, p.contract) * .5)}</b></div><div class="sp"></div><button class="btn red" style="width:100%" data-a="releasego" data-id="${p.id}">Confirmar dispensa</button>`); },
   releasego(d) { const r = release(+d.id); if (r) alert2(r); else closeModal(); },
-  acc(d) { const r = acceptOffer(+d.id); if (r) alert2(r); else render(); }, rej(d) { G.offers = G.offers.filter(o => o.id !== +d.id); render(); },
+  acc(d) { const r = acceptOffer(+d.id); if (r) alert2(r); else render(); }, rej(d) { const o0 = G.offers.find(o => o.id === +d.id), p0 = o0 && P(o0.pid); if (o0 && p0 && T(o0.club)) { try { nwNow('uoffer_rej', { A: tmv(me()), B: tmv(T(o0.club)), P: p0.name, pos: NPOS[p0.pos], fee: money(o0.fee), $x: { pl: p0.id } }, 'mercado', [G.me, o0.club], 1); } catch (e) { } } G.offers = G.offers.filter(o => o.id !== +d.id); render(); },
   youthup() { const t = me(), c = 15 * t.youthLvl; if (t.money < c) return alert2('Orçamento insuficiente.'); fin('base', -c); t.youthLvl++; render(); },
   promote(d) { const r = promoteYouth(d.id); if (r) alert2(r); else render(); },
   expand() { const t = me(), c = 2 * 3.2 * (1 + t.cap / 60000); if (t.money < c) return alert2('Orçamento insuficiente.'); fin('base', -c); t.cap += 2000; pushNews('Estádio ampliado para ' + t.cap.toLocaleString('pt-BR') + ' lugares.', 'club'); nwNow('ustad', { A: tmv(t), cap: t.cap.toLocaleString('pt-BR') }, 'clube', [G.me], 1); render(); },
@@ -4196,6 +4709,21 @@ const C = {
   cppot(v) { const d = cpD; if (!d) return; d.pot = R.clamp(Math.round(+v) || 0, 0, 99); d.potAuto = false; cpLive(); },
   cpat(v, el) { const d = cpD; if (!d) return; const i = +el.dataset.i; d.at[i] = R.clamp(Math.round(+v) || CPMIN, CPMIN, CPMAX); cpLive(); }
 };
+setInterval(() => { try { if (typeof G !== 'undefined' && G && NTQ.length && !document.querySelector('#modal .ov') && !liveTimer) nwToast(); } catch (e) { } }, 1200);
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#ntf')) { const b = document.getElementById('ntf'); if (b) b.classList.remove('on'); } });
+document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'nwq') { const F = nwF(); F.q = t.value; F.n = 30; nwRefreshList(); } });
+document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.nwf) { const F = nwF(); F[t.dataset.nwf] = t.dataset.nwf === 'club' ? +t.value : t.value; F.n = 30; render(); } });
+function nwCopy(txt) { try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(() => nwFlash('Notícia copiada!'), () => nwFlash('Não foi possível copiar.')); return; } const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); nwFlash('Notícia copiada!'); } catch (e) { nwFlash('Não foi possível copiar.'); } }
+Object.assign(A, {
+  nwf(d) { const F = nwF(); F.n = 30; if (d.k === 'cat') { F.log = 0; F.fav = 0; F.unr = 0; F.sort = 't'; F.cat = d.v && F.cat === d.v ? '' : d.v; } else if (d.k === 'sort') { F.log = 0; F.sort = F.sort === 'i' ? 't' : 'i'; } else if (d.k === 'fav') { F.log = 0; F.fav = F.fav ? 0 : 1; } else if (d.k === 'unr') { F.log = 0; F.unr = F.unr ? 0 : 1; } else if (d.k === 'log') { F.log = F.log ? 0 : 1; } render(); },
+  nwmore() { nwF().n += 40; render(); },
+  nwfav(d) { const n = (G.nw || []).find(x => x.i === +d.id); if (!n) return; n.f = n.f ? 0 : 1; save(); if (d.m) nwsModal(n.i); else render(); },
+  nwunread(d) { const n = (G.nw || []).find(x => x.i === +d.id); if (n) { n.r = 0; save(); } closeModal(); },
+  nwreadall() { (G.nw || []).forEach(n => { n.r = 1; }); save(); render(); },
+  nwshare(d) { const n = (G.nw || []).find(x => x.i === +d.id); if (!n) return; const txt = n.h + '\n' + n.b + '\n— Zona Mista • Gestão FC'; if (navigator.share) navigator.share({ title: n.h, text: txt }).catch(() => { }); else nwCopy(txt); },
+  nwnt() { const c = nwCfg(); c.nt = c.nt ? 0 : 1; save(); render(); }
+});
+
 document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t || !A[t.dataset.a]) return; A[t.dataset.a](t.dataset, e); });
 document.addEventListener('change', e => { const t = e.target.closest('[data-c]'); if (t && C[t.dataset.c]) C[t.dataset.c](t.value, t); });
 document.addEventListener('input', e => { const t = e.target.closest('[data-c="price"]'); if (t) C.price(t.value); const p = e.target.closest('[data-c="pq"],[data-c="pcoach"],[data-c="cpname"],[data-c="cpage"],[data-c="cpat"],[data-c="cpovr"],[data-c="cppot"],[data-c="pinj"]'); if (p) C[p.dataset.c](p.value, p); });
