@@ -192,6 +192,8 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 .ccard{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--bd);border-radius:14px;background:var(--s1);cursor:pointer;min-width:0}
 .ccard:hover{border-color:var(--bd2)}
 .ccard.on{border-color:var(--acb);background:var(--acs)}
+.clg{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.32em;flex:0 0 auto}
+.ccard .ci .clg{width:30px;height:30px}
 .ccard .ci{display:grid;place-items:center;width:36px;height:36px;flex:0 0 auto;border-radius:10px;background:var(--acs);border:1px solid var(--acb);color:var(--ac);font-size:18px}
 .ccard.on .ci{background:var(--s1)}
 .ccard b{display:block;font-size:13px;line-height:1.2}.ccard small{color:var(--tx3);font-size:11px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -929,6 +931,63 @@ const CP = { lib: [1, .4, 6, 10, 16, 45], sula: [.4, .15, 2.5, 4, 6.5, 18] };
 // Registro único de competições. r = região da Central (BR, SA, EU, WD); t = tipo: L liga, G grupos+mata-mata, K mata-mata, E estadual
 const LGS = ['ENG', 'ESP', 'ITA', 'GER', 'FRA'];
 const GK = ['lib', 'sula', 'ucl', 'uel', 'uecl'];
+// ===================== LOGOS DAS COMPETIÇÕES =====================
+// Emblemas em SVG inspirados na identidade visual de cada torneio (cores e formas), sem reproduzir as marcas oficiais.
+const LGO = (() => {
+  const S = (b, lb) => `<svg class="clg" viewBox="0 0 40 40" role="img" aria-label="${lb}" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+  const star = (cx, cy, r, f) => { let p = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, q = i % 2 ? r * .45 : r; p += (cx + q * Math.cos(a)).toFixed(2) + ',' + (cy + q * Math.sin(a)).toFixed(2) + ' '; } return `<polygon points="${p}" fill="${f}"/>`; };
+  const txt = (x, y, s, f, t, w) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="${w || 900}" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="${f}">${t}</text>`;
+  // Brasileirão: troféu nas cores da bandeira sobre escudo arredondado, com a letra da divisão
+  const bra = (bg, tag, lb) => S(`<rect x="2" y="2" width="36" height="36" rx="10" fill="${bg}"/><path d="M11 8h18v6c0 6-4 10-9 10s-9-4-9-10z" fill="#FFDF00"/><path d="M11 10H7c0 5 2 7 5 7M29 10h4c0 5-2 7-5 7" fill="none" stroke="#FFDF00" stroke-width="2"/><circle cx="20" cy="14" r="4" fill="#002776"/><path d="M16.5 13.2c2.4-.9 4.6-.7 7 .6" stroke="#fff" stroke-width="1" fill="none"/><rect x="18" y="24" width="4" height="4" fill="#FFDF00"/><rect x="13" y="28" width="14" height="3.4" rx="1.2" fill="#fff"/><circle cx="31.5" cy="31.5" r="6.3" fill="#fff" stroke="${bg}" stroke-width="1"/>${txt(31.5, 35, tag.length > 1 ? 6.6 : 9.4, bg, tag)}`, lb);
+  // troféu continental alto (taça com figura no topo)
+  const tall = c => `<circle cx="20" cy="7.6" r="2.2" fill="${c}"/><path d="M17 10.5h6l-1 3h-4z" fill="${c}"/><path d="M13 14h14c0 6-3 9-5 10v3h-4v-3c-2-1-5-4-5-10z" fill="${c}"/><path d="M13 15.5c-3 0-3.5 4 0 5.5M27 15.5c3 0 3.5 4 0 5.5" fill="none" stroke="${c}" stroke-width="1.6"/><path d="M14.5 27h11l1.5 5h-14z" fill="${c}"/>`;
+  const ball = (cx, cy, r, f, s) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${r * .14}"/><polygon points="${[0, 1, 2, 3, 4].map(i => { const a = Math.PI * 2 / 5 * i - Math.PI / 2; return (cx + r * .42 * Math.cos(a)).toFixed(2) + ',' + (cy + r * .42 * Math.sin(a)).toFixed(2); }).join(' ')}" fill="${s}"/>`;
+  const L = {
+    liga: bra('#009C3B', 'A', 'Brasileirão Série A'),
+    b: bra('#0B5CAD', 'B', 'Brasileirão Série B'),
+    c: bra('#6B3FA0', 'C', 'Brasileirão Série C'),
+    d: bra('#9A5B22', 'D', 'Brasileirão Série D'),
+    sub20: bra('#0F7C7A', '20', 'Brasileiro Sub-20'),
+    sub17: bra('#3F8F2E', '17', 'Brasileiro Sub-17'),
+    // Copa do Brasil: taça larga de alças grandes, dourada, sobre azul e verde
+    copa: S(`<circle cx="20" cy="20" r="18" fill="#0A2A66" stroke="#00A04A" stroke-width="3"/><path d="M12.5 10h15c0 7-3 11-7.5 11S12.5 17 12.5 10z" fill="#F2C230"/><path d="M12.8 11.5c-5 0-5 7 1.5 8M27.2 11.5c5 0 5 7-1.5 8" fill="none" stroke="#F2C230" stroke-width="2.2"/><rect x="18.3" y="21" width="3.4" height="4" fill="#F2C230"/><path d="M14 25h12l1.5 5h-15z" fill="#F2C230"/>${star(20, 14.6, 3, '#00A04A')}`, 'Copa do Brasil'),
+    // Libertadores: taça dourada alta sobre preto, aro dourado
+    lib: S(`<circle cx="20" cy="20" r="18" fill="#111" stroke="#C9A43B" stroke-width="2.2"/>${tall('#E2BC4A')}`, 'Copa Libertadores'),
+    // Sul-Americana: taça clara sobre azul profundo, aro celeste
+    sula: S(`<circle cx="20" cy="20" r="18" fill="#0B3D91" stroke="#3FA9F5" stroke-width="2.4"/>${tall('#E8F1FF')}`, 'Copa Sul-Americana'),
+    // Recopa: taça dourada sobre vinho, com setas de "revanche"
+    rec: S(`<circle cx="20" cy="20" r="18" fill="#7A1020"/><path d="M6.5 16a14 14 0 0 1 9-9.5M33.5 24a14 14 0 0 1-9 9.5" fill="none" stroke="#F0C850" stroke-width="2"/><path d="M14 4.5l2.6 2.3-3.3 1.3zM26 35.5l-2.6-2.3 3.3-1.3z" fill="#F0C850"/>${tall('#F0C850')}`, 'Recopa Sul-Americana'),
+    // Supercopa do Brasil: escudo verde e amarelo com estrela
+    sup: S(`<path d="M20 2.5l15 5v11c0 9.5-6.5 16-15 19-8.5-3-15-9.5-15-19v-11z" fill="#009C3B" stroke="#FFDF00" stroke-width="2.2"/><path d="M13.5 12h13c0 5.5-2.8 8.5-6.5 8.5s-6.5-3-6.5-8.5z" fill="#FFDF00"/><rect x="18.5" y="20.5" width="3" height="3.5" fill="#FFDF00"/><rect x="15" y="24" width="10" height="3" rx="1" fill="#fff"/>${star(20, 31, 3.2, '#fff')}`, 'Supercopa do Brasil'),
+    // Copa do Nordeste: sol do sertão e mandacaru
+    ne: S(`<circle cx="20" cy="20" r="18" fill="#00539F"/><circle cx="20" cy="17" r="9" fill="#F39200"/><g stroke="#F39200" stroke-width="1.6">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = Math.PI / 4 * i; return `<line x1="${(20 + 11 * Math.cos(a)).toFixed(1)}" y1="${(17 + 11 * Math.sin(a)).toFixed(1)}" x2="${(20 + 13.5 * Math.cos(a)).toFixed(1)}" y2="${(17 + 13.5 * Math.sin(a)).toFixed(1)}"/>`; }).join('')}</g><path d="M4 29h32a18 18 0 0 1-32 0z" fill="#C8102E"/><path d="M18.5 30V13.5a1.5 1.5 0 0 1 3 0V30zM18.5 22h-3.5v-5a1.4 1.4 0 0 1 2.8 0v2.6M21.5 20h3.5v-6a1.4 1.4 0 0 0-2.8 0v3.6" fill="#1E8C3A" stroke="#1E8C3A" stroke-width=".6"/>`, 'Copa do Nordeste'),
+    // Copa Verde: folha e bola sobre verde-floresta
+    verde: S(`<circle cx="20" cy="20" r="18" fill="#0F6B35"/><path d="M8 30C8 15 18 8 32 8c0 15-9 22-24 22z" fill="#7BD13B"/><path d="M8.5 30L27 12" stroke="#0F6B35" stroke-width="1.6"/>${ball(25, 26, 6, '#fff', '#0F6B35')}`, 'Copa Verde'),
+    // Champions: azul-noite com anel de estrelas em volta da bola
+    ucl: S(`<circle cx="20" cy="20" r="18" fill="#0B1E5B"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = Math.PI / 4 * i - Math.PI / 2; return star(20 + 12 * Math.cos(a), 20 + 12 * Math.sin(a), 3.6, '#fff'); }).join('')}${ball(20, 20, 6, '#0B1E5B', '#fff')}`, 'UEFA Champions League'),
+    // Europa League: laranja com bola branca e arcos da taça
+    uel: S(`<circle cx="20" cy="20" r="18" fill="#F26A21"/><path d="M9 11c-2 7 0 14 5 18M31 11c2 7 0 14-5 18" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>${ball(20, 19, 7.5, '#F26A21', '#fff')}<rect x="14" y="30" width="12" height="3" rx="1.2" fill="#fff"/>`, 'UEFA Europa League'),
+    // Conference League: verde vivo com taça estilizada em anel
+    uecl: S(`<circle cx="20" cy="20" r="18" fill="#00BE14"/><circle cx="20" cy="15" r="8" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15 21.5l3 4.5h4l3-4.5M16 29h8l1 3H15z" fill="#fff"/><rect x="18" y="26" width="4" height="3" fill="#fff"/>`, 'UEFA Conference League'),
+    // Premier League: roxo com coroa e detalhe pink
+    ENG: S(`<circle cx="20" cy="20" r="18" fill="#3D195B" stroke="#E90052" stroke-width="2.2"/><path d="M10 26l-1.5-12 6.5 5 5-8 5 8 6.5-5-1.5 12z" fill="#fff"/><rect x="10" y="27.5" width="20" height="3" rx="1" fill="#00FF85"/>${[[8.5, 14], [20, 11], [31.5, 14]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="#fff"/>`).join('')}`, 'Premier League'),
+    // La Liga: pétalas coloridas em volta da bola
+    ESP: S(`<circle cx="20" cy="20" r="18" fill="#fff" stroke="#E5E5E5" stroke-width="1"/>${['#EE3D23', '#F7941D', '#FFC20E', '#8DC63F', '#00AEEF', '#2E3192', '#92278F', '#EC008C'].map((c, i) => `<ellipse cx="20" cy="9.5" rx="3.6" ry="7" fill="${c}" transform="rotate(${i * 45} 20 20)"/>`).join('')}${ball(20, 20, 6, '#fff', '#222')}`, 'La Liga'),
+    // Serie A italiana: "A" branco sobre azul e faixa tricolor
+    ITA: S(`<rect x="2" y="2" width="36" height="36" rx="9" fill="#0A3B8C"/><path d="M20 7l10 22h-5l-1.8-4.4h-6.4L15 29h-5zM18.3 21h3.4L20 16.6z" fill="#fff" fill-rule="evenodd"/><rect x="8" y="31.5" width="8" height="3" fill="#009246"/><rect x="16" y="31.5" width="8" height="3" fill="#fff"/><rect x="24" y="31.5" width="8" height="3" fill="#CE2B37"/>`, 'Serie A (Itália)'),
+    // Bundesliga: retângulo vermelho com silhueta de jogador
+    GER: S(`<rect x="5" y="2" width="30" height="36" rx="5" fill="#D20515"/><circle cx="21" cy="9" r="3.2" fill="#fff"/><path d="M19 13.5l5 .5 3 6-2 1-2.4-3.5-1 5 4 5-.5 6h-2.6l.2-5-3.8-3.5-2.6 4.5-4.8 1.5-.6-2.4 3.6-1.6 2.7-6 .3-4.5-2.7 2.5-2.2-1z" fill="#fff"/>${ball(29, 32, 2.6, '#fff', '#D20515')}`, 'Bundesliga'),
+    // Ligue 1: "1" branco sobre azul-marinho com arco lima
+    FRA: S(`<rect x="2" y="2" width="36" height="36" rx="10" fill="#091C3E"/><path d="M8 31a15 15 0 0 1 24-20" fill="none" stroke="#DAE025" stroke-width="2.6" stroke-linecap="round"/><path d="M21.5 9h4.5v22h-5V15.5l-4 2.5-2-3.6z" fill="#fff"/>`, 'Ligue 1'),
+    // Mundial de Clubes: globo dourado sobre a base da taça
+    mund: S(`<circle cx="20" cy="20" r="18" fill="#10233F"/><circle cx="20" cy="15" r="9" fill="#D4A017"/><g fill="none" stroke="#10233F" stroke-width="1.2"><ellipse cx="20" cy="15" rx="4" ry="9"/><path d="M11 15h18M12.3 10.5h15.4M12.3 19.5h15.4"/></g><path d="M16 24h8l-1 4h-6z" fill="#D4A017"/><rect x="13" y="28.5" width="14" height="3.5" rx="1" fill="#D4A017"/>`, 'Mundial de Clubes'),
+    // Intercontinental: estrela dourada sobre o globo
+    inter: S(`<circle cx="20" cy="20" r="18" fill="#1B1B3A" stroke="#D4A017" stroke-width="2"/><g fill="none" stroke="#5B6BA8" stroke-width="1.2"><circle cx="20" cy="20" r="12"/><ellipse cx="20" cy="20" rx="5.5" ry="12"/><path d="M8 20h24"/></g>${star(20, 20, 9, '#F2C230')}`, 'Copa Intercontinental'),
+    // Estadual: escudo genérico
+    est: S(`<path d="M20 2.5l15 5v11c0 9.5-6.5 16-15 19-8.5-3-15-9.5-15-19v-11z" fill="#fff" stroke="#2DD36F" stroke-width="2.4"/><path d="M20 8v26M8 16h24" stroke="#2DD36F" stroke-width="2"/>${star(20, 16, 5, '#F2C230')}`, 'Campeonato Estadual')
+  };
+  return L;
+})();
 const COMPS = {
   liga: { n: 'Brasileirão Série A', r: 'BR', t: 'L', ic: '🏆' }, b: { n: 'Brasileirão Série B', r: 'BR', t: 'L', ic: '🥈' }, copa: { n: 'Copa do Brasil', r: 'BR', t: 'K', ic: '🥇' },
   ne: { n: 'Copa do Nordeste', r: 'BR', t: 'G', ic: '🌵' }, verde: { n: 'Copa Verde', r: 'BR', t: 'K', ic: '🌿' }, sup: { n: 'Supercopa do Brasil', r: 'BR', t: 'K', ic: '🛡️' },
@@ -939,6 +998,7 @@ const COMPS = {
   sub20: { n: 'Brasileiro Sub-20', r: 'BR', t: 'G', ic: '🎓' }, sub17: { n: 'Brasileiro Sub-17', r: 'BR', t: 'G', ic: '🌱' },
   c: { n: 'Brasileirão Série C', r: 'BR', t: 'S', ic: '🥉' }, d: { n: 'Brasileirão Série D', r: 'BR', t: 'S', ic: '🏅' }
 };
+Object.keys(COMPS).forEach(k => { if (LGO[k]) COMPS[k].ic = LGO[k]; });
 const YOUTH = ['sub20', 'sub17'];   // categorias de base: simuladas automaticamente, não envolvem o técnico
 const MASC = k => YOUTH.includes(k) || k === 'c' || k === 'd';
 const DA = k => MASC(k) ? 'do ' : 'da ', NA = k => MASC(k) ? 'no ' : 'na ';
@@ -2748,7 +2808,7 @@ const CN = { liga: 'Brasileirão Série A', copa: 'Copa do Brasil', b: 'Brasilei
 const KEYS = ['liga', 'copa', 'lib', 'sula', 'b', 'c', 'd', 'ne', 'verde', 'sup', 'rec', 'mund', 'inter', 'ucl', 'uel', 'uecl'].concat(LGS);
 Object.keys(COMPS).forEach(k => { if (!CN[k]) CN[k] = COMPS[k].n; });
 const compName = (k, uf) => k === 'est' ? (uf === 'CE' ? 'Campeonato Cearense' : 'Campeonato Estadual') : CN[k];
-const ICON = { liga: '🏆', copa: '🥇', b: '🥈', est: '🏅', lib: '🌎', sula: '🌍' };
+const ICON = { liga: LGO.liga, copa: LGO.copa, b: LGO.b, est: LGO.est, lib: LGO.lib, sula: LGO.sula };
 Object.keys(COMPS).forEach(k => { if (!ICON[k]) ICON[k] = COMPS[k].ic; });
 const NICON = { result: '⚽', injury: '🏥', market: '💼', title: '🏆', club: '🏟️' };
 const GLAB = { A: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], M: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], D: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], G: ['Reflexos', 'Passe', 'Agilidade', 'Posicionamento', 'Físico', 'Saída de bola'] };
@@ -2980,7 +3040,7 @@ function tCamp() {
   const optc = ['liga', 'b', 'c', 'd', 'copa', 'lib', 'sula', 'ne', 'verde', 'sup', 'rec', 'mund', 'inter', 'ucl', 'uel', 'uecl'].concat(LGS).map(k => `<option value="${k}" ${k === ck ? 'selected' : ''}>${compName(k, t.uf)}</option>`).join('');
   return panel('Histórico de Campeões', '🏆', `<div style="display:flex;gap:12px;align-items:center"><div style="text-align:center">${crest(t, 74)}</div><div style="text-align:center"><div class="num gold" style="font-size:56px;line-height:1">${tot}</div><div style="font-size:16px">Títulos</div></div>
     <div style="flex:1;border-left:1px solid var(--ln2);padding-left:10px">${KEYS.filter(k => c[k].length).map(k => `<div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0"><span>${ICON[k]} ${compName(k, t.uf).replace('Campeonato ', '')}</span><b>${c[k].length}x</b></div>`).join('')}</div></div>`)
-    + panel('Último Título', '⭐', last ? `<div style="display:flex;align-items:center;gap:14px"><div style="font-size:50px">🏆</div><div><div style="font-size:15px">${compName(last[1], t.uf)}</div><div class="num gold" style="font-size:36px">${last[0]}</div></div></div>` : '<span class="mu">Nenhum título ainda. Hora de escrever história!</span>')
+    + panel('Último Título', '⭐', last ? `<div style="display:flex;align-items:center;gap:14px"><div style="font-size:50px">${ICON[last[1]] || '🏆'}</div><div><div style="font-size:15px">${compName(last[1], t.uf)}</div><div class="num gold" style="font-size:36px">${last[0]}</div></div></div>` : '<span class="mu">Nenhum título ainda. Hora de escrever história!</span>')
     + panelNP('Linha do Tempo de Títulos', '📊', `<div class="tl">${tlst.map(([y, k]) => `<div><b>${y}</b><div class="tr">${ICON[k]}</div>${k === 'est' ? (t.uf === 'CE' ? 'Cearense' : 'Estadual') : k === 'liga' ? 'Série A' : k === 'copa' ? 'Copa do Brasil' : k === 'lib' ? 'Libertadores' : k === 'sula' ? 'Sul-Americana' : k === 'b' ? 'Série B' : (CN[k] || k)}</div>`).join('') || '<div class="mu" style="padding:12px">Sem títulos.</div>'}</div>`)
     + panel('Títulos por Competição', '🥧', `<div style="display:flex;gap:14px;align-items:center"><div style="flex:1">${KEYS.filter(k => c[k].length || ['liga', 'copa', 'lib', 'sula', 'b'].includes(k)).map(k => `<div style="display:flex;gap:8px;align-items:center;padding:3px 0"><i style="width:14px;height:14px;background:${colors[k]};border-radius:3px;display:inline-block"></i><span style="flex:1">${compName(k, t.uf)}</span><b>${c[k].length}</b></div>`).join('')}</div><div class="donut" style="background:conic-gradient(${stops})"><div>${tot}<small>Títulos</small></div></div></div>`)
     + panel('Maiores Conquistas', '⭐', KEYS.filter(k => c[k].length).map(k => `<div style="padding:5px 0"><b>${compName(k, t.uf)} (${c[k].length}x)</b><div class="mu" style="font-size:12px">(${yrs(c[k])})</div></div>`).join('') || '<span class="mu">—</span>')
@@ -3432,7 +3492,7 @@ function clubModal(id) {
   const t = T(id), c = titlesOf(t); const xt = KEYS.filter(k => !['lib', 'sula', 'liga', 'copa', 'est', 'b'].includes(k) && c[k].length).map(k => ' • ' + ICON[k] + ' ' + c[k].length + ' ' + CN[k]).join(''); const top = t.squad.map(P).sort((a, b) => b.ovr - a.ovr).slice(0, 5); const h = me().h2h[id];
   openModal(`${X()}<div class="cl">${crest(t, 56)}<div><h3>${t.name}</h3><div class="mu">${t.uf} • ${clubKind(t)} • ${t.arena} (${(t.cap / 1000).toFixed(1).replace('.', ',')}k)</div></div></div>
   <div class="grid3" style="margin:12px 0"><div class="tile"><b>${Math.round(teamOvr(t))}</b><span>Força</span></div><div class="tile"><b>${Math.round(t.rep)}</b><span>Reputação</span></div><div class="tile"><b>${t.s.p}</b><span>Pontos</span></div></div>
-  <div class="mu" style="margin-bottom:8px">🌎 ${c.lib.length} Libertadores • 🌍 ${c.sula.length} Sul-Americana • 🏆 ${c.liga.length} Brasileiro • 🥇 ${c.copa.length} Copa do Brasil ${c.b.length ? '• 🥈 ' + c.b.length + ' Série B' : ''}${xt}</div>${h && id !== G.me ? `<div class="msg">Confrontos: <b class="neon">${h.w}V</b> ${h.d}E <b class="red">${h.l}D</b> (${h.w + h.d + h.l} jogos)</div>` : ''}
+  <div class="mu" style="margin-bottom:8px">${LGO.lib} ${c.lib.length} Libertadores • ${LGO.sula} ${c.sula.length} Sul-Americana • ${LGO.liga} ${c.liga.length} Brasileiro • ${LGO.copa} ${c.copa.length} Copa do Brasil ${c.b.length ? '• ' + LGO.b + ' ' + c.b.length + ' Série B' : ''}${xt}</div>${h && id !== G.me ? `<div class="msg">Confrontos: <b class="neon">${h.w}V</b> ${h.d}E <b class="red">${h.l}D</b> (${h.w + h.d + h.l} jogos)</div>` : ''}
   <div class="lab">Principais jogadores</div><table class="tbl">${top.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l">${p.name}</td><td>${p.age}</td><td>${ov(p.ovr)}</td></tr>`).join('')}</table>`);
 }
 function slotModal(i) {
@@ -3539,9 +3599,9 @@ function startScreen() {
   const dets = ({ c, t }) => {
     const rank = M.rk[t.id], tg = startTag(t.div, rank), ar = t.ext ? (ARX[t.name] || ['Estádio ' + t.name, Math.round((11000 + t.rep * 380) / 500) * 500]) : t.div >= 3 ? (ARL[t.name] || ['Estádio ' + t.name, Math.round((6000 + t.rep * 400) / 500) * 500]) : (ARENAS[t.name] || ['Estádio ' + t.name, Math.round((11000 + t.rep * 380) / 500) * 500]);
     const craques = (REAL[t.name] || []).slice().sort((a, b) => b[3] - a[3]).slice(0, 3).map(p => `${p[0]} <span class="mu">${p[1]} ${p[3]}</span>`).join(' • ');
-    const comps = t.ext ? [`🏆 ${DN[t.div]}`, ...(M.eu[t.id] ? [({ ucl: '⭐ Champions League ', uel: '🟠 Europa League ', uecl: '🟢 Conference League ' })[M.eu[t.id]] + 2027] : ['🌍 Sem copa europeia em 2027'])] : [`🏆 ${DN[t.div]}${t.div === 4 ? ' • Grupo ' + M.gp[t.id] : ''}`, ...(t.div === 1 ? ['🥇 Copa do Brasil'] : []),
-      ...(QUAL0.lib.includes(t.name) ? ['🌎 Libertadores ' + 2027] : []), ...(QUAL0.sula.includes(t.name) ? ['🌍 Sul-Americana ' + 2027] : []),
-      ...(M.ne.includes(t.name) ? ['🌵 Copa do Nordeste'] : []), ...(M.vd.includes(t.name) ? ['🌿 Copa Verde'] : []), '🎓 Brasileiro Sub-20', '🌱 Brasileiro Sub-17'];
+    const comps = t.ext ? [`${LGO[t.div] || '🏆'} ${DN[t.div]}`, ...(M.eu[t.id] ? [({ ucl: LGO.ucl + ' Champions League ', uel: LGO.uel + ' Europa League ', uecl: LGO.uecl + ' Conference League ' })[M.eu[t.id]] + 2027] : ['🌍 Sem copa europeia em 2027'])] : [`${LGO[['liga', 'b', 'c', 'd'][t.div - 1]] || '🏆'} ${DN[t.div]}${t.div === 4 ? ' • Grupo ' + M.gp[t.id] : ''}`, ...(t.div === 1 ? [LGO.copa + ' Copa do Brasil'] : []),
+      ...(QUAL0.lib.includes(t.name) ? [LGO.lib + ' Libertadores ' + 2027] : []), ...(QUAL0.sula.includes(t.name) ? [LGO.sula + ' Sul-Americana ' + 2027] : []),
+      ...(M.ne.includes(t.name) ? [LGO.ne + ' Copa do Nordeste'] : []), ...(M.vd.includes(t.name) ? [LGO.verde + ' Copa Verde'] : []), LGO.sub20 + ' Brasileiro Sub-20', LGO.sub17 + ' Brasileiro Sub-17'];
     return `<div class="tdet"><div class="grid2" style="grid-template-columns:repeat(4,1fr)"><div class="tile"><b class="gold">${money(startMoney(t.rep))}</b><span>Orçamento</span></div><div class="tile"><b>${Math.round(baseOvr(t.rep))}</b><span>Força</span></div><div class="tile"><b>${(ar[1] / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}k</b><span>Estádio</span></div><div class="tile"><b>${rank}º</b><span>Meta</span></div></div>
     <div class="tl2">🏟️ ${ar[0]} • ${t.uf}</div>${craques ? `<div class="tl2">⭐ ${craques}</div>` : ''}<div class="tl2 mu" style="margin-top:6px">Você disputa</div><div class="bcw" style="margin-top:3px">${comps.map(x => `<span class="bcp">${x}</span>`).join('')}</div>
     <div class="tl2 mu" style="margin-top:6px">${t.ext ? 'Liga fechada, sem rebaixamento. As vagas na Champions League, Europa League e Conference League vêm da sua posição final na liga, e os campeões europeus disputam o Mundial de Clubes.' : t.div === 3 ? 'Os 8 melhores da 1ª fase vão aos quadrangulares e 4 clubes sobem para a Série B. Os 4 últimos caem para a Série D.' : t.div === 4 ? 'Os 2 primeiros de cada um dos 8 grupos vão ao mata-mata e os 4 semifinalistas sobem para a Série C.' : 'Libertadores, Sul-Americana, Supercopa, Recopa, Mundial e Intercontinental dependem das vagas conquistadas.'}</div></div>`;
