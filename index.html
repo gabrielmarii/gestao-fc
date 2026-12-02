@@ -301,7 +301,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
   .cgrid{max-width:980px;margin:0 auto;padding:14px 28px 0;grid-template-columns:repeat(3,1fr)}
 }
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="shield"><path d="M8 8H92V58C92 88 70 102 50 108C30 102 8 88 8 58Z"/></clipPath></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="shield"><path d="M8 8H92V58C92 88 70 102 50 108C30 102 8 88 8 58Z"/></clipPath><clipPath id="crS"><path d="M8 8H92V58C92 88 70 102 50 108C30 102 8 88 8 58Z"/></clipPath><clipPath id="crP"><path d="M8 14Q30 4 50 12Q70 4 92 14V56C92 84 72 100 50 108C28 100 8 84 8 56Z"/></clipPath><clipPath id="crT"><path d="M6 10Q50 0 94 10Q78 66 50 106Q22 66 6 10Z"/></clipPath><clipPath id="crC"><path d="M50 9A46 46 0 1 1 49.9 9Z"/></clipPath><clipPath id="crO"><path d="M50 5C76 5 90 28 90 56C90 84 76 106 50 106C24 106 10 84 10 56C10 28 24 5 50 5Z"/></clipPath><clipPath id="crR"><path d="M24 10H76Q92 10 92 26V84Q92 100 76 100H24Q8 100 8 84V26Q8 10 24 10Z"/></clipPath><clipPath id="crN"><path d="M8 10H38L50 20L62 10H92V60C92 86 72 100 50 108C28 100 8 86 8 60Z"/></clipPath><clipPath id="crF"><path d="M8 8H92V64C92 90 74 104 50 104C26 104 8 90 8 64Z"/></clipPath><clipPath id="crD"><path d="M50 4L96 56L50 108L4 56Z"/></clipPath><clipPath id="crH"><path d="M50 5L92 29V81L50 105L8 81V29Z"/></clipPath></defs></svg>
 <div id="app"></div><div id="modal"></div>
 <script>
 'use strict';
@@ -3905,13 +3905,145 @@ const me = () => T(G.me);
 const cls = o => o >= 80 ? 'o1' : o >= 70 ? 'o2' : o >= 60 ? 'o3' : o >= 45 ? 'o4' : 'o5';
 const ov = o => `<span class="ovr ${cls(o)}">${Math.round(o)}</span>`;
 
+// ===== Escudos minimalistas =====
+// Versões originais e simplificadas, inspiradas no formato e nas cores de cada clube (não são os logos oficiais).
+// Ficha: [formato, padrão, símbolo, texto, cor do símbolo/texto, 3ª cor, c1, c2] (vazio = usa os dados do clube)
+// Formatos: S escudo clássico, P escudo de pontas, T triângulo, C círculo, O oval, R quadrado arredondado, N escudo com recorte, F escudo de base redonda, D losango, H hexágono
+// Padrões: s liso, t faixa no topo, m faixa no meio, c faixa vertical, vN/hN listras, wN/zN listras em 3 cores, 3 tricolor, d/a diagonal, y/x metades, q quartos, k chevron, o cruz, r anel
+const CRP = {
+  S: 'M8 8H92V58C92 88 70 102 50 108C30 102 8 88 8 58Z',
+  P: 'M8 14Q30 4 50 12Q70 4 92 14V56C92 84 72 100 50 108C28 100 8 84 8 56Z',
+  T: 'M6 10Q50 0 94 10Q78 66 50 106Q22 66 6 10Z',
+  C: 'M50 9A46 46 0 1 1 49.9 9Z',
+  O: 'M50 5C76 5 90 28 90 56C90 84 76 106 50 106C24 106 10 84 10 56C10 28 24 5 50 5Z',
+  R: 'M24 10H76Q92 10 92 26V84Q92 100 76 100H24Q8 100 8 84V26Q8 10 24 10Z',
+  N: 'M8 10H38L50 20L62 10H92V60C92 86 72 100 50 108C28 100 8 86 8 60Z',
+  F: 'M8 8H92V64C92 90 74 104 50 104C26 104 8 90 8 64Z',
+  D: 'M50 4L96 56L50 108L4 56Z',
+  H: 'M50 5L92 29V81L50 105L8 81V29Z'
+};
+const CRY = { T: 44, D: 56, C: 55, O: 56, R: 55, H: 55, F: 54 };   // centro vertical do símbolo por formato
+const _stp = (cx, cy, R, r) => { let p = ''; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, d = i % 2 ? r : R; p += (cx + d * Math.cos(a)).toFixed(1) + ',' + (cy + d * Math.sin(a)).toFixed(1) + ' '; } return `<polygon points="${p.trim()}"/>`; };
+const CRM = {   // símbolos num quadro 100x100 (preenchidos com a cor do símbolo; os de traço usam stroke)
+  star: () => _stp(50, 53, 47, 19),
+  star3: () => _stp(16, 50, 17, 7) + _stp(50, 50, 21, 8.5) + _stp(84, 50, 17, 7),
+  sc: () => _stp(50, 14, 13, 5.5) + _stp(50, 86, 14, 6) + _stp(18, 46, 12, 5) + _stp(80, 42, 12, 5) + _stp(64, 62, 8, 3.4),
+  crown: () => '<path d="M12 74L5 26L30 48L50 12L70 48L95 26L88 74Z"/><rect x="12" y="80" width="76" height="11" rx="3"/>',
+  cross: () => '<path d="M40 6H60L55 44L94 40V60L55 56L60 94H40L45 56L6 60V40L45 44Z"/>',
+  anchor: () => '<g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"><circle cx="50" cy="15" r="9"/><path d="M50 24V90M28 38H72M14 60Q16 90 50 90Q84 90 86 60"/></g>',
+  ball: () => '<circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="8"/><polygon points="50,33 66,45 60,64 40,64 34,45"/>',
+  bolt: () => '<path d="M58 4L20 58H46L38 96L80 38H54Z"/>',
+  wing: () => '<path d="M50 44L4 18L16 46L2 50L28 66L50 60L72 66L98 50L84 46L96 18Z"/><circle cx="50" cy="36" r="9"/><path d="M42 62H58L50 88Z"/>',
+  tower: () => '<path d="M20 92V40H29V28H39V40H45V28H55V40H61V28H71V40H80V92H58V70Q50 60 42 70V92Z"/>',
+  moon: () => '<path d="M64 8A44 44 0 1 0 64 92A34 34 0 1 1 64 8Z"/>',
+  tree: () => '<polygon points="50,4 80,42 66,42 90,72 58,72 58,96 42,96 42,72 10,72 34,42 20,42"/>',
+  trident: () => '<g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"><path d="M50 18V94M22 10V30Q22 52 50 52Q78 52 78 30V10"/></g>',
+  gun: () => '<rect x="6" y="34" width="84" height="20" rx="8" transform="rotate(-14 50 44)"/><circle cx="38" cy="70" r="16"/>',
+  diamond: () => '<path d="M50 6L84 50L50 94L16 50Z"/>',
+  flame: () => '<path d="M50 4C62 28 84 40 76 66C72 84 60 94 50 96C40 94 26 84 24 66C22 48 36 42 42 26C52 44 58 32 50 4Z"/>'
+};
+const CRS = {
+  // Brasil
+  'Flamengo': ['S', 'h6', '', 'CRF'], 'Palmeiras': ['C', 'r', '', 'P'], 'Cruzeiro': ['C', 'r', 'sc'], 'Fluminense': ['N', '3', '', 'FFC', '', '#ffffff'],
+  'Corinthians': ['C', 'r', 'anchor'], 'São Paulo': ['T', 'm', '', 'SPFC', '', '', '#ffffff', '#e11d2a'], 'Atlético-MG': ['S', 'v5', '', 'CAM'], 'Botafogo': ['S', 's', 'star', '', '', '', '', '#ffffff'],
+  'Grêmio': ['O', 'w6', '', 'G', '', '#ffffff'], 'Athletico-PR': ['R', 'a', '', 'CAP'], 'Bahia': ['C', 'z5', 'star', '', '', '#ffffff'], 'Santos': ['S', 'v5', '', 'SFC'],
+  'Vasco': ['S', 'd', 'cross', '', '#c8102e'], 'Bragantino': ['C', 'r', 'bolt', '', '#d71920'], 'Red Bull Bragantino': ['C', 'r', 'bolt', '', '#d71920'], 'Fortaleza': ['S', 'z3', '', 'FEC', '', '#ffffff'],
+  'Coritiba': ['C', 'r', '', 'CFC'], 'Vitória': ['S', 'h5', '', 'ECV'], 'Juventude': ['C', 'r', '', 'J'], 'Novorizontino': ['P', 'k', '', 'N'], 'Vila Nova': ['R', 't', '', 'VN'],
+  'Internacional': ['C', 's', '', 'SCI'], 'Mirassol': ['P', 'c', '', 'M'], 'Ceará': ['S', 'v5', '', 'CSC'], 'Sport': ['S', 'h5', '', 'SCR'], 'Goiás': ['C', 'r', '', 'G'],
+  'Criciúma': ['S', 'w5', '', 'CEC', '', '#ffffff'], 'CRB': ['S', 'v5', '', 'CRB'], 'Atlético-GO': ['S', 'h5', '', 'ACG'], 'Remo': ['C', 'r', '', 'R'], 'Náutico': ['S', 'v5', '', 'N'],
+  'Chapecoense': ['C', 'r', '', 'ACF'], 'Operário-PR': ['S', 'v5', '', 'O'], 'Cuiabá': ['P', 'x', '', 'CEC'], 'Botafogo-SP': ['S', 's', 'star'], 'Santa Cruz': ['S', 'z5', '', 'SC', '', '#ffffff'],
+  'Ferroviária': ['C', 'r', '', 'AFE'], 'América-MG': ['S', 's', '', 'AFC'], 'Avaí': ['S', 'v5', '', 'A'], 'Ponte Preta': ['C', 'x', '', 'AAPP'], 'Guarani': ['C', 'r', '', 'G'],
+  'Paysandu': ['S', 'h5', '', 'PSC'], 'Figueirense': ['S', 'v5', '', 'F'], 'Portuguesa': ['C', 'r', 'cross'], 'Brasil de Pelotas': ['S', 's', 'star'], 'Sampaio Corrêa': ['C', 'r', '', 'SC'],
+  'ABC': ['S', 's', '', 'ABC'], 'Volta Redonda': ['S', 'v5', '', 'VR'], 'Caxias': ['S', 's', '', 'SER'], 'Joinville': ['S', 'v5', '', 'JEC'], 'Treze': ['S', 'v5', '', '13'],
+  'Bangu': ['S', 'v5', '', 'B'], 'Madureira': ['C', 'z3', '', 'M', '', '#d71920'], 'XV de Piracicaba': ['S', 'v5', '', 'XV'], 'Londrina': ['C', 'r', '', 'L'], 'Botafogo-PB': ['S', 's', 'star'],
+  'Moto Club': ['S', 'h5', '', 'MC'], 'Mixto': ['S', 'v5', '', 'M'], 'Santo André': ['C', 'r', '', 'SA'], 'São Caetano': ['S', 'm', '', 'SC'], 'Brusque': ['S', 'y', '', 'B'],
+  // América do Sul
+  'Boca Juniors': ['O', 'm', '', 'CABJ'], 'River Plate': ['S', 'a', '', 'CARP'], 'Racing Club': ['C', 'v5', '', 'RC'], 'Estudiantes': ['S', 'v5', '', 'E'], 'Independiente': ['C', 's', '', 'CAI'],
+  'Talleres': ['S', 'v5', '', 'T'], 'Lanús': ['C', 's', '', 'L'], 'Peñarol': ['S', 'v5', '', 'CAP'], 'Nacional (URU)': ['O', 'z3', '', 'N', '', '#d71920'], 'Colo-Colo': ['C', 'r', '', 'CC'],
+  'Universidad Católica': ['S', 'm', 'cross', '', '#1e57c9', '', '#ffffff', '#1e57c9'], 'Universidad de Chile': ['C', 'r', '', 'U'], 'LDU Quito': ['S', 's', '', 'LDU'], 'Independiente del Valle': ['R', 'y', '', 'IDV'],
+  'Barcelona SC': ['S', 't', '', 'BSC'], 'Olimpia': ['S', 'm', '', 'O'], 'Cerro Porteño': ['S', 'v5', '', 'CCP'], 'Atlético Nacional': ['S', 'h5', '', 'N'], 'Millonarios': ['C', 'r', 'star'],
+  'Junior Barranquilla': ['S', 'v5', '', 'J'], 'Bolívar': ['S', 's', 'star'], 'Alianza Lima': ['S', 'v5', '', 'AL'], 'Universitario': ['C', 'r', '', 'U'], 'Deportivo Cali': ['S', 's', '', 'DC'],
+  'Danubio': ['S', 'd', '', 'D'], 'Caracas': ['S', 's', '', 'CFC'],
+  // Inglaterra
+  'Arsenal': ['S', 's', 'gun'], 'Aston Villa': ['S', 't', 'star'], 'Bournemouth': ['S', 'v5', '', 'AFCB'], 'Brentford': ['C', 'r', '', 'B'], 'Brighton': ['C', 'r', 'wing'], 'Chelsea': ['C', 'r', '', 'CFC'],
+  'Coventry City': ['S', 's', '', 'CCFC'], 'Crystal Palace': ['S', 'y', 'wing'], 'Everton': ['S', 's', 'tower'], 'Fulham': ['S', 's', '', 'FFC'], 'Hull City': ['S', 'v5', '', 'HCF'],
+  'Ipswich Town': ['S', 's', '', 'ITFC'], 'Leeds United': ['C', 'r', '', 'LU'], 'Liverpool': ['S', 's', 'wing', 'LFC'], 'Manchester City': ['C', 'r', '', 'MCFC'], 'Manchester United': ['S', 't', 'trident'],
+  'Newcastle': ['C', 'v5', '', 'NUFC'], 'Nottingham Forest': ['S', 's', 'tree'], 'Sunderland': ['S', 'v5', '', 'SAFC'], 'Tottenham': ['O', 's', '', 'THFC'],
+  // Espanha
+  'Alavés': ['S', 'v5', '', 'A'], 'Athletic Bilbao': ['S', 'v5', '', 'AC'], 'Atlético de Madrid': ['S', 'v5', '', 'ATM'], 'Barcelona': ['N', 'v5', '', 'FCB'], 'Celta de Vigo': ['S', 's', 'cross', '', '#d71920'],
+  'Deportivo La Coruña': ['C', 'm', '', 'RCD'], 'Elche': ['S', 'm', '', 'E'], 'Espanyol': ['O', 'v5', '', 'RCD'], 'Getafe': ['S', 's', '', 'G'], 'Levante': ['S', 'v5', '', 'L'], 'Málaga': ['S', 'v5', '', 'M'],
+  'Osasuna': ['S', 's', '', 'CAO'], 'Racing Santander': ['C', 's', '', 'R'], 'Rayo Vallecano': ['S', 'd', '', 'RV'], 'Real Betis': ['C', 'v5', '', 'RB'], 'Real Madrid': ['C', 'r', 'crown', '', '#f6c63a'],
+  'Real Sociedad': ['C', 'v5', '', 'RS'], 'Sevilla': ['S', 'x', '', 'SFC'], 'Valencia': ['C', 'r', '', 'VCF'], 'Villarreal': ['O', 's', '', 'V'],
+  // Itália
+  'Atalanta': ['C', 'v5', '', 'A'], 'Bologna': ['S', 'y', '', 'BFC'], 'Cagliari': ['S', 'q', '', 'C'], 'Como': ['S', 's', '', 'C'], 'Fiorentina': ['O', 's', '', 'F'], 'Genoa': ['S', 'y', '', 'G'],
+  'Inter de Milão': ['C', 'r', '', 'IM'], 'Juventus': ['R', 'y', '', 'J'], 'Lazio': ['S', 's', 'wing'], 'Milan': ['O', 'v7', '', 'ACM'], 'Monza': ['S', 'm', '', 'M'], 'Napoli': ['C', 'r', '', 'N', '', '', '#1e57c9', '#ffffff'],
+  'Parma': ['S', 'm', 'cross', '', '#1e57c9'], 'Roma': ['T', 'y', '', 'ASR'], 'Sassuolo': ['S', 'v5', '', 'S'], 'Torino': ['O', 's', '', 'T'], 'Udinese': ['S', 'v5', '', 'U'], 'Venezia': ['S', 'z3', 'wing', '', '', '#e8790c'],
+  // Alemanha
+  'Augsburg': ['S', 's', '', 'FCA'], 'Union Berlin': ['S', 'm', '', 'FCU'], 'Werder Bremen': ['D', 's', '', 'W'], 'Borussia Dortmund': ['C', 'r', '', 'BVB', '', '', '#111111', '#f6c63a'],
+  'Eintracht Frankfurt': ['C', 's', 'wing', '', '#d71920'], 'Freiburg': ['S', 's', '', 'SCF'], 'Hamburger SV': ['D', 'm', '', '', '', '', '#111111', '#ffffff'], 'Hoffenheim': ['S', 's', '', 'TSG'],
+  'Colônia': ['S', 's', '', 'K'], 'RB Leipzig': ['C', 'r', 'bolt', '', '#d71920'], 'Bayer Leverkusen': ['C', 'r', '', 'B04'], 'Mainz 05': ['C', 's', '', '05'],
+  'Borussia Mönchengladbach': ['D', 's', '', 'B'], 'Bayern de Munique': ['C', 'r', '', 'FCB'], 'Schalke 04': ['C', 'r', '', 'S04'], 'Stuttgart': ['O', 'm', '', 'VFB'],
+  // França
+  'Lens': ['S', 'x', '', 'RCL'], 'Lille': ['O', 's', '', 'LOSC'], 'Lyon': ['C', 'r', '', 'OL'], 'Marseille': ['S', 's', 'star', 'OM', '', '', '#ffffff', '#8ec9f2'], 'Monaco': ['C', 'a', '', 'ASM'],
+  'Nice': ['S', 'v5', 'wing'], 'Paris Saint-Germain': ['C', 'c', '', 'PSG', '#ffffff'], 'Rennes': ['S', 'm', '', 'SRFC'], 'Strasbourg': ['C', 'r', '', 'RCS'], 'Lorient': ['S', 's', '', 'FCL'],
+  // Outros
+  'Benfica': ['C', 'r', 'wing'], 'Porto': ['S', 's', '', 'FCP'], 'Sporting CP': ['S', 'h5', '', 'SCP'], 'Braga': ['S', 's', '', 'SCB'], 'Ajax': ['O', 'c', '', 'A'], 'PSV': ['S', 'v5', '', 'PSV'],
+  'Feyenoord': ['S', 'y', '', 'F'], 'Club Brugge': ['S', 'v5', '', 'CB'], 'Anderlecht': ['S', 's', '', 'RSCA'], 'Galatasaray': ['C', 'y', '', 'GS'], 'Fenerbahçe': ['C', 'v5', '', 'F'],
+  'Beşiktaş': ['O', 'y', 'star'], 'Celtic': ['C', 'h5', '', 'CFC'], 'Rangers': ['C', 'r', '', 'RFC'], 'Red Bull Salzburg': ['C', 'r', 'bolt', '', '#d71920'], 'Olympiacos': ['C', 'r', '', 'O'],
+  'Shakhtar Donetsk': ['S', 'v5', '', 'FCS'], 'Slavia Praga': ['C', 'y', 'star', '', '', '', '#ffffff', '#d71920'], 'Al Hilal': ['C', 'r', 'moon'], 'Al Nassr': ['C', 'r', '', 'AN'], 'Urawa Red Diamonds': ['S', 's', 'diamond'],
+  'Al Ahly': ['C', 'r', 'wing'], 'Wydad Casablanca': ['C', 'r', '', 'WAC'], 'Mamelodi Sundowns': ['C', 's', '', 'MS'], 'Club América': ['C', 'r', '', 'A'], 'Monterrey': ['S', 'v5', '', 'M'],
+  'Seattle Sounders': ['S', 'y', '', 'S'],
+  // Kings League
+  'FURIA F.C.': ['H', 's', '', 'F'], 'Fluxo FC': ['H', 'r', '', 'FX'], 'LOUD SC': ['H', 's', 'bolt'], 'G3X FC': ['H', 'k', '', 'G3X'], 'Nyvelados FC': ['H', 'r', '', 'N'], 'Funkbol Clube': ['H', 's', 'flame'],
+  'Desimpedidos Goti': ['H', 'r', '', 'DG'], 'Dendele FC': ['H', 'k', '', 'D'], 'Capim FC': ['H', 's', '', 'C'], 'FC Real Elite': ['H', 'r', 'crown']
+};
+const _clum = c => { const v = parseInt((c || '#888').slice(1), 16); if (isNaN(v)) return .5; return (.299 * (v >> 16) + .587 * (v >> 8 & 255) + .114 * (v & 255)) / 255; };
+const _hsh = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+const _crc = {};
+function crestSpec(t) {
+  const k = CRS[t.name]; if (k) return k;
+  const h = _hsh(t.name || t.short || '?');   // clubes sem ficha: formato e padrão derivados do nome e do padrão da camisa
+  return ['SPCRONF'[h % 7], { v: 'v5', h: 'h5', d: h & 8 ? 'd' : 'a' }[t.pat] || ['t', 'r', 'm', 's', 'c', 'k'][(h >> 3) % 6], '', t.short];
+}
+function crestPat(p, c1, c2, c3, sh) {
+  const n = +p.slice(1) || 5, r = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`; let o = r(0, 0, 100, 110, c1);
+  switch (p[0]) {
+    case 't': return o + r(0, 0, 100, 30, c2);
+    case 'm': return o + r(0, (CRY[sh] || 56) - 13, 100, 26, c2);
+    case 'c': return o + r(37, 0, 26, 110, c2);
+    case 'v': for (let i = 1; i < n; i += 2) o += r(i * 100 / n, 0, 100 / n, 110, c2); return o;
+    case 'h': for (let i = 1; i < n; i += 2) o += r(0, i * 110 / n, 100, 110 / n, c2); return o;
+    case 'w': case 'z': { const cs = [c1, c2, c3]; for (let i = 1; i < n; i++) o += p[0] === 'w' ? r(i * 100 / n, 0, 100 / n, 110, cs[i % 3]) : r(0, i * 110 / n, 100, 110 / n, cs[i % 3]); return o; }
+    case '3': return r(0, 0, 34, 110, c1) + r(34, 0, 32, 110, c3) + r(66, 0, 34, 110, c2);
+    case 'd': return o + `<polygon points="0,4 0,34 100,108 100,78" fill="${c2}"/>`;
+    case 'a': return o + `<polygon points="100,4 100,34 0,108 0,78" fill="${c2}"/>`;
+    case 'y': return o + r(50, 0, 50, 110, c2);
+    case 'x': return o + r(0, 56, 100, 54, c2);
+    case 'q': return o + r(50, 0, 50, 56, c2) + r(0, 56, 50, 54, c2);
+    case 'k': return o + `<polyline points="-4,26 50,74 104,26" fill="none" stroke="${c2}" stroke-width="20"/>`;
+    case 'o': return o + r(40, 0, 20, 110, c2) + r(0, 46, 100, 20, c2);
+    case 'r': return r(0, 0, 100, 110, c2) + `<path d="${CRP[sh]}" fill="${c1}" transform="translate(50 ${CRY[sh] || 56}) scale(.76) translate(-50 -${CRY[sh] || 56})"/>`;
+  }
+  return o;
+}
+function crestSvg(t) {
+  const k = crestSpec(t), sh = CRP[k[0]] ? k[0] : 'S', p = k[1] || 's', c1 = k[6] || t.c1 || '#335', c2 = k[7] || t.c2 || '#fff', c3 = k[5] || '#ffffff';
+  const busy = /^[vhwz3dayxqk]/.test(p), bg = /^[mco]/.test(p) ? c2 : c1, cy = CRY[sh] || 56;
+  const fg = k[4] || (busy ? '#fff' : _clum(bg) > .6 ? '#111' : '#fff'), sk = busy && !k[4] ? ` stroke="#111" stroke-width="3" paint-order="stroke" stroke-linejoin="round"` : '';
+  let oc = Math.abs(_clum(c1) - _clum(c2)) < .15 && p[0] !== 'r' ? (_clum(c1) > .55 ? '#222' : '#fff') : c2; if (_clum(oc) < .2) oc = '#f1f1f1';   // contorno escuro some no fundo escuro do app
+  const mk = CRM[k[2]], tx = k[3] === undefined ? '' : String(k[3]); let in_ = '';
+  const txt = (y, fs) => `<text x="50" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Rajdhani,Arial" font-weight="700" font-size="${fs}" fill="${fg}"${sk}>${tx}</text>`;
+  const fs = l => [0, 48, 38, 29, 23][l] || 19;
+  const mg = (sz, y) => { const sc = sz / 100; return `<g transform="translate(${50 - sz / 2} ${y - sz / 2}) scale(${sc})" fill="${fg}" color="${fg}">${busy && !k[4] ? `<g stroke="#111" stroke-width="${(3 / sc).toFixed(1)}" paint-order="stroke" stroke-linejoin="round">${mk()}</g>` : mk()}</g>`; };
+  if (mk && tx) in_ = mg(sh === 'T' ? 34 : 40, cy - 14) + txt(cy + 22, Math.min(fs(tx.length), 24));
+  else if (mk) in_ = mg(sh === 'T' ? 46 : sh === 'D' ? 44 : 54, cy);
+  else if (tx) in_ = txt(cy, fs(tx.length) * (sh === 'T' || sh === 'D' ? .82 : 1));
+  return `<g clip-path="url(#cr${sh})">${crestPat(p, c1, c2, c3, sh)}</g>${in_}<path d="${CRP[sh]}" fill="none" stroke="${oc}" stroke-width="4"/>`;
+}
 function crest(t, s = 40) {
-  const c2 = t.c2; let d = '';
-  if (t.pat === 'v') d = `<rect x="16" width="17" height="110" fill="${c2}"/><rect x="42" width="17" height="110" fill="${c2}"/><rect x="68" width="17" height="110" fill="${c2}"/>`;
-  else if (t.pat === 'h') d = `<rect y="24" width="100" height="20" fill="${c2}"/><rect y="62" width="100" height="20" fill="${c2}"/>`;
-  else if (t.pat === 'd') d = `<polygon points="0,70 0,40 100,10 100,40" fill="${c2}"/>`;
-  else d = `<rect width="100" height="26" fill="${c2}"/>`;
-  return `<svg width="${s}" height="${Math.round(s * 1.1)}" viewBox="0 0 100 110" style="flex:0 0 auto"><g clip-path="url(#shield)"><rect width="100" height="110" fill="${t.c1}"/>${d}</g><path d="M8 8H92V58C92 88 70 102 50 108C30 102 8 88 8 58Z" fill="none" stroke="#f1f1f1" stroke-width="5"/><path d="M8 8H92V58C92 88 70 102 50 108C30 102 8 88 8 58Z" fill="none" stroke="#f6c63a" stroke-width="1.6"/><text x="50" y="68" text-anchor="middle" font-family="Rajdhani,Arial" font-weight="700" font-size="${t.short.length > 3 ? 22 : 28}" fill="#fff" stroke="#000" stroke-width="4" paint-order="stroke">${t.short}</text></svg>`;
+  if (!t) return '';
+  const key = (t.name || '') + '|' + t.c1 + '|' + t.c2 + '|' + t.short; const inner = _crc[key] || (_crc[key] = crestSvg(t));
+  return `<svg width="${s}" height="${Math.round(s * 1.1)}" viewBox="0 0 100 110" style="flex:0 0 auto">${inner}</svg>`;
 }
 const cr = (id, s) => crest(T(id), s);
 const tn = id => T(id).name;
@@ -4650,7 +4782,7 @@ function pSet() {
     + panel('Jornal da Rodada', '📰', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Capa de jornal com as notícias, os resultados e a tabela, no dia seguinte a cada rodada do campeonato. ${G.jr && G.jr.ed ? 'A última edição também fica em Início › Notícias.' : ''}</div><button class="btn sm ${!G.jr || G.jr.on ? 'gold' : 'ghost'}" data-a="jrset">${!G.jr || G.jr.on ? 'Ligado' : 'Desligado'}</button></div>`)
     + panel('Backup do save', '📦', `<div class="mu" style="font-size:13px">Guarde sua carreira num arquivo para não perder o progresso ao trocar de celular, limpar os dados do navegador ou reinstalar o app. Para continuar em outro aparelho, abra o jogo lá e use <b>Restaurar backup</b>.</div><div class="sp"></div><div class="grid2"><button class="btn" data-a="exportsave">📤 Exportar</button><button class="btn ghost" data-a="importsave">📂 Restaurar</button></div>${G.bkAt ? `<div class="mu" style="font-size:12px;margin-top:8px">Último backup: ${G.bkAt}</div>` : ''}`)
     + panel('Portal de notícias', '🔔', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Avisos rápidos na tela para contratações, demissões, títulos, clássicos e recordes. Eles só aparecem depois que a partida termina.</div><button class="btn sm ${nwCfg().nt ? 'gold' : 'ghost'}" data-a="nwnt">${nwCfg().nt ? 'Ligado' : 'Desligado'}</button></div>`)
-    + panel('Sobre', 'ℹ️', '<div class="mu" style="font-size:13px">Escudos são gerados (genéricos), sem logos nem fotos oficiais. Mais de 2 mil jogadores reais (Séries A e B, sul-americanos, clubes do mundo e as cinco grandes ligas europeias) aparecem só como nome; overall e valores são estimativas e o elenco pode estar desatualizado. Séries C e D, reservas e base são fictícios. Temporada com amistosos de pré-temporada, 38 rodadas (a liga para nas datas FIFA, quando os clubes fazem amistosos), Copa do Brasil, Libertadores e Sul-Americana, quatro divisões (Séries A a D) com acesso e rebaixamento. O regulamento muda com os anos: a Central de Competições mostra as regras em vigor, as mudanças aprovadas, os recordes de cada competição e o arquivo de temporadas. Os estaduais não são disputados. A aba Notícias reúne matérias fictícias de portais esportivos inventados, escritas pela simulação a partir do que acontece com os clubes do jogo. Você pode criar o seu próprio jogador na tela inicial (antes da carreira) ou em Elenco › Meu jogador: idade, overall, potencial e atributos são de livre escolha, e o foco de treino ajuda o atributo escolhido a crescer a cada temporada.</div>');
+    + panel('Sobre', 'ℹ️', '<div class="mu" style="font-size:13px">Escudos são desenhos minimalistas e originais, inspirados no formato e nas cores de cada clube (não são os logos oficiais), e não há fotos oficiais. Mais de 2 mil jogadores reais (Séries A e B, sul-americanos, clubes do mundo e as cinco grandes ligas europeias) aparecem só como nome; overall e valores são estimativas e o elenco pode estar desatualizado. Séries C e D, reservas e base são fictícios. Temporada com amistosos de pré-temporada, 38 rodadas (a liga para nas datas FIFA, quando os clubes fazem amistosos), Copa do Brasil, Libertadores e Sul-Americana, quatro divisões (Séries A a D) com acesso e rebaixamento. O regulamento muda com os anos: a Central de Competições mostra as regras em vigor, as mudanças aprovadas, os recordes de cada competição e o arquivo de temporadas. Os estaduais não são disputados. A aba Notícias reúne matérias fictícias de portais esportivos inventados, escritas pela simulação a partir do que acontece com os clubes do jogo. Você pode criar o seu próprio jogador na tela inicial (antes da carreira) ou em Elenco › Meu jogador: idade, overall, potencial e atributos são de livre escolha, e o foco de treino ajuda o atributo escolhido a crescer a cada temporada.</div>');
 }
 
 // ---------- MODAIS: jogador / clube / escalação ----------
