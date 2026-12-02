@@ -747,6 +747,13 @@ function roundRobin(ids) {
   return rounds.concat(rounds.map(rd => rd.map(([h, w]) => [w, h])));
 }
 const CUPN = ['Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'];
+// locais das finais (mudam todo ano, em rodízio): Copa do Brasil (estádios do país) e Libertadores (estádios sul-americanos)
+const CUPV = [['Maracanã', 'Rio de Janeiro'], ['Mineirão', 'Belo Horizonte'], ['Arena Corinthians', 'São Paulo'], ['Estádio Mané Garrincha', 'Brasília'], ['Arena Fonte Nova', 'Salvador'], ['Beira-Rio', 'Porto Alegre'], ['Arena da Baixada', 'Curitiba'], ['Arena Pernambuco', 'Recife'], ['Arena Castelão', 'Fortaleza'], ['Arena Pantanal', 'Cuiabá'], ['Estádio do Morumbi', 'São Paulo'], ['Arena da Amazônia', 'Manaus']];
+const LIBV = [['Maracanã', 'Rio de Janeiro'], ['Estadio Monumental', 'Buenos Aires'], ['Estadio Centenario', 'Montevidéu'], ['Estadio Nacional', 'Santiago'], ['Estadio Monumental', 'Lima'], ['Defensores del Chaco', 'Assunção'], ['Estadio Monumental Banco Pichincha', 'Guayaquil'], ['Estadio Metropolitano', 'Barranquilla'], ['Estádio do Morumbi', 'São Paulo'], ['Estadio Hernando Siles', 'La Paz']];
+const venueStr = v => v ? v[0] + ' (' + v[1] + ')' : '';
+const rotV = (L, off) => L[(((G.year - 2027 + off) % L.length) + L.length) % L.length];
+function pickVenues() { G.venues = { y: G.year, copa: rotV(CUPV, 0), lib: rotV(LIBV, 3) }; }
+
 function startSeason(first) {
   const y = G.year; G.ci = 0; G.date = y + "-01-16"; G.ledger = {}; G.mlog = []; G.cupOut = null; G.summary = G.summary || null;
   G.teams.forEach(t => { t.s = { p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }; });
@@ -761,7 +768,7 @@ function startSeason(first) {
   let top = G.div[1].map(T).sort((a, b) => b.rep - a.rep).slice(0, 16);
   if (me.div === 1 && !top.includes(me)) top[15] = me;
   G.cup = { teams: top.map(t => t.id), alive: top.map(t => t.id), stage: 0, ties: [], hist: [], champ: null };
-  drawCup(); buildCont(); buildExtra(); buildCal();
+  G.cup.two = 1; pickVenues(); pushNews('Sorteios de ' + G.year + ' realizados: Copa do Brasil, Libertadores e Sul-Americana com datas definidas. Final da Copa do Brasil no ' + venueStr(G.venues.copa) + ' e da Libertadores no ' + venueStr(G.venues.lib) + '.', 'club'); drawCup(); buildCont(); buildExtra(); buildCal();
   // os estaduais não fazem parte do jogo (o período é ocupado por amistosos de pré-temporada)
   G.estWin = 0; G.estCur = {}; G.estName = null;
   // patrocínio, base, mercado
@@ -830,7 +837,7 @@ function simMatch(h, a, opt) {
   { const oh = { ovr: sh.ovr }, oa = { ovr: sa.ovr }; tacApply(h, sh, a, oa); tacApply(a, sa, h, oh); }
   const dA = [-2, 0, 3][G.diff == null ? 1 : G.diff];
   if (h.id === G.me) { sa.atk += dA; sa.def += dA; } if (a.id === G.me) { sh.atk += dA; sh.def += dA; }
-  const lh = Math.min(4.5, 1.45 * Math.exp(.035 * (sh.atk - sa.def))), la = Math.min(4.5, 1.1 * Math.exp(.035 * (sa.atk - sh.def)));
+  const lh = Math.min(4.5, (opt.neu ? 1.27 : 1.45) * Math.exp(.035 * (sh.atk - sa.def))), la = Math.min(4.5, (opt.neu ? 1.27 : 1.1) * Math.exp(.035 * (sa.atk - sh.def)));
   let hg = R.pois(lh), ag = R.pois(la);
   const ev = [];
   const goals = (t, lu, n) => {
@@ -869,7 +876,7 @@ function simMatch(h, a, opt) {
   if (!opt.fr) [[h, hl, ag], [a, al, hg]].forEach(([t, lu, conc]) => {   // goleiro que não sofreu gol
     if (conc) return; const gi = FORMS[t.form || '4-4-2'].indexOf('GL'), gk = P(lu[gi]); if (gk) { gk.cs = (gk.cs || 0) + 1; gk.cl = (gk.cl || 0) + (opt.cup || opt.nl ? 0 : 1); }
   });
-  const res = { h: h.id, a: a.id, hg, ag, ev, hl, al, sus0 };
+  const res = { h: h.id, a: a.id, hg, ag, ev, hl, al, sus0 }; if (opt.neu) res.neu = 1;
   const poss = R.clamp(Math.round(50 + (sh.mid - sa.mid) * 1.1 + 3 + ((PSH[h.style] || 0) - (PSH[a.style] || 0)) * .6 + R.rnd(-3, 3)), 25, 75);
   const shH = Math.round(lh * 3.6 + R.rnd(2, 7)), shA = Math.round(la * 3.6 + R.rnd(2, 7));
   res.st = { poss, shH: Math.max(shH, hg), shA: Math.max(shA, ag), onH: Math.max(hg, Math.round(shH * .42)), onA: Math.max(ag, Math.round(shA * .42)), fH: R.rnd(8, 18), fA: R.rnd(8, 18), ch: sh.ovr, ca: sa.ovr };
@@ -921,7 +928,7 @@ function userResult(res, compName, round, div, fr) {
   me.pop = R.clamp(me.pop + (r === 'V' ? .15 : r === 'D' ? -.1 : 0), 10, 99);
   moraleMatch(r, gf, gc); stMatch(r, gf, gc);
   // finanças da partida
-  if (home) {
+  if (home && !res.neu) {
     const att = attendance(me, opp); m.att = att; const rev = att * me.price / 1e6;
     fin('ing', rev); fin('stad', -(me.cap * 20 / 1e6)); me.attSum = (me.attSum || 0) + att; me.attN = (me.attN || 0) + 1;
     res.att = att;
@@ -1189,11 +1196,11 @@ function userMatchOf(ev) {
   const me = G.me, t = T(me);
   if (ev.type === 'fr') return { h: ev.h, a: ev.a, comp: 'Amistoso', k: 'fr' };
   if (ev.type === 'liga') { const fx = G.fix[lkey(t)], m = fx && fx[ev.round] && fx[ev.round].find(x => x[0] === me || x[1] === me); return m ? { h: m[0], a: m[1], comp: DNF[dv(t)], k: DK[dv(t)] } : null; }
-  if (ev.type === 'copa') { if (G.cup.stage === ev.stage && !G.cup.champ) { const tie = G.cup.ties.find(x => x.h === me || x.a === me); if (tie && tie.w == null) return { h: tie.h, a: tie.a, comp: 'Copa do Brasil', k: 'copa' }; } return null; }
+  if (ev.type === 'copa') { if (G.cup.stage === ev.stage && !G.cup.champ) { const lg = ev.leg, tie = G.cup.ties.find(x => (x.h === me || x.a === me) && x.w == null && (lg === undefined || (lg === 0 ? !x.l1 : !!x.l1 && !x.l2))); if (tie) return lg === 1 ? { h: tie.a, a: tie.h, comp: 'Copa do Brasil', k: 'copa' } : { h: tie.h, a: tie.a, comp: 'Copa do Brasil', k: 'copa', arena: ev.stage === 3 ? venueStr((G.venues || {}).copa) : undefined }; } return null; }
   for (const k of (ev.type === 'cont' ? GK : [ev.k])) {
     if (YOUTH.includes(k) && yAuto()) continue;   // base no automático: simulada sem parar o calendário
     const C = getC(k); if (!C || !C.teams.includes(me)) continue;
-    const m = compMatch(C, ev); if (m) return Object.assign(m, { comp: CONTN[k], k });
+    const m = compMatch(C, ev); if (m) return Object.assign(m, { comp: CONTN[k], k }, k === 'lib' && ev.phase === 'k' && ev.stage === C.ko.length - 1 ? { arena: venueStr((G.venues || {}).lib) } : {});
   }
   return null;
 }
@@ -1203,7 +1210,7 @@ function evInfo(ev) {
   if (ev.type === 'oly') { const st = ev.phase === 'g' ? 'Fase de grupos' : OLYST[ev.stage]; return { n: 'Olimpíadas • ' + st, st }; }
   if (ev.type === 'fr') return { n: 'Amistoso • ' + FRN[ev.tag], st: FRN[ev.tag] };
   if (ev.type === 'liga') return { n: 'Rodada ' + (ev.round + 1), st: 'Rodada ' + (ev.round + 1) };
-  if (ev.type === 'copa') return { n: 'Copa do Brasil • ' + CUPN[ev.stage], st: CUPN[ev.stage] };
+  if (ev.type === 'copa') { const sx = ev.leg === 0 ? ' (ida)' : ev.leg === 1 ? ' (volta)' : ''; return { n: 'Copa do Brasil • ' + CUPN[ev.stage] + sx, st: CUPN[ev.stage] + sx }; }
   if (ev.type === 'cont') return { n: 'Copas continentais', st: ev.phase === 'g' ? 'Fase de grupos' : CONTST[ev.stage] };
   const C = getC(ev.k), ko = (C && C.ko) || KOW[ev.k] || CONTST;
   const st = ev.phase === 'g' ? (ev.k === 'c' ? 'Quadrangulares' : 'Fase de grupos') : ko[ev.stage] || '';
@@ -1225,7 +1232,7 @@ function koRun(k, C, ev, out, rr) {
   const pz = C.pz || CP[k] || [], nmk = CONTN[k], nm = C.ko[ev.stage], last = ev.stage === C.ko.length - 1;
   C.ties.forEach(t => {
     if (t.w != null) return;
-    const res = simC(k, T(t.h), T(t.a), { cup: !C.two, nl: true });
+    const neu = last && k === 'lib', res = simC(k, T(t.h), T(t.a), { cup: !C.two, nl: true, neu }); if (neu) res.arena = venueStr((G.venues || {}).lib);
     t.hg = res.hg; t.ag = res.ag; t.pen = C.two ? null : res.pen; t.w = C.two ? 0 : res.w;
     rr.push({ h: t.h, a: t.a, hg: t.hg, ag: t.ag, pen: t.pen });
     if (t.h === G.me || t.a === G.me) { if (!YOUTH.includes(k)) out.user = { res, m: userResult(res, nmk, nm, 0) }; else if (res.ym) { res.ym.round = nm; yLog(res.ym); if (!yAuto()) out.user = { res, m: res.ym }; } }
@@ -1495,7 +1502,7 @@ function buildCal() {
     const gi = [3, 7, 11, 15, 19, 23].indexOf(r); if (gi >= 0) cal.push({ type: 'cont', phase: 'g', md: gi, date: addDays(d, 2) });
     const ki = [27, 31, 35].indexOf(r); if (ki >= 0) cal.push({ type: 'cont', phase: 'k', stage: ki, date: addDays(d, 2) });
     if (G.cx.verde && (i = VK.indexOf(r)) >= 0) X('verde', 'k', i, 3);
-    if ([5, 13, 21, 29].includes(r)) cal.push({ type: 'copa', stage: st++, date: addDays(d, 4) });
+    if ((i = [5, 9, 13, 17, 21, 25, 29].indexOf(r)) >= 0) cal.push(i < 6 ? { type: 'copa', stage: i >> 1, leg: i & 1, date: addDays(d, 4) } : { type: 'copa', stage: 3, date: addDays(d, 4) });   // oitavas, quartas e semi em ida e volta; final única
     if (G.cx.mund && (i = MK.indexOf(r)) >= 0) X('mund', 'k', i, 5);
     YOUTH.forEach(k => { if (!G.cx[k]) return; if ((i = SUBG[k].indexOf(r)) >= 0) X(k, 'g', i, 6); if ((i = SUBK[k].indexOf(r)) >= 0) X(k, 'k', i, 6); });
     lowEv(r, d).forEach(e => cal.push(e));
@@ -1538,19 +1545,35 @@ function runEv0(ev, out) {
   } else if (ev.type === 'oly') { olyPlay(ev);
   } else if (ev.type === 'x') { playX(ev, out);
   } else {
-    const c = G.cup; const rr = [];
+    const c = G.cup, rr = [], leg = ev.leg;   // leg: 0 = ida, 1 = volta, indefinido = jogo único (final, em campo neutro)
     c.ties.forEach(t => {
       if (t.w != null) return;
-      const res = simC('copa', T(t.h), T(t.a), { cup: true }); t.hg = res.hg; t.ag = res.ag; t.pen = res.pen; t.w = res.w;
-      rr.push({ h: t.h, a: t.a, hg: t.hg, ag: t.ag, pen: t.pen });
-      if (t.h === G.me || t.a === G.me) { out.user = { res, m: userResult(res, 'Copa do Brasil', CUPN[c.stage], 0) }; }
+      if (leg === undefined) {
+        const res = simC('copa', T(t.h), T(t.a), { cup: true, neu: c.stage === 3 }); if (c.stage === 3) res.arena = venueStr((G.venues || {}).copa);
+        t.hg = res.hg; t.ag = res.ag; t.pen = res.pen; t.w = res.w; rr.push({ h: t.h, a: t.a, hg: t.hg, ag: t.ag, pen: t.pen });
+        if (t.h === G.me || t.a === G.me) { out.user = { res, m: userResult(res, 'Copa do Brasil', CUPN[c.stage], 0) }; }
+        return;
+      }
+      const hh = leg === 0 ? t.h : t.a, aa = leg === 0 ? t.a : t.h, res = simC('copa', T(hh), T(aa), { nl: true });
+      rr.push({ h: hh, a: aa, hg: res.hg, ag: res.ag });
+      if (leg === 0) t.l1 = [res.hg, res.ag]; else t.l2 = [res.ag, res.hg];   // sempre na ordem (mandante da ida, visitante da ida)
+      if (t.h === G.me || t.a === G.me) out.user = { res, m: userResult(res, 'Copa do Brasil', 'Jogo de ' + (leg ? 'volta' : 'ida') + ' • ' + CUPN[c.stage], 0) };
     });
-    c.hist.push({ name: CUPN[c.stage], ties: c.ties.map(t => Object.assign({}, t)) });
+    if (leg === 1) c.ties.forEach(t => {   // agregado, gols fora e pênaltis
+      if (t.w != null || !t.l1 || !t.l2) return;
+      t.hg = t.l1[0] + t.l2[0]; t.ag = t.l1[1] + t.l2[1];
+      if (t.hg !== t.ag) t.w = t.hg > t.ag ? t.h : t.a;
+      else if (t.l2[0] !== t.l1[1]) { t.w = t.l2[0] > t.l1[1] ? t.h : t.a; t.aw = 1; }
+      else { t.pen = shootout(); t.w = t.pen[0] > t.pen[1] ? t.h : t.a; }
+      if (t.h === G.me || t.a === G.me) pushNews('Copa do Brasil: agregado ' + t.hg + 'x' + t.ag + (t.aw ? ' (gols fora)' : t.pen ? ' (pênaltis ' + t.pen[0] + 'x' + t.pen[1] + ')' : '') + ' — ' + T(t.w).name + ' avança.', 'result');
+    });
+    if (leg === 0) { out.results.push({ cup: true, rr }); return; }
+    c.hist.push({ name: CUPN[c.stage] + (c.stage === 3 ? ' • ' + venueStr((G.venues || {}).copa) : ''), ties: c.ties.map(t => Object.assign({}, t)) });
     nwKO('copa', c.ties, CUPN[c.stage], c.stage === 3, false);
     c.alive = c.ties.map(t => t.w);
     if (c.alive.includes(G.me)) { const pr = [2, 4, 8, 30][c.stage]; fin('prem', pr); pushNews('Copa do Brasil: classificado! Premiação de ' + money(pr) + '.', 'result'); G.cupOut = c.stage === 3 ? 'Campeão' : CUPN[c.stage + 1]; }
     else if (c.ties.some(t => t.h === G.me || t.a === G.me)) { G.cupOut = 'Eliminado: ' + CUPN[c.stage]; pushNews('Eliminado da Copa do Brasil nas ' + CUPN[c.stage] + '.', 'result'); }
-    if (c.stage === 3) { c.champ = c.alive[0]; const ft = c.ties[0]; c.vice = ft.h === c.champ ? ft.a : ft.h; T(c.champ).tl.push([G.year, 'copa']); pushNews(T(c.champ).name + ' é o campeão da Copa do Brasil ' + G.year + '!', c.champ === G.me ? 'title' : 'club'); nwFinal('copa', c.champ, c.vice, ft); }
+    if (c.stage === 3) { c.champ = c.alive[0]; const ft = c.ties[0]; c.vice = ft.h === c.champ ? ft.a : ft.h; T(c.champ).tl.push([G.year, 'copa']); pushNews(T(c.champ).name + ' é o campeão da Copa do Brasil ' + G.year + ', na final no ' + venueStr((G.venues || {}).copa) + '!', c.champ === G.me ? 'title' : 'club'); nwFinal('copa', c.champ, c.vice, ft); }
     else { c.stage++; drawCup(); }
     out.results.push({ cup: true, rr });
   }
@@ -1558,8 +1581,8 @@ function runEv0(ev, out) {
 // registro de campeões, vices e artilheiros de todas as competições da temporada
 function finalizeHist(s1, s2, rec) {
   const y = G.year, H = (k, champ, vice, ex) => { if (!champ) return; const sc = topScorers(k, 1)[0], as = topScorers(k, 1, true)[0]; (G.hist[k] = G.hist[k] || []).push(Object.assign({ y, champ, vice: vice || 0, art: sc ? { name: sc[0].name, club: sc[0].club, g: sc[1] } : null, ast: as ? { name: as[0].name, club: as[0].club, g: as[1] } : null }, ex || {})); };
-  const tx = t => ({ pts: t.s.p, gp: t.s.gp, gc: t.s.gc }); H('liga', s1[0].id, s1[1].id, tx(s1[0])); H('b', s2[0].id, s2[1].id, tx(s2[0])); H('copa', G.cup.champ, G.cup.vice);
-  Object.keys(G.cont).forEach(k => { H(k, G.cont[k].champ, G.cont[k].vice); rec[k] = G.cont[k].champ; });
+  const tx = t => ({ pts: t.s.p, gp: t.s.gp, gc: t.s.gc }); H('liga', s1[0].id, s1[1].id, tx(s1[0])); H('b', s2[0].id, s2[1].id, tx(s2[0])); H('copa', G.cup.champ, G.cup.vice, { venue: venueStr((G.venues || {}).copa) });
+  Object.keys(G.cont).forEach(k => { H(k, G.cont[k].champ, G.cont[k].vice, k === 'lib' ? { venue: venueStr((G.venues || {}).lib) } : null); rec[k] = G.cont[k].champ; });
   Object.keys(G.cx).forEach(k => { const C = G.cx[k]; if (C) { H(k, C.champ, C.vice); rec[k] = C.champ; } });
   LGS.forEach(l => { if (G.res[l] && G.res[l].length) { const st = standings(l); H(l, st[0].id, st[1].id, tx(st[0])); T(st[0].id).tl.push([y, l]); rec[l] = st[0].id; } });
 }
@@ -1752,7 +1775,7 @@ function switchClub(nid) {   // o técnico assume outro clube (vale no meio da t
   G.sponOffers = sponFor(nt); if (!nt.spon) nt.spon = Object.assign({}, G.sponOffers[1], { base: sponBase(nt) });
   genYouth();
   for (let i = G.ci; i < G.cal.length; i++) { const e = G.cal[i]; if (e.type !== 'fr') continue; if (e.h === nid || e.a === nid) { if (e.h === nid) e.h = old.id; else e.a = old.id; } else { if (e.h === old.id) e.h = nid; if (e.a === old.id) e.a = nid; } }   // amistosos marcados passam para o novo clube
-  const c = G.cup; if (c && c.stage === 0 && !c.champ && nt.div === 1 && !c.teams.includes(nid) && c.ties.every(x => x.w == null)) {   // Copa do Brasil ainda não começou: o novo clube da Série A entra na vaga do mais fraco
+  const c = G.cup; if (c && c.stage === 0 && !c.champ && nt.div === 1 && !c.teams.includes(nid) && c.ties.every(x => x.w == null && !x.l1)) {   // Copa do Brasil ainda não começou: o novo clube da Série A entra na vaga do mais fraco
     const v = c.teams.filter(id => id !== old.id).map(T).sort((a, b) => a.rep - b.rep)[0] || T(c.teams[0]), sw = a => a === v.id ? nid : a;
     c.teams = c.teams.map(sw); c.alive = c.alive.map(sw); c.ties.forEach(x => { x.h = sw(x.h); x.a = sw(x.a); });
   }
@@ -1930,6 +1953,16 @@ function olyFinish(O, champ, silver) {
     if (champ === 'Brasil') { s.tl.push({ y: O.y, k: 'oly', n: 'Olimpíadas ' + O.y }); achGet('oly'); pushNews('MEDALHA DE OURO! O Brasil de ' + G.coach.name + ' conquista as Olimpíadas ' + O.y + ' no futebol.', 'title'); }
   }
 }
+function cupMigrate() {   // saves antigos: a Copa do Brasil passa a ter ida e volta e a final em local fixo
+  if (!G.cup) return; if (!G.venues || G.venues.y !== G.year) pickVenues();
+  if (G.cup.two || !G.cal) return; G.cup.two = 1;
+  const rd = {}; G.cal.forEach(e => { if (e.type === 'liga') rd[e.round] = e.date; });
+  for (let i = G.ci; i < G.cal.length; i++) {
+    const e = G.cal[i]; if (e.type !== 'copa' || e.stage > 2 || e.leg !== undefined) continue;
+    e.leg = 0; const dt = addDays(rd[[9, 17, 25][e.stage]] || e.date, 4); let k = i + 1; while (k < G.cal.length && G.cal[k].date <= dt) k++;
+    G.cal.splice(k, 0, { type: 'copa', stage: e.stage, leg: 1, date: dt });
+  }
+}
 function olyMigrate() {   // saves antigos: se estamos num ano olímpico antes das Olimpíadas, entra o torneio no calendário
   const y = G.year; if (!olyYear(y) || !G.cal || G.olyCur && G.olyCur.y === y || G.cal.some(e => e.type === 'oly')) return;
   const evs = olyEvents(y); if (evs[0].date < G.date) return; olyBuild(y);
@@ -2041,7 +2074,7 @@ function migrate7() {
   G.v = 7;
 }
 function nextUserMatch(pro) {   // pro = true: ignora as partidas da base
-  for (let i = G.ci; i < G.cal.length; i++) { const ev = G.cal[i], m = userMatchOf(ev); if (m && !(pro && YOUTH.includes(m.k))) return { idx: i, ev, h: m.h, a: m.a, comp: m.comp, k: m.k }; }
+  for (let i = G.ci; i < G.cal.length; i++) { const ev = G.cal[i], m = userMatchOf(ev); if (m && !(pro && YOUTH.includes(m.k))) return { idx: i, ev, h: m.h, a: m.a, comp: m.comp, k: m.k, arena: m.arena }; }
   return null;
 }
 // Avança um evento do calendário. Retorna { ev, user: {res, m} | null, results: [...] }
@@ -2976,7 +3009,7 @@ function save(now) {   // agrupa gravações seguidas (a compressão leva uma fr
   if (now) { clearTimeout(saveT); saveT = null; try { if (G) { localStorage.setItem(SKEY, packSave(G)); return true; } } catch (e) { } return false; }
   if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) localStorage.setItem(SKEY, packSave(G)); } catch (e) { } }, 2500);
 }
-function load() { try { const s = localStorage.getItem('gestaofc5'); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } olyMigrate(); setEst(); return true; } catch (e) { return false; } }
+function load() { try { const s = localStorage.getItem('gestaofc5'); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); setEst(); return true; } catch (e) { return false; } }
 </script>
 <script>
 'use strict';
@@ -3262,7 +3295,7 @@ function tNext() {
   if (nm) {
     const ev = nm.ev; const hour = nm.ev.type === 'cont' ? '21h30' : ['16h00', '18h30', '21h00', '19h00'][(ev.round || ev.stage || 0) % 4]; const ht = T(nm.h);
     match = panel('Próximo Jogo', '⚽', `<div class="match"><div>${cr(nm.h, 64)}<div class="tn">${tn(nm.h).toUpperCase()}</div></div><div>${cupLogo(40, nm.k, nm.comp)}<div class="gold" style="font-weight:700;font-size:12px">${nm.comp.replace('Brasileirão ', 'BRASILEIRÃO<br>').toUpperCase()}</div></div><div>${cr(nm.a, 64)}<div class="tn">${tn(nm.a).toUpperCase()}</div></div></div>
-    <div class="info"><div>📅 <span>${fd(ev.date)} • ${hour}</span></div><div>🏟️ <span>${ht.arena}</span></div><div style="align-items:flex-start"><span>📺</span><span class="bcw">${bcChips(bcOf(nm.k, ev, nm.h, nm.a))}</span></div></div><div class="mu" style="font-size:11px;margin-top:6px">📺 TV aberta • 📡 TV paga • 📱 streaming • ▶️ YouTube</div>`, evInfo(nm.ev).st);
+    <div class="info"><div>📅 <span>${fd(ev.date)} • ${hour}</span></div><div>🏟️ <span>${nm.arena ? nm.arena + ' • local neutro' : ht.arena}</span></div><div style="align-items:flex-start"><span>📺</span><span class="bcw">${bcChips(bcOf(nm.k, ev, nm.h, nm.a))}</span></div></div><div class="mu" style="font-size:11px;margin-top:6px">📺 TV aberta • 📡 TV paga • 📱 streaming • ▶️ YouTube</div>`, evInfo(nm.ev).st);
   } else match = panel('Próximo Jogo', '⚽', '<div class="mu">Sem jogos pendentes. Avance a temporada.</div>');
   const sq = me().squad.map(P).sort((a, b) => b.ovr - a.ovr).slice(0, 10);
   const el = `<table class="tbl"><tr><th class="l">Pos</th><th class="l">Nome</th><th>Idade</th><th>Overall</th><th>Valor</th></tr>${sq.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}</td><td>${p.age}</td><td>${ov(p.ovr)}</td><td>${money(plVal(p))}</td></tr>`).join('')}</table>`;
@@ -3400,13 +3433,13 @@ function pCal() {
 // ---------- COMPETIÇÕES ----------
 // ---------- CENTRAL DE COMPETIÇÕES ----------
 const REGS = [['BR', 'Brasil'], ['SA', 'América do Sul'], ['EU', 'Europa'], ['WD', 'Mundo'], ['PR', 'Prêmios e recordes']];
-const SPECIAL = ['prizes', 'awards', 'records', 'archive', 'wc', 'oly'];
+const SPECIAL = ['prizes', 'awards', 'records', 'archive', 'wc', 'oly', 'draw'];
 const QTXT = {
   liga: 'Pontos corridos em dois turnos. Os 4 primeiros vão à Libertadores, o 5º e o 6º à Sul-Americana e os 4 últimos caem para a Série B.',
   b: 'Pontos corridos em dois turnos. Os 4 primeiros sobem para a Série A e os 4 últimos caem para a Série C.',
   c: '20 clubes. 1ª fase em turno único (19 rodadas); os 8 melhores formam 2 quadrangulares (ida e volta). Os 2 primeiros de cada grupo sobem para a Série B e os vencedores dos grupos decidem o título em 2 jogos. Os 4 últimos da 1ª fase caem para a Série D.',
   d: '64 clubes em 8 grupos regionais (ida e volta). Os 2 primeiros de cada grupo vão ao mata-mata (oitavas, quartas, semifinal e final) e os 4 semifinalistas sobem para a Série C. Não há rebaixamento: as vagas dos rebaixados da Série C repõem os 4 acessos.',
-  copa: '16 clubes da Série A (por reputação), mata-mata em jogo único. O campeão vai à Libertadores e à Supercopa.',
+  copa: '16 clubes da Série A (por reputação). Oitavas, quartas e semifinais em jogos de ida e volta (agregado, gols fora e pênaltis); a final é jogo único em estádio neutro, que muda todo ano. O campeão vai à Libertadores e à Supercopa.',
   ne: '16 clubes: os mais bem cotados do Nordeste entre as Séries A, B, C e D. 4 grupos (turno único) e mata-mata a partir das quartas.',
   verde: '8 clubes: os mais bem cotados do Norte e do Centro-Oeste entre as Séries A, B, C e D. Mata-mata em jogo único a partir das quartas.',
   sup: 'Campeão brasileiro x campeão da Copa do Brasil da temporada anterior (se for o mesmo clube, enfrenta o vice do Brasileirão). Jogo único na abertura. Estreia em 2028.',
@@ -3423,14 +3456,15 @@ const QTXT = {
   inter: 'Campeões continentais do ano, em dezembro. Campeões da Champions e da Libertadores entram direto nas semifinais; Ásia, África, Concacaf e Oceania disputam o play-off.'
 };
 LGS.forEach(l => { QTXT[l] = 'Pontos corridos em dois turnos, simulada automaticamente. A tabela define as vagas europeias da temporada seguinte (nesta versão não há rebaixamento).'; });
-const compList = r => r === 'PR' ? ['awards', 'records', 'archive'] : (r === 'BR' ? ['liga', 'b', 'c', 'd'] : []).concat(r === 'WD' ? ['wc', 'oly'] : []).concat(Object.keys(COMPS).filter(k => COMPS[k].r === r && !(r === 'BR' && ['liga', 'b', 'c', 'd'].includes(k)))).concat(r === 'BR' ? ['prizes'] : []);
-const rgOf = k => k === 'prizes' ? 'BR' : k === 'wc' || k === 'oly' ? 'WD' : k === 'awards' || k === 'records' || k === 'archive' ? 'PR' : COMPS[k].r;
-const cName = k => k === 'oly' ? 'Olimpíadas (Futebol)' : k === 'wc' ? 'Copa do Mundo (Seleções)' : k === 'prizes' ? 'Premiação em dinheiro' : k === 'awards' ? 'Prêmios individuais' : k === 'archive' ? 'Arquivo de temporadas' : k === 'records' ? 'Artilharia histórica' : COMPS[k].n;
-const cIcon = k => k === 'oly' ? LGO.oly : k === 'wc' ? '🌍' : k === 'prizes' ? '💰' : k === 'awards' ? '🏅' : k === 'archive' ? '📜' : k === 'records' ? '📈' : COMPS[k].ic;
+const compList = r => r === 'PR' ? ['awards', 'records', 'archive'] : (r === 'BR' ? ['liga', 'b', 'c', 'd'] : []).concat(r === 'WD' ? ['wc', 'oly'] : []).concat(Object.keys(COMPS).filter(k => COMPS[k].r === r && !(r === 'BR' && ['liga', 'b', 'c', 'd'].includes(k)))).concat(r === 'BR' ? ['draw', 'prizes'] : []);
+const rgOf = k => k === 'prizes' || k === 'draw' ? 'BR' : k === 'wc' || k === 'oly' ? 'WD' : k === 'awards' || k === 'records' || k === 'archive' ? 'PR' : COMPS[k].r;
+const cName = k => k === 'draw' ? 'Sorteio e datas' : k === 'oly' ? 'Olimpíadas (Futebol)' : k === 'wc' ? 'Copa do Mundo (Seleções)' : k === 'prizes' ? 'Premiação em dinheiro' : k === 'awards' ? 'Prêmios individuais' : k === 'archive' ? 'Arquivo de temporadas' : k === 'records' ? 'Artilharia histórica' : COMPS[k].n;
+const cIcon = k => k === 'draw' ? '🎲' : k === 'oly' ? LGO.oly : k === 'wc' ? '🌍' : k === 'prizes' ? '💰' : k === 'awards' ? '🏅' : k === 'archive' ? '📜' : k === 'records' ? '📈' : COMPS[k].ic;
 const divOf = k => k === 'liga' ? 1 : k === 'b' ? 2 : k === 'c' ? 3 : k;
 const dgOf = () => { const g = G.dgs || [], u = ui(); return g.includes(u.dg) ? u.dg : (me().div === 4 ? me().grp : g[0]); };
 function compStatus(k) {
   if (k === 'prizes') return 'Valores e regras';
+  if (k === 'draw') return G.venues ? 'Finais: ' + G.venues.copa[1] + ' e ' + G.venues.lib[1] : 'Sorteios do ano';
   if (k === 'oly') { const w = (G.oly || [])[(G.oly || []).length - 1]; return w ? '🥇 ' + w.champ + ' (' + w.y + ')' : 'Próxima: ' + olyNext(); }
   if (k === 'wc') { const w = (G.wc || [])[(G.wc || []).length - 1]; return w ? '🏆 ' + w.champ + ' (' + w.y + ')' : 'Próxima: ' + wcNext(); }
   if (k === 'archive') { const n = new Set((G.champs || []).map(r => r.year)).size; return n ? n + (n > 1 ? ' temporadas' : ' temporada') : 'Sem temporadas ainda'; }
@@ -3451,9 +3485,9 @@ function compStatus(k) {
 }
 const compCard = (k, on) => `<div class="ccard ${on ? 'on' : ''}" data-a="sub" data-k="ck" data-v="${k}"><span class="ci">${cIcon(k)}</span><div><b>${cName(k)}</b><small>${compStatus(k)}</small></div></div>`;
 const crestName = id => id ? `<div class="cl">${cr(id, 20)}<span class="${id === G.me ? 'neon' : ''}">${tn(id)}</span></div>` : '<span class="mu">Clube Local</span>';
-const tieTbl = ties => `<table class="tbl">${ties.map(t => `<tr class="${t.h === G.me || t.a === G.me ? 'me' : ''}"><td class="l" style="text-align:right">${tn(t.h)}</td><td>${crest(T(t.h), 20)}</td><td class="num" style="width:74px">${t.w == null ? 'vs' : `<b>${t.hg} - ${t.ag}</b>${t.pen ? `<div style="font-size:10px" class="mu">pên. ${t.pen[0]}-${t.pen[1]}</div>` : ''}${t.agg ? `<div style="font-size:10px" class="mu">agr. ${t.agg[0]}-${t.agg[1]}</div>` : ''}`}</td><td>${crest(T(t.a), 20)}</td><td class="l">${tn(t.a)}</td></tr>`).join('')}</table>`;
+const tieTbl = ties => `<table class="tbl">${ties.map(t => `<tr class="${t.h === G.me || t.a === G.me ? 'me' : ''}"><td class="l" style="text-align:right">${tn(t.h)}</td><td>${crest(T(t.h), 20)}</td><td class="num" style="width:74px">${t.w == null ? (t.l1 ? `<b>${t.l1[0]} - ${t.l1[1]}</b><div style="font-size:10px" class="mu">ida</div>` : 'vs') : `<b>${t.hg} - ${t.ag}</b>${t.l1 && t.l2 ? `<div style="font-size:10px" class="mu">ida ${t.l1[0]}-${t.l1[1]} • volta ${t.l2[0]}-${t.l2[1]}${t.aw ? ' • gols fora' : ''}</div>` : ''}${t.pen ? `<div style="font-size:10px" class="mu">pên. ${t.pen[0]}-${t.pen[1]}</div>` : ''}${t.agg ? `<div style="font-size:10px" class="mu">agr. ${t.agg[0]}-${t.agg[1]}</div>` : ''}`}</td><td>${crest(T(t.a), 20)}</td><td class="l">${tn(t.a)}</td></tr>`).join('')}</table>`;
 function histOf(k) {
-  const h = (G.hist[k] || []).map(x => ({ y: x.y, champ: x.champ, vice: x.vice, art: x.art, ast: x.ast, pts: x.pts, gp: x.gp, gc: x.gc })), ys = new Set(h.map(x => x.y));
+  const h = (G.hist[k] || []).map(x => ({ y: x.y, champ: x.champ, vice: x.vice, art: x.art, ast: x.ast, pts: x.pts, gp: x.gp, gc: x.gc, venue: x.venue })), ys = new Set(h.map(x => x.y));
   if (YOUTH.includes(k) && G.cx && G.cx[k] && G.cx[k].champ && !ys.has(G.year)) {   // base: o campeão da temporada entra assim que o torneio termina
     const C = G.cx[k], a = topYouth(k, 1)[0], q = topYouth(k, 1, true)[0]; ys.add(G.year);
     h.push({ y: G.year, champ: C.champ, vice: C.vice, art: a ? { name: a[0].name, club: a[0].club, g: a[1] } : null, ast: q ? { name: q[0].name, club: q[0].club, g: q[1] } : null });
@@ -3505,7 +3539,7 @@ function viewScorers(k) {
 }
 function viewHist(k) {
   const h = histOf(k).slice(0, 25);
-  return panelNP('Histórico de campeões', '📜', `<table class="tbl"><tr><th>Ano</th><th class="l">Campeão</th><th class="l">Vice</th><th class="l">Artilheiro</th><th class="l">Garçom</th></tr>${h.map(x => `<tr><td>${x.y}</td><td class="l">${crestName(x.champ)}</td><td class="l">${x.vice ? crestName(x.vice) : '<span class="mu">—</span>'}</td><td class="l n" style="font-size:12px">${x.art ? x.art.name + ' (' + x.art.g + ')' : '—'}</td><td class="l n" style="font-size:12px">${x.ast ? x.ast.name + ' (' + x.ast.g + ')' : '—'}</td></tr>`).join('') || '<tr><td colspan=5 class="mu">Nenhuma edição concluída ainda.</td></tr>'}</table>`);
+  return panelNP('Histórico de campeões', '📜', `<table class="tbl"><tr><th>Ano</th><th class="l">Campeão</th><th class="l">Vice</th><th class="l">Artilheiro</th><th class="l">Garçom</th></tr>${h.map(x => `<tr><td>${x.y}</td><td class="l">${crestName(x.champ)}${x.venue ? `<div class="mu" style="font-size:10px">🏟️ ${x.venue}</div>` : ''}</td><td class="l">${x.vice ? crestName(x.vice) : '<span class="mu">—</span>'}</td><td class="l n" style="font-size:12px">${x.art ? x.art.name + ' (' + x.art.g + ')' : '—'}</td><td class="l n" style="font-size:12px">${x.ast ? x.ast.name + ' (' + x.ast.g + ')' : '—'}</td></tr>`).join('') || '<tr><td colspan=5 class="mu">Nenhuma edição concluída ainda.</td></tr>'}</table>`);
 }
 function viewGroups(k) {
   const C = getC(k); if (!C) return panel(k === 'c' || k === 'd' ? 'Ainda não definido' : 'Ainda sem edição', '⏳', '<span class="mu">' + (k === 'c' ? 'Os quadrangulares são definidos ao fim da 1ª fase.' : 'Esta competição começa na próxima temporada.') + '</span>');
@@ -3514,13 +3548,13 @@ function viewGroups(k) {
 function viewKO(k) {
   const C = k === 'copa' ? G.cup : getC(k); if (!C) return panel(k === 'c' || k === 'd' ? 'Ainda não definido' : 'Ainda sem edição', '⏳', '<span class="mu">' + (k === 'inter' ? 'O chaveamento sai ao fim das finais da Champions e da Libertadores.' : k === 'c' ? 'A final é definida ao fim dos quadrangulares.' : k === 'd' ? 'O mata-mata é definido ao fim da fase de grupos.' : 'Esta competição começa na próxima temporada.') + '</span>');
   const nm = k === 'copa' ? CUPN : C.ko;
-  const st = C.hist.concat(C.champ || C.stage === 'g' || !C.ties.length ? [] : [{ name: nm[C.stage], ties: C.ties }]);
+  const st = C.hist.concat(C.champ || C.stage === 'g' || !C.ties.length ? [] : [{ name: nm[C.stage] + (k === 'copa' && C.stage === 3 ? ' • ' + venueStr((G.venues || {}).copa) : ''), ties: C.ties }]);
   return (C.stage === 'g' ? panel('Mata-mata', '🥇', '<span class="mu">' + (k === 'c' ? 'A final (ida e volta) começa após os quadrangulares.' : 'As fases finais começam após a fase de grupos.') + '</span>') : '') + st.map(s => panelNP(s.name, '🥇', tieTbl(s.ties))).join('');
 }
 function viewPrizes() {
   const pr = [['Copa do Nordeste', CP.ne[5]], ['Copa Verde', CP.verde[5]], ['Supercopa do Brasil', CP.sup[3]], ['Recopa Sul-Americana', CP.rec[4]], ['Copa Libertadores', CP.lib[5]], ['Copa Sul-Americana', CP.sula[5]], ['Mundial de Clubes', CP.mund[6]], ['Copa Intercontinental', CP.inter[5]], ['Brasileirão Série C (título)', CP.c[4]], ['Brasileirão Série D (título)', CP.d[6]]];
   const p4 = panelNP('Premiação da Série D (por posição no grupo)', '💰', `<table class="tbl"><tr><th>Pos</th><th>Prêmio</th></tr>${PRZ4.map((v, i) => `<tr><td>${i + 1}º</td><td>${money(v)}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:12px">No mata-mata: ${money(CP.d[3])} (oitavas), ${money(CP.d[4])} (quartas), ${money(CP.d[5])} (semifinal) e ${money(CP.d[6])} (título). Na Série C, cada vitória nos quadrangulares rende ${money(CP.c[0])}, e o título ${money(CP.c[4])}.</div>`);
-  return panelNP('Premiações (por posição)', '💰', `<table class="tbl"><tr><th>Pos</th><th>Série A</th><th>Série B</th><th>Série C</th></tr>${[40, 30, 25, 20, 18, 16, 14, 12, 10, 9, 8, 7, 6, 5, 4.5, 4, 3.5, 3, 2.5, 2].map((v, i) => `<tr><td>${i + 1}º</td><td>${money(v)}</td><td>${money([10, 7, 6, 5, 4.5, 4, 3.5, 3, 2.8, 2.5, 2.3, 2, 1.8, 1.6, 1.4, 1.2, 1, .9, .8, .7][i])}</td><td>${money(PRZ3[i])}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:12px">Copa do Brasil: ${money(2)} (oitavas) • ${money(4)} (quartas) • ${money(8)} (semi) • ${money(30)} (título). Campeão da liga recebe também o bônus do patrocinador.</div>`)
+  return panelNP('Premiações (por posição)', '💰', `<table class="tbl"><tr><th>Pos</th><th>Série A</th><th>Série B</th><th>Série C</th></tr>${[40, 30, 25, 20, 18, 16, 14, 12, 10, 9, 8, 7, 6, 5, 4.5, 4, 3.5, 3, 2.5, 2].map((v, i) => `<tr><td>${i + 1}º</td><td>${money(v)}</td><td>${money([10, 7, 6, 5, 4.5, 4, 3.5, 3, 2.8, 2.5, 2.3, 2, 1.8, 1.6, 1.4, 1.2, 1, .9, .8, .7][i])}</td><td>${money(PRZ3[i])}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:12px">Copa do Brasil (ida e volta, final única): ${money(2)} (oitavas) • ${money(4)} (quartas) • ${money(8)} (semi) • ${money(30)} (título). Campeão da liga recebe também o bônus do patrocinador.</div>`)
     + p4 + panelNP('Prêmio de título nas copas', '🏆', `<table class="tbl">${pr.map(([n, v]) => `<tr><td class="l">${n}</td><td><b>${money(v)}</b></td></tr>`).join('')}</table><div class="pb mu" style="font-size:12px">Nas copas com grupos há bônus por vitória, empate e classificação; no mata-mata, cada fase vencida rende prêmio.</div>`);
 }
 // ---------- PRÊMIOS INDIVIDUAIS ----------
@@ -3613,6 +3647,20 @@ function viewArchive() {   // arquivo: o que aconteceu em cada temporada conclu�
 }
 const olyNext = () => { let y = G.year; const O = G.olyCur; if (olyYear(y) && !(O && O.y === y && O.done) && G.date <= addDays(olyG0(y), 18)) return y; do y++; while (!olyYear(y)); return y; };
 const wcNext = () => { let y = G.year; while (y % 4 !== 2) y++; return y; };
+// sorteio do início do ano: chaveamento/grupos, local das finais e datas de todas as fases (Copa do Brasil, Libertadores e Sul-Americana)
+function viewDraw() {
+  const V = G.venues || {}, done = e => G.cal.indexOf(e) < G.ci, dt = e => fd(e.date) + (done(e) ? ' ✅' : '');
+  const cps = G.cal.filter(e => e.type === 'copa'), cg = G.cal.filter(e => e.type === 'cont' && e.phase === 'g'), ck = G.cal.filter(e => e.type === 'cont' && e.phase === 'k');
+  const tb = rows => `<table class="tbl"><tr><th class="l">Fase</th><th>Data</th></tr>${rows.map(([l, e]) => `<tr><td class="l">${l}</td><td>${dt(e)}</td></tr>`).join('')}</table>`;
+  const copaR = cps.map(e => [CUPN[e.stage] + (e.leg === 0 ? ' • ida' : e.leg === 1 ? ' • volta' : ' • jogo único'), e]);
+  const o8 = G.cup.hist[0] ? G.cup.hist[0].ties : G.cup.stage === 0 ? G.cup.ties : [];
+  const grp = (C, k) => C ? C.groups.map((g, i) => `<div class="lab">Grupo ${'ABCD'[i]}</div><div class="mu" style="font-size:13px">${g.map(id => `<span class="${id === G.me ? 'neon' : ''}">${tn(id)}</span>`).join(' • ')}</div>`).join('') : '<div class="mu">Sem edição neste ano.</div>';
+  const contR = [...cg.map((e, i) => ['Fase de grupos • rodada ' + (i + 1), e]), ...ck.map((e, i) => [CONTST[e.stage] || 'Fase final', e])];
+  return panel('Copa do Brasil ' + G.year, '🥇', `<div class="msg">🏟️ Final em jogo único no <b>${venueStr(V.copa)}</b>, em campo neutro. O local muda todo ano.</div>${tb(copaR)}<div class="mu" style="font-size:12px;margin:6px 0">Oitavas, quartas e semifinal em ida e volta (agregado, gols fora e pênaltis).</div>${o8.length ? '<div class="lab">Sorteio das oitavas de final</div>' + tieTbl(o8) : ''}`)
+    + panel('Copa Libertadores ' + G.year, '🌎', `<div class="msg">🏟️ Final em jogo único no <b>${venueStr(V.lib)}</b>, em campo neutro. O local muda todo ano.</div>${tb(contR)}${grp(G.cont && G.cont.lib, 'lib')}`)
+    + panel('Copa Sul-Americana ' + G.year, '🌍', `${tb(contR)}${grp(G.cont && G.cont.sula, 'sula')}<div class="mu" style="font-size:12px;margin-top:6px">As datas das rodadas e das fases finais são as mesmas da Libertadores.</div>`);
+}
+function drawModal() { openModal(`${X()}<h3>🎲 Sorteio de ${G.year}</h3><div class="mu" style="font-size:13px">Grupos, chaveamento, datas de todas as fases e locais das finais já estão definidos. Eles ficam em Competições › Brasil › Sorteio e datas.</div>${viewDraw()}<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`); }
 function viewOly() {
   const u = ui(), ws = (G.oly || []).slice().sort((a, b) => b.y - a.y), B = n => n === 'Brasil' ? 'neon' : '', nx = olyNext(), O = G.olyCur;
   const info = panel('Como funciona', '📖', '<span class="mu">Torneio de futebol masculino das Olimpíadas, a cada 4 anos (2028, 2032…), em julho e agosto. 12 seleções sub-23 (cada uma pode levar até 3 jogadores acima da idade): anfitrião, UEFA 3, CONMEBOL 2, África 2, Ásia 2, Concacaf 1 e Oceania 1. Três grupos de 4; os 2 primeiros e os 2 melhores terceiros vão às quartas de final, seguidas de semifinais, disputa do bronze e final. Em 2028: grupos em 10, 13 e 16/7, quartas em 20/7, semifinais em 24/7, bronze em 27/7 e final em 28/7. O Brasil precisa se classificar e, se você comanda a Seleção, a campanha conta no seu cargo. É simulado automaticamente. Próxima edição: <b>' + nx + '</b>.</span>');
@@ -3640,6 +3688,7 @@ function viewWC() {
   return sel + head + hist + ko + gr + info;
 }
 function compView(k) {
+  if (k === 'draw') return viewDraw();
   if (k === 'oly') return viewOly();
   if (k === 'wc') return viewWC();
   if (k === 'archive') return viewArchive();
@@ -3853,7 +3902,7 @@ function slotModal(i) {
 function liveMatch(out) {
   const r = out.user.res, m = out.user.m; const H = T(r.h), A = T(r.a); let min = 0, sh = 0, sa = 0, speed = 1, paused = false, skipping = false, brT = null; const evs = r.ev.slice(); let ei = 0;
   const tx = e => { const tm = T(e.team).short; return e.t === 'g' ? `⚽ <b>GOL!</b> ${e.name} (${tm})` : e.t === 'y' ? `🟨 Cartão amarelo: ${e.name} (${tm})` : e.t === 'r' ? `🟥 Expulsão: ${e.name} (${tm})` : `🏥 Lesão: ${e.name} (${tm}) — ${e.w} semana(s)`; };
-  openModal(`<div class="mu" style="text-align:center">${m.comp}${typeof m.round === 'number' ? ' • Rodada ' + m.round : m.round ? ' • ' + m.round : ''} • ${H.arena}</div>
+  openModal(`<div class="mu" style="text-align:center">${m.comp}${typeof m.round === 'number' ? ' • Rodada ' + m.round : m.round ? ' • ' + m.round : ''} • ${r.arena ? r.arena + ' • local neutro' : H.arena}</div>
   <div class="scoreb"><div>${crest(H, 60)}<div class="tn num" style="font-size:18px">${H.name}</div></div><div><div class="sc"><span id="sh">0</span> - <span id="sa">0</span></div><div class="gold" id="mn" style="font-weight:700">0'</div></div><div>${crest(A, 60)}<div class="tn num" style="font-size:18px">${A.name}</div></div></div>
   <div class="evs" id="evs"><div class="mu">Apita o árbitro... começa o jogo!</div></div><div class="sp"></div><div id="ctl" style="display:flex;gap:8px"><button class="btn ghost sm" data-a="speed" style="flex:1" id="spb">Velocidade ×1</button><button class="btn sm" data-a="skip" style="flex:1">⏭ Pular</button></div><div id="post"></div>`, kOfName(m.comp));
   const log = (mm, html) => { const d = document.createElement('div'); d.innerHTML = EI(`<b>${mm}'</b>${html}`); const el = $('#evs'); if (!el) return; el.prepend(d); };
@@ -3892,7 +3941,7 @@ function liveMatch(out) {
 const isLowRes = x => x.div === 3 || (typeof x.div === 'string' && /^D\d/.test(x.div));
 const resLab = x => typeof x.div === 'string' ? (/^D\d/.test(x.div) ? 'Série D • ' + grpN(x.div) : CONTN[x.div]) : (DN[x.div] || 'Série B');
 function resultsModal(out) {
-  const ev = out.ev; const rows = out.results.filter(x => !isLowRes(x) || x.div === lkey(me())).map(x => `<div class="lab">${x.cont ? CONTN[x.cont] : x.cup ? 'Copa do Brasil • ' + CUPN[Math.max(0, G.cup.stage - (G.cup.champ ? 0 : 1))] : resLab(x)}</div>${x.rr.map(m => `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px"><span>${T(m.h).short}</span><b>${m.hg} x ${m.ag}${m.pen ? ' (' + m.pen[0] + '-' + m.pen[1] + ')' : ''}</b><span>${T(m.a).short}</span></div>`).join('')}`).join('');
+  const ev = out.ev; const rows = out.results.filter(x => !isLowRes(x) || x.div === lkey(me())).map(x => `<div class="lab">${x.cont ? CONTN[x.cont] : x.cup ? 'Copa do Brasil • ' + CUPN[ev.stage] + (ev.leg === 0 ? ' (ida)' : ev.leg === 1 ? ' (volta)' : '') : resLab(x)}</div>${x.rr.map(m => `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px"><span>${T(m.h).short}</span><b>${m.hg} x ${m.ag}${m.pen ? ' (' + m.pen[0] + '-' + m.pen[1] + ')' : ''}</b><span>${T(m.a).short}</span></div>`).join('')}`).join('');
   openModal(`${X()}<h3>Resultados da rodada</h3><div class="mu">${fd(ev.date)}</div>${rows}<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`, evKey(ev) || ((out.results.find(x => x.cont) || {}).cont));
 }
 function summaryModal() {
@@ -4013,6 +4062,7 @@ const A = {
     if (G.fired) queue.push(firedModal);
     if (G.jr && G.jr.nu && G.jr.on && !G.fired) queue.push(jrModal);   // jornal no dia seguinte à rodada
     if (hadSummary) queue.unshift(summaryModal);
+    if (G.drawSeen !== G.year && !G.fired) { G.drawSeen = G.year; queue.push(drawModal); }   // sorteio do ano
     if (G.press) queue.push(pressModal);
     if (G.achQ && G.achQ.length) queue.push(achModal);
     if (G.jobNew) queue.push(jobsModal);
