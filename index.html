@@ -1917,7 +1917,7 @@ function buildYX() {   // Copinha (128 clubes) e UEFA Youth League (36 clubes da
       G.cx.cop = mkC2('cop', { groups, fix: grpFix(groups, 3), ko: n === 128 ? ['Segunda Fase', 'Terceira Fase', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'] : ['Terceira Fase', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], legs: [1, 1, 1, 1, 1, 1], x: { adv: 'cop', neuF: 1, venue: 'Estádio do Pacaembu (São Paulo)', pz: CP.cop } });
       if (n === 64) G.cx.cop.pz = [.01, .005, .05, .05, .1, .2, .4, .8];
       enter('cop', 'Fase de grupos'); } }
-  { const ucl = G.cont && G.cont.ucl, used = new Set([G.me]); let ids = ucl ? ucl.teams.filter(id => id !== G.me && T(id)).slice(0, 36) : [];
+  { const ucl = G.cont && G.cont.ucl, mine = ucl && ucl.teams.includes(G.me), used = new Set(mine ? [] : [G.me]); let ids = ucl ? ucl.teams.filter(id => (mine || id !== G.me) && T(id)).slice(0, 36) : [];   // o seu clube europeu na Champions também tem time na Youth League
     ids.forEach(id => used.add(id));
     const pool = G.teams.filter(t => t.conf === 'EU' && !t.l2 && !used.has(t.id)).sort((a, b) => b.rep - a.rep);
     pool.forEach(t => { if (ids.length < 36) { ids.push(t.id); used.add(t.id); } });
@@ -7178,6 +7178,172 @@ Object.assign(NWTP, {
     ['rf', 'Semana de decisão: {A.n} x {B.n} pela taça {C.d}', 'A torcida já conta as horas para o jogo do título ({loc}). Retrospecto até aqui: {A.n} ({pa}) e {B.n} ({pb}).']]
 });
 Object.assign(TC, { fin_pre: 'pre' }); Object.assign(TI, { fin_pre: 4 });
+
+// ===================== TIMES EXTRAS JOGÁVEIS: time feminino, Kings League e Seleção =====================
+// Além do clube, o técnico pode comandar o time feminino (do seu clube ou outro do Brasileirão Feminino), um time da Kings League e a Seleção.
+// As partidas desses times entram no fluxo do jogo: aparecem ao vivo logo depois do evento do calendário (ou só no noticiário, no modo automático).
+// A postura (defensiva, equilibrada ou ofensiva) muda as chances de gol a favor e contra.
+let XQ = [], XC = {}, XQUIET = false;
+function xt() { const x = (G.xt = G.xt || {}); x.ps = x.ps || { fem: 0, kl: 0, sel: 0 }; x.log = x.log || []; return x; }
+const xAuto = () => !!(G && G.xt && G.xt.auto);
+function femCmd() { if (!G) return -1; const x = G.xt || {}; if (x.fem === -1) return -1; if (typeof x.fem === 'number' && FEMC[x.fem]) return x.fem; return FEMC.findIndex((c, i) => femMine(i)); }
+function klCmd() { if (!G) return -1; const x = G.xt || {}; return typeof x.kl === 'number' && KLC[x.kl] ? x.kl : -1; }
+const xPsM = p => p > 0 ? [1.16, 1.1] : p < 0 ? [.85, .82] : [1, 1];   // [gols a favor, gols contra]
+function xPsHA(k, h, a, c) {   // multiplicadores de gols [mandante, visitante] pela postura do time comandado
+  if (!G || c == null || c < 0 || (h !== c && a !== c)) return [1, 1];
+  const m = xPsM((xt().ps || {})[k] || 0); return h === c ? [m[0], m[1]] : [m[1], m[0]];
+}
+const PSN = { '-1': 'Defensiva', 0: 'Equilibrada', 1: 'Ofensiva' };
+function xGoals(hn, an, dur) { const ev = []; hn.forEach(n => ev.push({ m: R.rnd(1, dur), s: 0, n })); an.forEach(n => ev.push({ m: R.rnd(1, dur), s: 1, n })); return ev.sort((a, b) => a.m - b.m); }
+function xRes(x) { const g = x.side === 0 ? [x.hg, x.ag] : [x.ag, x.hg]; if (x.pen) return (x.pen[0] > x.pen[1] ? 0 : 1) === x.side ? 'V' : 'D'; return g[0] > g[1] ? 'V' : g[0] < g[1] ? 'D' : 'E'; }
+function xPush(x) {
+  x.date = G.cal && G.cal[G.ci] ? G.cal[G.ci].date : G.date; XQ.push(x); if (XQ.length > 12) XQ.shift();
+  const L = xt().log; L.unshift({ y: G.year, d: x.date, tag: x.tag, comp: x.comp, round: x.round, h: x.H.n, a: x.A.n, hg: x.hg, ag: x.ag, pen: x.pen, side: x.side }); if (L.length > 20) L.length = 20;
+  if (x.tag !== 'Seleção') { const r = xRes(x), my = x.side === 0 ? x.H : x.A, op = x.side === 0 ? x.A : x.H, g = x.side === 0 ? [x.hg, x.ag] : [x.ag, x.hg];
+    pushNews(x.tag + ' (' + my.n + '): ' + (r === 'V' ? 'vitória' : r === 'D' ? 'derrota' : 'empate') + ' por ' + g[0] + 'x' + g[1] + (x.side === 0 ? ' contra ' : ' em ') + op.n + ' (' + x.comp + (x.round ? ' • ' + x.round : '') + ').', 'result'); }
+  return x;
+}
+function xKoNote(ns, h, a, pen, agg) {   // pênaltis e placar agregado na partida ao vivo que acabou de ser registrada
+  for (let i = XQ.length - 1; i >= 0; i--) { const x = XQ[i]; if (x.ns === ns && x.hid === h && x.aid === a) { if (pen) x.pen = pen; if (agg) x.agg = agg; const l = xt().log[0]; if (l && pen && l.h === x.H.n) l.pen = pen; return; } }
+}
+const xFT = i => { const t = fxT(i); return { n: t.name, s: t.short, cr: s => fxCr(i, s) }; };
+function xFemPush(F, h, a, hg, ag, sc) {
+  const c = femCmd(); if (XQUIET || c < 0 || (h !== c && a !== c)) return;
+  const nm = id => (F.pl.find(p => p.i === id) || {}).n || '', cl = femCl(h);
+  xPush({ ns: 'fem', hid: h, aid: a, tag: 'Time feminino', ck: XC.ck || 'fem', comp: XC.comp || COMPS.fem.n, round: XC.round || '', H: xFT(h), A: xFT(a), side: h === c ? 0 : 1, hg, ag, ev: xGoals(sc.slice(0, hg).map(nm), sc.slice(hg).map(nm), 90), venue: cl ? cl.arena : '' });
+}
+function xFxPush(k, h, a, hg, ag, nms, neu) {
+  const c = femCmd(); if (XQUIET || c < 0 || (h !== c && a !== c)) return;
+  const cl = h < 100 ? femCl(h) : null;
+  xPush({ ns: 'fem', hid: h, aid: a, tag: 'Time feminino', ck: XC.ck || 'f' + k, comp: XC.comp || FXN[k], round: XC.round || '', H: xFT(h), A: xFT(a), side: h === c ? 0 : 1, hg, ag, ev: xGoals(nms[0], nms[1], 90), venue: neu ? 'campo neutro' : cl ? cl.arena : '' });
+}
+function xKlPush(K, m, round, quiet) {
+  const c = klCmd(); if (quiet || c < 0 || (m.h !== c && m.a !== c)) return;
+  const T2 = i => ({ n: KLC[i][0], s: klT(i).short, cr: s => klCr(i, s) });
+  xPush({ ns: 'kl', hid: m.h, aid: m.a, tag: 'Kings League', ck: 'kl', comp: COMPS.kl.n, round, H: T2(m.h), A: T2(m.a), side: m.h === c ? 0 : 1, hg: m.hg, ag: m.ag, pen: m.pen, ev: (m.tl || []).slice().sort((a, b) => a.m - b.m), dur: 40 });
+}
+function selNames(u23) {
+  let pl = []; G.teams.forEach(t => { if (brClub(t) && t.div <= 2) t.squad.forEach(id => { const p = P(id); if (p && !p.inj) pl.push(p); }); });
+  pl.sort((a, b) => b.ovr - a.ovr); pl = u23 ? pl.filter(p => p.age <= 23).slice(0, 15).concat(pl.filter(p => p.age > 23).slice(0, 3)) : pl.slice(0, 23);
+  return pl.map(p => ({ n: p.name, w: ({ A: 3, M: 1.6, D: .5, G: .03 })[POSG[p.pos]] || 1 }));
+}
+const xPick = l => { const tot = l.reduce((s, x) => s + x.w, 0); let r = Math.random() * tot; for (const x of l) { r -= x.w; if (r <= 0) return x.n; } return l.length ? l[0].n : ''; };
+function xNatPush(o) {   // jogo do Brasil com o técnico no comando da Seleção
+  if (!G.sel) return; const nat = n => ({ n, s: n.slice(0, 3).toUpperCase(), cr: s => flag(n, Math.round(s * .72)) }), sq = selNames(o.u23), side = o.a === 'Brasil' ? 0 : 1, g = o.g;
+  const nm = (n, k) => n === 'Brasil' ? Array.from({ length: k }, () => xPick(sq)) : Array(k).fill('');
+  xPush({ ns: 'sel', tag: 'Seleção', ck: o.ck, comp: o.comp, round: o.round, H: nat(o.a), A: nat(o.b), side, hg: g[0], ag: g[1], pen: g[2] || null, ev: xGoals(nm(o.a, g[0]), nm(o.b, g[1]), 90), venue: o.venue || '', others: o.others });
+}
+function xMatchOf(ev) {   // o evento tem jogo de um time extra que você comanda? (para o calendário não pular esse dia)
+  if (!G || !ev || xAuto()) return null;
+  try {
+    const brIn = (O, md) => { for (const g of O.groups) for (const [a, b] of g.fx[md]) if (a === 'Brasil' || b === 'Brasil') return [a, b]; return null; };
+    if (ev.type === 'nt' && G.sel) { const O = ntCur(ev.k); if (!O || O.done || !O.br) return null;
+      const m = ev.phase === 'g' ? (O.stage === 'g' ? brIn(O, ev.md) : null) : (O.stage === ev.stage ? (t => t && [t.a, t.b])(O.ties.find(t => t.a === 'Brasil' || t.b === 'Brasil')) : null);
+      return m ? { tag: 'Seleção', a: m[0], b: m[1], comp: O.nm } : null; }
+    if (ev.type === 'oly' && G.sel) { const O = G.olyCur; if (!O || O.done || !O.br || O.y !== G.year) return null;
+      const m = ev.phase === 'g' ? brIn(O, ev.md) : (t => t && [t.a, t.b])((O.ties || []).find(t => t.a === 'Brasil' || t.b === 'Brasil'));
+      return m ? { tag: 'Seleção', a: m[0], b: m[1], comp: 'Olimpíadas ' + O.y } : null; }
+    if (ev.type === 'fr' && ev.tag === 'fifa' && G.sel) return { tag: 'Seleção', a: 'Brasil', b: '', comp: elimW(G.year) && !(G.elim && G.elim.done && G.elim.W === elimW(G.year)) ? 'Eliminatórias' : 'Amistoso internacional' };
+    if (ev.type === 'liga') {
+      const c = femCmd(), F = G.fem, r = ev.round;
+      if (c >= 0 && F && F.y === G.year) {
+        if (r < F.fix.length) { const m = F.fix[r].find(x => x.includes(c)); if (m) return { tag: 'Time feminino', a: FEMC[m[0]][0], b: FEMC[m[1]][0], comp: COMPS.fem.n }; }
+        for (let s = 0; s < FEM_KR.length; s++) if ((r === FEM_KR[s][0] || r === FEM_KR[s][1]) && F.ko && F.stage === s && F.ko.ties.some(t => t.h === c || t.a === c)) return { tag: 'Time feminino', a: FEMC[c][0], b: '', comp: COMPS.fem.n };
+      }
+      const k = klCmd(); if (k >= 0 && G.kl && KL_R.some(x => r >= x[0] && r <= x[1])) return { tag: 'Kings League', a: KLC[k][0], b: '', comp: COMPS.kl.n };
+    }
+  } catch (e) { }
+  return null;
+}
+function xQueue(quick) {   // depois do evento: as partidas dos times extras entram na fila, logo depois do jogo do clube
+  const L = XQ.splice(0); if (quick || xAuto() || !L.length) return 0;
+  L.reverse().forEach(x => { const f = () => xLive(x); f.xl = 1; queue.unshift(f); }); return L.length;
+}
+function xLive(x) {
+  const dur = x.dur || 90, evs = (x.ev || []).slice().sort((a, b) => a.m - b.m), T2 = [x.H, x.A], r = xRes(x); let min = 0, sh = 0, sa = 0, ei = 0, speed = 1;
+  const tx = e => e.s == null ? e.t : (e.t ? e.t + ' • ' : '') + `⚽ <b>${e.v > 1 ? 'GOL VALENDO ' + e.v + '!' : 'GOL!'}</b> ${e.n ? e.n + ' (' + T2[e.s].s + ')' : T2[e.s].n}`;
+  openModal(`<div class="fbn" style="background:linear-gradient(90deg,#1E6B3F,#2DD36F,#1E6B3F);color:#06140c">${x.tag.toUpperCase()}</div><div class="mu" style="text-align:center">${x.comp}${x.round ? ' • ' + x.round : ''}${x.venue ? ' • ' + x.venue : ''}</div>
+  <div class="scoreb"><div>${x.H.cr(60)}<div class="tn num" style="font-size:18px">${x.H.n}</div></div><div><div class="sc"><span id="sh">0</span> - <span id="sa">0</span></div><div class="gold" id="mn" style="font-weight:700">0'</div></div><div>${x.A.cr(60)}<div class="tn num" style="font-size:18px">${x.A.n}</div></div></div>
+  <div class="mu" style="text-align:center;font-size:12px">Você comanda ${(x.side === 0 ? x.H : x.A).n} • postura ${PSN[(xt().ps || {})[x.ns === 'fem' ? 'fem' : x.ns] || 0]}</div>
+  <div class="evs" id="evs"><div class="mu">${dur === 40 ? 'Começa a partida: entra um jogador por minuto até o 7 contra 7!' : 'Apita o árbitro... começa o jogo!'}</div></div><div class="sp"></div><div id="ctl" style="display:flex;gap:8px"><button class="btn ghost sm" data-a="speed" style="flex:1" id="spb">Velocidade ×1</button><button class="btn sm" data-a="skip" style="flex:1">⏭ Pular</button></div><div id="post"></div>`, thOf(x.ck) ? x.ck : null);
+  const log = (mm, html) => { const d = document.createElement('div'); d.innerHTML = EI(`<b>${mm}'</b>${html}`); const el = $('#evs'); if (el) el.prepend(d); };
+  const finish = () => {
+    clearInterval(liveTimer); liveTimer = null; const res = r === 'V' ? '<span class="neon">VITÓRIA!</span>' : r === 'D' ? '<span class="red">DERROTA</span>' : '<span class="gold">EMPATE</span>';
+    const oth = (typeof x.others === 'function' ? x.others() : x.others || []).map(m => `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px"><span>${m[0]}</span><b>${m[2]} x ${m[3]}</b><span>${m[1]}</span></div>`).join('');
+    const c = $('#ctl'), p = $('#post'); if (!c || !p) return; c.innerHTML = '';
+    p.innerHTML = EI(`<div style="text-align:center;font-family:Rajdhani,'Arial Narrow',system-ui,sans-serif;font-size:26px;font-weight:700;margin:8px 0">${res}${x.pen ? `<div class="mu" style="font-size:14px">${dur === 40 ? 'Shootout' : 'Pênaltis'}: ${x.pen[0]} x ${x.pen[1]}</div>` : ''}${x.agg ? `<div class="mu" style="font-size:14px">Agregado: ${x.agg[0]} x ${x.agg[1]}</div>` : ''}</div>${oth ? `<div class="lab">Outros resultados</div>${oth}` : ''}<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`);
+  };
+  const tick = () => {
+    min++; const mn = $('#mn'); if (!mn) { clearInterval(liveTimer); liveTimer = null; return; } mn.textContent = min + "'";
+    if (min === Math.round(dur / 2)) log(min, '⏸ Intervalo');
+    while (ei < evs.length && evs[ei].m <= min) { const e = evs[ei++]; if (e.s != null) { if (e.s === 0) sh += e.v || 1; else sa += e.v || 1; $('#sh').textContent = sh; $('#sa').textContent = sa; } log(e.m, tx(e)); }
+    if (min >= dur) { if (x.pen) log(dur, '🥅 ' + (dur === 40 ? 'Shootout' : 'Disputa de pênaltis') + ': ' + x.pen[0] + ' x ' + x.pen[1]); finish(); }
+  };
+  const iv = () => 110 * 90 / dur / speed;
+  window.__hydraGo = null; window.__skip = () => { while (min < dur && $('#mn')) tick(); };
+  window.__speed = () => { speed = speed === 1 ? 3 : speed === 3 ? 8 : 1; const b = $('#spb'); if (b) b.textContent = 'Velocidade ×' + speed; if (min >= dur) return; clearInterval(liveTimer); liveTimer = setInterval(tick, iv()); };
+  liveTimer = setInterval(tick, iv());
+}
+// ---------- telas: configuração e painel em cada competição ----------
+const xPsSel = k => `<select class="sel" data-c="xps" data-k="${k}" style="max-width:100%;width:100%">${[-1, 0, 1].map(v => `<option value="${v}" ${((xt().ps || {})[k] || 0) === v ? 'selected' : ''}>Postura ${PSN[v].toLowerCase()}</option>`).join('')}</select>`;
+function xFemOpts() {
+  const c = femCmd(), own = FEMC.findIndex((x, i) => femMine(i)), cur = (G.xt || {}).fem;
+  return `<option value="auto" ${cur === undefined || cur === null ? 'selected' : ''}>Do meu clube${own >= 0 ? ' (' + FEMC[own][0] + ')' : ' (o seu clube não tem)'}</option><option value="-1" ${cur === -1 ? 'selected' : ''}>Nenhum</option>` +
+    FEMC.map((x, i) => `<option value="${i}" ${typeof cur === 'number' && cur === i && c === i ? 'selected' : ''}>${x[0]}${G.fem && G.fem.a1.includes(i) ? ' (A1)' : ' (A2)'}</option>`).join('');
+}
+const xKlOpts = () => `<option value="-1" ${klCmd() < 0 ? 'selected' : ''}>Nenhum</option>` + KLC.map((x, i) => `<option value="${i}" ${klCmd() === i ? 'selected' : ''}>${x[0]}</option>`).join('');
+function xLogRows(tag) {
+  const L = xt().log.filter(l => !tag || l.tag === tag).slice(0, 6); if (!L.length) return '<div class="mu" style="font-size:12px">Nenhum jogo ainda.</div>';
+  return `<table class="tbl">${L.map(l => { const r = xRes({ side: l.side, hg: l.hg, ag: l.ag, pen: l.pen }); return `<tr><td><i class="${r}" style="font-style:normal;font-weight:700" title="${r}">${r}</i></td><td class="l" style="font-size:12px">${l.h} <b>${l.hg} x ${l.ag}</b> ${l.a}${l.pen ? ' (pên. ' + l.pen[0] + '-' + l.pen[1] + ')' : ''}<div class="mu" style="font-size:11px">${l.comp}${l.round ? ' • ' + l.round : ''}</div></td></tr>`; }).join('')}</table>`;
+}
+function xtSetPanel() {
+  return panel('Times extras', '🎮', `<div class="mu" style="font-size:13px">Comande também um time feminino, um time da Kings League e (com o convite da CBF) a Seleção. As partidas aparecem ao vivo depois do evento do calendário; a postura muda as chances de gol a favor e contra.</div>
+  <div class="lab">Time feminino (Brasileirão Feminino e copas femininas)</div><select class="sel" data-c="xfem" style="max-width:100%;width:100%">${xFemOpts()}</select><div class="sp"></div>${xPsSel('fem')}
+  <div class="lab">Kings League Brasil</div><select class="sel" data-c="xkl" style="max-width:100%;width:100%">${xKlOpts()}</select><div class="sp"></div>${xPsSel('kl')}
+  <div class="lab">Seleção Brasileira</div><div class="mu" style="font-size:13px">${G.sel ? 'Você comanda a Seleção: Eliminatórias, amistosos, Copa América, Copa do Mundo e Olimpíadas são jogados ao vivo.' : 'Aceite o convite da CBF (aparece em Propostas quando a sua reputação cresce) para jogar Eliminatórias, Copa América, Copa do Mundo e Olimpíadas.'}</div><div class="sp"></div>${xPsSel('sel')}
+  <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida dos times extras aparece ao vivo. Automático: só resultado e notícia.</div><button class="btn sm ${xAuto() ? '' : 'ghost'}" data-a="xauto">${xAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>
+  <div class="lab">Últimos jogos dos times extras</div>${xLogRows()}`);
+}
+function xtPanel(k) {   // painel "seu time" no topo do Feminino, das copas femininas e da Kings League
+  if (k === 'kl') { const c = klCmd(); return panel('Seu time na Kings League', '🎮', `<select class="sel" data-c="xkl" style="max-width:100%;width:100%">${xKlOpts()}</select>${c >= 0 ? `<div class="sp"></div>${xPsSel('kl')}<div class="lab">Últimos jogos</div>${xLogRows('Kings League')}` : '<div class="mu" style="font-size:12px;margin-top:6px">Escolha um time para jogar as partidas dele ao vivo.</div>'}`); }
+  const c = femCmd(); return panel('Seu time feminino', '🎮', `<select class="sel" data-c="xfem" style="max-width:100%;width:100%">${xFemOpts()}</select>${c >= 0 ? `<div class="sp"></div>${xPsSel('fem')}<div class="mu" style="font-size:12px;margin-top:6px">Você comanda ${FEMC[c][0]}: jogos do Brasileirão Feminino, da Copa do Brasil Feminina, da Libertadores Feminina e do Mundial Feminino ao vivo.</div><div class="lab">Últimos jogos</div>${xLogRows('Time feminino')}` : '<div class="mu" style="font-size:12px;margin-top:6px">Escolha um time para jogar as partidas dele ao vivo.</div>'}`);
+}
+Object.assign(C, {
+  xfem(v) { const x = xt(); if (v === 'auto') delete x.fem; else x.fem = +v; save(); render(); },
+  xkl(v) { xt().kl = +v; save(); render(); },
+  xps(v, el) { xt().ps[el.dataset.k] = +v; save(); render(); }
+});
+Object.assign(A, { xauto() { const x = xt(); x.auto = x.auto ? 0 : 1; if (x.auto) skipLead(); save(); render(); } });
+// ---------- telas: Copa América, Eliminatórias e torneio em andamento ----------
+const ntNext = k => { let y = G.year; const O = ntCur(k); if (ntYear(k, y) && O && !O.done) return y; do y++; while (!ntYear(k, y)); return y; };
+function ntLive(k) {
+  const O = ntCur(k); if (!O || O.done) return '';
+  const ko = O.ko.map(r => `<div class="lab">${r.st}</div><table class="tbl">${r.m.map(m => `<tr class="${m[0] === 'Brasil' || m[1] === 'Brasil' ? 'me' : ''}"><td class="l" style="text-align:right">${fln(m[0])}</td><td class="num"><b>${m[2]} x ${m[3]}</b>${m[4] ? ' <small>(' + m[4][0] + '-' + m[4][1] + ')</small>' : ''}</td><td class="l">${fln(m[1])}</td></tr>`).join('')}</table>`).join('');
+  const nx = O.stage !== 'g' && O.ties.length ? `<div class="lab">Próxima fase: ${NTKO[k][O.stage]}</div><div class="mu" style="font-size:13px">${O.ties.map(t => t.a + ' x ' + t.b).join(' • ')}</div>` : '';
+  return panel(O.nm + ' em andamento', '🏟️', `<div class="mu" style="font-size:13px">Sede: ${O.sede}. ${O.br ? 'Brasil: ' + (O.stage === 'g' ? 'fase de grupos' : O.brRes === 'Fase de grupos' ? 'eliminado na fase de grupos' : O.brRes.toLowerCase()) + '.' : 'O Brasil não se classificou.'} ${G.sel ? 'Você joga os jogos do Brasil ao vivo.' : ''}</div>` + nx + ko +
+    O.groups.map((g, i) => `<div class="lab">Grupo ${'ABCDEFGH'[i]}</div><table class="tbl"><tr><th class="l">Seleção</th><th>J</th><th>SG</th><th>P</th></tr>${g.t.map(r => `<tr class="${r.n === 'Brasil' ? 'me' : ''}"><td class="l">${fln(r.n)}</td><td class="num">${r.j}</td><td class="num">${r.gd}</td><td class="num"><b>${r.p}</b></td></tr>`).join('')}</table>`).join(''));
+}
+function viewCA() {
+  const u = ui(), ws = (G.ca || []).slice().sort((a, b) => b.y - a.y), B = n => n === 'Brasil' ? 'neon' : '';
+  const info = panel('Como funciona', '📖', '<span class="mu">16 seleções (as 10 da Conmebol e 6 convidadas da Concacaf) em 4 grupos de 4, em turno único. Os 2 primeiros vão às quartas de final; semifinal e final em jogo único, com pênaltis em caso de empate. A cada 4 anos (2028, 2032…), em junho e julho, rodada a rodada no calendário. Se você comanda a Seleção, joga os jogos do Brasil ao vivo. Próxima edição: <b>' + ntNext('ca') + '</b>.</span>');
+  if (!ws.length) return info;
+  const w = ws.find(x => x.y === u.cay) || ws[0];
+  const sel = `<div class="panel"><div class="pb"><select class="sel" data-c="cay" style="max-width:100%;width:100%">${ws.map(x => `<option value="${x.y}" ${x.y === w.y ? 'selected' : ''}>Copa América ${x.y}</option>`).join('')}</select></div></div>`;
+  const head = panel('Copa América ' + w.y, '🏆', `<div style="font-size:18px">${flag(w.champ, 18)} <b class="gold">${w.champ}</b> campeã</div><div class="mu" style="font-size:13px">Vice: ${w.vice} • Brasil: ${w.br === 'Campeão' ? 'campeão' : w.br === 'Fase de grupos' ? 'eliminado na fase de grupos' : w.br === 'Final' ? 'vice-campeão' : 'eliminado ' + (w.br === 'Semifinal' ? 'na semifinal' : 'nas ' + w.br.toLowerCase())}</div>`);
+  const ko = w.ko.slice().reverse().map(r => panelNP(r.st, '⚔️', `<table class="tbl">${r.m.map(m => `<tr class="${m[0] === 'Brasil' || m[1] === 'Brasil' ? 'me' : ''}"><td class="l" style="text-align:right"><span class="${m[5] === m[0] ? 'gold' : ''}">${m[0]} ${flag(m[0])}</span></td><td class="num"><b>${m[2]} x ${m[3]}</b>${m[4] ? '<div class="mu" style="font-size:11px">pên. ' + m[4][0] + '-' + m[4][1] + '</div>' : ''}</td><td class="l"><span class="${m[5] === m[1] ? 'gold' : ''}">${flag(m[1])} ${m[1]}</span></td></tr>`).join('')}</table>`)).join('');
+  const hist = panelNP('Campeões', '📜', `<table class="tbl">${ws.map(x => `<tr><td class="num" style="width:50px">${x.y}</td><td class="l"><b class="${B(x.champ)}">${fln(x.champ)}</b></td><td class="l mu" style="font-size:12px">vice ${x.vice}</td></tr>`).join('')}</table>`);
+  return sel + head + hist + ko + info;
+}
+function viewElim() {
+  const E = G.elim, info = panel('Como funciona', '📖', '<span class="mu">As 10 seleções da Conmebol em pontos corridos, ida e volta (18 rodadas), nas datas FIFA dos três anos antes de cada Copa do Mundo. Os 6 primeiros vão à Copa e o 7º joga a repescagem intercontinental. Se você comanda a Seleção, joga os jogos do Brasil ao vivo; se o Brasil ficar fora da Copa, a CBF demite o técnico.</span>');
+  if (!E) return panel('Eliminatórias Sul-Americanas', '📋', '<span class="mu">Começam na primeira data FIFA de um ano de Eliminatórias.</span>') + info;
+  const st = elimStand(E), t = E.t;
+  const tab = panelNP('Eliminatórias para a Copa de ' + E.W + (E.done ? ' • encerradas' : ' • rodada ' + E.r + ' de 18'), '📋', `<table class="tbl"><tr><th>#</th><th class="l">Seleção</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th></tr>${st.map((n, i) => `<tr class="${n === 'Brasil' ? 'me' : ''}"><td style="border-left:3px solid ${i < 6 ? 'var(--ok)' : i === 6 ? '#f0b840' : 'transparent'}">${i + 1}</td><td class="l">${fln(n)}</td><td><b>${t[n].p}</b></td><td>${t[n].j}</td><td>${t[n].v}</td><td>${t[n].e}</td><td>${t[n].d}</td><td>${t[n].gp - t[n].gc}</td></tr>`).join('')}</table>
+  <div class="mu" style="font-size:12px;padding:8px 14px">Verde: vaga direta • amarelo: repescagem${E.po ? '. Repescagem: ' + E.po.n + ' ' + E.po.g[0] + 'x' + E.po.g[1] + (E.po.g[2] ? ' (pên. ' + E.po.g[2][0] + '-' + E.po.g[2][1] + ')' : '') + ' ' + E.po.opp + (E.po.won ? ' (classificado)' : ' (eliminado)') : ''}</div>`);
+  const rds = E.res.slice().reverse().slice(0, 4).map((rr, j) => panelNP((E.res.length - j) + 'ª rodada', '⚽', `<table class="tbl">${rr.map(m => `<tr class="${m.includes('Brasil') ? 'me' : ''}"><td class="l" style="text-align:right">${fln(m[0])}</td><td class="num"><b>${m[2]} x ${m[3]}</b></td><td class="l">${fln(m[1])}</td></tr>`).join('')}</table>`)).join('');
+  return tab + rds + info;
+}
+C.cay = v => { ui().cay = +v; render(); };
 
 G = null; render();
 </script>
