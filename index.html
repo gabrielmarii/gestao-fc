@@ -2829,7 +2829,14 @@ function crest(t, s = 40) {
 }
 const cr = (id, s) => crest(T(id), s);
 const tn = id => T(id).name;
-function cupLogo(s = 40) { return `<div style="font-size:${s * .8}px;line-height:1">🏆</div>`; }
+// logo da competição a partir da chave (liga, copa, lib, 1-4, ENG…) ou do nome exibido; '' se não houver
+function compLogo(k, nm) {
+  const n = nm && String(nm).replace(/ \d{4}$/, '');
+  let kk = LGO[k] ? k : DK[k] || '';
+  if (!LGO[kk] && n) { kk = Object.keys(CN).find(x => CN[x] === n) || ''; if (!kk) { const d = Object.keys(DNF).find(x => DNF[x] === n); kk = d ? (DK[d] || d) : ''; } }
+  return LGO[kk] || '';
+}
+function cupLogo(s = 40, k, nm) { return `<div style="font-size:${s * .8}px;line-height:1">${compLogo(k, nm) || '🏆'}</div>`; }
 
 // ---------- transmissão: TV aberta, TV paga, streaming e YouTube ----------
 // a = TV aberta, p = TV paga, s = streaming, y = YouTube. Cada partida mostra as plataformas fixas da competição (base)
@@ -2959,7 +2966,7 @@ const X = () => `<span class="x" data-a="close">✕</span>`;
 function header() {
   const t = me(); const dirLow = G.board.dir < 35, fansLow = G.board.fans < 35;
   return `<div class="hd"><div class="top">${crest(t, 68)}<div class="idt"><h1>${t.name}</h1><div class="coach">${G.coach.name} <i>•</i> <span>📅 ${fd(G.date)}</span></div>
-  <div class="cmp" data-a="nav" data-p="comp">🏆 ${DNF[dv(t)]} ▾</div></div></div>
+  <div class="cmp" data-a="nav" data-p="comp">${compLogo(dv(t)) || '🏆'} ${DNF[dv(t)]} ▾</div></div></div>
   <div class="board"><div title="Confiança da diretoria"><div class="bl">Diretoria</div><div class="bv">${Math.round(G.board.dir)}%</div><div class="bar ${dirLow ? 'low' : ''}"><i style="width:${G.board.dir}%"></i></div></div>
   <div title="Confiança da torcida"><div class="bl">Torcida</div><div class="bv">${Math.round(G.board.fans)}%</div><div class="bar ${fansLow ? 'low' : ''}"><i style="width:${G.board.fans}%"></i></div></div>
   <div><div class="bl">Orçamento</div><div class="bv gold">${money(t.money)}</div></div></div></div>`;
@@ -2971,7 +2978,7 @@ function navBar() {
 function actBar() {
   if (G.fired) return `<div class="act"><div class="t"><b class="red">Você foi demitido</b>${(G.jobs || []).length ? '<span class="mu">Há clubes interessados em você</span>' : ''}</div>${(G.jobs || []).length ? '<button class="btn gold" data-a="firedinfo">Propostas</button>' : '<button class="btn red" data-a="newgame">Novo jogo</button>'}</div>`;
   const nm = nextUserMatch(), ev = G.cal[G.ci]; let t1, t2, bt;
-  if (nm && nm.idx === G.ci) { const o = nm.h === G.me ? nm.a : nm.h; t1 = (nm.h === G.me ? 'vs ' : '@ ') + tn(o); t2 = nm.comp + ' • ' + fd(ev.date); bt = '▶ Jogar'; }
+  if (nm && nm.idx === G.ci) { const o = nm.h === G.me ? nm.a : nm.h; t1 = (nm.h === G.me ? 'vs ' : '@ ') + tn(o); t2 = (compLogo(nm.k, nm.comp) ? compLogo(nm.k, nm.comp) + ' ' : '') + nm.comp + ' • ' + fd(ev.date); bt = '▶ Jogar'; }
   else { t1 = 'Rodada sem jogo do seu clube'; t2 = evInfo(ev).n + ' • ' + fd(ev.date); bt = '⏩ Simular'; }
   return `<div class="act">${nm && nm.idx === G.ci ? crest(T(nm.h === G.me ? nm.a : nm.h), 30) : ''}<div class="t"><b>${t1}</b><span class="mu">${t2}</span></div><button class="btn gold" data-a="play">${bt}</button></div>`;
 }
@@ -3005,7 +3012,7 @@ function tNext() {
   const nm = nextUserMatch(); let match = '';
   if (nm) {
     const ev = nm.ev; const hour = nm.ev.type === 'cont' ? '21h30' : ['16h00', '18h30', '21h00', '19h00'][(ev.round || ev.stage || 0) % 4]; const ht = T(nm.h);
-    match = panel('Próximo Jogo', '⚽', `<div class="match"><div>${cr(nm.h, 64)}<div class="tn">${tn(nm.h).toUpperCase()}</div></div><div>${cupLogo(40)}<div class="gold" style="font-weight:700;font-size:12px">${nm.comp.replace('Brasileirão ', 'BRASILEIRÃO<br>').toUpperCase()}</div></div><div>${cr(nm.a, 64)}<div class="tn">${tn(nm.a).toUpperCase()}</div></div></div>
+    match = panel('Próximo Jogo', '⚽', `<div class="match"><div>${cr(nm.h, 64)}<div class="tn">${tn(nm.h).toUpperCase()}</div></div><div>${cupLogo(40, nm.k, nm.comp)}<div class="gold" style="font-weight:700;font-size:12px">${nm.comp.replace('Brasileirão ', 'BRASILEIRÃO<br>').toUpperCase()}</div></div><div>${cr(nm.a, 64)}<div class="tn">${tn(nm.a).toUpperCase()}</div></div></div>
     <div class="info"><div>📅 <span>${fd(ev.date)} • ${hour}</span></div><div>🏟️ <span>${ht.arena}</span></div><div style="align-items:flex-start"><span>📺</span><span class="bcw">${bcChips(bcOf(nm.k, ev, nm.h, nm.a))}</span></div></div><div class="mu" style="font-size:11px;margin-top:6px">📺 TV aberta • 📡 TV paga • 📱 streaming • ▶️ YouTube</div>`, evInfo(nm.ev).st);
   } else match = panel('Próximo Jogo', '⚽', '<div class="mu">Sem jogos pendentes. Avance a temporada.</div>');
   const sq = me().squad.map(P).sort((a, b) => b.ovr - a.ovr).slice(0, 10);
