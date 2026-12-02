@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Gestão FC — Manager de Futebol",
   "short_name": "Gestão FC",
-  "description": "Comande um clube do futebol brasileiro: escalação, mercado, base, Séries A a D, Copa do Brasil e competições continentais. Funciona offline.",
+  "description": "Comande um clube do Brasil ou da Europa: escalação, mercado, base, Séries A a D, Copa do Brasil, Libertadores e Champions League. Funciona offline.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "./",
