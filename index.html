@@ -5717,7 +5717,7 @@ function jrModal() {
 const PFKEY = 'gestaofc5_perfil';
 const csZ = () => ({ j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, att: 0, attN: 0, rev: 0 });
 function csInit() {   // cria (ou completa, em save antigo) as estatísticas gerais da carreira
-  if (G.cs && G.cs.id) { const c = G.cs; c.s = c.s || csZ(); c.byc = c.byc || {}; c.clubs = c.clubs || {}; c.prev = Array.isArray(c.prev) ? c.prev : []; return c; }
+  if (G.cs && G.cs.id) { const c = G.cs; c.s = c.s || csZ(); c.byc = c.byc || {}; c.clubs = c.clubs || {}; c.prev = Array.isArray(c.prev) ? c.prev : []; if (c.from && !c.rcv) { try { csRecover(); } catch (e) { c.rcv = -1; } } return c; }
   const h = G.coach.hist || [], st = G.st || {};
   const c = G.cs = Object.assign(csZ(), { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t0: h.length ? h[0].year : G.year, from: h.length ? G.year : null, ws: 0, bws: 0, unb: 0, bunb: 0, big: null, byc: {}, clubs: {}, s: csZ(), prev: [] });
   // save antigo: os jogos oficiais desta temporada estão em G.mlog; das temporadas anteriores ficam o histórico (títulos, posições) e as vitórias
@@ -5725,7 +5725,38 @@ function csInit() {   // cria (ou completa, em save antigo) as estatísticas ger
   (G.mlog || []).filter(m => !m.fr && !m.yth).slice().reverse().forEach(m => csAdd(m, m.att && me ? m.att * me.price / 1e6 : 0));
   if (c.from) { c.wins0 = Math.max(0, (st.wins || 0) - c.v); c.bws = Math.max(c.bws, st.bws || 0); c.bunb = Math.max(c.bunb, st.bunb || 0); }
   c.prev = pfLoad().filter(x => x.id !== c.id);
+  if (c.from) { try { csRecover(); } catch (e) { c.rcv = -1; } }
   return c;
+}
+// Save antigo: recupera as temporadas anteriores a c.from pelo histórico de confrontos (team.h2h).
+// h2h só é gravado nos jogos oficiais do técnico (zera ao assumir um clube), então V/E/D são exatos; cada confronto guarda
+// só os 12 jogos mais recentes, então os gols dos jogos mais antigos contra um mesmo rival são estimados pela média.
+// Pênaltis contam como empate (como no h2h). Público e renda não ficavam guardados.
+function csRecover() {
+  const c = G.cs, from = c.from; let rv = 0, re = 0, rd = 0, gp = 0, gc = 0, kn = 0, miss = 0, cut = 0; const yr = {}, add = (o, k, f, a) => { o.j++; o[k]++; o.gp += f; o.gc += a; };
+  G.teams.forEach(t => {
+    if (!t.h2h) return;
+    Object.keys(t.h2h).forEach(oid => {
+      const h = t.h2h[oid]; if (!h || !(h.w + h.d + h.l)) return; const rec = h.rec || [], now = rec.filter(r => +String(r.date).slice(0, 4) >= from).length;
+      const old = rec.filter(r => +String(r.date).slice(0, 4) < from); let w = h.w, d = h.d, l = h.l;
+      rec.filter(r => +String(r.date).slice(0, 4) >= from).forEach(r => { const f = r.h === t.id ? r.hg : r.ag, a = r.h === t.id ? r.ag : r.hg; if (f > a) w--; else if (f < a) l--; else d--; });
+      if (w < 0 || d < 0 || l < 0) return; rv += w; re += d; rd += l;
+      const ms = w + d + l - old.length; if (ms > 0) { miss += ms; const y0 = +String((old[old.length - 1] || rec[rec.length - 1] || {}).date || from).slice(0, 4); cut = Math.max(cut, y0); }
+      old.forEach(r => {
+        const y = +String(r.date).slice(0, 4), f = r.h === t.id ? r.hg : r.ag, a = r.h === t.id ? r.ag : r.hg, k = f > a ? 'v' : f < a ? 'd' : 'e', ix = { v: 1, e: 2, d: 3 }[k];
+        gp += f; gc += a; kn++; add(yr[y] = yr[y] || csZ(), k, f, a);
+        const b = c.byc[r.comp] = c.byc[r.comp] || [0, 0, 0, 0, 0, 0]; b[0]++; b[ix]++; b[4] += f; b[5] += a;
+        const cl = c.clubs[t.id] = c.clubs[t.id] || [0, 0, 0, 0, y, y]; cl[4] = Math.min(cl[4], y); cl[5] = Math.max(cl[5], y);
+        if (k === 'v') { const sg = f - a, bg = c.big; if (!bg || sg > bg.gf - bg.gc || (sg === bg.gf - bg.gc && f > bg.gf)) { const o = T(+oid); c.big = { gf: f, gc: a, o: o ? o.name : '', y, c: r.comp }; } }
+      });
+      const cl = c.clubs[t.id] = c.clubs[t.id] || [0, 0, 0, 0, from, from]; cl[0] += w + d + l; cl[1] += w; cl[2] += d; cl[3] += l;   // V/E/D exatos por clube
+    });
+  });
+  const j = rv + re + rd; if (!j) { c.rcv = 1; return; }
+  const eg = kn ? [gp / kn * miss, gc / kn * miss] : [0, 0];
+  c.j += j; c.v += rv; c.e += re; c.d += rd; c.gp += Math.round(gp + eg[0]); c.gc += Math.round(gc + eg[1]); c.gest = miss; c.wins0 = 0;
+  (G.coach.hist || []).forEach(x => { const s = yr[x.year]; if (s && x.year < from && !x.st && x.year > cut) x.st = s; });
+  c.rcv = 1;
 }
 function csAdd(m, rev) {   // um jogo oficial do seu clube (amistosos e base ficam de fora)
   const c = G.cs; if (!c || !m || m.fr) return;
@@ -5795,7 +5826,7 @@ function tCareer() {
   const big = S.big ? `${S.big.gf} x ${S.big.gc}<small> ${nwe(S.big.o)} • ${S.big.y}</small>` : '—';
   const best = S.best ? `${S.best.p}º<small> ${S.best.dn} • ${S.best.y}</small>` : '—';
   const sTitle = view === 'all' ? `Todas as carreiras (${S.n})` : 'Esta carreira';
-  const note = view === 'car' && c.from ? `<div class="pnote">Este save é de uma versão anterior: jogos, gols, público e renda são contados a partir de ${c.from}. Títulos, temporadas e vitórias valem a carreira inteira.</div>` : view === 'all' && S.part ? `<div class="pnote">Algumas carreiras vieram de saves antigos e têm jogos e gols contados só a partir da atualização.</div>` : '';
+  const note = view === 'car' && c.from ? `<div class="pnote">${c.rcv === 1 ? `Save de uma versão anterior: jogos, vitórias, empates, derrotas e gols de antes de ${c.from} foram recuperados do histórico de confrontos${c.gest ? ` (gols de ${c.gest} jogos mais antigos são estimados pela média)` : ''}. Público e renda não ficavam guardados e contam a partir de ${c.from}.` : `Este save é de uma versão anterior: jogos, gols, público e renda são contados a partir de ${c.from}. Títulos, temporadas e vitórias valem a carreira inteira.`}</div>` : view === 'all' && S.part ? `<div class="pnote">Algumas carreiras vieram de saves antigos e têm jogos e gols contados só a partir da atualização.</div>` : '';
   const stats = panelNP('Estatísticas gerais', '📊', (prev.length ? subs([['car', 'Esta carreira'], ['all', 'Todas as carreiras']], view, 'pf') : '') + `<div class="pb"><div class="lab" style="margin-top:0">${sTitle}</div>
     <div class="grid4">${tile(fN(S.j), 'Jogos')}${tile(fN(wins), 'Vitórias', 'neon')}${tile(fN(S.e), 'Empates')}${tile(fN(S.d), 'Derrotas')}${tile(apr + '%', 'Aprov.')}${tile(fN(S.v * 3 + S.e), 'Pontos')}${tile(fN(S.gp), 'Gols marcados')}${tile(fN(S.gc), 'Gols sofridos')}${tile((S.gp - S.gc > 0 ? '+' : '') + fN(S.gp - S.gc), 'Saldo')}${tile(S.j ? f1(S.gp / S.j) : '0', 'Gols por jogo')}${tile(view === 'all' ? S.tl.length : tls.length, 'Títulos', 'gold')}${tile(view === 'all' ? S.ns : h.length, 'Temporadas')}</div>${wde}
     <div class="pfr"><div><span>Maior sequência de vitórias</span><b>${S.bws} jogos</b></div><div><span>Maior invencibilidade</span><b>${S.bunb} jogos</b></div><div><span>Maior goleada</span><b>${big}</b></div><div><span>Melhor colocação em liga</span><b>${best}</b></div><div><span>Público total em casa</span><b>${fN(S.att)}<small> média ${fN(S.attN ? S.att / S.attN : 0)}</small></b></div><div><span>Renda de bilheteria</span><b>${money(S.rev)}</b></div><div><span>Clubes treinados</span><b>${S.clubs.length}</b></div>${view === 'all' ? `<div><span>Carreiras jogadas</span><b>${S.n}</b></div>` : ''}</div>${note}</div>`);
