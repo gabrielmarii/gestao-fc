@@ -51,7 +51,7 @@
   function devName() { var u = navigator.userAgent || ''; return IS_APP ? 'App Android' : /Android/i.test(u) ? 'Celular Android' : /iPhone|iPad|iPod/i.test(u) ? 'iPhone/iPad' : 'Computador'; }
   function ago(t) {
     if (!t) return 'nunca'; var s = Math.round((Date.now() - t) / 1000);
-    return s < 60 ? 'agora há pouco' : s < 3600 ? 'há ' + Math.round(s / 60) + ' min' : s < 86400 ? 'há ' + Math.round(s / 3600) + ' h' : new Date(t).toLocaleDateString('pt-BR');
+    return s < 60 ? 'há pouco' : s < 3600 ? 'há ' + Math.round(s / 60) + ' min' : s < 86400 ? 'há ' + Math.round(s / 3600) + ' h' : new Date(t).toLocaleDateString('pt-BR');
   }
   function when(iso) { try { var d = new Date(iso); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
   function errMsg(e) {
@@ -307,7 +307,7 @@
     + '.gon .gerr{color:var(--da);font-size:13px;margin-top:8px;min-height:1em}.gon .gok{color:var(--ok);font-size:13px;margin-top:8px}'
     + '.gon .gsep{display:flex;align-items:center;gap:10px;color:var(--tx3);font-size:12px;margin:12px 0}.gon .gsep:before,.gon .gsep:after{content:"";flex:1;height:1px;background:var(--bd)}'
     + '.gon .glink{color:var(--ac);cursor:pointer;font-size:13px}.gon a{color:var(--ac)}'
-    + '.gon .gsv{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.gon .gsv:last-child{border-bottom:0}';
+    + '.gon .gsv{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.gon .gsv:last-child{border-bottom:0}.gon .gsv .g{flex:1;min-width:0}';
   function addCss() { if (byId('gon-css')) return; var s = document.createElement('style'); s.id = 'gon-css'; s.textContent = CSS; document.head.appendChild(s); }
   function statusTxt() {
     if (busy) return '☁️ Sincronizando…';
@@ -320,7 +320,7 @@
     addCss();
     var t = user ? '<b>' + esc(prof ? prof.nick : (user.email || 'Conta online')) + '</b><div class="mu" style="font-size:12px">' + esc(statusTxt()) + '</div>'
       : '<b>Modo online</b><div class="mu" style="font-size:12px">Saves na nuvem, outro aparelho, ranking e amigos</div>';
-    return '<div class="cont" id="gon-card" data-on="open" style="margin-bottom:10px"><div style="font-size:26px;width:36px;text-align:center">☁️</div><div class="g">' + t + '</div><span class="gold" style="font-size:22px">›</span></div>';
+    return '<div class="stit">Modo online<i></i></div><div class="cont" id="gon-card" data-on="open" style="margin-bottom:10px"><div style="font-size:26px;width:36px;text-align:center">☁️</div><div class="g">' + t + '</div><span class="gold" style="font-size:22px">›</span></div>';
   }
   function panelHtml() {   // painel em Config.
     if (!CONF) return '';
@@ -331,7 +331,7 @@
     try { return panel('Conta online', '☁️', html); } catch (e) { return ''; }
   }
   function paint() {   // atualiza cartão e status sem redesenhar a tela
-    var c = byId('gon-card'); if (c) { var d = document.createElement('div'); d.innerHTML = typeof EI === 'function' ? EI(card()) : card(); if (d.firstChild) c.replaceWith(d.firstChild); }
+    var c = byId('gon-card'); if (c) { var d = document.createElement('div'); d.innerHTML = typeof EI === 'function' ? EI(card()) : card(); var n = d.querySelector('#gon-card'); if (n) c.replaceWith(n); }
     var s = byId('gon-st'); if (s) s.textContent = statusTxt();
   }
   function loginModal(mode, msg) {
