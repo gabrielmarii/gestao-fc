@@ -300,6 +300,30 @@ input[type=range]{width:100%;accent-color:var(--ac)}
   .act{left:auto;right:28px;bottom:24px;transform:none;width:400px;max-width:none}
   .cgrid{max-width:980px;margin:0 auto;padding:14px 28px 0;grid-template-columns:repeat(3,1fr)}
 }
+
+/* calendário mensal */
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 6px}.calh .btn{width:40px;height:36px;padding:0;font-size:22px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:2px 8px 8px}.calg .wd{text-align:center;font-size:11px;color:var(--tx3);font-weight:700;padding:2px 0}
+.cd{min-height:60px;border:1px solid var(--bd);border-radius:10px;background:var(--s2);padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:0;overflow:hidden}
+.cd>i{font-style:normal;align-self:flex-start;font-size:10.5px;color:var(--tx2);font-weight:600;padding-left:3px;line-height:1.2}
+.cd small{font-size:10px;font-weight:700;line-height:1.1;white-space:nowrap}.cd small.V{color:var(--ok)}.cd small.D{color:var(--da)}.cd small.E{color:var(--tx2)}
+.cd.x{visibility:hidden}.cd.pa{opacity:.45}.cd.hm{background:var(--acs);border-color:var(--acb)}.cd.aw{background:var(--s3)}.cd.yt{opacity:.75}
+.cd.td{box-shadow:inset 0 0 0 2px var(--go)}.cd.sel{outline:2px solid var(--ac);outline-offset:1px}
+.calleg{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 12px 10px;font-size:11.5px;color:var(--tx2)}.calleg span{display:inline-flex;align-items:center;gap:5px}
+.lg{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid var(--bd2)}.lg.hm{background:var(--acs);border-color:var(--acb)}.lg.aw{background:var(--s3)}.lg.td{box-shadow:inset 0 0 0 2px var(--go)}.lg.hb{background:var(--go);border-radius:50%;border:0}
+.ln{display:inline-block;width:18px;height:0;border-top:3px solid var(--ac)}.ln.p{border-color:var(--in)}.ln.dn{border-color:var(--tx3);opacity:.6}
+i.cr{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:#44564d;flex:0 0 auto}i.cr.V{background:#1E6B3F}i.cr.D{background:#8a2f2f}
+/* gestão */
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mbar{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:130px}.mbar>div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.mbar .st{flex:1;width:100%;max-width:22px;display:flex;flex-direction:column-reverse;border-radius:5px 5px 2px 2px;overflow:hidden;background:var(--s2)}.mbar .st i{display:block;width:100%}
+.mbar span{font-size:10.5px;color:var(--tx3);font-weight:700}.mbar .on span{color:var(--go)}.mbar .on .st{box-shadow:0 0 0 1px var(--go)}
+.bmw{border-radius:12px;background:var(--s2);border:1px solid var(--bd);overflow:hidden}.bm{display:block;width:100%;height:auto;max-height:520px}
+.bm path{fill:var(--s3);stroke:var(--bd2);stroke-width:.8;stroke-linejoin:round}.bm path.me{fill:var(--acs);stroke:var(--ac)}
+.bm path.tr{fill:none;stroke:var(--ac);stroke-width:1.6;opacity:.85;stroke-linecap:round}.bm path.tr.p{stroke:var(--in);stroke-dasharray:5 3}.bm path.tr.dn{stroke:var(--tx3);opacity:.45}.bm path.tr.on{stroke:var(--go);stroke-width:3;opacity:1;stroke-dasharray:none}
+.bm circle.dt{fill:var(--ac);stroke:var(--bg);stroke-width:1.2;cursor:pointer}.bm circle.dt.p{fill:var(--in)}.bm circle.dt.on{fill:var(--go)}.bm circle.hm{fill:var(--go);stroke:var(--bg);stroke-width:2}
+.bm text{font:700 11px var(--ui);fill:var(--tx);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:3px}.bm text.sl{fill:var(--go)}
+.rowb.dnr{opacity:.6}.rowb.selr{background:var(--s2);box-shadow:inset 3px 0 0 var(--go)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="shield"><path d="M8 8H92V58C92 88 70 102 50 108C30 102 8 88 8 58Z"/></clipPath><clipPath id="crS"><path d="M8 8H92V58C92 88 70 102 50 108C30 102 8 88 8 58Z"/></clipPath><clipPath id="crP"><path d="M8 14Q30 4 50 12Q70 4 92 14V56C92 84 72 100 50 108C28 100 8 84 8 56Z"/></clipPath><clipPath id="crT"><path d="M6 10Q50 0 94 10Q78 66 50 106Q22 66 6 10Z"/></clipPath><clipPath id="crC"><path d="M50 9A46 46 0 1 1 49.9 9Z"/></clipPath><clipPath id="crO"><path d="M50 5C76 5 90 28 90 56C90 84 76 106 50 106C24 106 10 84 10 56C10 28 24 5 50 5Z"/></clipPath><clipPath id="crR"><path d="M24 10H76Q92 10 92 26V84Q92 100 76 100H24Q8 100 8 84V26Q8 10 24 10Z"/></clipPath><clipPath id="crN"><path d="M8 10H38L50 20L62 10H92V60C92 86 72 100 50 108C28 100 8 86 8 60Z"/></clipPath><clipPath id="crF"><path d="M8 8H92V64C92 90 74 104 50 104C26 104 8 90 8 64Z"/></clipPath><clipPath id="crD"><path d="M50 4L96 56L50 108L4 56Z"/></clipPath><clipPath id="crH"><path d="M50 5L92 29V81L50 105L8 81V29Z"/></clipPath></defs></svg>
 <div id="app"></div><div id="modal"></div>
@@ -871,7 +895,7 @@ const rotV = (L, off) => L[(((G.year - 2027 + off) % L.length) + L.length) % L.l
 function pickVenues() { G.venues = { y: G.year, copa: rotV(CUPV, 0), lib: rotV(LIBV, 3) }; }
 
 function startSeason(first) {
-  const y = G.year; G.f2 = 1; G.ci = 0; G.date = y + (G.f2 ? "-01-02" : "-01-16"); G.ledger = {}; G.mlog = []; G.cupOut = null; G.summary = G.summary || null;
+  const y = G.year; G.f2 = 1; G.ci = 0; G.date = y + (G.f2 ? "-01-02" : "-01-16"); G.ledger = {}; G.ledM = {}; G.mlog = []; G.cupOut = null; G.summary = G.summary || null;
   G.teams.forEach(t => { t.s = { p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }; });
   { const tp = G.nst && G.nst.tp; G.nst = nwNst(); if (tp) G.nst.tp = tp; }
   Object.values(G.players).forEach(p => { p.g = 0; p.gl = 0; p.a = 0; p.as = 0; p.al = 0; p.cs = 0; p.cl = 0; p.y = 0; p.inj = 0; p.susp = 0; });
@@ -954,6 +978,7 @@ function simMatch(h, a, opt) {
   { const oh = { ovr: sh.ovr }, oa = { ovr: sa.ovr }; tacApply(h, sh, a, oa); tacApply(a, sa, h, oh); }
   const dA = [-2, 0, 3][G.diff == null ? 1 : G.diff];
   if (h.id === G.me) { sa.atk += dA; sa.def += dA; } if (a.id === G.me) { sh.atk += dA; sh.def += dA; }
+  if (!opt.neu && !opt.fr) { const tw = travelPen(h, a); if (tw) { sa.atk -= tw; sa.def -= tw; } }   // desgaste da viagem e altitude (aba Gestão › Logística)
   const lh = Math.min(4.5, (opt.neu ? 1.27 : 1.45) * Math.exp(.035 * (sh.atk - sa.def))), la = Math.min(4.5, (opt.neu ? 1.27 : 1.1) * Math.exp(.035 * (sa.atk - sh.def)));
   let hg = R.pois(lh), ag = R.pois(la);
   const ev = [];
@@ -1013,7 +1038,83 @@ function applyTable(div, r) {
 function standings(div) {
   return G.div[div].map(T).sort((a, b) => b.s.p - a.s.p || (b.s.v - a.s.v) || ((b.s.gp - b.s.gc) - (a.s.gp - a.s.gc)) || b.s.gp - a.s.gp || b.rep - a.rep);
 }
-function fin(cat, v) { const me = T(G.me); me.money += v; G.ledger[cat] = (G.ledger[cat] || 0) + v; }
+function fin(cat, v) {
+  const me = T(G.me); me.money += v; G.ledger[cat] = (G.ledger[cat] || 0) + v;
+  const ev = G.cal && G.cal[G.ci], mo = +String((ev && ev.date) || G.date || '').slice(5, 7);   // gastos e receitas por mês (aba Gestão)
+  if (mo) { const L = G.ledM = G.ledM || {}, r = L[mo] = L[mo] || {}; r[cat] = (r[cat] || 0) + v; }
+}
+// ---------- GESTÃO: logística de viagens (coordenadas, distâncias e custos) ----------
+// Sem dependências: o clube fica na capital do seu estado, salvo os clubes do interior listados em CITY.
+const UFC = { AC: ['Rio Branco', -9.97, -67.81], AL: ['Maceió', -9.67, -35.74], AM: ['Manaus', -3.12, -60.02], AP: ['Macapá', .03, -51.07], BA: ['Salvador', -12.97, -38.5], CE: ['Fortaleza', -3.73, -38.53], DF: ['Brasília', -15.79, -47.88], ES: ['Vitória', -20.32, -40.34], GO: ['Goiânia', -16.69, -49.26], MA: ['São Luís', -2.53, -44.3], MG: ['Belo Horizonte', -19.92, -43.94], MS: ['Campo Grande', -20.46, -54.62], MT: ['Cuiabá', -15.6, -56.1], PA: ['Belém', -1.46, -48.49], PB: ['João Pessoa', -7.12, -34.86], PE: ['Recife', -8.05, -34.88], PI: ['Teresina', -5.09, -42.8], PR: ['Curitiba', -25.43, -49.27], RJ: ['Rio de Janeiro', -22.91, -43.2], RN: ['Natal', -5.79, -35.21], RO: ['Porto Velho', -8.76, -63.9], RR: ['Boa Vista', 2.82, -60.67], RS: ['Porto Alegre', -30.03, -51.23], SC: ['Florianópolis', -27.59, -48.55], SE: ['Aracaju', -10.91, -37.07], SP: ['São Paulo', -23.55, -46.63], TO: ['Palmas', -10.18, -48.33] };
+const CITY = { 'Santos': ['Santos', -23.96, -46.33], 'Bragantino': ['Bragança Paulista', -22.95, -46.54], 'Novorizontino': ['Novo Horizonte', -21.47, -49.22], 'Mirassol': ['Mirassol', -20.82, -49.52], 'São Bernardo': ['São Bernardo do Campo', -23.69, -46.56], 'Botafogo-SP': ['Ribeirão Preto', -21.18, -47.81], 'Ferroviária': ['Araraquara', -21.79, -48.18], 'Inter de Limeira': ['Limeira', -22.56, -47.4], 'Ponte Preta': ['Campinas', -22.91, -47.06], 'Guarani': ['Campinas', -22.91, -47.06], 'Santo André': ['Santo André', -23.66, -46.53], 'São Caetano': ['São Caetano do Sul', -23.62, -46.55], 'XV de Piracicaba': ['Piracicaba', -22.73, -47.65], 'Noroeste': ['Bauru', -22.31, -49.06], 'São José-SP': ['São José dos Campos', -23.18, -45.89], 'Água Santa': ['Diadema', -23.69, -46.62], 'Velo Clube': ['Rio Claro', -22.41, -47.56],
+  'Volta Redonda': ['Volta Redonda', -22.52, -44.1], 'Nova Iguaçu': ['Nova Iguaçu', -22.76, -43.45], 'Boavista': ['Saquarema', -22.93, -42.51], 'Americano': ['Campos dos Goytacazes', -21.75, -41.32],
+  'Athletic': ['São João del-Rei', -21.14, -44.26], 'Tombense': ['Tombos', -20.91, -42.02], 'Caldense': ['Poços de Caldas', -21.79, -46.56], 'Villa Nova': ['Nova Lima', -19.98, -43.85], 'Pouso Alegre': ['Pouso Alegre', -22.23, -45.94], 'Democrata-GV': ['Governador Valadares', -18.85, -41.95],
+  'Juventude': ['Caxias do Sul', -29.17, -51.18], 'Caxias': ['Caxias do Sul', -29.17, -51.18], 'Ypiranga': ['Erechim', -27.63, -52.27], 'Brasil de Pelotas': ['Pelotas', -31.77, -52.34], 'Pelotas': ['Pelotas', -31.77, -52.34], 'Novo Hamburgo': ['Novo Hamburgo', -29.68, -51.13],
+  'Operário-PR': ['Ponta Grossa', -25.09, -50.16], 'Maringá': ['Maringá', -23.42, -51.94], 'Londrina': ['Londrina', -23.31, -51.16], 'Cianorte': ['Cianorte', -23.66, -52.61], 'Azuriz': ['Pato Branco', -26.23, -52.67], 'Cascavel': ['Cascavel', -24.96, -53.46], 'Rio Branco-PR': ['Paranaguá', -25.52, -48.51],
+  'Criciúma': ['Criciúma', -28.68, -49.37], 'Chapecoense': ['Chapecó', -27.1, -52.62], 'Brusque': ['Brusque', -27.1, -48.92], 'Joinville': ['Joinville', -26.3, -48.85], 'Marcílio Dias': ['Itajaí', -26.91, -48.66], 'Hercílio Luz': ['Tubarão', -28.47, -49.01], 'Barra': ['Balneário Camboriú', -26.99, -48.63],
+  'Aparecidense': ['Aparecida de Goiânia', -16.82, -49.24], 'Anápolis': ['Anápolis', -16.33, -48.95], 'Águia de Marabá': ['Marabá', -5.37, -49.12], 'Castanhal': ['Castanhal', -1.3, -47.93], 'Iguatu': ['Iguatu', -6.36, -39.3],
+  'Treze': ['Campina Grande', -7.23, -35.88], 'Campinense': ['Campina Grande', -7.23, -35.88], 'Salgueiro': ['Salgueiro', -8.07, -39.12], 'ASA': ['Arapiraca', -9.75, -36.66], 'Itabaiana': ['Itabaiana', -10.69, -37.43], 'Jacuipense': ['Riachão do Jacuípe', -11.81, -39.38], 'Juazeirense': ['Juazeiro', -9.41, -40.5],
+  'Altos': ['Altos', -5.04, -42.46], 'Operário-VG': ['Várzea Grande', -15.65, -56.13], 'Real Ariquemes': ['Ariquemes', -9.91, -63.04], 'Real Noroeste': ['Águia Branca', -18.98, -40.74],
+  // sul-americanos fora da capital (e altitude dos estádios acima de 2.000 m)
+  'Estudiantes': ['La Plata', -34.92, -57.95], 'Talleres': ['Córdoba', -31.42, -64.18], 'Barcelona SC': ['Guayaquil', -2.19, -79.89], 'Atlético Nacional': ['Medellín', 6.24, -75.58, 1500], 'Junior Barranquilla': ['Barranquilla', 10.96, -74.8], 'Deportivo Cali': ['Cali', 3.45, -76.53, 1000],
+  'Bolívar': ['La Paz', -16.5, -68.15, 3640], 'LDU Quito': ['Quito', -.18, -78.47, 2850], 'Independiente del Valle': ['Sangolquí', -.31, -78.45, 2500], 'Millonarios': ['Bogotá', 4.71, -74.07, 2640] };
+const CTRY = { AR: ['Buenos Aires', -34.6, -58.38], UY: ['Montevidéu', -34.9, -56.16], CL: ['Santiago', -33.45, -70.67], EC: ['Quito', -.18, -78.47, 2850], PY: ['Assunção', -25.26, -57.58], CO: ['Bogotá', 4.71, -74.07, 2640], BO: ['La Paz', -16.5, -68.15, 3640], PE: ['Lima', -12.05, -77.04], VE: ['Caracas', 10.48, -66.9],
+  ENG: ['Inglaterra', 51.5, -.12], ESP: ['Espanha', 40.42, -3.7], ITA: ['Itália', 41.9, 12.5], GER: ['Alemanha', 50.5, 9], FRA: ['França', 48.86, 2.35], POR: ['Portugal', 38.72, -9.14], NED: ['Holanda', 52.37, 4.9], BEL: ['Bélgica', 50.85, 4.35], TUR: ['Turquia', 41.01, 28.98], SCO: ['Escócia', 55.86, -4.25], AUT: ['Áustria', 47.8, 13.04], GRE: ['Grécia', 37.98, 23.73], UKR: ['Ucrânia', 50.45, 30.52], CZE: ['Tchéquia', 50.08, 14.44], KSA: ['Arábia Saudita', 24.71, 46.68], JPN: ['Japão', 35.68, 139.69], EGY: ['Egito', 30.04, 31.24], MAR: ['Marrocos', 33.57, -7.59], RSA: ['África do Sul', -25.75, 28.19], MEX: ['México', 19.43, -99.13, 2240], USA: ['Estados Unidos', 40.71, -74.01], NZL: ['Nova Zelândia', -36.85, 174.76] };
+const VCITY = { 'Rio de Janeiro': UFC.RJ, 'Belo Horizonte': UFC.MG, 'São Paulo': UFC.SP, 'Brasília': UFC.DF, 'Salvador': UFC.BA, 'Porto Alegre': UFC.RS, 'Curitiba': UFC.PR, 'Recife': UFC.PE, 'Fortaleza': UFC.CE, 'Cuiabá': UFC.MT, 'Manaus': UFC.AM, 'Buenos Aires': CTRY.AR, 'Montevidéu': CTRY.UY, 'Santiago': CTRY.CL, 'Lima': CTRY.PE, 'Assunção': CTRY.PY, 'Guayaquil': CITY['Barcelona SC'], 'Barranquilla': CITY['Junior Barranquilla'], 'La Paz': CTRY.BO };
+const LOCC = new WeakMap();
+function locOf(t) {   // { c: cidade, la, lo, alt, br: no Brasil? } ou null
+  if (!t || typeof t !== 'object') return null; if (LOCC.has(t)) return LOCC.get(t);
+  const r = CITY[t.name] || UFC[t.uf] || CTRY[t.uf] || null, o = r ? { c: r[0], la: r[1], lo: r[2], alt: r[3] || 0, br: !!UFC[t.uf] } : null;
+  LOCC.set(t, o); return o;
+}
+const vLoc = s => { const m = s && String(s).match(/\(([^)]+)\)$/), r = m && VCITY[m[1]]; return r ? { c: r[0], la: r[1], lo: r[2], alt: r[3] || 0, br: Object.values(UFC).includes(r) } : null; };
+function kmBetween(a, b) {   // haversine, em km (estrada/rota aérea ~ linha reta)
+  if (!a || !b) return 0; const R0 = 6371, rd = Math.PI / 180, dLa = (b.la - a.la) * rd, dLo = (b.lo - a.lo) * rd;
+  const x = Math.sin(dLa / 2) ** 2 + Math.cos(a.la * rd) * Math.cos(b.la * rd) * Math.sin(dLo / 2) ** 2;
+  return Math.round(2 * R0 * Math.asin(Math.sqrt(x)));
+}
+// Regra do meio de transporte: ônibus até 500 km (Séries A e B) ou 800 km (Séries C e D, orçamento menor); acima disso, avião.
+const busMax = t => t && t.div >= 3 ? 800 : 500;
+const TRSC = { 1: 1, 2: .6, 3: .38, 4: .25 };
+function tripOf(t, to) {   // viagem do clube t até o local da partida
+  const fr = locOf(t); if (!fr || !to) return null;
+  const km0 = kmBetween(fr, to), road = Math.round(km0 * 1.25), intl = (!to.br || !fr.br) && to.c !== fr.c, ic = km0 > 5000;
+  const bus = !intl && road <= busMax(t), km = bus ? road : km0, s = TRSC[t.div] || 1;
+  const nights = km < 150 ? 0 : ic ? 3 : km <= 1200 ? 1 : 2;
+  const move = bus ? (.008 + km * .00003) * s : ((.06 + km * .00011) * (intl ? 1.3 : 1) + (intl ? .05 : 0)) * s;
+  const hotel = nights * (intl ? .045 : .03) * s;
+  const wear = km < 500 ? 0 : km < 1500 ? 1 : km < 3000 ? 2 : 3, alt = to.alt >= 2000 && fr.alt < 1500;
+  return { km, md: bus ? 'b' : 'p', intl, ic, nights, move, hotel, cost: Math.round((move + hotel) * 1000) / 1000, wear, alt, to: to.c, la: to.la, lo: to.lo };
+}
+const WEARN = ['Sem desgaste', 'Desgaste leve', 'Desgaste moderado', 'Desgaste alto'];
+// desgaste da viagem para o visitante (vale para todos os jogos, menos em campo neutro): -0,5 a -1,5 de ataque/defesa, mais -1,5 na altitude
+function travelPen(h, a) {
+  const tp = tripOf(a, locOf(h)); if (!tp) return 0;
+  return [0, .5, 1, 1.5][tp.wear] + (tp.alt ? 1.5 : 0);
+}
+// local de uma partida do técnico: casa do mandante ou o estádio neutro da final
+const matchLoc = um => (um.arena && vLoc(um.arena)) || locOf(T(um.h));
+// todas as viagens da temporada (feitas e previstas)
+function seasonTrips() {
+  const me = T(G.me), out = [];
+  (G.mlog || []).forEach(m => { if (m.trip) out.push({ date: m.date, comp: m.comp, opp: m.h === G.me ? m.a : m.h, done: true, m, tp: m.trip }); });
+  for (let i = G.ci; i < G.cal.length; i++) {
+    const ev = G.cal[i], um = userMatchOf(ev); if (!um || YOUTH.includes(um.k)) continue;
+    if (um.h === G.me && !um.arena) continue;
+    const tp = tripOf(me, matchLoc(um)); if (!tp || tp.cost <= 0) continue;
+    out.push({ date: ev.date, comp: um.comp, k: um.k, opp: um.h === G.me ? um.a : um.h, done: false, tp });
+  }
+  return out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+}
+// cobra a viagem de uma partida do técnico (fora de casa ou em campo neutro) e guarda no histórico da partida
+function chargeTrip(m, res, me, opp) {
+  const home = res.h === me.id; if (home && !res.neu) return;
+  const to = res.arena ? vLoc(res.arena) || locOf(T(res.h)) : locOf(T(res.h)); if (!to) return;
+  const tp = tripOf(me, to); if (!tp || tp.cost <= 0 || (home && tp.km < 1)) return;
+  m.trip = { km: tp.km, md: tp.md, cost: tp.cost, nights: tp.nights, wear: tp.wear, alt: tp.alt ? 1 : 0, to: tp.to, la: tp.la, lo: tp.lo, intl: tp.intl ? 1 : 0 };
+  fin('viag', -tp.cost);
+}
+
 function pushNews(text, type) { G.news.unshift({ d: G.date, text, type: type || 'club' }); if (G.news.length > 80) G.news.length = 80; }
 const payroll = t => t.squad.reduce((s, id) => s + P(id).wage, 0);
 function attendance(me, opp) {
@@ -1032,11 +1133,11 @@ function userResult(res, compName, round, div, fr) {
   let r = gf > gc ? 'V' : gf < gc ? 'D' : 'E'; if (res.pen) r = res.w === me.id ? 'V' : 'D';
   const m = { date: G.cal[G.ci].date, comp: compName, round, h: res.h, a: res.a, hg: res.hg, ag: res.ag, pen: res.pen, r, home };
   if (fr) {   // amistoso: só renda de bilheteria (público menor); não mexe em torcida, diretoria, retrospecto nem média de público
-    m.fr = true; G.mlog.unshift(m);
+    m.fr = true; G.mlog.unshift(m); chargeTrip(m, res, me, opp);
     if (home) { const att = Math.round(attendance(me, opp) * .55); m.att = att; res.att = att; fin('ing', att * me.price / 1e6); fin('stad', -(me.cap * 10 / 1e6)); }
     return m;
   }
-  G.mlog.unshift(m);
+  G.mlog.unshift(m); chargeTrip(m, res, me, opp);
   const hh = me.h2h[opp.id]; if (hh) { const k = gf > gc ? 'w' : gf === gc ? 'd' : 'l'; hh[k]++; hh.rec.unshift({ date: m.date, comp: compName, h: res.h, a: res.a, hg: res.hg, ag: res.ag }); if (hh.rec.length > 12) hh.rec.length = 12; }
   // torcida e diretoria
   const exp = me.rep - opp.rep; const surprise = r === 'V' ? (exp < -10 ? 1.5 : 0) : r === 'D' ? (exp > 10 ? -1.5 : 0) : 0;
@@ -2700,7 +2801,7 @@ function sponFor(t) { const b = sponBase(t); return [{ name: 'Banco Nacional', v
 function switchClub(nid) {   // o técnico assume outro clube (vale no meio da temporada: o calendário já inclui todos os clubes)
   const old = T(G.me), nt = T(nid); if (!nt || nid === G.me) return 'Clube inválido.';
   const wasFired = !!G.fired;
-  G.me = nid; G.fired = false; G.offers = []; G.ledger = {}; G.jobs = []; G.press = null;
+  G.me = nid; G.fired = false; G.offers = []; G.ledger = {}; G.ledM = {}; G.jobs = []; G.press = null;
   old.lineup = null; if (!FORMS[nt.form]) nt.form = '4-4-2'; if (!STY[nt.style]) nt.style = 'eq';
   seedH2H(nt); nt.lineup = autoLineup(nt, nt.form); nt.money = Math.max(nt.money, 5);
   G.sponOffers = sponFor(nt); if (!nt.spon) nt.spon = Object.assign({}, G.sponOffers[1], { base: sponBase(nt) });
@@ -4531,7 +4632,7 @@ const NICON = { result: '⚽', injury: '🏥', market: '💼', title: '🏆', cl
 const GLAB = { A: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], M: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], D: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], G: ['Reflexos', 'Passe', 'Agilidade', 'Posicionamento', 'Físico', 'Saída de bola'] };
 let queue = [], lastPage = null, liveTimer = null;
 
-function ui() { const u = G.ui = G.ui || {}; u.page = u.page || 'home'; u.tab = (u.tab && u.tab !== 'press') ? u.tab : 'next'; u.sub = u.sub || { squad: 'list', fin: 'res', comp: 'table' }; u.mk = u.mk || { g: 'all', age: 40, ovr: 50, sort: 'ovr', src: 'all' }; u.champ = u.champ || 'liga'; return u; }
+function ui() { const u = G.ui = G.ui || {}; u.page = u.page || 'home'; u.tab = (u.tab && u.tab !== 'press') ? u.tab : 'next'; u.sub = u.sub || { squad: 'list', fin: 'gas', comp: 'table' }; u.mk = u.mk || { g: 'all', age: 40, ovr: 50, sort: 'ovr', src: 'all' }; u.champ = u.champ || 'liga'; return u; }
 const me = () => T(G.me);
 const cls = o => o >= 80 ? 'o1' : o >= 70 ? 'o2' : o >= 60 ? 'o3' : o >= 45 ? 'o4' : 'o5';
 const ov = o => `<span class="ovr ${cls(o)}">${Math.round(o)}</span>`;
@@ -4898,7 +4999,7 @@ function header() {
   <div><div class="bl">Orçamento</div><div class="bv gold">${money(t.money)}</div></div></div></div>`;
 }
 function navBar() {
-  const u = ui(); const it = [['home', '🏠', 'Início'], ['cal', '📅', 'Calendário'], ['comp', '🏆', 'Competições'], ['squad', '👥', 'Elenco'], ['fin', '📊', 'Finanças'], ['set', '⚙️', 'Config.']];
+  const u = ui(); const it = [['home', '🏠', 'Início'], ['cal', '📅', 'Calendário'], ['comp', '🏆', 'Competições'], ['squad', '👥', 'Elenco'], ['fin', '💼', 'Gestão'], ['set', '⚙️', 'Config.']];
   return `<div class="nav">${it.map(([p, i, l]) => `<div class="${u.page === p ? 'on' : ''}" data-a="nav" data-p="${p}"><b>${i}</b>${l}</div>`).join('')}</div>`;
 }
 function actBar() {
@@ -5035,17 +5136,103 @@ function tCareer() {
     + panelNP('Temporadas', '📜', `<table class="tbl"><tr><th>Ano</th><th class="l">Clube</th><th>Div</th><th>Pos</th><th>Títulos</th></tr>${h.slice().reverse().map(x => `<tr><td>${x.year}</td><td class="l">${tn(x.club)}</td><td>${'ABCD'[x.div - 1] || 'B'}</td><td>${x.pos}º</td><td>${x.titles ? '🏆'.repeat(x.titles) : '—'}</td></tr>`).join('') || '<tr><td colspan=5 class="mu">Nenhuma temporada concluída.</td></tr>'}</table>`);
 }
 
-// ---------- CALENDÁRIO ----------
+// ---------- CALENDÁRIO (grade mensal) ----------
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const MES3 = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+// jogos do técnico na temporada, por data: resultados (G.mlog) e próximos jogos (calendário)
+function calItems() {
+  const D = {}, me = T(G.me), add = (d, x) => (D[d] = D[d] || []).push(x);
+  (G.mlog || []).forEach(m => { if (m.date && m.date.slice(0, 4) == G.year) add(m.date, { done: true, m, opp: m.h === G.me ? m.a : m.h, home: m.home, comp: m.comp, tp: m.trip }); });
+  for (let i = G.ci; i < G.cal.length; i++) {
+    const ev = G.cal[i], um = userMatchOf(ev); if (!um) continue;
+    const yth = YOUTH.includes(um.k), home = um.h === G.me && !um.arena, tp = !yth && !home ? tripOf(me, matchLoc(um)) : null;
+    add(ev.date, { done: false, ev, um, idx: i, opp: um.h === G.me ? um.a : um.h, home: um.h === G.me, comp: um.comp, yth, tp: tp && tp.cost > 0 ? tp : null, nxt: i === G.ci });
+  }
+  return D;
+}
+const calRange = () => { const ds = G.cal.map(e => e.date).concat((G.mlog || []).map(m => m.date)).filter(d => d && d.slice(0, 4) == G.year).sort(); return [ds[0] ? ds[0].slice(0, 7) : G.year + '-01', ds.length ? ds[ds.length - 1].slice(0, 7) : G.year + '-12']; };
+function calMonth() {
+  const u = ui(), [a, b] = calRange(); let m = u.calM;
+  if (!m || m.slice(0, 4) != G.year) { const ev = G.cal[G.ci]; m = (ev ? ev.date : G.date).slice(0, 7); u.calD = null; }
+  if (m < a) m = a; if (m > b) m = b; u.calM = m; return m;
+}
+const tripIc = tp => tp ? (tp.md === 'b' ? '🚌' : '✈️') : '';
+const kmS = km => km.toLocaleString('pt-BR') + ' km';
+function calRow(x) {
+  const o = T(x.opp), sc = x.done ? (x.m.h === G.me ? x.m.hg + '-' + x.m.ag : x.m.ag + '-' + x.m.hg) : '';
+  const where = x.done ? (x.home ? 'Em casa' : 'Fora') : x.um.arena ? 'Campo neutro • ' + x.um.arena : x.home ? 'Em casa' : 'Fora • ' + (locOf(o) || {}).c;
+  const trv = x.tp ? ` • ${tripIc(x.tp)} ${kmS(x.tp.km)}` : '';
+  const bc = !x.done && !x.yth ? ' • 📺 ' + bcOf(x.um.k, x.ev, x.um.h, x.um.a).join(', ') : '';
+  const lg = compLogo(x.done ? '' : x.um.k, x.comp);
+  return `<div class="rowb" data-a="club" data-id="${x.opp}"><div style="width:44px;font-weight:700;font-size:13px">${fd(x.done ? x.m.date : x.ev.date).slice(0, 5)}</div><div class="g" style="min-width:0"><div>${lg ? lg + ' ' : ''}${x.yth ? 'Base • ' : ''}${x.comp}${x.nxt ? ' <span class="badge b-c">próximo</span>' : ''}</div><small>${where}${trv}${x.done && x.m.att ? ' • público ' + x.m.att.toLocaleString('pt-BR') : ''}${bc}</small></div><div class="cl"><b>${o.short}</b>${crest(o, 24)}</div>${x.done ? `<span class="num" style="font-size:18px;width:46px;text-align:right">${sc}</span><i class="cr ${x.m.r}">${x.m.r}</i>` : ''}</div>`;
+}
 function pCal() {
-  const up = []; for (let i = G.ci; i < G.cal.length && up.length < 14; i++) if (!isSilent(G.cal[i])) up.push(i);
-  const rows = up.map(i => {
-    const ev = G.cal[i], um = userMatchOf(ev), inf = evInfo(ev); let h = null, a = null, label = ev.type === 'liga' ? DN[dv(me())] + (me().div === 4 ? ' • ' + grpN(me().grp) : '') + ' • Rodada ' + (ev.round + 1) : inf.n;
-    if (um) { h = um.h; a = um.a; if (ev.type === 'cont' || ev.type === 'x') label = um.comp + (ev.phase === 'g' ? (ev.k === 'c' ? ' • Quadrangulares' : ' • Grupos') : ' • ' + inf.st); }
-    const opp = h ? (h === G.me ? a : h) : 0;
-    return `<div class="rowb" ${opp ? `data-a="club" data-id="${opp}"` : ''}><div style="width:50px;font-weight:700">${fd(ev.date).slice(0, 5)}</div><div class="g"><div>${label}</div><small>${opp ? (h === G.me ? 'Em casa' : 'Fora') + ' • 📺 ' + bcOf(um.k, ev, um.h, um.a).join(', ') : 'Seu clube não joga'}</small></div>${opp ? `<div class="cl"><b>${T(opp).short}</b>${crest(T(opp), 26)}</div>` : ''}</div>`;
-  }).join('');
-  const done = G.mlog.slice(0, 12).map(m => { return `<div class="rowb" data-a="club" data-id="${m.h === G.me ? m.a : m.h}"><div style="width:50px;font-weight:700">${fd(m.date).slice(0, 5)}</div><div class="g"><div>${m.comp}</div><small>${m.home ? 'Em casa' : 'Fora'}${m.att ? ' • público ' + m.att.toLocaleString('pt-BR') : ''}</small></div><div class="cl"><b>${tn(m.h === G.me ? m.a : m.h)}</b>${crest(T(m.h === G.me ? m.a : m.h), 22)}</div><span class="num" style="font-size:20px;width:58px;text-align:right">${m.h === G.me ? m.hg + '-' + m.ag : m.ag + '-' + m.hg}</span><i class="form" style="display:inline-flex"><i class="${m.r}" style="width:22px;height:22px;border-radius:6px;font-style:normal;display:grid;place-items:center;font-size:12px;font-weight:700;background:${m.r === 'V' ? '#1E6B3F' : m.r === 'E' ? '#44564d' : '#8a2f2f'}">${m.r}</i></i></div>`; }).join('');
-  return panelNP('Próximos Jogos', '📅', rows || '<div class="pb mu">Temporada encerrada.</div>') + panelNP('Resultados', '✅', done || '<div class="pb mu">Nenhum jogo disputado ainda.</div>');
+  const u = ui(), ym = calMonth(), [a, b] = calRange(), D = calItems(), y = +ym.slice(0, 4), mo = +ym.slice(5, 7);
+  const first = new Date(Date.UTC(y, mo - 1, 1)).getUTCDay(), nd = new Date(Date.UTC(y, mo, 0)).getUTCDate(), today = G.date;
+  let cells = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(w => `<div class="wd">${w}</div>`).join('') + '<div class="cd x"></div>'.repeat(first);
+  for (let d = 1; d <= nd; d++) {
+    const iso = ym + '-' + String(d).padStart(2, '0'), L = D[iso] || [], x = L.find(z => !z.yth) || L[0];
+    let inner = '';
+    if (x) {
+      const o = T(x.opp);
+      inner = crest(o, 22) + (x.done ? `<small class="${x.m.r}">${x.m.h === G.me ? x.m.hg + '-' + x.m.ag : x.m.ag + '-' + x.m.hg}${x.tp ? ' ' + tripIc(x.tp) : ''}</small>` : `<small>${x.yth ? 'Base' : x.um.arena ? 'N' : x.home ? 'C' : 'F'}${x.tp ? ' ' + tripIc(x.tp) : ''}</small>`);
+    }
+    const cl = ['cd', iso === today ? 'td' : '', u.calD === iso ? 'sel' : '', x ? (x.home && !(x.um && x.um.arena) ? 'hm' : 'aw') : '', iso < today && !x ? 'pa' : '', x && x.yth ? 'yt' : ''].filter(Boolean).join(' ');
+    cells += `<div class="${cl}" data-a="cald" data-v="${iso}"><i>${d}</i>${inner}</div>`;
+  }
+  const nav = (dir, ok) => `<button class="btn ghost sm" data-a="calm" data-v="${dir}" ${ok ? '' : 'disabled'} aria-label="${dir > 0 ? 'Próximo mês' : 'Mês anterior'}">${dir > 0 ? '›' : '‹'}</button>`;
+  const head = `<div class="calh">${nav(-1, ym > a)}<div style="text-align:center"><b style="font:700 20px var(--disp)">${MESES[mo - 1]} ${y}</b>${ym !== (G.cal[G.ci] ? G.cal[G.ci].date : G.date).slice(0, 7) ? '<div><span class="chip" data-a="calm" data-v="0" style="height:24px;font-size:11.5px;margin-top:4px">Ir para hoje</span></div>' : ''}</div>${nav(1, ym < b)}</div>`;
+  const leg = `<div class="calleg"><span><i class="lg hm"></i>Em casa</span><span><i class="lg aw"></i>Fora</span><span>✈️ avião • 🚌 ônibus</span><span><i class="lg td"></i>Hoje</span></div>`;
+  const days = Object.keys(D).filter(d => u.calD ? d === u.calD : d.slice(0, 7) === ym).sort(), rows = days.map(d => D[d].map(calRow).join('')).join('');
+  const st = Object.keys(D).filter(d => d.slice(0, 7) === ym).reduce((s, d) => { D[d].forEach(x => { if (x.yth) return; s.n++; if (x.home && !(x.um && x.um.arena)) s.h++; else s.f++; if (x.tp) s.km += x.tp.km; }); return s; }, { n: 0, h: 0, f: 0, km: 0 });
+  const ttl = u.calD ? fd(u.calD) : 'Jogos de ' + MESES[mo - 1];
+  return panelNP('Calendário', '📅', head + `<div class="calg">${cells}</div>` + leg, `${st.n} jogo${st.n === 1 ? '' : 's'} • ${st.h} em casa • ${st.f} fora`)
+    + panelNP(ttl, '🗓️', (u.calD ? `<div class="pb" style="padding-bottom:4px"><span class="chip" data-a="cald" data-v="">‹ Mês inteiro</span></div>` : '') + (rows || `<div class="pb mu">${u.calD ? 'Seu clube não joga neste dia.' : 'Seu clube não tem jogos neste mês.'}</div>`) + (st.km ? `<div class="pb mu" style="font-size:12px">Deslocamento no mês: <b class="gold">${kmS(st.km)}</b>. Detalhes na aba Gestão › Logística.</div>` : ''));
+}
+
+// ---------- GESTÃO: gastos e logística ----------
+const EXPC = [['sal', 'Salários', '#4DA3FF'], ['viag', 'Viagens e hospedagem', '#F0BE4B'], ['stad', 'Estádio (operação de jogos)', '#2DD36F'], ['base', 'Base e obras', '#B07CFF'], ['comp', 'Contratações e multas', '#EF5B5B']];
+function gesProj() {   // despesas previstas até o fim da temporada
+  const t = me(); let lr = 0, hm = 0;
+  for (let i = G.ci; i < G.cal.length; i++) { const ev = G.cal[i]; if (ev.type === 'liga') lr++; const um = userMatchOf(ev); if (um && um.h === G.me && !um.arena && !YOUTH.includes(um.k)) hm++; }
+  const tr = seasonTrips().filter(x => !x.done).reduce((s, x) => s + x.tp.cost, 0);
+  return { sal: payroll(t) / 38 * lr, viag: tr, stad: t.cap * 20 / 1e6 * hm, lr, hm };
+}
+function pGastos() {
+  const t = me(), L = G.ledger, pj = gesProj(), spent = EXPC.reduce((s, [k]) => s + Math.min(0, L[k] || 0), 0) + Object.keys(L).filter(k => !EXPC.some(c => c[0] === k) && L[k] < 0).reduce((s, k) => s + L[k], 0);
+  const prev = pj.sal + pj.viag + pj.stad, trips = (G.mlog || []).filter(m => m.trip), avgT = trips.length ? trips.reduce((s, m) => s + m.trip.cost, 0) / trips.length : 0;
+  const tot = Math.max(1e-6, -spent);
+  const bars = EXPC.map(([k, n, c]) => { const v = -Math.min(0, L[k] || 0); return `<div class="att"><div><div style="display:flex;justify-content:space-between;gap:8px"><span><i class="sw" style="background:${c}"></i>${n}</span><b>${money(v)}</b></div><div class="bar"><i style="width:${v / tot * 100}%;background:${c}"></i></div></div><b style="font-size:12px;text-align:right">${Math.round(v / tot * 100)}%</b></div>`; }).join('');
+  const LM = G.ledM || {}, mx = Math.max(1e-6, ...MES3.map((_, i) => EXPC.reduce((s, [k]) => s - Math.min(0, (LM[i + 1] || {})[k] || 0), 0))), cm = +String(G.date).slice(5, 7);
+  const chart = `<div class="mbar">${MES3.map((n, i) => { const r = LM[i + 1] || {}, v = EXPC.reduce((s, [k]) => s - Math.min(0, r[k] || 0), 0); return `<div class="${i + 1 === cm ? 'on' : ''}" title="${MESES[i]}: ${money(v)}"><div class="st">${EXPC.map(([k, , c]) => { const x = -Math.min(0, r[k] || 0); return x ? `<i style="height:${x / mx * 100}%;background:${c}"></i>` : ''; }).join('')}</div><span>${n[0]}</span></div>`; }).join('')}</div><div class="mu" style="font-size:11.5px;margin-top:6px">Maior mês: ${money(mx)}. A folha é paga a cada rodada do campeonato.</div>`;
+  const nxt = pj.lr ? `Faltam ${pj.lr} rodadas de folha (${money(pj.sal)}), ${pj.hm} jogos em casa (${money(pj.stad)}) e ${seasonTrips().filter(x => !x.done).length} viagens (${money(pj.viag)}).` : 'Temporada encerrada.';
+  return panel('Gastos do Clube', '💸', `<div class="grid2"><div class="tile"><b class="red">${money(-spent)}</b><span>Gasto na temporada</span></div><div class="tile"><b class="gold">${money(prev)}</b><span>Previsto até o fim</span></div><div class="tile"><b>${money(payroll(t) / 12)}</b><span>Folha por mês</span></div><div class="tile"><b>${trips.length ? money(avgT) : '—'}</b><span>Custo médio por viagem</span></div></div><div class="mu" style="font-size:12px;margin-top:8px">${nxt}</div>`)
+    + panel('Para onde vai o dinheiro', '📊', bars || '<span class="mu">Sem despesas ainda.</span>')
+    + panel('Gastos por mês', '🗓️', chart)
+    + panelNP('Maiores salários', '👥', `<table class="tbl">${t.squad.map(P).sort((a, b) => b.wage - a.wage).slice(0, 8).map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${p.name}</td><td>${pp(p.pos)}</td><td>${money(p.wage / 12)}/mês</td><td>${p.contract}a</td></tr>`).join('')}</table><div class="pb mu" style="font-size:12px">Folha anual: <b class="gold">${money(payroll(t))}</b> • ${t.squad.length} jogadores • Categorias de base nível ${t.youthLvl || 1} • Estádio ${(t.cap / 1000).toFixed(1).replace('.', ',')}k lugares</div>`);
+}
+const BRMAP = {"AC":"M81 202 90 206 112 211 149 229 144 233 141 234 138 237 135 237 133 240 130 241 121 239 117 239 113 241 111 239 110 240 110 228 111 224 104 230 95 230 95 228 94 227 93 225 85 224 88 220 84 216 84 215 82 213 81 210 79 209 80 208 77 206 78 203 80 203 79 201 81 202Z","AL":"M450 218 452 219 452 220 441 235 435 230 423 223 427 219 428 220 430 220 435 224 436 223 439 223 442 222 442 221 444 219 450 218Z","AM":"M142 110 144 113 144 118 146 118 151 122 154 122 159 120 159 121 159 124 161 121 162 121 163 118 164 119 166 117 167 118 170 115 171 116 173 114 174 110 177 110 180 108 182 108 183 110 186 111 185 114 189 120 188 125 191 133 190 136 188 138 193 141 194 144 198 146 197 144 197 139 198 137 201 135 204 136 206 139 210 137 209 135 212 127 223 127 223 133 229 141 230 142 232 141 232 144 238 147 240 147 241 149 244 150 244 152 245 152 250 150 247 154 247 155 229 195 227 197 231 204 228 208 229 211 228 218 197 218 196 217 193 219 185 210 178 210 176 213 174 213 175 216 173 217 172 220 166 220 163 224 162 223 160 223 160 225 158 224 157 226 155 224 151 224 150 226 147 228 128 220 112 211 90 206 79 201 81 198 86 195 85 190 87 187 89 181 98 175 107 174 110 171 113 171 114 174 115 173 116 173 122 141 120 137 120 135 115 132 116 124 121 123 122 124 124 123 123 119 117 119 117 113 134 113 133 112 133 110 136 112 141 108 142 110Z","AP":"M298 90 299 91 299 100 302 109 305 108 307 112 310 113 310 118 308 123 305 124 303 128 297 131 293 138 293 141 289 142 286 141 285 136 284 136 283 133 281 131 278 126 279 123 276 121 276 118 275 118 274 116 270 115 267 113 263 112 262 106 264 106 264 107 266 108 271 108 273 106 275 107 277 106 278 108 281 108 284 105 287 98 293 90 294 86 298 90Z","BA":"M413 216 413 217 417 218 419 220 420 218 420 220 422 220 423 224 425 225 425 229 427 230 428 233 426 234 427 237 423 237 423 239 427 245 430 245 431 244 425 256 422 260 420 260 419 259 416 263 416 266 415 267 416 269 415 277 417 289 413 302 414 307 410 311 409 313 404 310 404 307 400 304 401 299 403 299 403 296 404 296 407 291 403 288 400 288 398 286 393 287 393 285 388 281 386 282 375 277 372 278 368 277 369 273 365 272 362 273 357 277 347 283 348 280 347 278 348 274 349 274 345 271 345 267 346 266 345 264 347 263 345 263 345 261 347 259 345 259 345 256 346 255 344 253 344 250 346 249 344 249 345 246 347 246 343 245 342 243 345 239 346 236 349 234 350 232 352 231 354 234 353 236 355 238 358 239 362 236 364 235 366 236 370 230 370 228 369 225 372 223 374 224 377 224 379 226 384 223 388 222 392 217 395 217 399 222 398 225 400 225 402 224 403 221 406 220 407 218 409 218 409 217 413 216Z","CE":"M406 158 420 167 425 172 432 178 429 179 423 189 419 193 419 198 418 200 420 203 419 206 416 208 415 209 412 205 409 203 400 204 402 198 399 197 397 190 397 182 394 179 395 172 395 170 394 170 394 167 393 167 393 165 392 164 394 161 393 159 401 158 406 158Z","ES":"M399 338 396 343 389 341 389 339 388 338 388 334 389 332 392 332 394 327 397 325 396 320 394 319 397 318 396 316 396 315 394 314 395 313 396 312 398 312 397 310 399 310 401 309 409 313 408 318 409 323 408 326 404 329 402 336 399 338Z","GO":"M308 254 306 258 315 263 318 258 319 260 320 258 323 261 323 263 324 261 324 263 327 261 327 263 328 262 330 263 332 265 332 261 334 263 341 260 343 260 344 258 344 260 347 259 345 261 345 263 347 263 345 264 346 266 345 267 345 271 349 274 348 274 347 279 345 279 343 277 343 281 339 281 340 283 339 286 340 289 335 290 335 286 334 285 327 285 326 291 335 291 334 295 336 297 337 300 333 305 336 306 335 308 335 311 329 315 326 313 319 313 317 314 315 316 314 315 311 316 306 317 304 321 301 323 301 325 299 323 287 318 285 317 281 316 281 315 282 313 279 313 279 310 278 305 280 299 284 295 283 293 287 291 287 289 291 288 294 281 299 279 300 273 301 271 301 267 303 263 305 257 308 254Z","MA":"M338 220 340 214 343 213 343 211 342 209 338 211 332 204 333 203 331 202 333 200 334 193 333 185 330 184 330 183 325 182 321 183 330 176 332 176 335 170 337 169 338 166 342 158 341 157 344 155 344 152 345 152 346 148 345 148 346 147 346 142 348 140 348 142 349 140 349 143 351 141 350 144 352 143 352 144 353 143 353 145 354 143 354 147 354 146 356 145 356 144 357 145 359 144 358 146 361 146 360 147 359 148 361 147 361 149 362 148 361 149 362 149 364 155 367 154 366 155 367 155 367 156 371 152 372 154 375 154 382 157 388 157 388 160 387 162 384 164 382 164 377 172 378 175 377 178 379 182 376 186 376 191 378 193 378 197 373 198 370 197 367 198 360 204 359 204 353 207 350 216 348 219 350 225 348 233 344 232 343 228 342 227 342 225 340 224 339 221 337 221 338 220Z","MG":"M365 272 369 273 368 277 372 278 375 277 386 282 388 281 393 285 393 287 399 287 400 288 403 288 407 291 404 296 403 296 403 299 401 299 400 301 400 304 404 307 404 310 401 309 399 310 397 310 398 312 396 312 395 313 394 314 396 315 396 316 397 318 394 319 396 320 397 325 394 327 392 332 389 332 388 333 388 336 387 339 385 340 386 340 383 346 384 347 376 351 374 350 369 351 354 357 350 356 350 359 344 359 345 358 343 357 344 355 341 353 342 351 341 351 342 350 341 348 343 345 341 344 338 344 336 339 337 336 335 334 336 332 334 330 332 330 330 330 329 331 329 330 327 331 326 330 326 331 320 332 320 334 319 332 317 333 316 331 316 330 313 329 310 329 305 328 299 331 300 325 301 325 301 323 304 321 306 317 311 316 314 315 315 316 317 314 319 313 326 313 329 315 335 311 335 308 336 306 333 305 333 304 337 300 336 297 334 295 335 290 340 289 339 286 340 283 339 282 339 280 343 281 342 278 343 277 345 279 348 279 348 280 347 282 347 283 357 277 362 273 365 272Z","MS":"M272 309 279 310 279 311 279 313 282 313 281 315 281 316 285 317 290 320 299 323 300 326 299 327 299 331 294 336 293 339 291 341 291 344 289 345 289 347 286 351 274 360 273 363 271 365 269 370 268 371 264 368 261 370 257 370 256 366 255 357 253 353 249 353 247 351 243 353 232 351 234 339 233 339 233 338 232 338 233 337 232 337 232 334 230 332 233 330 231 328 235 320 234 319 236 312 237 312 234 306 235 305 235 307 237 309 241 307 244 303 247 303 250 302 260 307 265 305 268 307 270 306 273 302 273 307 272 307 271 309 272 309Z","MT":"M209 263 212 259 212 256 215 253 211 248 211 246 213 244 213 241 209 241 208 240 198 240 198 234 197 232 198 229 197 227 198 226 197 223 198 222 198 219 197 218 228 218 229 217 228 217 229 211 228 208 231 203 235 212 236 218 240 219 241 222 243 222 244 224 307 228 303 237 302 244 303 254 302 256 304 259 303 263 301 267 301 271 300 273 299 279 294 281 291 288 287 289 287 291 283 293 284 296 280 299 278 303 278 307 279 310 271 309 272 307 273 307 273 302 270 306 267 307 265 305 260 307 250 302 247 303 244 303 241 307 237 309 235 307 234 305 231 305 228 302 227 297 229 293 211 293 210 285 207 281 210 281 210 276 208 272 209 270 208 268 206 267 209 265 209 263Z","PA":"M339 137 339 139 340 137 341 139 342 138 341 140 344 139 343 140 344 141 344 140 345 141 346 139 345 142 346 140 346 142 347 140 346 147 345 148 346 148 345 152 344 152 344 155 341 157 342 158 338 166 337 169 335 170 332 175 321 183 325 184 327 186 326 188 326 189 324 192 325 194 323 195 322 197 317 199 317 202 315 205 317 208 317 212 313 218 309 223 307 228 244 224 243 222 241 222 240 219 236 218 235 212 227 197 229 195 247 155 247 154 250 150 245 152 244 152 244 150 241 149 240 147 238 147 232 144 232 141 230 142 228 140 228 139 225 137 225 134 223 133 223 118 227 117 227 115 229 114 232 115 232 113 236 113 239 110 239 111 241 110 244 111 247 110 252 112 252 110 250 107 251 105 254 106 257 106 261 104 263 108 263 112 267 113 270 115 274 116 275 118 276 118 276 121 279 123 278 126 281 131 283 133 284 136 285 136 286 141 289 142 293 141 293 138 297 131 303 128 305 124 308 123 309 124 309 127 312 126 315 130 319 132 324 133 324 135 329 137 329 136 330 137 331 135 332 137 333 136 333 138 334 136 337 137 336 138 337 137 338 138 339 137Z","PB":"M433 190 433 192 431 193 430 197 432 197 432 198 436 197 437 200 439 198 439 196 440 196 439 194 441 193 445 195 448 194 452 196 454 195 456 202 456 205 453 204 449 204 449 207 444 208 440 208 438 209 438 211 435 213 433 212 433 210 431 210 433 208 433 206 435 205 432 203 424 208 422 208 422 207 419 208 418 206 420 203 418 200 419 198 419 197 420 194 419 194 421 193 420 194 424 195 427 192 433 190Z","PE":"M433 203 435 205 433 206 433 208 431 210 433 210 433 212 435 213 438 211 438 209 440 208 444 208 449 207 449 204 453 204 456 205 456 210 453 219 450 218 447 219 445 219 443 220 442 222 439 223 436 223 435 224 430 220 428 220 427 219 423 223 422 220 420 220 420 218 419 220 417 218 413 217 412 215 409 217 409 218 407 218 406 220 403 221 402 224 400 225 398 225 399 222 398 221 397 218 395 217 393 217 400 211 400 208 399 208 399 205 400 204 409 203 412 205 415 209 418 206 419 208 422 207 422 208 424 208 428 207 430 204 433 203Z","PI":"M389 158 394 160 392 164 393 165 393 167 394 167 394 170 395 170 395 172 394 179 397 182 397 190 399 197 402 198 400 204 399 205 399 208 400 208 400 211 392 217 388 222 384 223 379 226 377 224 374 224 372 223 369 225 370 228 370 230 366 236 364 235 362 236 358 239 355 238 353 236 354 234 352 231 350 233 348 232 350 225 348 219 350 216 353 207 354 206 360 204 364 201 367 198 370 197 373 198 378 197 378 193 376 191 376 186 379 182 377 178 378 175 377 172 382 164 384 164 388 160 388 158 389 158Z","PR":"M289 355 294 357 297 357 301 358 302 360 309 359 310 361 312 361 313 364 313 369 317 373 316 377 323 377 324 377 323 381 326 380 327 382 328 382 324 387 323 390 317 390 313 392 310 390 307 390 306 391 304 390 302 392 299 392 297 393 297 396 295 397 295 396 291 396 288 394 279 394 277 392 275 393 272 390 272 386 270 386 270 385 266 387 265 386 268 374 267 371 270 369 271 365 273 363 274 360 280 356 288 357 289 355Z","RJ":"M362 363 360 364 359 362 359 360 364 358 366 357 363 356 361 356 359 354 369 351 374 350 376 351 384 347 383 346 386 340 385 340 387 339 388 338 389 339 389 341 396 343 395 345 396 350 389 353 387 355 387 357 388 358 386 360 376 360 375 359 376 357 374 358 375 360 371 361 369 359 365 361 363 359 360 361 360 362 362 363Z","RN":"M433 179 435 179 438 181 445 180 449 182 452 185 454 195 452 196 448 194 445 195 441 193 439 194 440 196 439 196 439 198 437 200 436 197 432 198 432 197 430 197 433 190 427 192 424 195 419 193 421 191 422 191 424 189 429 179 432 178 433 179Z","RO":"M150 229 147 228 150 226 151 224 155 224 157 226 158 224 160 225 160 223 162 223 163 224 166 220 172 220 173 217 175 216 174 213 176 213 178 210 185 210 188 214 190 214 190 216 191 216 192 218 194 219 196 217 198 219 198 222 197 223 198 226 197 227 198 229 197 232 198 234 198 240 208 240 209 241 213 241 213 244 211 246 211 248 215 253 212 256 212 259 210 261 209 265 206 267 203 265 195 265 192 261 186 260 182 256 181 257 176 254 174 255 171 255 167 251 167 252 166 250 164 250 163 247 162 247 162 245 161 243 162 240 160 235 161 232 161 227 159 228 157 227 150 229Z","RR":"M213 99 213 103 214 106 215 107 215 111 220 116 223 117 223 127 212 127 209 135 210 137 207 139 205 139 204 136 202 135 199 136 198 138 197 143 198 146 197 144 194 144 193 141 188 138 190 136 191 133 188 125 189 119 185 114 186 111 180 108 180 106 177 106 173 105 174 102 172 99 172 94 166 88 168 89 172 89 174 91 177 91 177 90 179 92 179 90 182 90 181 92 184 94 185 93 186 93 186 90 188 90 189 88 194 89 195 88 197 87 198 86 200 85 203 85 204 83 207 81 206 78 210 77 213 80 211 85 216 86 215 88 217 91 214 94 214 96 213 99Z","RS":"M289 446 287 448 289 450 289 452 287 454 284 461 276 467 275 466 276 466 276 462 278 461 279 458 280 457 281 459 283 459 284 455 283 453 284 451 282 453 283 454 279 457 276 456 274 454 273 451 270 449 265 445 259 443 255 438 251 441 251 438 243 431 241 431 239 433 235 432 242 426 245 421 247 421 252 414 254 414 253 412 259 409 261 409 260 408 261 408 263 405 268 404 269 403 270 403 272 401 274 402 277 401 277 402 280 401 280 402 288 403 291 405 293 405 299 408 303 414 311 415 312 416 310 417 310 421 308 422 309 424 308 423 310 422 312 423 302 441 289 452 290 449 289 448 291 449 295 446 295 445 297 445 298 441 300 440 300 439 302 437 302 434 303 433 304 435 303 432 300 433 300 434 297 432 297 430 297 433 299 434 297 435 297 438 296 437 296 439 295 439 295 441 293 441 294 443 291 443 289 446Z","SC":"M273 396 274 393 277 392 279 394 283 393 291 396 295 396 295 397 297 396 297 393 299 392 302 392 304 390 306 391 307 390 310 390 313 392 317 390 322 390 324 392 322 397 323 398 323 401 324 401 322 403 323 403 322 405 323 409 321 415 312 423 309 422 308 423 308 422 309 421 310 417 312 416 311 415 303 414 299 408 293 405 291 405 288 403 280 402 280 401 277 402 277 401 275 402 272 402 274 399 273 396Z","SE":"M425 225 435 230 441 235 436 237 432 244 430 245 428 246 425 244 425 242 423 239 423 237 427 237 426 234 428 233 427 230 425 229 425 226 425 225Z","SP":"M346 369 346 370 344 370 339 373 330 380 327 383 328 382 327 382 326 380 325 381 324 380 323 381 324 377 323 377 316 377 317 373 313 369 313 364 312 362 309 359 302 360 301 358 297 357 293 357 289 355 288 357 284 356 279 356 286 351 289 347 289 345 291 344 291 341 293 339 294 336 296 334 299 332 300 330 304 328 316 330 316 333 319 332 320 334 320 332 326 331 326 330 327 331 329 330 329 331 330 330 332 330 334 330 336 332 335 334 337 337 336 339 338 344 341 344 343 345 341 348 342 350 341 351 342 351 341 353 344 355 343 357 345 358 344 359 350 359 350 356 354 357 359 354 361 356 366 357 364 358 359 360 358 362 360 364 358 363 357 365 353 366 354 368 349 368 346 369Z","TO":"M338 220 337 221 339 221 340 224 342 225 342 227 343 228 344 232 350 233 351 232 349 234 346 236 345 239 342 243 343 245 347 246 345 246 344 249 346 249 344 250 344 253 346 255 345 256 345 259 347 259 344 260 344 258 343 260 341 260 334 263 332 261 332 265 330 263 328 262 327 263 327 261 324 263 324 261 323 263 323 261 320 258 319 260 318 258 316 259 315 263 306 258 308 254 306 255 304 259 303 258 302 256 303 254 302 247 303 246 302 245 303 237 309 223 316 214 317 208 315 205 317 202 317 199 322 197 324 194 325 194 324 192 326 189 326 188 327 186 325 184 321 183 325 182 330 183 330 184 333 185 334 193 333 200 331 202 333 203 332 204 338 211 342 209 343 211 343 213 340 214 338 220Z","DF":"M335 290 326 291 327 285 334 285 335 286 335 290Z"};   // contornos dos estados (SVG, projeção equirretangular simplificada)
+const mapX = lo => (lo + 82) * 9.66, mapY = la => (13 - la) * 10;
+function brMapSvg(trips, sel) {
+  const t = me(), h = locOf(t); if (!h) return '';
+  const pts = trips.filter(x => !x.tp.ic && x.tp.la != null), wide = !h.br || pts.some(x => mapX(x.tp.lo) < 70 || mapY(x.tp.la) > 470 || mapY(x.tp.la) < 70);
+  const vb = wide ? '20 10 460 478' : '62 66 412 412', hx = mapX(h.lo), hy = mapY(h.la);
+  const st = Object.keys(BRMAP).map(uf => `<path class="${uf === t.uf ? 'me' : ''}" d="${BRMAP[uf]}"/>`).join('');
+  const line = (x, i) => { const X2 = mapX(x.tp.lo), Y2 = mapY(x.tp.la), mx = (hx + X2) / 2, my = (hy + Y2) / 2, dx = X2 - hx, dy = Y2 - hy, k = x.tp.md === 'p' ? .18 : .04;
+    return `<path class="tr ${x.tp.md} ${x.done ? 'dn' : ''} ${sel === i ? 'on' : ''}" d="M${hx.toFixed(1)} ${hy.toFixed(1)} Q${(mx - dy * k).toFixed(1)} ${(my + dx * k).toFixed(1)} ${X2.toFixed(1)} ${Y2.toFixed(1)}"/>`; };
+  const seen = {}, dots = trips.map((x, i) => { if (x.tp.ic || x.tp.la == null) return ''; const k = x.tp.la + ',' + x.tp.lo; if (seen[k] && sel !== i) return ''; seen[k] = 1; return `<circle class="dt ${x.tp.md} ${sel === i ? 'on' : ''}" cx="${mapX(x.tp.lo).toFixed(1)}" cy="${mapY(x.tp.la).toFixed(1)}" r="${sel === i ? 5.5 : 3.6}" data-a="trip" data-i="${i}"/>`; }).join('');
+  const sx = sel != null && trips[sel] && !trips[sel].tp.ic ? trips[sel] : null;
+  const lab = (x, y, s, c) => `<text x="${x.toFixed(1)}" y="${(y - 9).toFixed(1)}" class="${c}">${s}</text>`;
+  return `<svg class="bm" viewBox="${vb}" role="img" aria-label="Mapa das viagens da temporada">${st}${trips.map((x, i) => x.tp.ic || x.tp.la == null || sel === i ? '' : line(x, i)).join('')}${sx ? line(sx, sel) : ''}${dots}<circle class="hm" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6.5"/>${lab(hx, hy, h.c, 'hl')}${sx ? lab(mapX(sx.tp.lo), mapY(sx.tp.la), sx.tp.to + ' • ' + kmS(sx.tp.km), 'sl') : ''}</svg>`;
+}
+function pLog() {
+  const u = ui(), t = me(), h = locOf(t), trips = seasonTrips(), sel = u.trip != null && trips[u.trip] ? u.trip : null;
+  const km = trips.reduce((s, x) => s + x.tp.km, 0), np = trips.filter(x => x.tp.md === 'p').length, nb = trips.length - np, cost = trips.reduce((s, x) => s + x.tp.cost, 0), nts = trips.reduce((s, x) => s + x.tp.nights, 0), far = trips.reduce((m, x) => x.tp.km > (m ? m.tp.km : 0) ? x : m, null);
+  const tiles = `<div class="grid2"><div class="tile"><b>${trips.length}</b><span>Viagens na temporada</span></div><div class="tile"><b class="gold">${kmS(km)}</b><span>Deslocamento total</span></div><div class="tile"><b>✈️ ${np} • 🚌 ${nb}</b><span>Avião • Ônibus</span></div><div class="tile"><b class="red">${money(cost)}</b><span>Custo (feito + previsto)</span></div></div><div class="mu" style="font-size:12px;margin-top:8px">${nts} noites de hotel${far ? ` • Viagem mais longa: <b>${far.tp.to}</b> (${kmS(far.tp.km)})` : ''}</div>`;
+  const map = `<div class="bmw">${brMapSvg(trips, sel)}</div><div class="calleg" style="padding:6px 2px 0"><span><i class="lg hb"></i>Sede: ${h ? h.c : '—'}</span><span><i class="ln b"></i>Ônibus</span><span><i class="ln p"></i>Avião</span><span><i class="ln dn"></i>Já feita</span></div>${trips.some(x => x.tp.ic) ? '<div class="mu" style="font-size:12px;margin-top:6px">🌍 Viagens intercontinentais aparecem só na lista abaixo.</div>' : ''}`;
+  const rows = trips.map((x, i) => { const o = T(x.opp), tp = x.tp; return `<div class="rowb ${x.done ? 'dnr' : ''} ${sel === i ? 'selr' : ''}" data-a="trip" data-i="${i}"><div style="width:44px;font-weight:700;font-size:13px">${fd(x.date).slice(0, 5)}</div>${crest(o, 24)}<div class="g" style="min-width:0"><div>${tripIc(tp)} ${tp.to} <span class="mu" style="font-size:12px">• ${o.short}</span></div><small>${x.comp} • ${kmS(tp.km)} • ${tp.nights ? tp.nights + (tp.nights > 1 ? ' noites' : ' noite') + ' de hotel' : 'bate e volta'}</small><div>${tp.wear ? `<span class="badge ${tp.wear > 1 ? 'b-i' : 'b-c'}">${WEARN[tp.wear]}</span> ` : ''}${tp.alt ? '<span class="badge b-i">⛰️ Altitude</span> ' : ''}${tp.intl ? '<span class="badge b-c">🌎 Internacional</span>' : ''}</div></div><div style="text-align:right"><b class="${x.done ? '' : 'gold'}">${money(tp.cost)}</b><div class="mu" style="font-size:11px">${x.done ? '✓ pago' : 'previsto'}</div></div></div>`; }).join('');
+  const rule = `<div style="font-size:12.5px;line-height:1.55"><b>Transporte:</b> ônibus até ${busMax(t)} km de estrada${t.div >= 3 ? ' (Séries C e D economizam na estrada)' : ' (até 800 km nas Séries C e D)'}; acima disso, ou fora do país, avião.<br><b>Hospedagem:</b> bate e volta até 150 km; 1 noite até 1.200 km; 2 noites acima; 3 em viagens intercontinentais.<br><b>Desgaste:</b> o time visitante perde um pouco de rendimento a partir de 500 km (leve), 1.500 km (moderado) e 3.000 km (alto). Jogar acima de 2.000 m de altitude (La Paz, Quito, Bogotá) pesa ainda mais. Vale para todos os clubes; em campo neutro ninguém sofre.<br><b>Custos:</b> ${t.div > 1 ? 'clubes das divisões de baixo usam voos comerciais e hotéis mais simples, por isso pagam menos.' : 'fretamento de avião, hotel e alimentação da delegação. Divisões de baixo pagam menos.'}</div>`;
+  return panel('Logística da Temporada', '🧳', tiles) + panel('Mapa de viagens', '🗺️', map) + panelNP('Viagens', '🚌', rows || '<div class="pb mu">Nenhuma viagem prevista: os próximos jogos são em casa.</div>') + panel('Regras de logística', '📋', rule);
 }
 
 // ---------- COMPETIÇÕES ----------
@@ -5500,8 +5687,10 @@ function baseHist() {
 // ---------- FINANÇAS ----------
 function pFin() {
   const u = ui(), sb = u.sub.fin, t = me(); let b = '';
-  const L = G.ledger; const names = { ing: 'Ingressos', spon: 'Patrocínio', tv: 'Direitos de TV', prem: 'Premiações', vend: 'Vendas/Empréstimos', comp: 'Compras/Multas', sal: 'Salários', stad: 'Estádio', base: 'Base/Obras' };
-  if (sb === 'res') {
+  const L = G.ledger; const names = { ing: 'Ingressos', spon: 'Patrocínio', tv: 'Direitos de TV', prem: 'Premiações', vend: 'Vendas/Empréstimos', comp: 'Compras/Multas', sal: 'Salários', viag: 'Viagens/Hospedagem', stad: 'Estádio', base: 'Base/Obras' };
+  if (sb === 'gas') b = pGastos();
+  else if (sb === 'log') b = pLog();
+  else if (sb === 'res') {
     const inc = Object.entries(L).filter(([k, v]) => v > 0).reduce((s, [, v]) => s + v, 0), exp = Object.entries(L).filter(([k, v]) => v < 0).reduce((s, [, v]) => s + v, 0);
     const mx = Math.max(1, ...Object.values(L).map(Math.abs));
     b = panel('Resumo Financeiro', '💰', `<div class="grid2"><div class="tile"><b class="gold">${money(t.money)}</b><span>Saldo atual</span></div><div class="tile"><b style="color:${inc + exp >= 0 ? '#2DD36F' : '#EF5B5B'}">${money(inc + exp)}</b><span>Resultado da temporada</span></div><div class="tile"><b class="neon">${money(inc)}</b><span>Receitas</span></div><div class="tile"><b class="red">${money(exp)}</b><span>Despesas</span></div></div>${G.inj ? `<div class="mu" style="font-size:12px;margin-top:8px">💰 Injeção de capital no início da carreira: <b class="gold">${money(G.inj)}</b></div>` : ''}`)
@@ -5517,7 +5706,7 @@ function pFin() {
     b = panel('Patrocinador atual', '🤝', `<div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:18px">${t.spon.name}</b><div class="mu">Bônus por título: ${money(t.spon.bonus)}</div></div><div class="num gold" style="font-size:26px">${money(t.spon.val)}/ano</div></div>`)
       + panelNP('Propostas de patrocínio', '📝', G.sponOffers.map((o, i) => `<div class="rowb" style="cursor:default"><div class="g"><b>${o.name}</b><div><small>Fixo ${money(o.val)}/ano • Bônus de título ${money(o.bonus)}</small></div></div><button class="btn sm" data-a="spon" data-i="${i}">Assinar</button></div>`).join(''));
   }
-  return subs([['res', 'Resumo'], ['est', 'Estádio'], ['spon', 'Patrocínio']], sb, 'fin') + b;
+  return subs([['gas', '💸 Gastos'], ['log', '🗺️ Logística'], ['res', 'Balanço'], ['est', 'Estádio'], ['spon', 'Patrocínio']], sb, 'fin') + b;
 }
 
 // ---------- JOGADOR CRIADO ----------
@@ -5767,6 +5956,9 @@ const A = {
   nav(d) { const u = ui(); if (u.tab === 'news') u.nwSnap = null; u.page = d.p; render(); }, go(d) { const u = ui(); u.page = d.p; if (d.s) u.sub.squad = d.s; render(); },
   tab(d) { const u = ui(); if (u.tab === 'news' && d.v !== 'news') u.nwSnap = null; u.tab = d.v; render(); }, nws(d) { nwsModal(+d.id); }, sub(d) { ui().sub[d.k] = d.v; render(); if (d.k === 'ck') { const e = document.querySelector('.cgrid + .panel'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
   player(d) { playerModal(+d.id); }, club(d) { clubModal(+d.id); },
+  calm(d) { const u = ui(); u.calD = null; if (+d.v === 0) u.calM = null; else { const [y, m] = calMonth().split('-').map(Number), dt = new Date(Date.UTC(y, m - 1 + +d.v, 1)); u.calM = dt.toISOString().slice(0, 7); } render(); },
+  cald(d) { const u = ui(); u.calD = d.v && u.calD !== d.v ? d.v : null; render(); },
+  trip(d) { const u = ui(), i = +d.i; u.trip = u.trip === i ? null : i; render(); },
   jropen() { jrModal(); }, jrtog() { const J = jrState(); J.on = J.on ? 0 : 1; const b = document.getElementById('jrtog'); if (b) b.innerHTML = EI(J.on ? '🔕 Não abrir sozinho' : '🔔 Abrir após cada rodada'); save(); },
   jrset() { const J = jrState(); J.on = J.on ? 0 : 1; save(); render(); },
   playq() { A.play(null, null, true); },   // jogo da base: simula na hora e mostra só os resultados
