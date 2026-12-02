@@ -332,6 +332,61 @@ i.cr{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;pla
 @media (prefers-reduced-motion:reduce){.bm path.tr.an{animation:none;stroke-dashoffset:0}}
 .rowb.dnr{opacity:.6}.rowb.selr{background:var(--s2);box-shadow:inset 3px 0 0 var(--go)}
 </style></head><body>
+<style id="spcss">
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(120% 80% at 50% 115%,#0f3a22 0,#0A100D 62%);color:#EAF2ED;font-family:var(--disp);cursor:pointer;-webkit-user-select:none;user-select:none;transition:opacity .45s ease,transform .45s ease}
+#splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#splash .spl{position:absolute;top:-30%;width:38vmax;height:150%;background:linear-gradient(180deg,rgba(255,255,230,.20),rgba(255,255,230,0) 70%);filter:blur(10px);opacity:0;transform-origin:50% 0;animation:spBeam 2.4s ease-out .1s forwards}
+#splash .spl.l{left:-14vmax;--r0:-38deg;--r1:-16deg}#splash .spl.r{right:-14vmax;--r0:38deg;--r1:16deg}
+#splash .spf{position:absolute;left:50%;bottom:-8vmin;width:150vmin;height:56vmin;transform:translateX(-50%) perspective(60vmin) rotateX(58deg);opacity:.55}
+#splash .spf path,#splash .spf circle,#splash .spf rect{fill:none;stroke:#2DD36F;stroke-width:1.4;stroke-dasharray:900;stroke-dashoffset:900;animation:spDraw 1.6s ease-out .15s forwards}
+#splash .spc{position:relative;display:flex;flex-direction:column;align-items:center}
+#splash .spb{width:54px;height:54px;margin-bottom:-6px;animation:spBall 1.15s cubic-bezier(.3,.6,.4,1) both}
+#splash .spb svg{width:100%;height:100%;animation:spRoll 1.15s linear both}
+#splash .splg{width:92px;height:92px;border-radius:26px;background:var(--logo) center/cover;box-shadow:0 0 0 1px rgba(45,211,111,.45),0 0 46px rgba(45,211,111,.45);opacity:0;transform:scale(.4);animation:spPop .55s cubic-bezier(.2,1.5,.4,1) .95s forwards}
+#splash h2{margin:16px 0 0;font-size:44px;font-weight:700;letter-spacing:.09em;line-height:1;white-space:nowrap}
+#splash h2 i{display:inline-block;font-style:normal;opacity:0;transform:translateY(18px);animation:spUp .4s ease-out forwards;animation-delay:calc(1.15s + var(--i)*45ms)}
+#splash h2 i.g{color:#2DD36F}
+#splash .sps{margin-top:8px;font:500 13px var(--ui);letter-spacing:.22em;text-transform:uppercase;color:#9BB0A5;opacity:0;animation:spFade .5s ease-out 1.65s forwards}
+#splash .spbar{width:180px;height:4px;margin-top:26px;border-radius:4px;background:#1F2D26;overflow:hidden}
+#splash .spbar b{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#1FA855,#2DD36F,#F0BE4B);box-shadow:0 0 12px #2DD36F;animation:spBar 2.3s cubic-bezier(.4,.1,.3,1) .15s forwards}
+#splash .spk{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));font:500 12px var(--ui);color:#62776C;opacity:0;animation:spFade .4s ease-out .9s forwards}
+@keyframes spBeam{0%{opacity:0;transform:rotate(var(--r0))}35%{opacity:1}100%{opacity:.75;transform:rotate(var(--r1))}}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spBall{0%{transform:translate(-46vw,-38vh) scale(.6)}45%{transform:translate(-12vw,0) scale(1)}62%{transform:translate(-5vw,-9vh)}78%{transform:translate(0,0)}88%{transform:translate(0,-2.5vh)}100%{transform:translate(0,0)}}
+@keyframes spRoll{to{transform:rotate(720deg)}}
+@keyframes spPop{to{opacity:1;transform:scale(1)}}
+@keyframes spUp{to{opacity:1;transform:none}}
+@keyframes spFade{to{opacity:1}}
+@keyframes spBar{to{width:100%}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:1ms!important;animation-delay:0s!important}#splash .spb{display:none}#splash{transition:opacity .3s}}
+</style>
+<div id="splash" role="img" aria-label="Gestão FC — carregando" hidden>
+<div class="spl l"></div><div class="spl r"></div>
+<svg class="spf" viewBox="0 0 300 120" aria-hidden="true"><rect x="10" y="5" width="280" height="110" rx="2"/><path d="M150 5V115"/><circle cx="150" cy="60" r="22"/><rect x="10" y="30" width="38" height="60"/><rect x="252" y="30" width="38" height="60"/></svg>
+<div class="spc">
+<div class="spb" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#F4F7F5" stroke="#0A100D" stroke-width="3"/><path d="M50 30L66 42L60 61H40L34 42Z" fill="#0A100D"/><path d="M50 30V8M66 42L88 34M60 61L73 82M40 61L27 82M34 42L12 34" stroke="#0A100D" stroke-width="3"/><path d="M38 6L50 8L62 6M90 46L88 34L80 22M80 88L73 82L62 92M38 92L27 82L20 88M10 46L12 34L20 22" fill="none" stroke="#0A100D" stroke-width="3"/></svg></div>
+<div class="splg"></div>
+<h2 aria-hidden="true"><i style="--i:0">G</i><i style="--i:1">E</i><i style="--i:2">S</i><i style="--i:3">T</i><i style="--i:4">Ã</i><i style="--i:5">O</i> <i class="g" style="--i:7">F</i><i class="g" style="--i:8">C</i></h2>
+<div class="sps">Manager de futebol</div>
+<div class="spbar"><b></b></div>
+</div>
+<div class="spk">Toque para pular</div>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('splash'), seen = false;
+  try { seen = sessionStorage.getItem('gfcSplash') === '1'; sessionStorage.setItem('gfcSplash', '1'); } catch (e) { }
+  if (seen) { el.remove(); return; }
+  el.hidden = false;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = Date.now(), min = rm ? 700 : 2600, done = false;
+  function close() { if (done) return; done = true; el.classList.add('out'); setTimeout(function () { el.remove(); var s = document.getElementById('spcss'); if (s) s.remove(); }, 480); }
+  function ready() { setTimeout(close, Math.max(0, min - (Date.now() - t0))); }
+  el.addEventListener('click', close);
+  addEventListener('keydown', function k(e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { removeEventListener('keydown', k); close(); } });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+  setTimeout(close, 6000);
+})();
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="shield"><path d="M8 8H92V58C92 88 70 102 50 108C30 102 8 88 8 58Z"/></clipPath><clipPath id="crS"><path d="M8 8H92V58C92 88 70 102 50 108C30 102 8 88 8 58Z"/></clipPath><clipPath id="crP"><path d="M8 14Q30 4 50 12Q70 4 92 14V56C92 84 72 100 50 108C28 100 8 84 8 56Z"/></clipPath><clipPath id="crT"><path d="M6 10Q50 0 94 10Q78 66 50 106Q22 66 6 10Z"/></clipPath><clipPath id="crC"><path d="M50 9A46 46 0 1 1 49.9 9Z"/></clipPath><clipPath id="crO"><path d="M50 5C76 5 90 28 90 56C90 84 76 106 50 106C24 106 10 84 10 56C10 28 24 5 50 5Z"/></clipPath><clipPath id="crR"><path d="M24 10H76Q92 10 92 26V84Q92 100 76 100H24Q8 100 8 84V26Q8 10 24 10Z"/></clipPath><clipPath id="crN"><path d="M8 10H38L50 20L62 10H92V60C92 86 72 100 50 108C28 100 8 86 8 60Z"/></clipPath><clipPath id="crF"><path d="M8 8H92V64C92 90 74 104 50 104C26 104 8 90 8 64Z"/></clipPath><clipPath id="crD"><path d="M50 4L96 56L50 108L4 56Z"/></clipPath><clipPath id="crH"><path d="M50 5L92 29V81L50 105L8 81V29Z"/></clipPath></defs></svg>
 <div id="app"></div><div id="modal"></div>
 <script>
