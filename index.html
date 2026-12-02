@@ -3726,8 +3726,8 @@ function marketTick() {
   me.squad.map(P).forEach(p => {
     if (G.offers.some(o => o.pid === p.id) || p.loan) return;
     const pr = p.listed ? .35 : (p.ovr >= 70 ? .02 : 0);
-    if (Math.random() < pr && me.squad.length > 16) {
-      const buyers = G.teams.filter(t => t.id !== G.me && !outMkt(t) && t.rep >= me.rep - 15 && t.money > 5);
+    if (Math.random() < pr && me.squad.length > 16 && jurOpen()) {   // janela fechada: ninguém consegue registrar o atleta no BID
+      const buyers = G.teams.filter(t => t.id !== G.me && !outMkt(t) && t.rep >= me.rep - 15 && t.money > 5 && !tbOn(t.id));
       if (!buyers.length) return; const b = R.pick(buyers);
       const o = { id: G.nid++, pid: p.id, club: b.id, fee: +(plVal(p) * R.f(.9, 1.4)).toFixed(2), exp: G.ci + 4 };
       G.offers.push(o); pushNews(b.name + ' fez proposta de ' + money(o.fee) + ' por ' + p.name + '.', 'market');
@@ -4228,7 +4228,7 @@ function nwTable(ev) {
     if (rd % 9 === 0 && G.coach.rep >= 50 && Math.random() < .5) { const big = G.teams.filter(t => !t.ext && !t.foreign && t.id !== G.me && t.rep > me.rep + 5); if (big.length) { const b = R.pick(big); nwAdd('uoffer_c', Object.assign({ B: tmv(b) }, v), 5, 'clube', [G.me, b.id], 1); } }
   }
   if (ev.round === 29) { const ex = me.squad.map(P).filter(p => p.contract <= 1 && !p.loan); if (ex.length) nwAdd('uexp', { A: tmv(me), list: lstj(ex.slice(0, 3).map(p => p.name)) }, 5, 'mercado', [G.me], 1); }
-  if (ev.round === 16) nwWindow('mid', G.nwd);
+  if (jurMidWin(ev)) nwWindow('mid', G.nwd);   // com janelas ligadas, o mercado do meio do ano abre junto com a 2ª janela
 }
 function nwPanV(div, rd) {
   const st = standings(div), k = typeof div === 'number' ? DK[div] : 'd', ts = topScorers(k, 1)[0], df = st.slice().sort((a, b) => a.s.gc - b.s.gc)[0], f = t => t.name + ' (' + t.s.p + ')';
@@ -4307,7 +4307,7 @@ function nwWindow0(win, d) {
       const b = R.pick(eu); transfer(p, b.id, yrs + 1, wageOf(p)); fill(a, p.pos); ex++; n--;
       done.push({ ty: 'export', p, a, b, fee, yrs: yrs + 1, ovr: p.ovr + 100 }); continue;
     }
-    const bs = pool.filter(b => b.id !== a.id && b.squad.length < 29 && b.rep >= a.rep - 3); if (!bs.length) continue;
+    const bs = pool.filter(b => b.id !== a.id && b.squad.length < 29 && b.rep >= a.rep - 3 && !tbOn(b.id)); if (!bs.length) continue;
     const b = R.pick(bs); transfer(p, b.id, yrs, wageOf(p)); fill(a, p.pos);
     while (b.squad.length > 27) { const w = dropCand(b); if (!w) break; transfer(w, null, 0); G.free.push(w.id); }
     n--; done.push({ ty: 'transf', p, a, b, fee, yrs, ovr: p.ovr });
@@ -5115,6 +5115,291 @@ function promoteYouth(yid) {
   const p = mkPlayer(y.pos, y.ovr, y.age, G.me, { pot: y.pot, name: y.name, contract: 3 }); p.wage = Math.max(.04, wageOf(p)); me.squad.push(p.id);
   G.youth = G.youth.filter(x => x.id !== yid); Object.keys(G.yt || {}).forEach(q => { G.yt[q] = G.yt[q].filter(x => x.pr !== yid); }); G.ylu = {}; pushNews('Base: ' + p.name + ' (' + p.age + ') é promovido ao profissional.', 'club'); nwNow('upromo', { A: tmv(T(G.me)), P: p.name, age: p.age }, 'base', [G.me], 1); return null;
 }
+// ===================== JURÍDICO: BID DA CBF, TRANSFER BAN E STJD =====================
+// Estado em G.jd (versão própria em G.jd.v: não mexe no G.v, então convive com outras migrações do save).
+// BID: todo registro de atleta (contratação, empréstimo, renovação, profissionalização, rescisão) é publicado no Boletim
+// Informativo Diário; o atleta só pode jogar em partidas DEPOIS do dia da publicação. Janelas de transferência limitam
+// os registros vindos de outros clubes (atletas livres podem ser registrados até o prazo final de inscrição).
+// Transfer Ban: saldo negativo por 30 dias gera notificação (CNRD da CBF ou FIFA); sem quitar em 30 dias, o clube fica
+// proibido de registrar atletas até zerar a dívida. Dívida que persiste 120 dias depois do ban custa pontos.
+// STJD: expulsões e incidentes viram denúncias da Procuradoria, julgadas pela Comissão Disciplinar dias depois
+// (suspensões, multas, perda de mando de campo e perda de pontos), com defesa e recurso ao Pleno para o seu clube.
+const JURV = 1, JUR = { d: null, ln: false };
+function jd() {
+  let J = G.jd;
+  if (!J) J = G.jd = { v: JURV, jan: 1, bid: [], bn: 0, tb: {}, deb: null, negd: null, cs: [], cn: 0, pm: {}, pts: {}, mul: 0, jw: null, jl: null, lastF: null, y: G.year };
+  if (!J.v || J.v < JURV) J.v = JURV;   // futuras migrações do jurídico entram aqui
+  return J;
+}
+// ---------- janelas de transferência ----------
+const JANBR = [['01-02', '03-03', '1ª janela'], ['07-01', '09-02', '2ª janela']], JANEU = [['01-02', '02-02', 'janela de inverno'], ['07-01', '09-01', 'janela de verão']];
+const JLIV = { BR: '09-30', EU: '12-31' };   // prazo final para registrar atletas sem contrato
+const janL = t => (t && t.lg ? JANEU : JANBR);
+function janNow(d, t) { const md = String(d || G.date).slice(5, 10); const w = janL(t).find(x => md >= x[0] && md <= x[1]); return w || null; }
+function janNext(d, t) { d = d || G.date; const y = +d.slice(0, 4), md = d.slice(5, 10), L = janL(t); const w = L.find(x => x[0] > md); return w ? { w, d: y + '-' + w[0] } : { w: L[0], d: (y + 1) + '-' + L[0][0] }; }
+const janEnd = (w, d) => String(d || G.date).slice(0, 4) + '-' + w[1];
+const livLim = t => String(G.date).slice(0, 4) + '-' + (t && t.lg ? JLIV.EU : JLIV.BR);
+const daysTo = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
+const tbOn = id => !!(G.jd && G.jd.tb && G.jd.tb[id]);
+const jurMine = () => (G && G.me ? T(G.me) : null);
+const bidName = t => (t && t.lg ? 'registro da federação' : 'BID da CBF');
+function jurCanBuy(p, loan) {   // null = pode registrar
+  const J = jd(), me = jurMine(); if (!p || !me) return null;
+  if (tbOn(G.me)) { const b = J.tb[G.me]; return { st: 'err', msg: 'Transfer Ban: seu clube está proibido de registrar atletas (' + b.org + ', dívida com ' + b.cred + '). Volte a ter saldo positivo para regularizar (Gestão › Jurídico).' }; }
+  if (!J.jan) return null;
+  if (p.club) {
+    if (!janNow(G.date, me)) { const nx = janNext(G.date, me); return { st: 'err', msg: 'Janela de transferências fechada: o ' + bidName(me) + ' não aceita registros de atletas vindos de outros clubes. A ' + nx.w[2] + ' abre em ' + fd(nx.d) + '. Atletas livres podem ser registrados até ' + fd(livLim(me)) + '.' }; }
+    return null;
+  }
+  if (G.date > livLim(me)) return { st: 'err', msg: 'Prazo de inscrição encerrado: atletas sem contrato só podem ser registrados até ' + fd(livLim(me)) + '. Volte na próxima temporada.' };
+  return null;
+}
+function jurCanSell() {
+  const J = jd(), me = jurMine(); if (!J.jan || !me) return null;
+  if (janNow(G.date, me)) return null;
+  const nx = janNext(G.date, me); return 'Janela fechada: o clube comprador não consegue registrar o atleta agora. A ' + nx.w[2] + ' abre em ' + fd(nx.d) + '.';
+}
+function jurMidWin(ev) { const J = jd(); if (!J.jan) return ev.round === 16; const w = janNow(G.nwd || G.date, jurMine()); if (w && w[0] >= '06-01' && J.mw !== G.year) { J.mw = G.year; return true; } return false; }
+const jurOpen = () => { try { const J = jd(); return !J.jan || !!janNow(G.date, jurMine()); } catch (e) { return true; } };
+// ---------- BID: publicações ----------
+const BIDT = { def: 'Transferência definitiva', emp: 'Empréstimo', liv: 'Atleta livre', ren: 'Renovação de contrato', pro: 'Contrato profissional', res: 'Rescisão de contrato', vol: 'Retorno de empréstimo' };
+function jurBid(p, fromId, toId, ty, yrs) {
+  const J = jd(), to = toId != null ? T(toId) : null, fr = fromId != null ? T(fromId) : null, mine = toId === G.me || fromId === G.me;
+  if (!mine && !(to && brClub(to)) && !(ty === 'res' && fr && brClub(fr))) return null;
+  if (ty === 'res' && !mine) return null;   // rescisões de clubes da IA não entram (seriam centenas)
+  const e = { n: ++J.bn, d: G.date, p: p.id, nm: p.name, pos: p.pos, age: p.age, c: toId != null ? toId : fromId, f: fr ? fr.name : null, fi: fromId != null ? fromId : null, ty, y: yrs || p.contract || 0 };
+  J.bid.unshift(e); if (J.bid.length > 220) J.bid.length = 220;
+  if (ty !== 'res' && toId != null) p.bidd = G.date;   // apto só nas partidas depois do dia da publicação
+  if (toId === G.me && ty !== 'res' && ty !== 'ren') pushNews('BID: ' + p.name + ' publicado em ' + fd(G.date) + ' (' + BIDT[ty].toLowerCase() + '). Pode jogar a partir do dia seguinte.', 'club');
+  return e;
+}
+const bidWait = p => !!(p && p.bidd && p.bidd >= (JUR.d || G.date));
+// ---------- invólucros: o mercado continua nas funções originais; aqui entram as regras do BID e do ban ----------
+{
+  const _transfer = transfer;
+  transfer = function (p, toId, years, wage) {
+    const from = p.club; _transfer(p, toId, years, wage);
+    try {
+      const J = jd(); let ty = toId == null ? 'res' : from == null ? 'liv' : JUR.ln ? 'emp' : 'def';
+      if (toId === G.me && from != null && T(from) && !brClub(T(from)) && !T(G.me).lg) J.lastF = { c: T(from).name, d: G.date };
+      if (toId != null || from === G.me) jurBid(p, from, toId, ty, years);
+    } catch (e) { NWERR.push('BID: ' + e.message); }
+  };
+  const _tryBuy = tryBuy;
+  tryBuy = function (pid, offer, years, loan) {
+    const x = jurCanBuy(P(pid), loan); if (x) return x;
+    JUR.ln = !!loan; try { return _tryBuy(pid, offer, years, loan); } finally { JUR.ln = false; }
+  };
+  const _acc = acceptOffer;
+  acceptOffer = function (oid) { const x = jurCanSell(); if (x) return x; return _acc(oid); };
+  const _loanOut = loanOut;
+  loanOut = function (pid) {
+    const x = jurCanSell(); if (x) return x; const r = _loanOut(pid);
+    if (!r) { try { const p = P(pid); if (p) jurBid(p, G.me, p.club, 'emp', 1); } catch (e) { } }
+    return r;
+  };
+  const _renew = renew;
+  renew = function (pid, years) { _renew(pid, years); try { const p = P(pid); if (p) jurBid(p, null, G.me, 'ren', years); } catch (e) { } };
+  const _promo = promoteYouth;
+  promoteYouth = function (yid) {
+    const me = T(G.me), before = new Set(me.squad), r = _promo(yid);
+    if (!r) { try { me.squad.filter(id => !before.has(id)).forEach(id => jurBid(P(id), null, G.me, 'pro', 3)); } catch (e) { } }
+    return r;
+  };
+  const _runEv = runEv;
+  runEv = function (ev, out) { JUR.d = ev.date; try { return _runEv(ev, out); } finally { JUR.d = null; } };
+  // partida: atleta sem BID fica fora; clube punido com perda de mando joga em campo neutro, sem público; depois vêm as denúncias
+  const _sim = simMatch;
+  simMatch = function (h, a, opt) {
+    const J = G.jd, blk = [], k = NWQ.k, fr = !!(opt && opt.fr);
+    if (J) [h, a].forEach(t => (t.squad || []).forEach(id => { const p = P(id); if (bidWait(p)) { p.susp += 1000; blk.push(p); } }));
+    let o = opt, pmd = false;
+    if (J && !fr && !(opt && opt.neu) && J.pm[h.id] > 0 && jurTrib(k)) { o = Object.assign({}, opt || {}, { neu: 1 }); J.pm[h.id]--; if (!J.pm[h.id]) delete J.pm[h.id]; pmd = true; }
+    let res; try { res = _sim(h, a, o); } finally { blk.forEach(p => { p.susp -= 1000; }); }
+    if (pmd) { res.pmd = 1; if (h.id === G.me) pushNews('Perda de mando cumprida: o jogo contra ' + a.name + ' foi de portões fechados, em campo neutro.', 'club'); }
+    if (J && !fr) { try { jurMatch(res, k); } catch (e) { NWERR.push('STJD: ' + e.message); } }
+    return res;
+  };
+  const _adv = advance;
+  advance = function () { const out = _adv(); try { jurTick(out); } catch (e) { NWERR.push('jurídico: ' + e.message); } return out; };
+}
+// ---------- STJD / tribunais ----------
+// tribunal da competição: STJD (competições nacionais da CBF) ou Tribunal Disciplinar da CONMEBOL; base e ligas estrangeiras ficam de fora
+function jurTrib(k) { if (!k || YOUTH.includes(k)) return null; const c = COMPS[k]; if (k === 'liga' || k === 'b' || k === 'c' || k === 'd' || (c && c.r === 'BR')) return 'STJD'; if (c && c.r === 'SA') return 'CONMEBOL'; return null; }
+const TRIBN = { STJD: 'STJD', CONMEBOL: 'Tribunal da CONMEBOL' }, TRIBC = { STJD: 'Comissão Disciplinar do STJD', CONMEBOL: 'Unidade Disciplinar da CONMEBOL' };
+// [artigo do CBJD, descrição, pena mínima, pena máxima (partidas), peso]
+const STJA = [['Art. 250', 'ato desleal ou hostil', 1, 3, 38], ['Art. 254', 'jogada violenta', 1, 6, 33], ['Art. 258', 'conduta contrária à disciplina e à ética desportiva', 1, 6, 16], ['Art. 243-F', 'ofensa à honra de membro da arbitragem', 1, 6, 8], ['Art. 254-A', 'agressão física', 4, 12, 5]];
+function stjArt() { let r = Math.random() * 100; for (const a of STJA) { r -= a[4]; if (r <= 0) return a; } return STJA[0]; }
+function jurCase(o) { const J = jd(); o.id = ++J.cn; o.st = 'den'; o.dd = addDays(JUR.d || G.date, R.rnd(1, 3)); o.jd = addDays(JUR.d || G.date, R.rnd(5, 11)); J.cs.unshift(o); return o; }
+function jurMatch(res, k) {
+  const trib = jurTrib(k); if (!trib) return; const d = JUR.d || G.date, H = T(res.h), A_ = T(res.a);
+  const keep = t => t && brClub(t) && (t.id === G.me || t.div === 1 || t.div === 2 || trib === 'CONMEBOL' || Math.random() < .35);
+  (res.ev || []).forEach(e => {
+    if (e.t !== 'r') return; const t = T(e.team), p = P(e.pid); if (!t || !p || !keep(t)) return;
+    const art = stjArt(), opp = e.team === res.h ? res.a : res.h;
+    jurCase({ kd: 'pl', trib, k, d, pl: p.id, nm: p.name, c: t.id, o: opp, art: art[0], ds: art[1], mn: art[2], mx: art[3], m: e.m });
+  });
+  if (trib !== 'STJD') return;
+  // incidentes do clube mandante: torcida, atraso; escalação irregular (só IA, ligas A e B)
+  const fansBad = H.id === G.me && G.board.fans < 30 ? .02 : 0;
+  if (brClub(H) && Math.random() < .014 + fansBad) jurCase({ kd: 'cl', trib, k, d, c: H.id, o: A_.id, art: 'Art. 213', ds: R.pick(['arremesso de objetos pela torcida', 'invasão de campo por torcedores', 'uso de sinalizadores na arquibancada', 'confusão nas arquibancadas']), g: Math.random() < .3 ? 1 : 0 });
+  if (brClub(H) && Math.random() < .008) jurCase({ kd: 'cl', trib, k, d, c: H.id, o: A_.id, art: 'Art. 206', ds: 'atraso no início da partida', g: 0 });
+  if ((k === 'liga' || k === 'b') && Math.random() < .0024) { const t = R.pick([H, A_].filter(x => x.id !== G.me && brClub(x))); if (t) jurCase({ kd: 'cl', trib, k, d, c: t.id, o: t.id === H.id ? A_.id : H.id, art: 'Art. 214', ds: 'escalação de atleta em situação irregular', g: 2 }); }
+}
+const jurFineV = c => c.art === 'Art. 206' ? R.f(.005, .05) : c.art === 'Art. 214' ? R.f(.05, .1) : R.f(.01, .1) * (c.g ? 1.6 : 1);
+function jurPay(c, v) { const t = T(c); if (!t) return; if (c === G.me) fin('jus', -v); else t.money -= v; }
+function jurJudge(c) {
+  const J = jd(), me = c.c === G.me, def = c.def ? 1 : 0, tr = c.trib === 'CONMEBOL' ? TRIBN.CONMEBOL : 'STJD';
+  c.st = 'jul'; c.pena = {};
+  if (c.kd === 'pl') {
+    const p = P(c.pl), abs = Math.random() < .1 + def * .18;
+    if (abs) { c.ab = 1; c.pena.txt = 'Absolvido'; }
+    else {
+      let n = c.mn + Math.floor((c.mx - c.mn + 1) * Math.pow(Math.random(), 2.2)); if (def) n = Math.max(c.mn, n - 1);
+      c.pena.j = n; const ext = Math.max(0, n - 1);   // a suspensão automática do cartão vermelho já foi cumprida
+      if (p && ext) p.susp = (p.susp || 0) + ext; c.pena.x = ext;
+      c.pena.txt = n + (n > 1 ? ' partidas' : ' partida') + ' de suspensão' + (ext ? ' (' + ext + ' a cumprir)' : ' (já cumprida com a automática)');
+    }
+  } else {
+    if (c.art === 'Art. 214' && String(c.d).slice(0, 4) === String(G.year)) { c.pena.pt = 3; const t = T(c.c); if (t && t.s) t.s.p -= 3; J.pts[c.c] = (J.pts[c.c] || 0) + 3; }
+    let m = jurFineV(c); if (def) m *= .6; if (Math.random() < .08 + def * .2 && c.art !== 'Art. 214') { c.ab = 1; c.pena.txt = 'Absolvido'; }
+    else {
+      c.pena.m = +m.toFixed(3); jurPay(c.c, c.pena.m); if (me) J.mul += c.pena.m;
+      if (c.g === 1) { const n = def && Math.random() < .5 ? 0 : R.rnd(1, 2); if (n) { c.pena.pm = n; J.pm[c.c] = (J.pm[c.c] || 0) + n; } }
+      c.pena.txt = [c.pena.pt ? 'perda de ' + c.pena.pt + ' pontos' : '', 'multa de ' + money(c.pena.m), c.pena.pm ? 'perda de ' + c.pena.pm + (c.pena.pm > 1 ? ' mandos' : ' mando') + ' de campo' : ''].filter(Boolean).join(', ');
+    }
+  }
+  if (me) { c.rd = addDays(G.date, 3); pushNews(tr + ': ' + (c.kd === 'pl' ? c.nm + ' — ' : '') + c.art + ' (' + c.ds + '). Decisão: ' + c.pena.txt + '.' + (c.ab ? '' : ' Cabe recurso ' + (c.trib === 'CONMEBOL' ? 'à Câmara de Apelações da CONMEBOL' : 'ao Pleno do STJD') + ' até ' + fd(c.rd) + ' (Gestão › Jurídico).'), 'club'); }
+  jurNewsJ(c);
+}
+function jurAppeal(c) {   // julgamento do recurso no Pleno
+  const J = jd(), r = Math.random(), tr = c.trib === 'CONMEBOL' ? 'Câmara de Apelações da CONMEBOL' : 'Pleno do STJD'; c.st = 'fim';
+  let out;
+  if (r < .4) {   // pena reduzida
+    out = 'reduz';
+    if (c.kd === 'pl' && c.pena.j) { const red = Math.max(1, Math.floor(c.pena.j / 2)), p = P(c.pl), back = Math.min(red, c.pena.x || 0); if (p && back) p.susp = Math.max(0, (p.susp || 0) - back); c.pena.j -= red; c.pena.x = Math.max(0, (c.pena.x || 0) - back); }
+    if (c.pena.m) { const v = c.pena.m / 2; jurPay(c.c, -v); J.mul -= v; c.pena.m -= v; }
+    if (c.pena.pm) { const n = Math.min(J.pm[c.c] || 0, 1); if (n) { J.pm[c.c] -= n; if (!J.pm[c.c]) delete J.pm[c.c]; } c.pena.pm -= 1; }
+    if (c.pena.pt) { const t = T(c.c); if (t && t.s && String(c.d).slice(0, 4) === String(G.year)) t.s.p += c.pena.pt; J.pts[c.c] = Math.max(0, (J.pts[c.c] || 0) - c.pena.pt); c.pena.pt = 0; }
+  } else if (r < .85) out = 'mantém';
+  else { out = 'aumenta'; if (c.kd === 'pl') { const p = P(c.pl); if (p) p.susp = (p.susp || 0) + 1; c.pena.j = (c.pena.j || 0) + 1; c.pena.x = (c.pena.x || 0) + 1; } else if (c.pena.m) { const v = c.pena.m * .5; jurPay(c.c, v); J.mul += v; c.pena.m += v; } }
+  c.rec = out; c.pena.txt = c.kd === 'pl' ? (c.pena.j ? c.pena.j + (c.pena.j > 1 ? ' partidas' : ' partida') + ' de suspensão' : 'Pena convertida em advertência') : [c.pena.pt ? 'perda de ' + c.pena.pt + ' pontos' : '', c.pena.m ? 'multa de ' + money(c.pena.m) : '', c.pena.pm > 0 ? 'perda de ' + c.pena.pm + ' mando(s)' : ''].filter(Boolean).join(', ') || 'Pena extinta';
+  pushNews(tr + ' ' + (out === 'reduz' ? 'reduziu' : out === 'mantém' ? 'manteve' : 'aumentou') + ' a pena' + (c.kd === 'pl' ? ' de ' + c.nm : ' do clube') + ': ' + c.pena.txt + '.', 'club');
+  try { nwNow('stj_rec', { A: tmv(T(c.c)), P: c.nm || T(c.c).name, tr, res: out === 'reduz' ? 'reduz' : out === 'mantém' ? 'mantém' : 'aumenta', pena: c.pena.txt, art: c.art }, 'clube', [c.c], 1, G.date); } catch (e) { }
+}
+const jurDefCost = c => +(c.kd === 'pl' ? .02 + (c.mx - c.mn) * .006 : .03 + (c.g ? .03 : 0) + (c.art === 'Art. 214' ? .05 : 0)).toFixed(3);
+const jurRecCost = c => +(c.kd === 'pl' ? .025 : .04).toFixed(3);
+function jurDefend(id) { const c = jd().cs.find(x => x.id === id); if (!c || c.c !== G.me || c.st !== 'den' || c.def) return 'Indisponível.'; const v = jurDefCost(c); if (T(G.me).money < v) return 'Saldo insuficiente.'; fin('jus', -v); c.def = 1; return null; }
+function jurRecorrer(id) { const c = jd().cs.find(x => x.id === id); if (!c || c.c !== G.me || c.st !== 'jul' || c.ab || c.rc || (c.rd && G.date > c.rd)) return 'Prazo de recurso encerrado.'; const v = jurRecCost(c); if (T(G.me).money < v) return 'Saldo insuficiente.'; fin('jus', -v); c.rc = 1; c.rj = addDays(G.date, R.rnd(6, 12)); return null; }
+// notícias (só o que importa: seu clube, estrelas, Série A e punições pesadas)
+function jurNewsD(c) {
+  const t = T(c.c), o = T(c.o), u = c.c === G.me, p = c.pl && P(c.pl); if (!t) return;
+  const big = u || (c.kd === 'pl' ? (p && p.ovr >= 76) || (t.div === 1 && Math.random() < .25) : c.g || c.art === 'Art. 214' || t.div === 1); if (!big) return;
+  const v = { A: tmv(t), B: tmv(o || t), C: cmv(c.k), P: c.nm || '', art: c.art, ds: c.ds, cd: TRIBC[c.trib], dj: fd(c.jd).slice(0, 5), mn: c.mn, mx: c.mx };
+  nwNow(c.kd === 'pl' ? 'stj_den' : 'stj_dcl', v, u ? 'clube' : 'liga', [c.c].concat(o && o.id !== c.c ? [o.id] : []), u, G.date);
+}
+function jurNewsJ(c) {
+  const t = T(c.c), u = c.c === G.me, p = c.pl && P(c.pl); if (!t) return;
+  const big = u || (c.kd === 'pl' ? (p && p.ovr >= 76) || (c.pena.j >= 4) : c.pena.pt || c.pena.pm || (t.div === 1 && Math.random() < .3)); if (!big) return;
+  const v = { A: tmv(t), P: c.nm || t.name, art: c.art, ds: c.ds, tr: c.trib === 'CONMEBOL' ? TRIBN.CONMEBOL : 'STJD', pena: c.pena.txt, n: c.pena.j || 0 };
+  nwNow(c.ab ? 'stj_abs' : c.kd === 'pl' ? 'stj_sus' : 'stj_pcl', v, u ? 'clube' : 'liga', [c.c], u, G.date);
+}
+// ---------- Transfer Ban ----------
+const tbTxt = b => b.org + ' • dívida de ' + money(b.val) + ' com ' + b.cred;
+function jurBan(id, org, cred, val, until, why) {
+  const J = jd(); if (J.tb[id]) return; J.tb[id] = { d: G.date, org, cred, val: +val.toFixed(2), until: until || null, why: why || '' };
+  const t = T(id), u = id === G.me;
+  try { nwNow('tb_ban', { A: tmv(t), org, cred, val: money(val), why: why || 'dívida não quitada' }, u ? 'clube' : 'mercado', [id], u, G.date); } catch (e) { }
+  if (u) { pushNews('TRANSFER BAN: ' + org + ' proibiu o clube de registrar atletas até quitar ' + money(val) + ' com ' + cred + '.', 'club'); G.board.dir = R.clamp(G.board.dir - 8, 0, 100); }
+}
+function jurLift(id) {
+  const J = jd(), b = J.tb[id]; if (!b) return; delete J.tb[id]; const u = id === G.me;
+  try { nwNow('tb_lift', { A: tmv(T(id)), org: b.org, cred: b.cred }, u ? 'clube' : 'mercado', [id], u, G.date); } catch (e) { }
+  if (u) pushNews('Transfer ban retirado: o clube voltou a poder registrar atletas no BID.', 'club');
+}
+function jurDebt() {   // dívida do seu clube: saldo negativo por 30 dias → notificação; +30 dias → ban; +120 dias → perda de pontos
+  const J = jd(), me = T(G.me); if (G.fired) return;
+  if (me.money >= 0) {
+    J.negd = null;
+    if (J.deb) { if (J.deb.st === 'not') pushNews('Dívida quitada dentro do prazo: a notificação da ' + J.deb.org + ' foi arquivada.', 'club'); J.deb = null; }
+    if (tbOn(G.me)) jurLift(G.me);
+    return;
+  }
+  if (!J.negd) J.negd = G.date;
+  const val = -me.money;
+  if (!J.deb && daysTo(J.negd, G.date) >= 30) {
+    const fifa = J.lastF && daysTo(J.lastF.d, G.date) < 400, org = fifa ? 'FIFA' : 'CNRD da CBF', cred = fifa ? J.lastF.c : R.pick(['atletas e ex-atletas (salários atrasados)', 'ex-atletas (direitos de imagem atrasados)', 'empresários (comissões de transferências)']);
+    J.deb = { st: 'not', d: G.date, due: addDays(G.date, 30), org, cred };
+    pushNews(org + ' notificou o clube: dívida de ' + money(val) + ' com ' + cred + '. Prazo para quitar: ' + fd(J.deb.due) + ', ou o clube leva transfer ban.', 'club');
+    try { nwNow('tb_not', { A: tmv(me), org, cred, val: money(val), due: fd(J.deb.due) }, 'clube', [G.me], 1, G.date); } catch (e) { }
+  } else if (J.deb && J.deb.st === 'not' && G.date >= J.deb.due) { J.deb.st = 'ban'; J.deb.bd = G.date; jurBan(G.me, J.deb.org, J.deb.cred, val, null, 'dívida não quitada no prazo'); }
+  else if (J.deb && J.deb.st === 'ban' && !J.deb.pt && daysTo(J.deb.bd, G.date) >= 120 && me.s && (me.div === 1 || me.div === 2 || me.lg) && G.ci < G.cal.length) {
+    J.deb.pt = 1; me.s.p -= 6; J.pts[G.me] = (J.pts[G.me] || 0) + 6;
+    pushNews(J.deb.org + ': dívida persistente custou 6 pontos no campeonato.', 'club');
+    try { nwNow('tb_pts', { A: tmv(me), org: J.deb.org, n: 6, C: cmv(DK[me.div] || me.lg) }, 'clube', [G.me], 1, G.date); } catch (e) { }
+  }
+  if (J.tb[G.me]) J.tb[G.me].val = +val.toFixed(2);
+}
+function jurAiBans(liga) {
+  const J = jd(), on = Object.keys(J.tb).filter(id => +id !== G.me);
+  on.forEach(id => { const b = J.tb[id], t = T(+id); if (!t || (b.until && G.date >= b.until) || (t.money > 5 && Math.random() < .15)) jurLift(+id); });
+  if (!liga || on.length >= 4 || Math.random() > .05) return;
+  const pool = G.teams.filter(t => brClub(t) && t.id !== G.me && !J.tb[t.id] && t.div && t.div <= 3);
+  const neg = pool.filter(t => t.money < 0), t = neg.length ? R.pick(neg) : R.pick(pool); if (!t) return;
+  const ext = G.teams.filter(x => !brClub(x) && x.rep >= 55), fifa = Math.random() < .6 && ext.length, cred = fifa ? R.pick(ext).name : R.pick(['ex-atletas do clube', 'um ex-treinador', 'um clube credor brasileiro']);
+  jurBan(t.id, fifa ? 'FIFA' : 'CNRD da CBF', cred, R.f(1.5, 18), addDays(G.date, R.rnd(60, 260)), fifa ? 'parcelas atrasadas de uma transferência internacional' : 'condenação na Câmara Nacional de Resolução de Disputas');
+}
+// ---------- rotina depois de cada evento ----------
+function jurTick(out) {
+  if (!G || !G.me) return; const J = jd(), me = T(G.me), ev = out && out.ev;
+  if (J.y !== G.year) {   // virada de temporada: zera multas do ano e pontos perdidos (a tabela é nova)
+    J.y = G.year; J.mul = 0; J.pts = {}; J.jl = null;
+    J.cs = J.cs.filter(c => c.st !== 'fim').concat(J.cs.filter(c => c.st === 'fim').slice(0, 30)).sort((a, b) => b.id - a.id);
+  }
+  // janela: abertura, último dia, fechamento
+  const w = janNow(G.date, me), wk = w ? G.year + w[0] : null;
+  if (wk !== J.jw) {
+    if (w) { try { nwNow('jan_open', { jan: w[2], fim: fd(janEnd(w)), liv: fd(livLim(me)), bid: bidName(me) }, 'mercado', [], 0, G.date); } catch (e) { } J.jo = J.bn; }
+    else if (J.jw) { const n = J.bn - (J.jo || J.bn), ls = J.bid.filter(x => x.n > (J.jo || 0) && (x.ty === 'def' || x.ty === 'emp') && P(x.p)).sort((a, b) => P(b.p).ovr - P(a.p).ovr).slice(0, 4); try { nwNow('jan_close', { n: Math.max(0, n), list: ls.length ? lstj(ls.map(x => x.nm + ' (' + T(x.c).name + ')')) : 'poucos movimentos de peso' }, 'mercado', ls.map(x => x.c).slice(0, 3), 0, G.date); } catch (e) { } }
+    J.jw = wk;
+  }
+  if (w && J.jl !== wk && daysTo(G.date, janEnd(w)) <= 2) { J.jl = wk; try { nwNow('jan_last', { jan: w[2], fim: fd(janEnd(w)) }, 'mercado', [], 0, G.date); } catch (e) { } }
+  // STJD: denúncias publicadas, julgamentos e recursos
+  J.cs.forEach(c => {
+    if (c.st === 'den' && !c.pub && G.date >= c.dd) { c.pub = 1; if (c.c === G.me) pushNews('Procuradoria denunciou ' + (c.kd === 'pl' ? c.nm : 'o clube') + ' no ' + c.art + ' (' + c.ds + '). Julgamento em ' + fd(c.jd) + '. Você pode contratar defesa em Gestão › Jurídico.', 'club'); try { jurNewsD(c); } catch (e) { } }
+    if (c.st === 'den' && G.date >= c.jd) { try { jurJudge(c); } catch (e) { NWERR.push('julgamento: ' + e.message); } }
+    else if (c.st === 'jul' && c.rc && G.date >= c.rj) jurAppeal(c);
+    else if (c.st === 'jul' && !c.rc && (!c.rd || G.date > c.rd)) c.st = 'fim';
+  });
+  if (J.cs.length > 140) { const keep = J.cs.filter(c => c.st !== 'fim'), done = J.cs.filter(c => c.st === 'fim'); J.cs = keep.concat(done.slice(0, Math.max(40, 140 - keep.length))).sort((a, b) => b.id - a.id); }
+  // dívidas e bans
+  jurDebt(); jurAiBans(ev && ev.type === 'liga');
+}
+// notícias do jurídico (portal "Zona Mista"): categoria própria
+NWMASC.add('est');   // "no Campeonato Carioca"
+NWC.jus = ['Tribunais e BID', '#c3a6ff', '🛡️']; NWCS.jus = 'Tribunais e BID'; NWBASEH.jus = 1015;
+_tc('jus', 'bid_pub jan_open jan_last jan_close tb_not tb_ban tb_lift tb_pts stj_den stj_dcl stj_sus stj_abs stj_pcl stj_rec');
+Object.assign(TI, { tb_ban: 4, tb_pts: 4, stj_pcl: 3, stj_sus: 3, jan_close: 2 });
+Object.assign(NWTP, {
+  jan_open: [['bq', 'Janela aberta: clubes já podem registrar reforços no {bid}', 'A {jan} de transferências começou e vai até {fim}. Atletas vindos de outros clubes só jogam depois de publicados no {bid}; quem está sem contrato pode ser registrado até {liv}.'],
+    ['n10', 'Começa a {jan}: mercado liberado até {fim}', 'Diretorias correm para fechar negócios. Todo contrato precisa aparecer no {bid} antes de o atleta entrar em campo. Jogadores livres seguem liberados até {liv}.']],
+  jan_last: [['bq', 'Último dia de janela: corrida contra o relógio no BID', 'A {jan} fecha em {fim}. Clubes tentam publicar os últimos contratos antes do prazo; quem ficar de fora só registra reforços vindos de outros clubes na próxima janela.']],
+  jan_close: [['n10', 'Janela fechada: {n} registros publicados no BID', 'Fim de prazo para transferências entre clubes. Os destaques da janela: {list}. Agora só atletas sem contrato podem ser registrados.'],
+    ['bq', 'Balanço da janela: {n} movimentações no BID', 'A janela terminou com {list} entre as principais negociações. Novos reforços vindos de outros clubes, só na próxima janela.']],
+  tb_not: [['apf', '{org} notifica {A.o}: dívida de {val} com {cred}', 'O clube tem até {due} para quitar o débito. Sem pagamento, a punição é o transfer ban: proibição de registrar novos atletas até a regularização.']],
+  tb_ban: [['apf', 'Transfer ban: {org} proíbe {A.o} de registrar atletas', 'O motivo é {why}: a dívida de {val} com {cred}. Enquanto não regularizar, {A.o} não pode inscrever reforços, nacionais ou estrangeiros. A punição cai assim que o débito for quitado.'],
+    ['bq', '{A.O} leva transfer ban da {org} e fica impedido de contratar', 'Sem acerto com {cred} ({val}), o clube está proibido de registrar novos jogadores. Vendas continuam liberadas.']],
+  tb_lift: [['bq', '{A.O} regulariza situação e tem transfer ban retirado', 'Com a dívida com {cred} resolvida, a {org} liberou o clube para voltar a registrar atletas.']],
+  tb_pts: [['apf', 'Dívida persistente: {A.o} perde {n} pontos {C.e}', 'A {org} aplicou nova sanção por causa do débito que segue em aberto mesmo depois do transfer ban.']],
+  stj_den: [['rf', 'Procuradoria denuncia {P} ({A.n}) no {art} do CBJD', 'Expulso contra {B.n} {C.e}, o atleta responde por {ds}. O julgamento na {cd} está marcado para {dj}; a pena prevista vai de {mn} a {mx} partida(s).'],
+    ['apf', '{P}, {A.d}, vai a julgamento por {ds}', 'A denúncia é no {art} do CBJD, pelo lance contra {B.n}. A {cd} julga o caso em {dj}.']],
+  stj_dcl: [['rf', '{A.O} é denunciado por {ds} no jogo contra {B.n}', 'A Procuradoria enquadrou o clube no {art} do CBJD. O julgamento na {cd} está marcado para {dj} e pode render multa e até perda de mando de campo.']],
+  stj_sus: [['apf', '{tr} suspende {P} ({A.n}) por {n} jogo(s)', 'O atleta foi punido no {art} do CBJD ({ds}). Decisão: {pena}. Ainda cabe recurso.'],
+    ['rf', 'Gancho: {P} pega {n} partida(s) no {tr}', 'Julgado por {ds} ({art}), o jogador {A.d} desfalca o time. Decisão: {pena}.']],
+  stj_abs: [['rf', '{P} é absolvido no {tr}', 'Os auditores acolheram a defesa no caso de {ds} ({art}). Não há pena a cumprir.']],
+  stj_pcl: [['apf', '{tr} pune {A.o}: {pena}', 'O clube foi julgado no {art} do CBJD por {ds}. A decisão cabe recurso ao Pleno.']],
+  stj_rec: [['rf', 'Recurso: {tr} {res} a pena de {P}', 'No julgamento do recurso ({art}), a decisão final ficou assim: {pena}.']]
+});
 // salvamento comprimido (LZW em 15 bits por caractere, sem pares substitutos): o jogo tem milhares de jogadores e o save puro passava de 2,5 MB
 const SKEY = 'gestaofc5', LZMAX = 32768;
 const lzEsc = s => s.replace(/[^\x00-\xff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
@@ -5621,7 +5906,7 @@ const panel = (title, icon, body, right) => `<div class="panel"><div class="ph">
 const panelNP = (title, icon, body, right) => `<div class="panel"><div class="ph"><span style="font-size:20px">${icon}</span><h2>${title}</h2>${right ? `<span class="r">${right}</span>` : ''}</div>${body}</div>`;
 const subs = (arr, cur, key) => `<div class="subs">${arr.map(([k, l]) => `<div class="chip ${cur === k ? 'on' : ''}" data-a="sub" data-k="${key}" data-v="${k}">${l}</div>`).join('')}</div>`;
 const formChips = l => `<div class="form">${l.map(r => `<i class="${r}">${r}</i>`).join('') || '<span class="mu">—</span>'}</div>`;
-const stBadge = p => fgBadge(p) + (p.inj ? `<span class="badge b-i">🏥 ${p.inj}s</span> ` : '') + (p.susp ? `<span class="badge b-s">🟥 susp</span> ` : '') + (p.contract <= 1 && p.club === G.me && !p.loan ? `<span class="badge b-c">⚠ contrato</span> ` : '') + (p.loan ? `<span class="badge b-c">empréstimo</span> ` : '') + (p.listed ? `<span class="badge b-c">à venda</span>` : '');
+const stBadge = p => fgBadge(p) + (p.inj ? `<span class="badge b-i">🏥 ${p.inj}s</span> ` : '') + (p.susp ? `<span class="badge b-s">🟥 susp</span> ` : '') + (p.bidd && p.bidd >= G.date ? `<span class="badge b-c">aguarda BID</span> ` : '') + (p.contract <= 1 && p.club === G.me && !p.loan ? `<span class="badge b-c">⚠ contrato</span> ` : '') + (p.loan ? `<span class="badge b-c">empréstimo</span> ` : '') + (p.listed ? `<span class="badge b-c">à venda</span>` : '');
 
 // ---------- INÍCIO ----------
 function pHome() {
@@ -6510,9 +6795,10 @@ function baseHist() {
 // ---------- FINANÇAS ----------
 function pFin() {
   const u = ui(), sb = u.sub.fin, t = me(); let b = '';
-  const L = G.ledger; const names = { ing: 'Ingressos', spon: 'Patrocínio', tv: 'Direitos de TV', prem: 'Premiações', vend: 'Vendas/Empréstimos', comp: 'Compras/Multas', sal: 'Salários', viag: 'Viagens/Hospedagem', stad: 'Estádio', base: 'Base/Obras' };
+  const L = G.ledger; const names = { ing: 'Ingressos', spon: 'Patrocínio', tv: 'Direitos de TV', prem: 'Premiações', vend: 'Vendas/Empréstimos', comp: 'Compras/Multas', sal: 'Salários', viag: 'Viagens/Hospedagem', stad: 'Estádio', base: 'Base/Obras', jus: 'Tribunais/Multas (STJD)' };
   if (sb === 'gas') b = pGastos();
   else if (sb === 'log') b = pLog();
+  else if (sb === 'jur') b = pJur();
   else if (sb === 'res') {
     const inc = Object.entries(L).filter(([k, v]) => v > 0).reduce((s, [, v]) => s + v, 0), exp = Object.entries(L).filter(([k, v]) => v < 0).reduce((s, [, v]) => s + v, 0);
     const mx = Math.max(1, ...Object.values(L).map(Math.abs));
@@ -6529,7 +6815,7 @@ function pFin() {
     b = panel('Patrocinador atual', '🤝', `<div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:18px">${t.spon.name}</b><div class="mu">Bônus por título: ${money(t.spon.bonus)}</div></div><div class="num gold" style="font-size:26px">${money(t.spon.val)}/ano</div></div>`)
       + panelNP('Propostas de patrocínio', '📝', G.sponOffers.map((o, i) => `<div class="rowb" style="cursor:default"><div class="g"><b>${o.name}</b><div><small>Fixo ${money(o.val)}/ano • Bônus de título ${money(o.bonus)}</small></div></div><button class="btn sm" data-a="spon" data-i="${i}">Assinar</button></div>`).join(''));
   }
-  return subs([['gas', '💸 Gastos'], ['log', '🗺️ Logística'], ['res', 'Balanço'], ['est', 'Estádio'], ['spon', 'Patrocínio']], sb, 'fin') + b;
+  return subs([['gas', '💸 Gastos'], ['log', '🗺️ Logística'], ['res', 'Balanço'], ['est', 'Estádio'], ['spon', 'Patrocínio'], ['jur', '⚖️ Jurídico' + (tbOn(G.me) || jd().cs.some(c => c.c === G.me && c.st === 'den' && !c.def) ? ' (!)' : '')]], sb, 'fin') + b;
 }
 
 // ---------- JOGADOR CRIADO ----------
@@ -6948,6 +7234,77 @@ Object.assign(A, {
   nwnt() { const c = nwCfg(); c.nt = c.nt ? 0 : 1; save(); render(); }
 });
 
+// ---------- GESTÃO › JURÍDICO: BID, Transfer Ban e STJD ----------
+EXPC.push(['jus', 'Tribunais, multas e defesas', '#C3A6FF']);
+const jurBox = (cls, html) => `<div class="msg ${cls}" style="margin:0 0 8px">${html}</div>`;
+function jurMkBanner() {
+  if (!G || !G.me) return ''; const J = jd(), t = me(), w = janNow(G.date, t);
+  if (tbOn(G.me)) { const b = J.tb[G.me]; return jurBox('err', `⚠️ <b>Transfer Ban</b> (${b.org}): o clube não pode registrar atletas até quitar a dívida com ${b.cred}. Vendas continuam liberadas${w || !J.jan ? '' : ' na próxima janela'}.`); }
+  if (!J.jan) return '';
+  if (w) return jurBox('ok', `📜 <b>Janela aberta</b> (${w[2]}) até ${fd(janEnd(w))}: faltam ${daysTo(G.date, janEnd(w))} dia(s). Reforços jogam depois de publicados no ${bidName(t)}.`);
+  const nx = janNext(G.date, t); return jurBox('err', `📜 <b>Janela fechada.</b> A ${nx.w[2]} abre em ${fd(nx.d)}. Até lá, só atletas livres (até ${fd(livLim(t))}).`);
+}
+{ const _pm = pMarket; pMarket = function () { return `<div style="padding:0 2px">${jurMkBanner()}</div>` + _pm(); }; }
+const BIDC = { def: '#4DA3FF', emp: '#F0BE4B', liv: '#2DD36F', ren: '#9AA4B2', pro: '#B07CFF', res: '#EF5B5B', vol: '#9AA4B2' };
+function jurBidView() {
+  const J = jd(), t = me(), u = ui(), w = janNow(G.date, t), mine = u.jbf !== 'all';
+  const wait = t.squad.map(P).filter(p => p && p.bidd && p.bidd >= G.date);
+  const st = J.jan ? (w ? `<b class="neon">ABERTA</b> • ${w[2]} até ${fd(janEnd(w))} (${daysTo(G.date, janEnd(w))} dia(s))` : (() => { const nx = janNext(G.date, t); return `<b class="red">FECHADA</b> • ${nx.w[2]} abre em ${fd(nx.d)}`; })()) : '<b class="mu">Janelas desligadas</b> • registros liberados o ano todo';
+  const L = (t.lg ? JANEU : JANBR).map(x => `${x[2]}: ${x[0].split('-').reverse().join('/')} a ${x[1].split('-').reverse().join('/')}`).join(' • ');
+  const head = panel(t.lg ? 'Registro de atletas' : 'BID da CBF', '📜', `<div style="font-size:14px">Janela de transferências: ${st}</div>
+    <div class="mu" style="font-size:12px;margin-top:6px">${L}. Atletas sem contrato: até ${fd(livLim(t))}.</div>
+    <div class="mu" style="font-size:12px;margin-top:6px">Todo contrato precisa ser publicado no ${bidName(t)} (Boletim Informativo Diário). O atleta só joga partidas <b>depois</b> do dia da publicação: quem é contratado no dia do jogo fica de fora.</div>
+    <div class="sp"></div><button class="btn sm ${J.jan ? 'ghost' : 'gold'}" data-a="jurjan">${J.jan ? 'Desligar janelas (mercado livre o ano todo)' : 'Ligar janelas de transferência'}</button>`)
+    + (wait.length ? panel('Aguardando regularização', '⏳', wait.map(p => `<div class="rowb" data-a="player" data-id="${p.id}"><div class="g"><b>${p.name}</b> <small>${p.pos} • publicado em ${fd(p.bidd)}</small></div><span class="badge b-c">apto a partir de ${fd(addDays(p.bidd, 1)).slice(0, 5)}</span></div>`).join('')) : '');
+  const list = J.bid.filter(e => !mine || e.c === G.me || e.fi === G.me).slice(0, 60);
+  const chips = `<div class="subs" style="padding:8px 10px 2px"><div class="chip ${mine ? 'on' : ''}" data-a="jurbf" data-v="me">★ Meu clube</div><div class="chip ${!mine ? 'on' : ''}" data-a="jurbf" data-v="all">Todos os clubes</div></div>`;
+  const rows = list.map(e => { const tt = T(e.c); return `<tr ${P(e.p) ? `data-a="player" data-id="${e.p}"` : ''}><td class="l" style="font-size:11px">${fd(e.d).slice(0, 5)}</td><td class="l n">${e.nm}<div class="mu" style="font-size:11px">${e.pos} • ${e.age} anos${e.f && e.ty !== 'res' ? ' • de ' + e.f : ''}</div></td><td class="l">${tt ? cr(e.c, 18) + ' ' + (tt.short || tt.name) : ''}</td><td style="font-size:11px"><i class="sw" style="background:${BIDC[e.ty]}"></i>${BIDT[e.ty]}${e.y && e.ty !== 'res' ? '<div class="mu">até ' + (G.year + e.y) + '</div>' : ''}</td></tr>`; }).join('');
+  return head + panelNP('Publicações no BID', '🗞️', chips + `<table class="tbl"><tr><th class="l">Data</th><th class="l">Atleta</th><th class="l">Clube</th><th>Registro</th></tr>${rows || '<tr><td colspan=4 class="mu">Nenhuma publicação ainda.</td></tr>'}</table>`);
+}
+function jurTbView() {
+  const J = jd(), t = me(), b = J.tb[G.me], d = J.deb; let st;
+  if (b) st = jurBox('err', `⚠️ <b>Clube punido com transfer ban</b> desde ${fd(b.d)}<br>${tbTxt(b)}.<br>O clube não pode registrar atletas (compras, empréstimos e livres). A punição cai sozinha quando o saldo voltar a ficar positivo: venda jogadores, corte gastos ou espere as receitas.${d && d.pt ? '<br>A dívida persistente já custou 6 pontos.' : d && d.bd ? `<br>Se a dívida seguir em aberto até ${fd(addDays(d.bd, 120))}, o clube perde 6 pontos no campeonato.` : ''}`);
+  else if (d && d.st === 'not') st = jurBox('err', `📨 <b>Notificação da ${d.org}</b> em ${fd(d.d)}: dívida de ${money(-t.money)} com ${d.cred}.<br>Prazo para quitar: <b>${fd(d.due)}</b> (${Math.max(0, daysTo(G.date, d.due))} dia(s)). Sem pagamento, o clube leva transfer ban.`);
+  else if (J.negd) st = jurBox('err', `💸 Saldo negativo desde ${fd(J.negd)}. Com 30 dias no vermelho, credores acionam a CNRD/FIFA (faltam ${Math.max(0, 30 - daysTo(J.negd, G.date))} dia(s)).`);
+  else st = jurBox('ok', '✅ <b>Sem restrições.</b> O clube está em dia e pode registrar atletas normalmente.');
+  const others = Object.keys(J.tb).map(Number).filter(id => id !== G.me && T(id));
+  return panel('Situação do seu clube', '🛡️', st + `<div class="mu" style="font-size:12px">Como funciona: saldo negativo por 30 dias gera notificação da CNRD da CBF (dívidas com atletas, empresários e clubes brasileiros) ou da FIFA (parcelas de transferências internacionais). Sem quitar em 30 dias, vem o transfer ban: proibição de registrar novos atletas até a regularização. Se a dívida seguir 120 dias depois do ban, o clube perde 6 pontos.</div>`)
+    + panelNP('Clubes com transfer ban', '⛔', others.length ? `<table class="tbl"><tr><th class="l">Clube</th><th class="l">Órgão e motivo</th><th>Desde</th></tr>${others.map(id => { const x = J.tb[id]; return `<tr data-a="club" data-id="${id}"><td class="l">${cr(id, 20)} ${T(id).name}</td><td class="l" style="font-size:12px">${x.org}<div class="mu">${x.why || 'dívida'} • ${money(x.val)} com ${x.cred}</div></td><td style="font-size:12px">${fd(x.d).slice(0, 5)}</td></tr>`; }).join('')}</table>` : '<div class="pb mu">Nenhum outro clube punido no momento.</div>');
+}
+function jurCaseRow(c, act) {
+  const t = T(c.c), u = c.c === G.me, tr = c.trib === 'CONMEBOL' ? 'CONMEBOL' : 'STJD';
+  const who = c.kd === 'pl' ? `<b>${c.nm}</b> <small class="mu">(${t ? t.short || t.name : ''})</small>` : `<b>${t ? t.name : ''}</b>`;
+  let stt;
+  if (c.st === 'den') stt = `<span class="badge b-c">${c.pub ? 'Julgamento ' + fd(c.jd).slice(0, 5) : 'Em análise'}</span>${c.def ? ' <span class="badge b-c">defesa contratada</span>' : ''}`;
+  else stt = `<span class="badge ${c.ab ? 'b-c' : 'b-s'}">${c.ab ? 'Absolvido' : c.pena.txt}</span>${c.rc && c.st === 'jul' ? ` <span class="badge b-c">recurso ${fd(c.rj).slice(0, 5)}</span>` : c.rec ? ` <span class="badge b-c">recurso: ${c.rec}</span>` : ''}`;
+  let btn = '';
+  if (act && u && c.st === 'den' && !c.def) btn = `<button class="btn sm" data-a="jurdef" data-id="${c.id}">Contratar defesa (${money(jurDefCost(c))})</button>`;
+  else if (act && u && c.st === 'jul' && !c.ab && !c.rc && (!c.rd || G.date <= c.rd)) btn = `<button class="btn sm ghost" data-a="jurrec" data-id="${c.id}">Recorrer (${money(jurRecCost(c))})</button>`;
+  return `<div class="rowb" style="cursor:default;align-items:flex-start"><div class="cl">${t ? cr(c.c, 26) : ''}</div><div class="g">${who} <small class="mu">• ${tr} • ${fd(c.d).slice(0, 5)}${c.k ? ' • ' + (CONTN[c.k] || CN[c.k] || c.k) : ''}</small><div><small>${c.art}: ${c.ds}${c.kd === 'pl' ? ` (pena de ${c.mn} a ${c.mx} jogo(s))` : ''}</small></div><div style="margin-top:3px">${stt}</div>${btn ? `<div style="margin-top:6px">${btn}</div>` : ''}</div></div>`;
+}
+function jurStjView() {
+  const J = jd(), u = ui(), t = me(), my = J.cs.filter(c => c.c === G.me), open = my.filter(c => c.st === 'den' || (c.st === 'jul' && !c.ab && (c.rc || !c.rd || G.date <= c.rd)));
+  const susp = t.squad.map(P).filter(p => p && p.susp > 0 && p.susp < 1000);
+  const tiles = `<div class="grid3"><div class="tile"><b class="${J.pm[G.me] ? 'red' : ''}">${J.pm[G.me] || 0}</b><span>Mandos a cumprir</span></div><div class="tile"><b class="${J.mul ? 'red' : ''}">${money(J.mul || 0)}</b><span>Multas no ano</span></div><div class="tile"><b class="${J.pts[G.me] ? 'red' : ''}">${J.pts[G.me] || 0}</b><span>Pontos perdidos</span></div></div>`;
+  const f = u.jcf || 'me', all = J.cs.filter(c => f === 'all' || (f === 'me' ? c.c === G.me : f === 'pend' ? c.st === 'den' : c.st !== 'den'));
+  const chips = `<div class="subs" style="padding:8px 10px 2px">${[['me', '★ Meu clube'], ['pend', 'Pauta de julgamentos'], ['dec', 'Decisões'], ['all', 'Todos']].map(([k, l]) => `<div class="chip ${f === k ? 'on' : ''}" data-a="jurcf" data-v="${k}">${l}</div>`).join('')}</div>`;
+  return panel('Tribunais: seu clube', '⚖️', tiles + (susp.length ? `<div class="mu" style="font-size:12px;margin-top:8px">Suspensos: ${susp.map(p => p.name + ' (' + p.susp + ')').join(', ')}.</div>` : '') + `<div class="mu" style="font-size:12px;margin-top:8px">Expulsões e incidentes nas competições da CBF vão para o STJD; na Libertadores, Sul-Americana e Recopa, para o tribunal da CONMEBOL. A Procuradoria denuncia em até 3 dias e a Comissão Disciplinar julga dias depois. A suspensão automática do vermelho é descontada da pena. Perda de mando: jogo em campo neutro, sem bilheteria.</div>`)
+    + (open.length ? panelNP('Processos em aberto', '📂', open.map(c => jurCaseRow(c, true)).join('')) : '')
+    + panelNP('Processos', '📋', chips + (all.slice(0, 40).map(c => jurCaseRow(c, false)).join('') || '<div class="pb mu">Nenhum processo por aqui.</div>'));
+}
+function pJur() {
+  const u = ui(), s = u.sub.jur || 'bid';
+  const b = s === 'tb' ? jurTbView() : s === 'stj' ? jurStjView() : jurBidView();
+  const pend = jd().cs.filter(c => c.c === G.me && c.st === 'den' && !c.def).length;
+  return subs([['bid', '📜 BID'], ['tb', '⛔ Transfer Ban' + (tbOn(G.me) ? ' (!)' : '')], ['stj', '⚖️ STJD' + (pend ? ' (' + pend + ')' : '')]], s, 'jur') + b;
+}
+Object.assign(A, {
+  jurjan() { const J = jd(); J.jan = J.jan ? 0 : 1; save(); render(); },
+  jurbf(d) { ui().jbf = d.v; render(); },
+  jurcf(d) { ui().jcf = d.v; render(); },
+  jurdef(d) { const r = jurDefend(+d.id); if (r) alert2(r); save(); render(); },
+  jurrec(d) { const r = jurRecorrer(+d.id); if (r) alert2(r); save(); render(); }
+});
 document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t || !A[t.dataset.a]) return; A[t.dataset.a](t.dataset, e); });
 document.addEventListener('change', e => { const t = e.target.closest('[data-c]'); if (t && C[t.dataset.c]) C[t.dataset.c](t.value, t); });
 document.addEventListener('input', e => { const t = e.target.closest('[data-c="price"]'); if (t) C.price(t.value); const p = e.target.closest('[data-c="pq"],[data-c="pcoach"],[data-c="cpname"],[data-c="cpage"],[data-c="cpat"],[data-c="cpovr"],[data-c="cppot"],[data-c="pinj"]'); if (p) C[p.dataset.c](p.value, p); });
@@ -7613,7 +7970,7 @@ function abBestForm(t) {
 function abPick(ev, m) {   // devolve { lu, form, imp, rest }
   const t = me(), a = abCfg(), imp = abImp(ev, m, true), form = a.fm ? abBestForm(t) : (t.form || '4-4-2'), slots = FORMS[form];
   const thr = a.rot === 0 ? 95 : a.rot === 1 ? 45 + imp * 45 : 30 + imp * 50, young = a.rot === 2 && imp < .4;
-  let av = t.squad.map(P).filter(p => p && !p.inj && !p.susp); if (av.length < 11) av = t.squad.map(P).filter(Boolean);
+  let av = t.squad.map(P).filter(p => p && !p.inj && !p.susp && !(typeof bidWait === 'function' && bidWait(p))); if (av.length < 11) av = t.squad.map(P).filter(Boolean);
   const pickXI = rest => {
     const pairs = []; av.forEach(p => slots.forEach((s, i) => pairs.push([p.ovr * fgMul(p) * fit(p.pos, s) * (rest && (p.fg || 0) >= thr ? .6 : 1) * (rest && young && p.age <= 21 ? 1.05 : 1), p.id, i])));
     pairs.sort((x, y) => y[0] - x[0]); const uP = new Set(), uS = new Set(), res = new Array(11).fill(null);
