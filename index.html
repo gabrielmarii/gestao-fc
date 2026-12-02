@@ -317,6 +317,33 @@ input[type=range]{width:100%;accent-color:var(--ac)}
   .nav .ei{width:20px;height:20px}
   .act{left:auto;right:28px;bottom:24px;transform:none;width:400px;max-width:none}
   .cgrid{max-width:980px;margin:0 auto;padding:14px 28px 0;grid-template-columns:repeat(3,1fr)}
+  /* notebook: abas e filtros quebram linha (sem rolagem lateral escondida, que o mouse não alcança) */
+  .tabs{flex-wrap:wrap;column-gap:22px;overflow:visible}
+  .subs{flex-wrap:wrap;row-gap:8px;overflow:visible}
+  /* avisos da Zona Mista no canto superior direito, sem cobrir o nome do clube */
+  #ntf{left:auto;right:24px;transform:translateX(calc(100% + 40px));width:400px}#ntf.on{transform:none}
+  /* janelas (partida ao vivo, detalhes etc.) centralizadas, não presas ao rodapé */
+  .ov{align-items:center;padding:24px}
+  .sheet{border-radius:20px;max-height:calc(100vh - 48px);padding-bottom:20px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+  .act{width:440px}
+  /* tela inicial mais larga no notebook */
+  .start{max-width:760px;padding-top:28px}
+  .dock>div{max-width:760px}
+  .dock .g{flex:1}
+}
+@media (min-width:1500px){
+  #app.game .hd{padding-left:max(28px,calc((100% - 1200px)/2));padding-right:max(28px,calc((100% - 1200px)/2))}
+  .pg{max-width:1200px}
+  .tabs,.subs{max-width:1200px}
+  .cgrid{max-width:1200px;grid-template-columns:repeat(4,1fr)}
+}
+/* tablet em pé: coluna um pouco mais larga que no celular */
+@media (min-width:700px) and (max-width:899px){
+  #app{max-width:720px}
+  .nav{max-width:720px}
+  .act{max-width:696px}
+  .sheet{max-width:640px}
+  .start,.dock>div{max-width:680px}
 }
 
 /* calendário mensal */
