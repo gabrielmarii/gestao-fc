@@ -3080,7 +3080,8 @@ function pCp() {
 // ---------- CONFIG ----------
 function pSet() {
   return panel('Configurações', '⚙️', `<div class="lab">Nome do treinador</div><input type="text" id="cname" value="${G.coach.name}" data-c="cname"><div class="lab">Dificuldade</div><select class="sel" style="max-width:100%;width:100%" data-c="diff"><option value="0" ${G.diff == 0 ? 'selected' : ''}>Fácil</option><option value="1" ${G.diff == 1 ? 'selected' : ''}>Normal</option><option value="2" ${G.diff == 2 ? 'selected' : ''}>Difícil</option></select>
-  <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">💾 Salvar</button><button class="btn red" data-a="newgame">🔄 Novo jogo</button></div><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva automaticamente após cada rodada (neste navegador).</div>`)
+  <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">💾 Salvar</button><button class="btn red" data-a="newgame">🔄 Novo jogo</button></div><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva automaticamente após cada rodada (neste aparelho).</div>`)
+    + panel('Backup do save', '📦', `<div class="mu" style="font-size:13px">Guarde sua carreira num arquivo para não perder o progresso ao trocar de celular, limpar os dados do navegador ou reinstalar o app. Para continuar em outro aparelho, abra o jogo lá e use <b>Restaurar backup</b>.</div><div class="sp"></div><div class="grid2"><button class="btn" data-a="exportsave">📤 Exportar</button><button class="btn ghost" data-a="importsave">📂 Restaurar</button></div>${G.bkAt ? `<div class="mu" style="font-size:12px;margin-top:8px">Último backup: ${G.bkAt}</div>` : ''}`)
     + panel('Sobre', 'ℹ️', '<div class="mu" style="font-size:13px">Escudos são gerados (genéricos), sem logos nem fotos oficiais. Mais de 2 mil jogadores reais (Séries A e B, sul-americanos, clubes do mundo e as cinco grandes ligas europeias) aparecem só como nome; overall e valores são estimativas e o elenco pode estar desatualizado. Séries C e D, reservas e base são fictícios. Temporada com amistosos de pré-temporada, 38 rodadas (a liga para nas datas FIFA, quando os clubes fazem amistosos), Copa do Brasil, Libertadores e Sul-Americana, quatro divisões (Séries A a D) com acesso e rebaixamento. O regulamento muda com os anos: a Central de Competições mostra as regras em vigor, as mudanças aprovadas, os recordes de cada competição e o arquivo de temporadas. Os estaduais não são disputados. A aba Notícias reúne matérias fictícias de portais esportivos inventados, escritas pela simulação a partir do que acontece com os clubes do jogo. Você pode criar o seu próprio jogador na tela inicial (antes da carreira) ou em Elenco › Meu jogador: idade, overall, potencial e atributos são de livre escolha, e o foco de treino ajuda o atributo escolhido a crescer a cada temporada.</div>');
 }
 
@@ -3225,6 +3226,7 @@ function startScreen() {
   APP().innerHTML = EI(`<div class="start"><div class="hero"><div class="logo" role="img" aria-label="Gestão FC"></div><h1>GESTÃO FC</h1><div class="sub">Manager de futebol • temporada 2027</div>
   <div class="feat"><span>🏆 ${ncomp} competições</span><span>🌎 Brasil • Europa • Mundo</span><span>💰 Mercado e finanças</span></div></div>
   ${sv ? `<div class="cont" data-a="cont">${crest(sv.t, 36)}<div class="g"><b>Continuar carreira</b><div class="mu" style="font-size:12px">${sv.club} • ${DN[sv.div] || ''} • temporada ${sv.year}</div></div><span class="gold" style="font-size:22px">›</span></div>` : ''}
+  <button class="btn sm ghost" data-a="importsave" style="width:100%;margin-bottom:10px">📂 Restaurar backup do save</button>
   <div class="stit">Seu perfil<i></i></div><div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" id="coach" value="${pick.coach.replace(/"/g, '&quot;')}" maxlength="24" data-c="pcoach" autocomplete="off">
   <div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${pick.diff == i ? 'on' : ''}" data-a="pdiff" data-v="${i}"><b>${d[0]}</b><small>${d[1]}</small></div>`).join('')}</div>
   <div class="lab">Seu jogador (opcional)</div>${cpT ? `<div class="cont cpc" data-a="cpnew">${pp(cpT.pos)}<div class="g"><b>${cpT.name}</b><div class="mu" style="font-size:12px">${POSN[cpT.pos]} • ${cpT.age} anos • entra no ${sel.t.name}</div></div><div style="text-align:right">${ov(cpT.ovr)}<div class="mu" style="font-size:11px">pot. ${cpT.pot}</div></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm ghost" data-a="cpnew" style="flex:1">Editar</button><button class="btn sm ghost" data-a="cprem" style="flex:1">Remover</button></div>` : `<div class="cont cpc" data-a="cpnew"><div class="g"><b>⭐ Criar meu jogador</b><div class="mu" style="font-size:12px">Nome, posição, idade, overall, potencial e atributos, tudo livre. Ele entra no clube que você escolher.</div></div><span class="gold" style="font-size:22px">›</span></div>`}
@@ -3283,6 +3285,9 @@ const A = {
   pdiv(d) { const v = /^\d$/.test(d.v) ? +d.v : d.v; pick.div = v; pick.id = typeof v === 'string' ? extId(EXT.map((c, j) => ({ c, j })).filter(x => x.c[7] === v).sort((a, b) => b.c[5] - a.c[5] || a.j - b.j)[0].j) : pick.div >= 3 ? lowId(LOW.map((c, j) => ({ c, j })).filter(x => x.c[7] === pick.div).sort((a, b) => b.c[5] - a.c[5] || a.j - b.j)[0].j) : CLUBS.map((c, i) => ({ c, i })).filter(x => x.c[6] === pick.div).sort((a, b) => b.c[5] - a.c[5] || a.i - b.i)[0].i + 1; startScreen(); }, pteam(d) { if (pick.id === +d.id) return; pick.id = +d.id; startScreen(); const e = document.querySelector('#tlist .tm.on'); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
   pdiff(d) { pick.diff = +d.v; startScreen(); }, pinj(d) { pick.inj = injClean(d.v); const e = document.getElementById('injv'); if (e) e.value = ''; injSync(); }, psort(d) { pick.sort = d.v; startScreen(); },
   start() { pick.coach = $('#coach').value.replace(/[<>&"'`\\]/g, '').trim() || 'Júnior'; newGame(pick.id, pick.coach, pick.diff, cpT, pick.inj); queue = []; lastPage = null; render(); },
+  exportsave() { exportSave(); },
+  importsave() { importSave(); },
+  bkgo() { bkApply(); },
   cont() { if (load()) { queue = []; lastPage = null; render(); } },
   cpnew() {   // abre o editor: antes da carreira (modelo salvo no navegador) ou durante ela
     const game = !!G, base = game ? null : cpT, pos = base ? base.pos : 'CA', age = base ? base.age : 18;
@@ -3308,6 +3313,57 @@ const A = {
     const old = lu[bi], j = lu.indexOf(p.id); if (j >= 0) lu[j] = old; lu[bi] = p.id; t.lineup = lu; render();
   }
 };
+// ---------- BACKUP DO SAVE (exportar / restaurar em arquivo) ----------
+const BKTAG = 'GESTAOFC-SAVE\n';
+let bkPend = null;
+function bkFile() { const n = norm(me().name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'carreira'; return `gestaofc-${n}-${G.year}.gfc`; }
+function exportSave() {
+  if (!G) return;
+  const d = new Date(); G.bkAt = `${d.toLocaleDateString('pt-BR')} (temporada ${G.year})`; save(true);
+  const txt = BKTAG + packSave(G), nm = bkFile();
+  if (window.GFCAndroid && GFCAndroid.saveFile) { try { GFCAndroid.saveFile(nm, txt); return; } catch (e) { } }   // app Android: abre o "Salvar como" do celular
+  try {
+    const u = URL.createObjectURL(new Blob([txt], { type: 'application/octet-stream' })), a = document.createElement('a');
+    a.href = u; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+    alert2(`📤 Backup exportado: <b>${nm}</b><br><span class="mu" style="font-size:13px">O arquivo foi para a pasta de downloads. Guarde-o num lugar seguro (Drive, WhatsApp para você mesmo etc.).</span>`);
+  } catch (e) { alert2('Não foi possível exportar o save neste navegador.'); }
+}
+function bkDone(ok) { alert2(ok ? '📤 Backup salvo! Guarde o arquivo num lugar seguro (Drive, WhatsApp para você mesmo etc.).' : 'O backup não foi salvo.'); }   // chamado pelo app Android
+function bkParse(txt) {   // devolve { raw, g } ou null se o arquivo não for um save válido
+  try {
+    let s = String(txt || '').replace(/^\uFEFF/, '');
+    if (s.startsWith(BKTAG)) s = s.slice(BKTAG.length); else if (s.startsWith('GESTAOFC-SAVE')) s = s.replace(/^GESTAOFC-SAVE\r?\n/, '');
+    s = s.replace(/[\r\n]+$/, '');
+    const g = unpackSave(s);
+    if (!g || !g.v || g.v < 5 || !Array.isArray(g.teams) || !g.me || !g.teams[g.me - 1]) return null;
+    return { raw: s, g };
+  } catch (e) { return null; }
+}
+function importSave() {
+  const i = document.createElement('input'); i.type = 'file'; i.style.display = 'none';
+  i.onchange = () => {
+    const f = i.files && i.files[0]; i.remove(); if (!f) return;
+    if (f.size > 20e6) { alert2('Esse arquivo é grande demais para ser um save do Gestão FC.'); return; }
+    const r = new FileReader();
+    r.onload = () => {
+      const b = bkParse(r.result);
+      if (!b) { bkPend = null; alert2('Esse arquivo não é um backup válido do Gestão FC.'); return; }
+      bkPend = b; const t = b.g.teams[b.g.me - 1], cur = G && !G.fired ? { club: me().name, year: G.year } : saveInfo(), h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, '');
+      openModal(`${X()}<h3>Restaurar backup?</h3><div class="cont" style="cursor:default">${crest(t, 36)}<div class="g"><b>${h(t.name)}</b><div class="mu" style="font-size:12px">${DN[t.div || t.lg] || ''} • temporada ${+b.g.year || ''}${b.g.coach && b.g.coach.name ? ' • ' + h(b.g.coach.name) : ''}</div></div></div>${cur ? `<div class="mu" style="font-size:13px">A carreira atual (<b>${cur.club}</b>, temporada ${cur.year}) será substituída por este backup.</div>` : ''}<div class="sp"></div><button class="btn" style="width:100%" data-a="bkgo">Restaurar e jogar</button>`);
+    };
+    r.onerror = () => alert2('Não foi possível ler o arquivo.');
+    r.readAsText(f);
+  };
+  document.body.appendChild(i); i.click();
+}
+function bkApply() {
+  const b = bkPend; bkPend = null; if (!b) return;
+  clearTimeout(saveT); saveT = null;
+  const old = (() => { try { return localStorage.getItem(SKEY); } catch (e) { return null; } })();
+  try { localStorage.setItem(SKEY, b.raw); } catch (e) { alert2('Não foi possível restaurar: o armazenamento do aparelho está cheio ou bloqueado.'); return; }
+  if (!load()) { try { if (old) localStorage.setItem(SKEY, old); else localStorage.removeItem(SKEY); } catch (e) { } G = null; load(); alert2('Esse backup não pôde ser carregado.'); return; }
+  save(true); $('#modal').innerHTML = ''; queue = []; lastPage = null; render();
+}
 function alert2(msg) { openModal(`${X()}<div class="msg">${msg}</div><button class="btn" style="width:100%" data-a="close">OK</button>`); }
 function showMsg(r) {
   const el = $('#msg'); if (!el) return; el.innerHTML = `<div class="msg ${r.st === 'ok' ? 'ok' : 'err'}">${r.msg}</div>${r.st === 'counter' ? `<button class="btn gold sm" data-a="buy2" data-ask="${r.ask}">Aceitar ${money(r.ask)}</button>` : ''}`;
