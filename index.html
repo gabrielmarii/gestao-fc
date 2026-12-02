@@ -5401,7 +5401,17 @@ Object.assign(NWTP, {
   stj_rec: [['rf', 'Recurso: {tr} {res} a pena de {P}', 'No julgamento do recurso ({art}), a decisão final ficou assim: {pena}.']]
 });
 // salvamento comprimido (LZW em 15 bits por caractere, sem pares substitutos): o jogo tem milhares de jogadores e o save puro passava de 2,5 MB
-const SKEY = 'gestaofc5', LZMAX = 32768;
+// ---------- SAVES (dois espaços: Save 1 usa a chave antiga 'gestaofc5', então quem já jogava continua no Save 1 sem migração) ----------
+const NSLOT = 2, SLKEY = 'gestaofc5_slot', svSlotKey = n => n === 1 ? 'gestaofc5' : 'gestaofc5_s' + n;
+let SLOT = (() => { try { const n = +localStorage.getItem(SLKEY); return n >= 1 && n <= NSLOT ? n : 1; } catch (e) { return 1; } })();
+let SKEY = svSlotKey(SLOT);
+function slotSet(n) { n = +n; if (!(n >= 1 && n <= NSLOT)) return; SLOT = n; SKEY = svSlotKey(n); try { localStorage.setItem(SLKEY, String(n)); } catch (e) { } }
+let svFullWarned = false;
+function svFail(e) {   // avisa uma vez por sessão quando o aparelho não deixa gravar (armazenamento cheio)
+  if (svFullWarned || !G) return; svFullWarned = true;
+  try { queue.push(() => alert2('⚠️ Não foi possível salvar: o armazenamento do jogo neste aparelho está cheio. Apague um save que você não usa (tela inicial › Seus saves) ou exporte um backup.')); } catch (x) { }
+}
+const LZMAX = 32768;
 const lzEsc = s => s.replace(/[^\x00-\xff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 function lzPack(s) {
   const d = new Map(); for (let i = 0; i < 256; i++) d.set(String.fromCharCode(i), i); let n = 256, w = '', out = '';
@@ -5418,10 +5428,10 @@ const unpackSave = s => JSON.parse(s.charAt(0) === 'Z' ? lzUnpack(s.slice(1)) : 
 let saveT = null;
 const svKey = () => G && G.mode ? MDK[G.mode] : SKEY;   // carreiras próprias (feminino e Kings League) têm save separado
 function save(now) {   // agrupa gravações seguidas (a compressão leva uma fração de segundo); save(true) grava na hora
-  if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode) pfSync(); } catch (e) { } localStorage.setItem(svKey(), packSave(G)); return true; } } catch (e) { } return false; }
-  if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) { try { if (!G.mode) pfSync(); } catch (e) { } } if (G) localStorage.setItem(svKey(), packSave(G)); } catch (e) { } }, 2500);
+  if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode) pfSync(); } catch (e) { } localStorage.setItem(svKey(), packSave(G)); return true; } } catch (e) { svFail(e); } return false; }
+  if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) { try { if (!G.mode) pfSync(); } catch (e) { } } if (G) localStorage.setItem(svKey(), packSave(G)); } catch (e) { svFail(e); } }, 2500);
 }
-function load() { try { const s = localStorage.getItem('gestaofc5'); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } setEst(); return true; } catch (e) { return false; } }
+function load() { try { const s = localStorage.getItem(SKEY); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } setEst(); return true; } catch (e) { return false; } }
 </script>
 <script>
 'use strict';
@@ -6874,13 +6884,13 @@ function pCp() {
 // ---------- CONFIG ----------
 function pSet() {
   return panel('Configurações', '⚙️', `<div class="lab">Nome do treinador</div><input type="text" id="cname" value="${G.coach.name}" data-c="cname"><div class="lab">Dificuldade</div><select class="sel" style="max-width:100%;width:100%" data-c="diff"><option value="0" ${G.diff == 0 ? 'selected' : ''}>Fácil</option><option value="1" ${G.diff == 1 ? 'selected' : ''}>Normal</option><option value="2" ${G.diff == 2 ? 'selected' : ''}>Difícil</option></select>
-  <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">💾 Salvar</button><button class="btn red" data-a="newgame">🔄 Novo jogo</button></div><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva automaticamente após cada rodada (neste aparelho).</div>`)
+  <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">💾 Salvar</button><button class="btn red" data-a="newgame">🔄 Novo jogo</button></div><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="slotswap">🔁 Trocar de save (você está no Save ${SLOT})</button><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva automaticamente após cada rodada (neste aparelho). Você tem ${NSLOT} saves para carreiras diferentes: a tela inicial mostra os dois.</div>`)
     + abPanel()
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
     + xtSetPanel()
     + panel('Jornal da Rodada', '📰', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Capa de jornal com as notícias, os resultados e a tabela, no dia seguinte a cada rodada do campeonato. ${G.jr && G.jr.ed ? 'A última edição também fica em Início › Notícias.' : ''}</div><button class="btn sm ${!G.jr || G.jr.on ? 'gold' : 'ghost'}" data-a="jrset">${!G.jr || G.jr.on ? 'Ligado' : 'Desligado'}</button></div>`)
     + panel('Eventos de final', '🏆', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Cerimônia antes das suas finais (escudos, estádio, troféu, escalações e a véspera), pódio com a entrega da taça e capa especial do jornal. Em "minhas + destaques", a final mais importante que você só acompanha também aparece.</div><button class="btn sm ${finCfg().on ? 'gold' : 'ghost'}" data-a="finset">${['Desligado', 'Só as minhas', 'Minhas + destaques'][finCfg().on]}</button></div>`)
-    + panel('Backup do save', '📦', `<div class="mu" style="font-size:13px">Guarde sua carreira num arquivo para não perder o progresso ao trocar de celular, limpar os dados do navegador ou reinstalar o app. Para continuar em outro aparelho, abra o jogo lá e use <b>Restaurar backup</b>.</div><div class="sp"></div><div class="grid2"><button class="btn" data-a="exportsave">📤 Exportar</button><button class="btn ghost" data-a="importsave">📂 Restaurar</button></div>${G.bkAt ? `<div class="mu" style="font-size:12px;margin-top:8px">Último backup: ${G.bkAt}</div>` : ''}`)
+    + panel('Backup do save', '📦', `<div class="mu" style="font-size:13px">Guarde sua carreira num arquivo para não perder o progresso ao trocar de celular, limpar os dados do navegador ou reinstalar o app. Para continuar em outro aparelho, abra o jogo lá e use <b>Restaurar backup</b>. Exportar e restaurar aqui usam o Save ${SLOT}.</div><div class="sp"></div><div class="grid2"><button class="btn" data-a="exportsave">📤 Exportar</button><button class="btn ghost" data-a="importsave">📂 Restaurar</button></div>${G.bkAt ? `<div class="mu" style="font-size:12px;margin-top:8px">Último backup: ${G.bkAt}</div>` : ''}`)
     + panel('Portal de notícias', '🔔', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Avisos rápidos na tela para contratações, demissões, títulos, clássicos e recordes. Eles só aparecem depois que a partida termina.</div><button class="btn sm ${nwCfg().nt ? 'gold' : 'ghost'}" data-a="nwnt">${nwCfg().nt ? 'Ligado' : 'Desligado'}</button></div>`)
     + (window.GFCOn ? GFCOn.panel() : '')
     + panel('Sobre', 'ℹ️', '<div class="mu" style="font-size:13px">Escudos são desenhos minimalistas e originais, inspirados no formato e nas cores de cada clube (não são os logos oficiais), e não há fotos oficiais. Mais de 2 mil jogadores reais (Séries A e B, sul-americanos, clubes do mundo e as cinco grandes ligas europeias) aparecem só como nome; overall e valores são estimativas e o elenco pode estar desatualizado. Séries C e D, reservas e base são fictícios. Temporada com amistosos de pré-temporada, 38 rodadas (a liga para nas datas FIFA, quando os clubes fazem amistosos), Copa do Brasil, Libertadores e Sul-Americana, quatro divisões (Séries A a D) com acesso e rebaixamento. O regulamento muda com os anos: a Central de Competições mostra as regras em vigor, as mudanças aprovadas, os recordes de cada competição e o arquivo de temporadas. Os estaduais não são disputados. A aba Notícias reúne matérias fictícias de portais esportivos inventados, escritas pela simulação a partir do que acontece com os clubes do jogo. Você pode criar o seu próprio jogador na tela inicial (antes da carreira) ou em Elenco › Meu jogador: idade, overall, potencial e atributos são de livre escolha, e o foco de treino ajuda o atributo escolhido a crescer a cada temporada.</div>');
@@ -6998,14 +7008,30 @@ function startTag(div, r) {
   if (div === 4) return r <= 2 ? ['Favorito do grupo', 'g'] : r <= 5 ? ['Briga pelo mata-mata', 'm'] : ['Azarão do grupo', 'r'];
   return r <= 4 ? ['Briga pelo acesso', 'g'] : r <= 12 ? ['Meio de tabela', 'm'] : ['Luta contra o rebaixamento', 'r'];
 }
-let svCache = { raw: null, info: null };
-function saveInfo() {
-  let raw = null; try { raw = localStorage.getItem('gestaofc5'); } catch (e) { }
-  if (!raw) return null; if (svCache.raw === raw) return svCache.info;
+const svCache = {};
+function saveRaw(n) { try { return localStorage.getItem(svSlotKey(n || SLOT)); } catch (e) { return null; } }
+function saveInfo(n) {   // resumo de um save (sem carregar o jogo); n = número do save, padrão o escolhido
+  n = n || SLOT; const raw = saveRaw(n);
+  if (!raw) return null; if (svCache[n] && svCache[n].raw === raw) return svCache[n].info;
   let info = null;
-  try { const g = unpackSave(raw), t = g.teams[g.me - 1]; info = { club: t.name, year: g.year, div: t.div || t.lg, t }; } catch (e) { }
-  svCache = { raw, info }; return info;
+  try { const g = unpackSave(raw), t = g.teams[g.me - 1]; info = { club: t.name, year: g.year, div: t.div || t.lg, t, coach: g.coach && g.coach.name || '', fired: !!g.fired, kb: Math.round(raw.length / 1024) }; } catch (e) { info = { bad: true }; }
+  svCache[n] = { raw, info }; return info;
 }
+function slotCards() {
+  const h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, '');
+  let o = `<div class="stit">Seus saves<i></i></div>`;
+  for (let n = 1; n <= NSLOT; n++) {
+    const s = saveInfo(n), on = n === SLOT;
+    o += `<div class="cont slot ${on ? 'on' : ''}" data-a="slotpick" data-n="${n}" style="margin-bottom:8px;${on ? 'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset' : ''}">`
+      + (s && !s.bad ? crest(s.t, 36) : `<div style="font-size:26px;width:36px;text-align:center">${s ? '⚠️' : '💾'}</div>`)
+      + `<div class="g"><b>Save ${n}${on ? ' <span class="tag g" style="margin-left:4px">escolhido</span>' : ''}</b><div class="mu" style="font-size:12px">${s && !s.bad ? `${h(s.club)} • ${DN[s.div] || ''} • temporada ${s.year}${s.coach ? ' • ' + h(s.coach) : ''}${s.fired ? ' • demitido' : ''}` : s ? 'Save danificado' : on ? 'Vazio: a nova carreira lá embaixo vai para cá' : 'Vazio'}</div></div>`
+      + (s && !s.bad ? `<button class="btn gold sm" data-a="slotplay" data-n="${n}" style="white-space:nowrap">▶ Jogar</button>` : '')
+      + (s ? `<button class="btn ghost sm" data-a="slotmenu" data-n="${n}" aria-label="Opções do Save ${n}" style="padding:6px 10px">⋯</button>` : '')
+      + `</div>`;
+  }
+  return o + `<div class="mu" style="font-size:12px;margin:-2px 0 10px">Toque num save para escolhê-lo. Nova carreira e restaurar backup usam o save escolhido.</div>`;
+}
+function slotWrite(n, raw) { try { if (raw == null) localStorage.removeItem(svSlotKey(n)); else localStorage.setItem(svSlotKey(n), raw); delete svCache[n]; return true; } catch (e) { return false; } }
 const injTxt = nm => pick.inj ? `💰 O caixa do <b>${nm}</b> começa com <b class="gold">+${money(pick.inj)}</b> além do orçamento normal do clube.` : 'Sem injeção: o clube começa com o orçamento normal.';
 function injSync() {   // atualiza chips e texto sem redesenhar a tela (preserva o foco do campo)
   document.querySelectorAll('#injc .chip').forEach(c => c.classList.toggle('on', +c.dataset.v === pick.inj));
@@ -7014,7 +7040,7 @@ function injSync() {   // atualiza chips e texto sem redesenhar a tela (preserva
 }
 function allClubName() { const e = document.querySelector('.dock b'); return e ? e.textContent : ''; }
 function startScreen() {
-  const y0 = window.scrollY, sv = saveInfo(), M = startMeta(), q = norm(pick.q || '');
+  const y0 = window.scrollY, M = startMeta(), q = norm(pick.q || '');
   const mk = (c, i) => ({ c, i, t: { id: i + 1, name: c[0], short: c[1], c1: c[3], c2: c[4], pat: c[7], rep: c[5], div: c[6], uf: c[2] } });
   const mkL = (c, j) => ({ c, i: lowId(j) - 1, t: { id: lowId(j), name: c[0], short: c[1], c1: c[3], c2: c[4], pat: c[6], rep: c[5], div: c[7], uf: c[2] } });
   const mkE = (c, j) => ({ c, i: extId(j) - 1, t: { id: extId(j), name: c[0], short: c[1], c1: c[3], c2: c[4], pat: c[6], rep: c[5], div: c[7], uf: EUC[c[2]] || c[2], ext: true } });
@@ -7040,8 +7066,8 @@ function startScreen() {
   APP().className = '';
   APP().innerHTML = EI(`<div class="start"><div class="hero"><div class="logo" role="img" aria-label="Gestão FC"></div><h1>GESTÃO FC</h1><div class="sub">Manager de futebol • temporada 2027</div>
   <div class="feat"><span>🏆 ${ncomp} competições</span><span>🌎 Brasil • Europa • Mundo</span><span>💰 Mercado e finanças</span></div></div>
-  ${sv ? `<div class="cont" data-a="cont">${crest(sv.t, 36)}<div class="g"><b>Continuar carreira</b><div class="mu" style="font-size:12px">${sv.club} • ${DN[sv.div] || ''} • temporada ${sv.year}</div></div><span class="gold" style="font-size:22px">›</span></div>` : ''}
-  <button class="btn sm ghost" data-a="importsave" style="width:100%;margin-bottom:10px">📂 Restaurar backup do save</button>
+  ${slotCards()}
+  <button class="btn sm ghost" data-a="importsave" style="width:100%;margin-bottom:10px">📂 Restaurar backup no Save ${SLOT}</button>
   ${mdCards()}
   ${window.GFCOn ? GFCOn.card() : ''}
   <div class="stit">Seu perfil<i></i></div><div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" id="coach" value="${pick.coach.replace(/"/g, '&quot;')}" maxlength="24" data-c="pcoach" autocomplete="off">
@@ -7056,7 +7082,7 @@ function startScreen() {
   <div class="seg" style="grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px${typeof pick.div === 'string' ? ';display:none' : ''}">${[[1, 'A', CLUBS.filter(c => c[6] === 1).length], [2, 'B', CLUBS.filter(c => c[6] === 2).length], [3, 'C', LOW.filter(c => c[7] === 3).length], [4, 'D', LOW.filter(c => c[7] === 4).length]].map(([v, l, n]) => `<div class="${pick.div === v ? 'on' : ''}" data-a="pdiv" data-v="${v}"><b>Série ${l}</b><small>${n} clubes</small></div>`).join('')}</div><div class="subs" style="padding:0 0 6px"><div style="align-self:center;color:var(--mu);font-size:12px;padding-right:2px">Ordenar:</div><div class="chip ${pick.sort === 'rep' ? 'on' : ''}" data-a="psort" data-v="rep">⭐ Força</div><div class="chip ${pick.sort === 'money' ? 'on' : ''}" data-a="psort" data-v="money">💰 Orçamento</div><div class="chip ${pick.sort === 'az' ? 'on' : ''}" data-a="psort" data-v="az">A–Z</div></div>
   <div class="srch"><input type="text" id="pq" placeholder="${typeof pick.div === 'string' ? 'Buscar clube ou país (ex.: Milan, Itália)' : 'Buscar clube ou estado (ex.: Bahia, SP)'}" value="${(pick.q || '').replace(/"/g, '&quot;')}" data-c="pq" autocomplete="off"></div>
   <div id="tlist">${rows}</div><div class="mu" id="tnone" style="text-align:center;padding:14px;${list.some(x => !q || norm(x.t.name + ' ' + x.t.short + ' ' + x.t.uf).includes(q)) ? 'display:none' : ''}">Nenhum clube encontrado nesta divisão.</div></div>
-  <div class="dock"><div>${crest(sel.t, 34)}<div class="g" style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sel.t.name}</b><small class="mu" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${DN[sel.t.div]} • Meta ${M.rk[sel.t.id]}º</small></div><button class="btn gold" style="font-size:16px;white-space:nowrap" data-a="start">⚽ Iniciar carreira</button></div></div>`);
+  <div class="dock"><div>${crest(sel.t, 34)}<div class="g" style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sel.t.name}</b><small class="mu" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${DN[sel.t.div]} • Meta ${M.rk[sel.t.id]}º</small></div><button class="btn gold" style="font-size:16px;white-space:nowrap" data-a="start">⚽ Iniciar no Save ${SLOT}</button></div></div>`);
   window.scrollTo(0, y0);
 }
 function startFilter() {
@@ -7114,17 +7140,48 @@ const A = {
   expand() { const t = me(), c = 2 * 3.2 * (1 + t.cap / 60000); if (t.money < c) return alert2('Orçamento insuficiente.'); fin('base', -c); t.cap += 2000; pushNews('Estádio ampliado para ' + t.cap.toLocaleString('pt-BR') + ' lugares.', 'club'); nwNow('ustad', { A: tmv(t), cap: t.cap.toLocaleString('pt-BR') }, 'clube', [G.me], 1); render(); },
   spon(d) { const o = G.sponOffers[+d.i], t = me(); t.spon = { name: o.name, val: o.val, bonus: o.bonus, base: sponBase(t) }; pushNews('Novo patrocinador: ' + o.name + ' (' + money(o.val) + '/ano).', 'club'); nwNow('uspon', { A: tmv(t), sp: o.name, val: money(o.val) }, 'clube', [G.me], 1); render(); },
   savegame() { alert2(save(true) ? 'Jogo salvo!' : 'Não foi possível salvar: o navegador bloqueou ou lotou o armazenamento. Tente fora do modo anônimo ou libere espaço.'); },
-  newgame() { if (!G || G.fired) { G = null; $('#modal').innerHTML = ''; render(); return; } openModal(`${X()}<h3>Novo jogo?</h3><div class="mu">O progresso atual será perdido.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="newgo">Sim, recomeçar</button>`); },
-  newgo() { clearTimeout(saveT); saveT = null; try { if (G) pfSync(); } catch (e) { } try { localStorage.removeItem('gestaofc5'); } catch (e) { } G = null; $('#modal').innerHTML = ''; queue = []; render(); },
+  newgame() { if (!G || G.fired) { G = null; $('#modal').innerHTML = ''; render(); return; } openModal(`${X()}<h3>Novo jogo no Save ${SLOT}?</h3><div class="mu">O progresso desta carreira será perdido. Se quiser guardá-la, volte e use <b>Trocar de save</b> para começar a nova carreira no outro save.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="newgo">Sim, recomeçar</button>`); },
+  newgo() { clearTimeout(saveT); saveT = null; try { if (G) pfSync(); } catch (e) { } slotWrite(SLOT, null); G = null; $('#modal').innerHTML = ''; queue = []; render(); },
   speed() { window.__speed(); }, skip() { window.__skip(); }, hydraGo() { if (window.__hydraGo) window.__hydraGo(); },
   preg(d) { A.pdiv({ v: d.v === 'eu' ? 'ENG' : '1' }); },
   pdiv(d) { const v = /^\d$/.test(d.v) ? +d.v : d.v; pick.div = v; pick.id = typeof v === 'string' ? extId(EXT.map((c, j) => ({ c, j })).filter(x => x.c[7] === v).sort((a, b) => b.c[5] - a.c[5] || a.j - b.j)[0].j) : pick.div >= 3 ? lowId(LOW.map((c, j) => ({ c, j })).filter(x => x.c[7] === pick.div).sort((a, b) => b.c[5] - a.c[5] || a.j - b.j)[0].j) : CLUBS.map((c, i) => ({ c, i })).filter(x => x.c[6] === pick.div).sort((a, b) => b.c[5] - a.c[5] || a.i - b.i)[0].i + 1; startScreen(); }, pteam(d) { if (pick.id === +d.id) return; pick.id = +d.id; startScreen(); const e = document.querySelector('#tlist .tm.on'); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
   pdiff(d) { pick.diff = +d.v; startScreen(); }, pinj(d) { pick.inj = injClean(d.v); const e = document.getElementById('injv'); if (e) e.value = ''; injSync(); }, psort(d) { pick.sort = d.v; startScreen(); },
-  start() { pick.coach = $('#coach').value.replace(/[<>&"'`\\]/g, '').trim() || 'Júnior'; newGame(pick.id, pick.coach, pick.diff, cpT, pick.inj); queue = []; lastPage = null; render(); },
+  start(d) {
+    pick.coach = $('#coach').value.replace(/[<>&"'`\\]/g, '').trim() || 'Júnior';
+    const sv = saveInfo(SLOT);
+    if (sv && !(d && d.ok)) { openModal(`${X()}<h3>Substituir o Save ${SLOT}?</h3><div class="mu">O Save ${SLOT} já tem uma carreira${sv.bad ? '' : ` (<b>${sv.club}</b>, temporada ${sv.year})`}. Ela será apagada para começar a nova.${saveInfo(SLOT === 1 ? 2 : 1) ? '' : ` O Save ${SLOT === 1 ? 2 : 1} está vazio: escolha ele para manter as duas carreiras.`}</div><div class="sp"></div>${saveInfo(SLOT === 1 ? 2 : 1) ? '' : `<button class="btn gold" style="width:100%" data-a="startslot" data-n="${SLOT === 1 ? 2 : 1}">⚽ Iniciar no Save ${SLOT === 1 ? 2 : 1}</button><div class="sp"></div>`}<button class="btn red" style="width:100%" data-a="start" data-ok="1">Substituir o Save ${SLOT}</button>`); return; }
+    $('#modal').innerHTML = ''; newGame(pick.id, pick.coach, pick.diff, cpT, pick.inj); queue = []; lastPage = null; render(); },
   exportsave() { exportSave(); },
   importsave() { importSave(); },
   bkgo() { bkApply(); },
   cont() { if (load()) { queue = []; lastPage = null; render(); } },
+  slotpick(d, e) { if (e && e.target.closest('button')) return; slotSet(d.n); startScreen(); },
+  slotplay(d) { slotSet(d.n); if (load()) { $('#modal').innerHTML = ''; queue = []; lastPage = null; render(); } else { G = null; alert2(`O Save ${d.n} não pôde ser carregado.`); } },
+  startslot(d) { slotSet(d.n); A.start({ ok: 1 }); },
+  slotmenu(d) {
+    const n = +d.n, o = n === 1 ? 2 : 1, s = saveInfo(n) || {}, so = saveInfo(o), h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, '');
+    openModal(`${X()}<h3>Save ${n}</h3><div class="mu">${s.bad ? 'Save danificado' : `${h(s.club)} • temporada ${s.year}${s.coach ? ' • ' + h(s.coach) : ''}`}</div><div class="sp"></div>`
+      + (s.bad ? '' : `<button class="btn gold" style="width:100%" data-a="slotplay" data-n="${n}">▶ Jogar</button><div class="sp"></div><button class="btn" style="width:100%" data-a="slotexp" data-n="${n}">📤 Exportar backup</button><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="slotcopy" data-n="${n}">📄 Copiar para o Save ${o}${so ? ' (substitui)' : ''}</button><div class="sp"></div>`)
+      + `<button class="btn red" style="width:100%" data-a="slotdel" data-n="${n}">🗑️ Apagar o Save ${n}</button>`);
+  },
+  slotexp(d) {
+    const n = +d.n, raw = saveRaw(n), s = saveInfo(n); if (!raw || !s || s.bad) return;
+    const nm = `gestaofc-save${n}-${norm(s.club).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'carreira'}-${s.year}.gfc`, txt = BKTAG + raw;
+    if (window.GFCAndroid && GFCAndroid.saveFile) { try { GFCAndroid.saveFile(nm, txt); return; } catch (e) { } }
+    try { const u = URL.createObjectURL(new Blob([txt], { type: 'application/octet-stream' })), a = document.createElement('a'); a.href = u; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); alert2(`📤 Backup do Save ${n} exportado: <b>${nm}</b>`); } catch (e) { alert2('Não foi possível exportar o save neste navegador.'); }
+  },
+  slotcopy(d) {
+    const n = +d.n, o = n === 1 ? 2 : 1, so = saveInfo(o);
+    if (so && !d.ok) { openModal(`${X()}<h3>Copiar para o Save ${o}?</h3><div class="mu">A carreira do Save ${o}${so.bad ? '' : ` (<b>${so.club}</b>, temporada ${so.year})`} será apagada e substituída por uma cópia do Save ${n}.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="slotcopy" data-n="${n}" data-ok="1">Sim, substituir o Save ${o}</button>`); return; }
+    if (!slotWrite(o, saveRaw(n))) { alert2('Não foi possível copiar: o armazenamento do aparelho está cheio.'); return; }
+    $('#modal').innerHTML = ''; startScreen(); alert2(`📄 Save ${n} copiado para o Save ${o}. As duas carreiras agora seguem separadas.`);
+  },
+  slotdel(d) {
+    const n = +d.n, s = saveInfo(n) || {};
+    if (!d.ok) { openModal(`${X()}<h3>Apagar o Save ${n}?</h3><div class="mu">${s.bad ? 'O save danificado' : `A carreira com o <b>${s.club}</b> (temporada ${s.year})`} será apagada deste aparelho. Isso não pode ser desfeito, a não ser que você tenha um backup exportado.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="slotdel" data-n="${n}" data-ok="1">Sim, apagar</button>`); return; }
+    slotWrite(n, null); $('#modal').innerHTML = ''; startScreen();
+  },
+  slotswap() { save(true); clearTimeout(saveT); saveT = null; G = null; queue = []; $('#modal').innerHTML = ''; lastPage = null; render(); },
   cpnew() {   // abre o editor: antes da carreira (modelo salvo no navegador) ou durante ela
     const game = !!G, base = game ? null : cpT, pos = base ? base.pos : 'CA', age = base ? base.age : 18;
     const at = base ? base.at.slice() : cpFill(POSG[pos], CPOFF.F.bal, 60), ov0 = cpOvr(POSG[pos], at);
@@ -7184,8 +7241,8 @@ function importSave() {
     r.onload = () => {
       const b = bkParse(r.result);
       if (!b) { bkPend = null; alert2('Esse arquivo não é um backup válido do Gestão FC.'); return; }
-      bkPend = b; const t = b.g.teams[b.g.me - 1], cur = G && !G.fired ? { club: me().name, year: G.year } : saveInfo(), h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, '');
-      openModal(`${X()}<h3>Restaurar backup?</h3><div class="cont" style="cursor:default">${crest(t, 36)}<div class="g"><b>${h(t.name)}</b><div class="mu" style="font-size:12px">${DN[t.div || t.lg] || ''} • temporada ${+b.g.year || ''}${b.g.coach && b.g.coach.name ? ' • ' + h(b.g.coach.name) : ''}</div></div></div>${cur ? `<div class="mu" style="font-size:13px">A carreira atual (<b>${cur.club}</b>, temporada ${cur.year}) será substituída por este backup.</div>` : ''}<div class="sp"></div><button class="btn" style="width:100%" data-a="bkgo">Restaurar e jogar</button>`);
+      bkPend = b; const t = b.g.teams[b.g.me - 1], cur = G && !G.fired ? { club: me().name, year: G.year } : (saveInfo() && !saveInfo().bad ? saveInfo() : null), h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, '');
+      openModal(`${X()}<h3>Restaurar backup?</h3><div class="cont" style="cursor:default">${crest(t, 36)}<div class="g"><b>${h(t.name)}</b><div class="mu" style="font-size:12px">${DN[t.div || t.lg] || ''} • temporada ${+b.g.year || ''}${b.g.coach && b.g.coach.name ? ' • ' + h(b.g.coach.name) : ''}</div></div></div>${cur ? `<div class="mu" style="font-size:13px">A carreira atual (<b>${cur.club}</b>, temporada ${cur.year}) será substituída por este backup.</div>` : `<div class="mu" style="font-size:13px">O backup vai para o Save ${SLOT}.</div>`}<div class="sp"></div><button class="btn" style="width:100%" data-a="bkgo">Restaurar e jogar</button>`);
     };
     r.onerror = () => alert2('Não foi possível ler o arquivo.');
     r.readAsText(f);
