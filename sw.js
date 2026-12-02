@@ -1,6 +1,6 @@
 /* Gestão FC — service worker (modo offline). A versão é preenchida no build. */
 'use strict';
-const VERSION = 'todos-jogaveis-2026-12-02-v13';
+const VERSION = 'layout-notebook-2026-12-02-v14';
 const CACHE = 'gestaofc-app-' + VERSION;
 const FONTS = 'gestaofc-fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap';
