@@ -3239,12 +3239,13 @@ function jobsFired() {   // demitido: clubes menores ainda apostam no técnico
 function jobExpire() {
   if (G.jobs && G.jobs.length) G.jobs = G.jobs.filter(j => j.exp >= G.date && T(j.club) && j.club !== G.me);
   if (G.selInv && G.selInv.exp < G.date) G.selInv = null;
+  try { cdTick(); } catch (e) { NWERR.push('candidatura: ' + e.message); }
 }
 function sponFor(t) { const b = sponBase(t); return [{ name: 'Banco Nacional', val: +(b * .85).toFixed(1), bonus: 0 }, { name: 'Telecom Brasil', val: +b.toFixed(1), bonus: +(b * .15).toFixed(1) }, { name: 'Cervejaria Sol', val: +(b * .7).toFixed(1), bonus: +(b * .6).toFixed(1) }]; }
 function switchClub(nid) {   // o técnico assume outro clube (vale no meio da temporada: o calendário já inclui todos os clubes)
   const old = T(G.me), nt = T(nid); if (!nt || nid === G.me) return 'Clube inválido.';
   const wasFired = !!G.fired;
-  G.me = nid; G.fired = false; G.offers = []; G.ledger = {}; G.ledM = {}; G.jobs = []; G.press = null;
+  G.me = nid; G.fired = false; G.ult = null; G.sackWhy = null; G.offers = []; G.ledger = {}; G.ledM = {}; G.jobs = []; G.press = null;
   old.lineup = null; if (!FORMS[nt.form]) nt.form = '4-4-2'; if (!STY[nt.style]) nt.style = 'eq';
   seedH2H(nt); nt.lineup = autoLineup(nt, nt.form); nt.money = Math.max(nt.money, 5);
   G.sponOffers = sponFor(nt); if (!nt.spon) nt.spon = Object.assign({}, G.sponOffers[1], { base: sponBase(nt) });
@@ -3263,9 +3264,141 @@ function switchClub(nid) {   // o técnico assume outro clube (vale no meio da t
 }
 function jobAccept(id) {
   const j = (G.jobs || []).find(x => x.id === id); if (!j) return 'Proposta expirada.';
-  if (j.club === G.me) return 'Você já treina este clube.'; return switchClub(j.club);
+  if (j.club === G.me) return 'Você já treina este clube.';
+  const fee = j.mode === 'app' ? cdFee() : 0, nt = T(j.club), old = T(G.me);   // candidatura no meio do contrato: o clube novo paga a multa rescisória
+  if (fee && nt.money < fee) return 'O ' + nt.name + ' não tem mais caixa para pagar a multa rescisória de ' + money(fee) + '.';
+  const r = switchClub(j.club); if (r) return r;
+  if (fee) { nt.money -= fee; old.money += fee; pushNews('O ' + nt.name + ' paga multa rescisória de ' + money(fee) + ' ao ' + old.name + ' para tirar ' + G.coach.name + '.', 'market'); }
+  return null;
 }
 function jobReject(id) { G.jobs = (G.jobs || []).filter(x => x.id !== id); }
+
+// ---------- candidatura: o técnico se oferece a um clube (ou à CBF) ----------
+// A resposta depende da reputação e dos títulos do técnico, do tamanho do clube e da situação dele (vaga aberta, técnico
+// pressionado ou prestigiado). Pode vir na hora (aceite ou recusa) ou depois de alguns dias ("vamos avaliar").
+// Empregado no meio da temporada, o clube novo paga a multa rescisória ao atual. Estado em G.cand (criado sob demanda,
+// saves antigos funcionam sem migração).
+const CD_MAX = 3, CD_CD = 120;
+function cdS() { const c = G.cand = G.cand || {}; c.n = c.n || 0; c.l = c.l || []; c.h = c.h || []; c.cd = c.cd || {}; return c; }
+const cdTitles = () => (G.coach.hist || []).reduce((a, x) => a + (x.titles || 0), 0) + (G.selTl || []).length + ((G.sel && G.sel.tl.length) || 0);
+const cdContract = () => !G.fired && (G.cal || []).slice(0, G.ci).some(e => e.type === 'liga');   // contrato em vigor depois da 1ª rodada da liga
+const cdFee = () => cdContract() ? +(1 + T(G.me).rep / 22).toFixed(1) : 0;   // multa rescisória (R$ milhões), paga pelo clube novo
+const cdPool = () => G.teams.filter(t => t.id !== G.me && ((brClub(t) && t.div >= 1 && t.div <= 4) || t.lg));
+function cdSit(t) {   // situação do cargo de técnico no clube
+  if ((t.id * 7919 + G.year * 104729) % 9 === 0) return ['vaga', '🟢 Vaga aberta: o clube está sem técnico', 22];
+  const k = lkey(t), L = G.div && G.div[k];
+  if (L && t.s && t.s.j >= 4) {
+    const pos = standings(k).indexOf(t) + 1, ex = L.map(T).sort((a, b) => b.rep - a.rep).indexOf(t) + 1, d = pos - ex;
+    if (d >= Math.max(3, Math.round(L.length / 5))) return ['crise', '🟠 Técnico pressionado: ' + pos + 'º lugar, abaixo do esperado', 14];
+    if (d <= -2) return ['bem', '🔵 Técnico prestigiado: ' + pos + 'º lugar, acima do esperado', -24];
+  }
+  return ['ok', '⚪ Técnico no cargo, sem pressão', -6];
+}
+function cdChance(t) {
+  const cr = G.coach.rep, sit = cdSit(t);
+  let p = 45 + (cr - t.rep) * 2.4 + sit[2] + Math.min(12, cdTitles() * 2) - (G.fired ? 4 : 0);
+  if (t.lg && cr < 70) p = Math.min(p, 4);
+  return { p: R.clamp(Math.round(p), 2, 92), sit };
+}
+const cdLab = p => p >= 60 ? ['Alta', 'neon'] : p >= 30 ? ['Média', 'gold'] : p >= 12 ? ['Baixa', 'red'] : ['Muito baixa', 'red'];
+function cdBlock(id) {   // motivo para não poder se candidatar agora (ou null)
+  const c = cdS(), k = String(id);
+  if (id === 'sel') { if (G.sel) return 'Você já comanda a Seleção.'; if (G.selInv) return 'A CBF já fez um convite: responda em Propostas.'; }
+  else { if (id === G.me) return 'Você já treina este clube.'; if ((G.jobs || []).some(j => j.club === id)) return 'Este clube já fez uma proposta: veja acima.';
+    if ((G.coach.moves || []).some(m => m.from === id && m.d && addDays(m.d, 365) > G.date)) return 'Você saiu deste clube há menos de um ano.'; }
+  if (c.l.some(x => String(x.club) === k)) return 'Aguardando a resposta.';
+  if (c.cd[k] && addDays(c.cd[k], CD_CD) > G.date) return 'Nova candidatura a partir de ' + fd(addDays(c.cd[k], CD_CD)) + '.';
+  if (c.l.length >= CD_MAX) return 'Máximo de ' + CD_MAX + ' candidaturas em análise ao mesmo tempo.';
+  return null;
+}
+function cdHist(club, res, msg) { const c = cdS(); c.h.unshift({ club, d: G.date, res, msg }); if (c.h.length > 8) c.h.length = 8; }
+function cdOffer(t, fee) {   // o clube aceita: vira uma proposta formal em Propostas (válida por 10 dias)
+  G.jobs = G.jobs || []; G.jobN = G.jobN || 0; const j = { id: ++G.jobN, club: t.id, exp: addDays(G.date, G.fired ? 45 : 10), mode: 'app', fee };
+  G.jobs.push(j); pushNews('O ' + t.name + ' aceita a candidatura de ' + G.coach.name + ' e oferece o cargo de técnico.', 'market'); return j;
+}
+function cdDecide(t, p, sit, late) {   // → [resultado, mensagem, proposta]
+  const fee = cdFee(), roll = Math.random() * 100;
+  if (roll < p && fee && t.money < fee * 1.3) return ['rej', `O ${t.name} gostou do seu perfil, mas não tem caixa para pagar a multa rescisória de ${money(fee)} ao ${me().name}.`];
+  if (roll < p) { const j = cdOffer(t, fee); return ['acc', `A diretoria do ${t.name} aceitou! ${sit[0] === 'vaga' ? 'O clube estava sem técnico e quer você já.' : sit[0] === 'crise' ? 'O técnico atual será demitido e o cargo é seu.' : 'O clube vai trocar de comando para ter você.'} A proposta vale até ${fd(j.exp)}.${fee ? ' O ' + t.name + ' paga a multa rescisória de ' + money(fee) + ' ao ' + me().name + '.' : ''}`, j]; }
+  if (!late && !G.fired && roll < p + 20 && sit[0] !== 'bem') return ['wait'];
+  const cr = G.coach.rep;
+  if (t.lg && cr < 70) return ['rej', `Os dirigentes do ${t.name} ainda não conhecem o seu trabalho. Reputação 70 ou mais abre as portas da Europa (a sua: ${Math.round(cr)}).`];
+  if (sit[0] === 'bem') return ['rej', `O ${t.name} agradece, mas está satisfeito com o técnico atual e não pensa em mudanças.`];
+  if (cr - t.rep < -12) return ['rej', `O ${t.name} acha que o seu currículo ainda não está à altura do clube (reputação ${Math.round(cr)} contra ${Math.round(t.rep)} do clube). Títulos e boas campanhas ajudam.`];
+  return ['rej', late ? `Depois de avaliar, o ${t.name} decidiu seguir outro caminho e fechou com outro treinador.` : `O ${t.name} preferiu não avançar com a sua candidatura neste momento.`];
+}
+function cdSelChance() {
+  if (G.selBan && G.year - G.selBan < 3) return 0;
+  return R.clamp(Math.round((G.coach.rep - 62) * 4 + Math.min(20, cdTitles() * 4) - (G.fired ? 15 : 0)), 1, 85);
+}
+function cdSelDecide(late) {
+  const p = cdSelChance(), roll = Math.random() * 100;
+  if (!p) return ['rej', 'A CBF não esquece a demissão de ' + G.selBan + ' e não vai reabrir a conversa por enquanto.'];
+  if (roll < p) { G.selInv = { exp: addDays(G.date, 20) }; pushNews('A CBF aceita a candidatura de ' + G.coach.name + ' para comandar a Seleção Brasileira.', 'title'); return ['acc', 'A CBF topou! O convite para comandar a Seleção (junto com o clube) vale até ' + fd(G.selInv.exp) + '.']; }
+  if (!late && !G.fired && roll < p + 15) return ['wait'];
+  return ['rej', G.coach.rep < 62 ? 'A CBF só considera técnicos consagrados (reputação 68 ou mais e, de preferência, títulos).' : 'A CBF agradece, mas mantém o planejamento com a comissão atual.'];
+}
+function cdApply(id) {   // → { res: 'acc'|'wait'|'rej'|'x', msg, job }
+  const b = cdBlock(id); if (b) return { res: 'x', msg: b };
+  const c = cdS(), sel = id === 'sel', t = sel ? null : T(id); if (!sel && !t) return { res: 'x', msg: 'Clube inválido.' };
+  c.n++; let r;
+  if (sel) r = cdSelDecide(false); else { const ch = cdChance(t); r = cdDecide(t, ch.p, ch.sit, false); }
+  const nm = sel ? 'a CBF' : 'o ' + t.name;
+  if (r[0] === 'wait') {
+    const due = addDays(G.date, R.rnd(5, 12)); c.l.push({ id: c.n, club: id, d: G.date, due });
+    pushNews(G.coach.name + ' se oferece para ' + (sel ? 'comandar a Seleção Brasileira' : 'treinar o ' + t.name) + '. A diretoria vai avaliar.', 'market');
+    return { res: 'wait', msg: `A diretoria ${sel ? 'da CBF' : 'do ' + t.name} recebeu o seu currículo e pediu um tempo para avaliar. A resposta sai até ${fd(due)} (acompanhe em Início › Propostas).` };
+  }
+  c.cd[String(id)] = G.date; cdHist(id, r[0], r[1]);
+  if (r[0] === 'rej') pushNews(G.coach.name + ' se ofereceu, mas ' + nm + ' recusou.', 'market');
+  return { res: r[0], msg: r[1], job: r[2] };
+}
+function cdTick() {   // respostas que estavam em avaliação
+  const c = G.cand; if (!c || !c.l || !c.l.length || !G.date) return;
+  c.l = c.l.filter(x => {
+    if (x.due > G.date) return true;
+    const sel = x.club === 'sel', t = sel ? null : T(x.club); if (!sel && (!t || x.club === G.me)) return false;
+    let r; if (sel) r = G.sel || G.selInv ? null : cdSelDecide(true); else { const ch = cdChance(t); r = cdDecide(t, Math.min(95, ch.p + 8), ch.sit, true); }
+    if (!r) return false;
+    c.cd[String(x.club)] = G.date; cdHist(x.club, r[0], r[1]);
+    if (r[0] === 'acc') { G.jobNew = true; G.cdNew = r[1]; } else pushNews('Resposta da candidatura: ' + (sel ? 'a CBF' : 'o ' + t.name) + ' recusou ' + G.coach.name + '.', 'market');
+    return false;
+  });
+}
+
+// ---------- demissão por maus resultados ----------
+// Confiança da diretoria (G.board.dir) cai com derrotas. Abaixo de 22%: ultimato (pontos mínimos nos próximos 3 jogos).
+// Demite se: confiança abaixo de 8%, ultimato não cumprido ou 5 derrotas seguidas com confiança abaixo de 40%.
+// Config. › Demissão por resultados desliga tudo (G.sack = 0).
+const sackOn = () => G.sack == null ? 1 : G.sack;
+function sackStreak() { let n = 0; for (const m of (G.mlog || [])) { if (m.fr || m.yth) continue; if (m.r === 'D') n++; else break; } return n; }
+function sackFire(why) {
+  G.fired = true; G.ult = null; G.sackWhy = why; G.coach.rep = R.clamp(G.coach.rep - 2, 5, 100);
+  try { nwNow('ufired', { A: tmv(T(G.me)), co: G.coach.name }, 'clube', [G.me], 1, G.date); } catch (e) { }
+  try { jobsFired(); } catch (e) { NWERR.push('demissão: ' + e.message); }
+}
+function sackCheck(out) {
+  if (G.fired || !sackOn()) { if (!sackOn()) G.ult = null; return; }
+  const m = out && out.user && out.user.m, off = m && !m.fr && !m.yth, U = G.ult;
+  if (U && off) {
+    U.j++; U.p += m.r === 'V' ? 3 : m.r === 'E' ? 1 : 0;
+    if (U.p >= U.need) { G.ult = null; G.board.dir = R.clamp(G.board.dir + 10, 0, 100); G.sackMsg = 'ok'; pushNews('Ultimato cumprido: ' + G.coach.name + ' faz ' + U.p + ' pontos e ganha a confiança da diretoria do ' + me().name + '.', 'club'); return; }
+    if (U.j >= U.n) { sackFire('O ultimato não foi cumprido: ' + U.p + ' de ' + U.need + ' pontos nos últimos ' + U.n + ' jogos.'); return; }
+  }
+  if (G.ci <= 8) return;
+  if (G.board.dir < 8) { sackFire('A confiança da diretoria chegou a ' + Math.round(G.board.dir) + '%.'); return; }
+  const sq = sackStreak();
+  if (off && sq >= 5 && G.board.dir < 40) { sackFire(sq + ' derrotas seguidas.'); return; }
+  if (!G.ult && off && G.board.dir < 22) { G.ult = { n: 3, j: 0, p: 0, need: 4, d: G.date }; G.sackMsg = 'ult'; pushNews('ULTIMATO: a diretoria do ' + me().name + ' exige reação imediata de ' + G.coach.name + ': 4 pontos nos próximos 3 jogos.', 'injury'); }
+}
+function sackLevel() {   // [rótulo, classe, explicação] para a tela inicial
+  if (!sackOn()) return ['Demissão desligada', 'mu', 'Em Config. a demissão por resultados está desligada.'];
+  const U = G.ult, d = G.board.dir, sq = sackStreak();
+  if (U) return ['Ultimato', 'red', `Faça ${U.need} pontos em ${U.n} jogos: ${U.p} ponto(s) em ${U.j} jogo(s) até agora.`];
+  if (d < 35 || sq >= 3) return ['Cargo ameaçado', 'red', `Confiança ${Math.round(d)}%${sq >= 2 ? ', ' + sq + ' derrotas seguidas' : ''}. Abaixo de 22% vem o ultimato.`];
+  if (d < 55) return ['Sob observação', 'gold', `Confiança ${Math.round(d)}%. Uma sequência ruim pode trazer pressão.`];
+  return ['Cargo estável', 'neon', `Confiança ${Math.round(d)}%.`];
+}
 
 // ---------- Seleção Brasileira (cargo acumulado com o clube) ----------
 const NATS = [['Argentina', 87, 'AS'], ['França', 87], ['Espanha', 86], ['Inglaterra', 85], ['Portugal', 84], ['Alemanha', 83], ['Holanda', 82], ['Itália', 81], ['Bélgica', 80], ['Uruguai', 80, 'AS'], ['Croácia', 79], ['Colômbia', 79, 'AS'], ['Marrocos', 78], ['Suíça', 77], ['Dinamarca', 77], ['Estados Unidos', 76], ['México', 76], ['Japão', 76], ['Senegal', 76], ['Equador', 75, 'AS'], ['Sérvia', 75], ['Coreia do Sul', 74], ['Paraguai', 74, 'AS'], ['Nigéria', 74], ['Canadá', 74], ['Austrália', 73], ['Irã', 72], ['Gana', 72], ['Chile', 72, 'AS'], ['Peru', 71, 'AS'], ['Venezuela', 70, 'AS'], ['Bolívia', 66, 'AS']];
@@ -3715,7 +3848,7 @@ function advance() {
   marketTick();
   try { if (ev.type === 'liga') scTick(); if (out.user && !out.user.m.fr && !out.user.m.yth) pressCheck(ev, out.user.m); } catch (e) { NWERR.push('novidades: ' + e.message); }
   G.date = addDays(ev.date, 1); jobExpire();
-  if (G.board.dir < 8 && G.ci > 8 && !G.fired) { G.fired = true; try { nwNow('ufired', { A: tmv(T(G.me)), co: G.coach.name }, 'clube', [G.me], 1, G.date); } catch (e) { } try { jobsFired(); } catch (e) { NWERR.push('demissão: ' + e.message); } }
+  try { sackCheck(out); } catch (e) { NWERR.push('demissão: ' + e.message); }
   G.ci++;
   skipLead();   // competições de apoio que não envolvem o seu clube são simuladas sozinhas
   if (G.ci >= G.cal.length) endSeason();
@@ -5892,7 +6025,7 @@ function navBar() {
   return `<div class="nav">${it.map(([p, i, l]) => `<div class="${u.page === p ? 'on' : ''}" data-a="nav" data-p="${p}"><b>${i}</b>${l}</div>`).join('')}</div>`;
 }
 function actBar() {
-  if (G.fired) return `<div class="act"><div class="t"><b class="red">Você foi demitido</b>${(G.jobs || []).length ? '<span class="mu">Há clubes interessados em você</span>' : ''}</div>${(G.jobs || []).length ? '<button class="btn gold" data-a="firedinfo">Propostas</button>' : '<button class="btn red" data-a="newgame">Novo jogo</button>'}</div>`;
+  if (G.fired) return `<div class="act"><div class="t"><b class="red">Você foi demitido</b><span class="mu">${(G.jobs || []).length ? 'Há clubes interessados em você' : 'Ofereça-se a outro clube'}</span></div><button class="btn gold" data-a="firedinfo">Propostas</button></div>`;
   const nm = nextUserMatch(), ev = G.cal[G.ci]; let t1, t2, bt;
   if (nm && nm.idx === G.ci) { const o = nm.h === G.me ? nm.a : nm.h; t1 = (nm.h === G.me ? 'vs ' : '@ ') + tn(o); t2 = (compLogo(nm.k, nm.comp) ? compLogo(nm.k, nm.comp) + ' ' : '') + nm.comp + ' • ' + fd(ev.date); bt = '▶ Jogar'; }
   else { const xm = xMatchOf(ev); if (xm) { t1 = xm.tag + ': ' + xm.a + (xm.b ? ' x ' + xm.b : ''); t2 = xm.comp + ' • ' + fd(ev.date); bt = '▶ Jogar'; } else { t1 = 'Rodada sem jogo do seu clube'; t2 = evInfo(ev).n + ' • ' + fd(ev.date); bt = '⏩ Simular'; } }
@@ -5942,7 +6075,7 @@ function tNext() {
   const clsP = panelNP('Classificação', '📋', `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>J</th><th>SG</th><th>P</th></tr>${shown.map(t => { const k = stn.indexOf(t); return `<tr class="${t.id === G.me ? 'me' : ''}" data-a="club" data-id="${t.id}"><td style="border-left:3px solid ${k < (me().lg ? SLOTS.ucl[me().lg] : me().div === 1 && ruleAt('lib5', G.year + 1) ? 5 : ZN[me().div] || 4) ? '#2DD36F' : 'transparent'}">${k + 1}</td><td class="l"><div class="cl">${crest(t, 20)}<span class="n">${t.name}</span></div></td><td>${t.s.j}</td><td>${t.s.gp - t.s.gc}</td><td><b>${t.s.p}</b></td></tr>`; }).join('')}</table>`, DN[dv(me())] + (me().div === 4 ? ' • ' + grpN(me().grp) : ''));
   const tg = (h, c) => h.replace('class="panel"', 'class="panel ' + c + '"');
   const jn = (G.jobs || []).length + (G.selInv ? 1 : 0), ban = jn ? `<div class="msg ok" data-a="tab" data-v="jobs" style="cursor:pointer;margin:10px 16px 0">💼 Você tem ${jn} proposta(s) de emprego. Toque para ver.</div>` : '';
-  return `${ban}<div class="nx"><div class="c1">${tg(match, 'm1')}${tg(panelNP('Meu Elenco', '👥', el, 'Top 10'), 'sq')}</div><div class="c2">${quick.replace('class="grid3"', 'class="grid3 qk"')}${tg(clsP, 'cls')}${nwMini()}</div></div>`;
+  return `${ban}${G.fired ? '' : sackPanel()}<div class="nx"><div class="c1">${tg(match, 'm1')}${tg(panelNP('Meu Elenco', '👥', el, 'Top 10'), 'sq')}</div><div class="c2">${quick.replace('class="grid3"', 'class="grid3 qk"')}${tg(clsP, 'cls')}${nwMini()}</div></div>`;
 }
 function tH2H() {
   const u = ui(); const t = me(); const nm = nextUserMatch(true); let oid = u.h2h || (nm ? (nm.h === G.me ? nm.a : nm.h) : G.teams.find(x => x.id !== G.me).id);
@@ -6891,6 +7024,7 @@ function pSet() {
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
     + panel('Campo animado', '🏟️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Campo visto de cima durante as partidas ao vivo: os jogadores se movem, a bola rola e os lances (gols, chances, escanteios, faltas, cartões e a pausa para hidratação) aparecem no gramado. O resultado não muda. Também dá para ligar ou desligar durante o jogo, no botão 🏟️.</div><button class="btn sm ${pchOn() ? 'gold' : 'ghost'}" data-a="pchset">${pchOn() ? 'Ligado' : 'Desligado'}</button></div>`)
     + xtSetPanel()
+    + panel('Demissão por resultados', '🪑', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">A diretoria cobra resultados: com a confiança abaixo de 22% vem um ultimato (4 pontos em 3 jogos) e a demissão chega se ele não for cumprido, se a confiança cair abaixo de 8% ou depois de 5 derrotas seguidas com a confiança abaixo de 40%. Demitido, você recebe propostas e pode se oferecer a outros clubes.</div><button class="btn sm ${sackOn() ? 'gold' : 'ghost'}" data-a="sackset">${sackOn() ? 'Ligado' : 'Desligado'}</button></div>`)
     + panel('Jornal da Rodada', '📰', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Capa de jornal com as notícias, os resultados e a tabela, no dia seguinte a cada rodada do campeonato. ${G.jr && G.jr.ed ? 'A última edição também fica em Início › Notícias.' : ''}</div><button class="btn sm ${!G.jr || G.jr.on ? 'gold' : 'ghost'}" data-a="jrset">${!G.jr || G.jr.on ? 'Ligado' : 'Desligado'}</button></div>`)
     + panel('Eventos de final', '🏆', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Cerimônia antes das suas finais (escudos, estádio, troféu, escalações e a véspera), pódio com a entrega da taça e capa especial do jornal. Em "minhas + destaques", a final mais importante que você só acompanha também aparece.</div><button class="btn sm ${finCfg().on ? 'gold' : 'ghost'}" data-a="finset">${['Desligado', 'Só as minhas', 'Minhas + destaques'][finCfg().on]}</button></div>`)
     + panel('Backup do save', '📦', `<div class="mu" style="font-size:13px">Guarde sua carreira num arquivo para não perder o progresso ao trocar de celular, limpar os dados do navegador ou reinstalar o app. Para continuar em outro aparelho, abra o jogo lá e use <b>Restaurar backup</b>. Exportar e restaurar aqui usam o Save ${SLOT}.</div><div class="sp"></div><div class="grid2"><button class="btn" data-a="exportsave">📤 Exportar</button><button class="btn ghost" data-a="importsave">📂 Restaurar</button></div>${G.bkAt ? `<div class="mu" style="font-size:12px;margin-top:8px">Último backup: ${G.bkAt}</div>` : ''}`)
@@ -7217,7 +7351,7 @@ function summaryModal() {
   ${s.titles.map(t => `<div class="msg ok">🏆 ${t}</div>`).join('')}${s.lines.map(l => `<div class="msg">${l[0]} ${l[1] ? '• ' + l[1] : ''}</div>`).join('')}${s.champU ? '' : `<div class="msg">Copa do Brasil: ${s.cup}</div>`}${(s.cont || []).map(c => `<div class="msg">🌎 ${c}</div>`).join('')}${(s.base || []).map(c => `<div class="msg">🎓 ${c}</div>`).join('')}${(s.awards || []).map(c => `<div class="msg ok">🏅 ${c}</div>`).join('')}${s.ups && s.ups.length ? `<div class="msg">📈 Maiores evoluções: ${s.ups.join(', ')}</div>` : ''}
   ${s.world && s.world.length ? '<div class="lab">Campeões da temporada</div>' + s.world.map(([n, c]) => `<div style="display:flex;justify-content:space-between;padding:2px 0;font-size:13px"><span>${n}</span><b>${c}</b></div>`).join('') : ''}<div class="mu" style="font-size:13px">Jogadores envelheceram e evoluíram, contratos foram atualizados e novas promessas chegaram à base. Confira o mercado e a escalação antes da próxima temporada!</div><div class="sp"></div><button class="btn" style="width:100%" data-a="close">Começar temporada ${G.year}</button>`);
 }
-function firedModal() { const jobs = G.jobs || []; openModal(`<h3 class="red">Você foi demitido</h3><div class="msg err">A diretoria perdeu a confiança no seu trabalho no ${me().name}.</div>${jobs.length ? `<div class="lab">Clubes interessados em você</div>${jobs.map(j => jobRow(j, true)).join('')}` : ''}<div class="sp"></div><button class="btn ${jobs.length ? 'ghost' : ''}" style="width:100%" data-a="newgame">Começar nova carreira</button>`); }
+function firedModal() { const jobs = G.jobs || []; openModal(`<h3 class="red">Você foi demitido</h3><div class="msg err">A diretoria perdeu a confiança no seu trabalho no ${me().name}.${G.sackWhy ? ' ' + G.sackWhy : ''}</div>${jobs.length ? `<div class="lab">Clubes interessados em você</div>${jobs.map(j => jobRow(j, true)).join('')}` : ''}<div class="sp"></div><button class="btn gold" style="width:100%" data-a="cdopen">✉️ Oferecer-se a um clube</button><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="newgame">Começar nova carreira</button>`); }
 
 // ---------- TELA INICIAL ----------
 let pick = { id: 1, coach: 'Júnior', diff: 1, div: 1, sort: 'rep', q: '', inj: 0 };
@@ -7353,6 +7487,7 @@ const A = {
     if (G.drawSeen !== G.year && !G.fired) { G.drawSeen = G.year; queue.push(drawModal); }   // sorteio do ano
     if (G.press) queue.push(pressModal);
     if (G.achQ && G.achQ.length) queue.push(achModal);
+    if (G.sackMsg && !G.fired) queue.push(sackModal);
     if (G.jobNew) queue.push(jobsModal);
     let nx = 0; try { nx = xQueue(quick); } catch (e) { NWERR.push('times extras: ' + e.message); }   // jogos ao vivo do time feminino, da Kings League e da Seleção
     try { finAfter(out, ev0); } catch (e) { NWERR.push('final: ' + e.message); }
@@ -7805,7 +7940,7 @@ function fxView(k) {
 const jobDiv = t => t.lg ? EUN[t.lg] : DN[t.div] || 'Série A';
 function jobRow(j, fired) {
   const t = T(j.club), mt = me(), up = t.rep - mt.rep;
-  return `<div class="rowb" style="cursor:default">${crest(t, 36)}<div class="g"><b>${t.name}</b><div><small>${jobDiv(t)} • reputação ${Math.round(t.rep)} (${up >= 0 ? '+' : ''}${Math.round(up)} que o seu clube) • caixa ${money(t.money)}</small></div><div><small>Válida até ${fd(j.exp)}</small></div></div><button class="btn sm gold" data-a="jobacc" data-id="${j.id}">Aceitar</button>${fired ? '' : `<button class="btn sm ghost" data-a="jobrej" data-id="${j.id}">✕</button>`}</div>`;
+  return `<div class="rowb" style="cursor:default">${crest(t, 36)}<div class="g"><b>${t.name}</b><div><small>${jobDiv(t)} • reputação ${Math.round(t.rep)} (${up >= 0 ? '+' : ''}${Math.round(up)} que o seu clube) • caixa ${money(t.money)}</small></div><div><small>${j.mode === 'app' ? '✉️ Sua candidatura • ' : ''}Válida até ${fd(j.exp)}${j.mode === 'app' && cdFee() ? ' • multa ' + money(cdFee()) + ' paga pelo clube' : ''}</small></div></div><button class="btn sm gold" data-a="jobacc" data-id="${j.id}">Aceitar</button>${fired ? '' : `<button class="btn sm ghost" data-a="jobrej" data-id="${j.id}">✕</button>`}</div>`;
 }
 function selBlock() {
   const s = G.sel, inv = G.selInv; let b = '';
@@ -7825,7 +7960,7 @@ function tJobs() {
   const jobs = G.jobs || [];
   const mv = (G.coach.moves || []).map(m => `<tr><td>${m.y}</td><td class="l">${tn(m.from)} → ${tn(m.to)}</td><td>${m.fired ? 'Demissão' : 'Proposta'}</td></tr>`).join('');
   return panel('Propostas de emprego', '💼', (jobs.length ? jobs.map(j => jobRow(j, false)).join('') : '<div class="mu" style="font-size:13px">Nenhuma proposta no momento. Clubes olham para o seu desempenho: bons resultados, títulos e reputação alta atraem convites, geralmente ao fim da temporada. Se aceitar, você assume o novo clube na hora (a diretoria nova começa com confiança 72%).</div>'))
-    + selBlock() + (mv ? panelNP('Passagens por clubes', '🧭', `<table class="tbl"><tr><th>Ano</th><th class="l">Transferência</th><th>Motivo</th></tr>${mv}</table>`) : '');
+    + cdPanel() + selBlock() + (mv ? panelNP('Passagens por clubes', '🧭', `<table class="tbl"><tr><th>Ano</th><th class="l">Transferência</th><th>Motivo</th></tr>${mv}</table>`) : '');
 }
 function tAch() {
   G.ach = G.ach || {}; const n = Object.keys(G.ach).length;
@@ -7842,8 +7977,8 @@ function achModal() {
   openModal(`${X()}<h3 class="gold">🏅 ${q.length > 1 ? 'Conquistas desbloqueadas' : 'Conquista desbloqueada'}</h3>${q.map(id => `<div class="msg ok"><b>${ACHM[id][1]} ${ACHM[id][2]}</b><br><span style="font-size:12px">${ACHM[id][3]}</span></div>`).join('')}<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`);
 }
 function jobsModal() {
-  G.jobNew = false; const jobs = G.jobs || []; if (!jobs.length && !G.selInv) return;
-  openModal(`${X()}<h3>💼 Propostas de emprego</h3><div class="mu" style="margin-bottom:6px">Seu trabalho chamou a atenção. Você pode responder agora ou depois, na aba Início › Propostas.</div>${jobs.map(j => jobRow(j, false)).join('')}${G.selInv ? `<div class="msg ok">🛡 A CBF convida você para a Seleção Brasileira.</div><button class="btn gold sm" data-a="selacc">Aceitar a Seleção</button>` : ''}<div class="sp"></div><button class="btn ghost" style="width:100%" data-a="close">Decidir depois</button>`);
+  G.jobNew = false; const jobs = G.jobs || [], cn = G.cdNew; G.cdNew = null; if (!jobs.length && !G.selInv) return;
+  openModal(`${X()}<h3>💼 Propostas de emprego</h3>${cn ? `<div class="msg ok">✉️ ${cn}</div>` : ''}<div class="mu" style="margin-bottom:6px">${cn ? 'Responda agora ou depois' : 'Seu trabalho chamou a atenção. Você pode responder agora ou depois'} Você pode responder agora ou depois, na aba Início › Propostas.</div>${jobs.map(j => jobRow(j, false)).join('')}${G.selInv ? `<div class="msg ok">🛡 A CBF convida você para a Seleção Brasileira.</div><button class="btn gold sm" data-a="selacc">Aceitar a Seleção</button>` : ''}<div class="sp"></div><button class="btn ghost" style="width:100%" data-a="close">Decidir depois</button>`);
 }
 function scoutPanel() {
   const s = scState(), t = me();
@@ -8358,6 +8493,7 @@ function mdStep() {   // uma rodada do calendário de referência (as mesmas dat
   if (G.mode === 'fem') { femStep(G.fem, r, false); fxStep(r, false); G.fem.r = G.fx.r = r + 1; }
   else { klStep(G.kl, r, false); KL_R.forEach((x, sp) => { if (r === x[3]) G.md.sp[sp] = klStand(G.kl).indexOf(mdMe()) + 1; }); }
   G.md.r = r + 1; XQUIET = false;
+  try { mdCdTick(); } catch (e) { NWERR.push('candidatura: ' + e.message); }
 }
 function mdRec(L) {
   const c = G.md.cs; L.forEach(x => { const r = xRes(x), g = x.side === 0 ? [x.hg, x.ag] : [x.ag, x.hg]; c.j++; c.gp += g[0]; c.gc += g[1]; if (r === 'V') c.v++; else if (r === 'D') c.d++; else c.e++; });
@@ -8365,7 +8501,7 @@ function mdRec(L) {
 function mdRun(all) {   // joga até a próxima partida do seu time (ou até o fim da temporada)
   const L = [];
   try { while (G.md.r < MDS[G.mode]) { mdStep(); const q = XQ.splice(0); L.push(...q); if (q.length && !all) break; } } catch (e) { NWERR.push('modo ' + G.mode + ': ' + e.message); }
-  mdClean(); mdRec(L); save(); return L;
+  mdClean(); mdRec(L); try { mdSack(L); } catch (e) { NWERR.push('demissão: ' + e.message); } save(); return L;
 }
 function mdResModal(L, title) {
   const row = x => { const r = xRes(x); return `<tr><td><i class="${r}" style="font-style:normal;font-weight:700">${r}</i></td><td class="l" style="font-size:13px">${x.H.n} <b>${x.hg} x ${x.ag}</b> ${x.A.n}${x.pen ? ' (' + (G.mode === 'kl' ? 'shootout' : 'pên.') + ' ' + x.pen[0] + '-' + x.pen[1] + ')' : ''}<div class="mu" style="font-size:11px">${x.comp}${x.round ? ' • ' + x.round : ''}</div></td></tr>`; };
@@ -8399,6 +8535,7 @@ function mdSum() {   // resumo da temporada que terminou
 }
 function mdNextSeason() {
   const s = mdSum(); G.md.hist.push(s); s.tl.forEach(n => G.md.tl.push([s.y, n]));
+  { const k = G.mode, i = mdMe(), ex = mdTeams(k).sort((a, b) => mdStrOf(k, b) - mdStrOf(k, a)).indexOf(i) + 1, pos = s.pos || ex; G.md.dir = R.clamp((G.md.dir == null ? 65 : G.md.dir) + (ex - pos) * 1.5 + s.tl.length * 8 + 6, 15, 100); G.md.ult = null; G.md.ls = 0; }
   G.year++; G.md.r = 0; G.md.sp = {}; G.date = mdDate(0);
   if (G.mode === 'fem') { femSeason(G.fem); G.fem.r = 0; G.fx.r = 41; fxSeason(); G.fx.r = 0; }
   else klNewYear(G.kl);
@@ -8426,6 +8563,7 @@ function mdNav() {
 }
 function mdAct() {
   const k = G.mode;
+  if (G.md.fired) return `<div class="act"><div class="t"><b class="red">Você foi demitido</b><span class="mu">Escolha um novo time</span></div><button class="btn gold" data-a="mdfired">Propostas</button></div>`;
   if (G.md.r >= MDS[k]) return `<div class="act"><div class="t"><b>Fim da temporada ${G.year}</b><span class="mu">Veja o resumo e comece a próxima</span></div><button class="btn gold" data-a="mdend">🏁 Resumo</button></div>`;
   const n = mdNext(), i = mdMe(); let t1 = 'Próxima rodada', t2 = 'Os próximos jogos dependem da classificação', cr = '';
   if (n) { const o = n.h === i ? n.a : n.h; t1 = (n.h === i ? 'vs ' : '@ ') + mdTm(k, o); t2 = n.comp + ' • ' + n.st; cr = mdCr(k, o, 30); }
@@ -8440,7 +8578,10 @@ function mdHome() {
   const nx = n ? `<div class="match"><div>${mdCr(k, n.h, 64)}<div class="tn">${nwe(mdTm(k, n.h)).toUpperCase()}</div></div><div><div style="font-size:30px">${cIcon(k)}</div><div class="gold" style="font-weight:700;font-size:12px">${n.st.toUpperCase()}</div></div><div>${mdCr(k, n.a, 64)}<div class="tn">${nwe(mdTm(k, n.a)).toUpperCase()}</div></div></div>`
     : `<div class="mu">${G.md.r >= MDS[k] ? 'Temporada encerrada. Toque em Resumo para começar a próxima.' : 'Sem jogo marcado na tabela agora. Toque em Jogar para avançar até o próximo compromisso.'}</div>`;
   const nw = (G.nw || []).slice(0, 6).map(x => `<div style="padding:6px 0;border-bottom:1px solid var(--ln,rgba(255,255,255,.08))"><b style="font-size:13px">${nwe(x.h)}</b><div class="mu" style="font-size:12px">${nwe(x.b || '')}</div></div>`).join('');
-  return panel('Próximo jogo', '⚽', nx + `<div class="mu" style="font-size:12px;margin-top:8px">${mdStatRow(k, i)}</div>`)
+  const sl = mdSackLevel(), cof = (G.md.cand && G.md.cand.of || []).length;
+  return (cof && !G.md.fired ? `<div class="msg ok" data-a="mdnav" data-p="prof" style="cursor:pointer;margin:10px 16px 0">💼 ${cof} time(s) querem você. Toque para ver em Perfil.</div>` : '')
+    + (G.md.fired ? '' : `<div class="msg ${sl[1] === 'red' ? 'err' : ''}" style="margin:10px 16px 0;font-size:13px">🪑 Situação no cargo: <b class="${sl[1]}">${sl[0]}</b> <span class="mu">• ${sl[2]}</span></div>`)
+    + panel('Próximo jogo', '⚽', nx + `<div class="mu" style="font-size:12px;margin-top:8px">${mdStatRow(k, i)}</div>`)
     + panel('Últimos jogos', '🕑', xLogRows())
     + (k === 'fem' ? femTable() : klTable())
     + (nw ? panel('Notícias', '📰', nw) : '');
@@ -8463,13 +8604,15 @@ function mdProf() {
   const hs = G.md.hist.slice().reverse().map(s => `<tr><td>${s.y}</td><td class="l" style="font-size:13px">${s.pos ? s.pos + 'º • ' : ''}${s.fase}${s.cups.length ? `<div class="mu" style="font-size:11px">${s.cups.join(' • ')}</div>` : ''}</td><td>${s.tl.length ? '🏆'.repeat(s.tl.length) : ''}</td></tr>`).join('');
   return panel(nwe(G.coach.name), '👤', `<div class="mu" style="font-size:13px">${MDN[k]} • desde ${G.year - G.md.hist.length}</div><div class="grid3" style="margin-top:10px"><div class="tile"><b>${c.j}</b><span>Jogos</span></div><div class="tile"><b>${c.v}</b><span>Vitórias</span></div><div class="tile"><b>${ap}%</b><span>Aproveitamento</span></div><div class="tile"><b>${c.e}</b><span>Empates</span></div><div class="tile"><b>${c.d}</b><span>Derrotas</span></div><div class="tile"><b>${c.gp}:${c.gc}</b><span>Gols</span></div></div>`)
     + panelNP('Títulos', '🏆', tl ? `<table class="tbl">${tl}</table>` : '<div class="pb mu">Nenhum título ainda.</div>')
-    + panelNP('Temporadas', '📜', hs ? `<table class="tbl">${hs}</table>` : '<div class="pb mu">A primeira temporada ainda está em andamento.</div>');
+    + panelNP('Temporadas', '📜', hs ? `<table class="tbl">${hs}</table>` : '<div class="pb mu">A primeira temporada ainda está em andamento.</div>')
+    + mdCdPanel();
 }
 function mdSet() {
   const k = G.mode;
   return panel('Configurações', '⚙️', `<div class="lab">Nome do treinador</div><input type="text" value="${nwe(G.coach.name).replace(/"/g, '&quot;')}" maxlength="24" data-c="mdname" autocomplete="off">
   <div class="lab">Postura do time</div>${xPsSel(k)}
   <div style="display:flex;gap:10px;align-items:center;margin-top:12px"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do seu time aparece ao vivo. Automático: só o resultado.</div><button class="btn sm ${G.xt.auto ? '' : 'ghost'}" data-a="mdauto">${G.xt.auto ? 'Automático' : 'Jogo a jogo'}</button></div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:12px"><div class="mu" style="font-size:13px;flex:1">Demissão por resultados: com a confiança abaixo de 22% vem um ultimato; perder a confiança ou 5 jogos seguidos leva à demissão.</div><button class="btn sm ${mdSackOn() ? 'gold' : 'ghost'}" data-a="mdsack">${mdSackOn() ? 'Ligado' : 'Desligado'}</button></div>
   <div class="sp"></div><div class="grid2"><button class="btn" data-a="mdexit">🏠 Tela inicial</button><button class="btn red" data-a="mddel">🗑️ Encerrar carreira</button></div><div class="mu" style="font-size:12px;margin-top:8px">Esta carreira é separada da carreira principal e salva sozinha neste aparelho.</div>`);
 }
 function mdRender() {
@@ -8502,24 +8645,191 @@ Object.assign(A, {
   mdstart(d) { mdNew(d.k, +d.i); $('#modal').innerHTML = ''; queue = []; lastPage = null; render(); },
   mdcont(d) { if (mdLoad(d.k)) { $('#modal').innerHTML = ''; queue = []; lastPage = null; render(); } },
   mdexit() { save(true); G = null; queue = []; $('#modal').innerHTML = ''; lastPage = null; render(); },
-  mdnav(d) { ui().mdp = d.p; render(); },
+  mdnav(d) { ui().mdp = d.p; if ($('#modal')) $('#modal').innerHTML = ''; render(); },
   mdplay() {
+    if (G.md.fired) { mdFiredModal(); return; }
     if (G.md.r >= MDS[G.mode]) { mdEndModal(); return; }
     const L = mdRun(false); render();
-    if (!L.length) { if (G.md.r >= MDS[G.mode]) mdEndModal(); return; }
-    if (G.xt.auto) { mdResModal(L, 'Resultado'); return; }
-    queue = L.map(x => () => xLive(x)); queue.shift()();
+    if (!L.length) { if (G.md.r >= MDS[G.mode]) mdEndModal(); else if (G.md.cdNew) mdCdNewModal(); return; }
+    if (G.xt.auto) { mdResModal(L, 'Resultado'); if (G.md.sm) queue.push(mdSackModal); if (G.md.cdNew) queue.push(mdCdNewModal); return; }
+    queue = L.map(x => () => xLive(x)); if (G.md.sm) queue.push(mdSackModal); if (G.md.cdNew) queue.push(mdCdNewModal); queue.shift()();
   },
   mdsim() { openModal(`${X()}<h3>Simular o resto da temporada?</h3><div class="mu">Todos os jogos que faltam em ${G.year} são disputados na hora, sem partidas ao vivo.</div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="mdsimgo">⏩ Simular até o fim</button>`, G.mode); },
-  mdsimgo() { const L = mdRun(true); render(); mdResModal(L, 'Jogos do seu time até o fim da temporada'); queue = [mdEndModal]; },
+  mdsimgo() { const L = mdRun(true); render(); mdResModal(L, 'Jogos do seu time até o fim da temporada'); queue = G.md.fired ? [mdSackModal] : [mdEndModal]; },
   mdend() { mdEndModal(); },
   mdnext() { mdNextSeason(); },
-  mdmove(d) { const i = +d.i; G.xt.fem = i; G.teams[0].name = FEMC[i][0]; G.md.tl = G.md.tl || []; save(true); $('#modal').innerHTML = ''; render(); },
+  mdmove(d) { const i = +d.i; mdMoveTo(i, 'Rebaixamento'); G.md.tl = G.md.tl || []; save(true); $('#modal').innerHTML = ''; render(); },
   mdauto() { G.xt.auto = G.xt.auto ? 0 : 1; save(); render(); },
   mddel() { openModal(`${X()}<h3>Encerrar esta carreira?</h3><div class="mu">O save do modo ${MDN[G.mode]} será apagado. A carreira principal não muda.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="mddelgo">Sim, encerrar</button>`, G.mode); },
   mddelgo() { const k = G.mode; clearTimeout(saveT); saveT = null; try { localStorage.removeItem(MDK[k]); } catch (e) { } G = null; queue = []; $('#modal').innerHTML = ''; lastPage = null; render(); }
 });
 Object.assign(C, { mdname(v) { G.coach.name = String(v || '').trim().slice(0, 24) || 'Treinador'; save(); } });
+
+
+// ---------- telas: candidatura e situação do cargo ----------
+const CDF = [['1', 'Série A'], ['2', 'Série B'], ['3', 'Série C'], ['4', 'Série D'], ['eu', 'Europa'], ['sel', 'Seleção']];
+function cdPanel() {
+  const c = cdS(), fee = cdFee();
+  const pend = c.l.map(x => `<div class="rowb" style="cursor:default">${x.club === 'sel' ? flag('Brasil', 20) : crest(T(x.club), 30)}<div class="g"><b>${x.club === 'sel' ? 'Seleção Brasileira (CBF)' : T(x.club).name}</b><div><small>⏳ Em avaliação • resposta até ${fd(x.due)}</small></div></div></div>`).join('');
+  const hist = c.h.slice(0, 5).map(x => `<div style="padding:5px 0;border-bottom:1px solid var(--ln,rgba(255,255,255,.08));font-size:13px"><b class="${x.res === 'acc' ? 'neon' : 'red'}">${x.res === 'acc' ? '✅' : '❌'} ${x.club === 'sel' ? 'CBF' : tn(x.club)}</b> <span class="mu" style="font-size:11px">${fd(x.d)}</span><div class="mu" style="font-size:12px">${x.msg}</div></div>`).join('');
+  return panel('Oferecer-se a um clube', '✉️', `<div class="mu" style="font-size:13px">Não precisa esperar convite: escolha um clube (ou a Seleção) e mande o seu currículo. A resposta depende da sua reputação (<b>${Math.round(G.coach.rep)}</b>) e títulos, do tamanho do clube e da situação do técnico de lá. Pode vir na hora ou depois de alguns dias.${fee ? ` Seu contrato com o ${me().name} está em vigor: o clube novo precisa pagar a multa rescisória de <b class="gold">${money(fee)}</b>.` : G.fired ? '' : ' Antes da 1ª rodada do Brasileirão não há multa rescisória.'}</div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="cdopen">🔎 Procurar clubes</button>`
+    + (pend ? `<div class="lab">Em avaliação</div>${pend}` : '') + (hist ? `<div class="lab">Últimas respostas</div>${hist}` : ''));
+}
+function cdModal() {
+  const u = ui(); let f = u.cdf || (me().lg ? 'eu' : String(me().div || 1)); if (!CDF.some(x => x[0] === f)) f = '1';
+  const tabs = `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">${CDF.map(([k, n]) => `<button class="btn sm ${k === f ? 'gold' : 'ghost'}" data-a="cdf" data-v="${k}">${n}</button>`).join('')}</div>`;
+  const btn = (id, b, p) => { const l = cdLab(p); return b ? `<div style="text-align:right;max-width:120px"><small class="mu">${b}</small></div>` : `<div style="text-align:right"><div style="font-size:11px">Chance <b class="${l[1]}">${l[0]}</b></div><button class="btn sm" data-a="cdgo" data-id="${id}">Candidatar-se</button></div>`; };
+  let rows;
+  if (f === 'sel') { const b = cdBlock('sel'), p = cdSelChance(); rows = `<div class="rowb" style="cursor:default">${flag('Brasil', 24)}<div class="g"><b>Seleção Brasileira</b><div><small>Cargo acumulado com o clube • a CBF olha reputação 68+ e títulos</small></div></div>${btn('sel', b, p)}</div>`; }
+  else {
+    const l = cdPool().filter(t => f === 'eu' ? t.lg : !t.lg && String(t.div) === f).sort((a, b) => b.rep - a.rep);
+    rows = l.map(t => { const ch = cdChance(t), b = cdBlock(t.id); return `<div class="rowb" style="cursor:default">${crest(t, 30)}<div class="g"><b>${t.name}</b><div><small>${jobDiv(t)} • reputação ${Math.round(t.rep)} • caixa ${money(t.money)}</small></div><div><small>${ch.sit[1]}</small></div></div>${btn(t.id, b, ch.p)}</div>`; }).join('') || '<div class="mu">Nenhum clube nesta lista.</div>';
+  }
+  const fee = cdFee();
+  openModal(`${X()}<h3>✉️ Oferecer-se a um clube</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Sua reputação: <b>${Math.round(G.coach.rep)}</b> • títulos: <b>${cdTitles()}</b>${fee ? ` • multa rescisória: <b class="gold">${money(fee)}</b>` : ''} • em avaliação: ${cdS().l.length}/${CD_MAX}</div>${tabs}${rows}`);
+}
+function cdResModal(r) {
+  const ic = { acc: '✅', wait: '⏳', rej: '❌', x: 'ℹ️' }[r.res], cl = r.res === 'acc' ? 'ok' : r.res === 'rej' ? 'err' : '';
+  const bt = r.res === 'acc' ? (r.job ? `<button class="btn gold" style="width:100%" data-a="jobacc" data-id="${r.job.id}">✍️ Assinar agora</button><div class="sp"></div>` : `<button class="btn gold" style="width:100%" data-a="selacc">🛡 Aceitar a Seleção</button><div class="sp"></div>`) : '';
+  openModal(`${X()}<h3>${ic} Resposta da candidatura</h3><div class="msg ${cl}">${r.msg}</div><div class="sp"></div>${bt}<div class="grid2"><button class="btn ghost" data-a="cdopen">Outros clubes</button><button class="btn ghost" data-a="close">${r.res === 'acc' ? 'Decidir depois' : 'Fechar'}</button></div>`);
+}
+function sackModal() {
+  const k = G.sackMsg; G.sackMsg = null; if (!k) return;
+  if (k === 'ok') { openModal(`${X()}<h3 class="neon">💪 Ultimato cumprido</h3><div class="msg ok">O time reagiu e a diretoria do ${me().name} renova a confiança no seu trabalho (+10%).</div><div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`); return; }
+  const U = G.ult; if (!U) return;
+  openModal(`${X()}<h3 class="red">⚠️ Ultimato da diretoria</h3><div class="msg err">A confiança no seu trabalho caiu para <b>${Math.round(G.board.dir)}%</b>. O presidente do ${me().name} exige <b>${U.need} pontos nos próximos ${U.n} jogos</b> oficiais. Se não vier a reação, você será demitido.</div><div class="mu" style="font-size:12px">Dá para mudar a tática e a escalação, responder bem na coletiva ou já procurar outro clube em Início › Propostas.</div><div class="sp"></div><button class="btn" style="width:100%" data-a="close">Entendido</button>`);
+}
+function sackPanel() {
+  const s = sackLevel();
+  return `<div class="msg ${s[1] === 'red' ? 'err' : ''}" style="margin:10px 16px 0;font-size:13px"${G.ult ? '' : ' data-a="tab" data-v="jobs"'}>🪑 Situação no cargo: <b class="${s[1]}">${s[0]}</b> <span class="mu">• ${s[2]}</span></div>`;
+}
+Object.assign(A, {
+  cdopen() { cdModal(); },
+  cdf(d) { ui().cdf = d.v; cdModal(); },
+  cdgo(d) { const id = d.id === 'sel' ? 'sel' : +d.id, r = cdApply(id); save(); render(); cdResModal(r); },
+  sackset() { G.sack = sackOn() ? 0 : 1; if (!G.sack) G.ult = null; save(); render(); }
+});
+
+// ---------- candidatura e demissão nas carreiras próprias (feminino e Kings League) ----------
+// Reputação do modo = aproveitamento + títulos; nível do time = posição no ranking de força do modo.
+const mdTeams = k => k === 'fem' ? G.fem.a1.slice() : KLC.map((c, i) => i);
+const mdStrOf = (k, i) => k === 'fem' ? femStr(G.fem, i) : klStr(G.kl, i);
+function mdLvl(k, i) { const l = mdTeams(k).sort((a, b) => mdStrOf(k, b) - mdStrOf(k, a)), r = l.indexOf(i); return r < 0 ? 40 : Math.round(90 - r / Math.max(1, l.length - 1) * 50); }
+function mdRep() { const c = G.md.cs, ap = c.j ? (c.v * 3 + c.e) / (c.j * 3) : .45; return R.clamp(Math.round(30 + ap * 50 + G.md.tl.length * 5 + G.md.hist.length * 1.5 - (G.md.fired ? 4 : 0)), 10, 95); }
+function mdGm(k, i) { const s = (k === 'fem' ? G.fem.st : G.kl.st)[i]; return !s ? 0 : s.j != null ? s.j : (s.v || 0) + (s.vs || 0) + (s.d || 0) + (s.ds || 0) + (s.e || 0); }
+function mdSit(k, i) {
+  if ((i * 7919 + G.year * 104729 + (k === 'kl' ? 13 : 0)) % 7 === 0) return ['vaga', '🟢 Vaga aberta: o time está sem técnico', 22];
+  if (mdGm(k, i) >= 4) {
+    const st = k === 'fem' ? femStand(G.fem) : klStand(G.kl), pos = st.indexOf(i) + 1, ex = mdTeams(k).sort((a, b) => mdStrOf(k, b) - mdStrOf(k, a)).indexOf(i) + 1, d = pos - ex;
+    if (pos && d >= 3) return ['crise', '🟠 Técnico pressionado: ' + pos + 'º lugar, abaixo do esperado', 14];
+    if (pos && d <= -2) return ['bem', '🔵 Técnico prestigiado: ' + pos + 'º lugar, acima do esperado', -24];
+  }
+  return ['ok', '⚪ Técnico no cargo, sem pressão', -6];
+}
+function mdChance(k, i) { const sit = mdSit(k, i); return { p: R.clamp(Math.round(45 + (mdRep() - mdLvl(k, i)) * 2.4 + sit[2]), 2, 92), sit }; }
+function mdCd() { const c = G.md.cand = G.md.cand || {}; c.l = c.l || []; c.h = c.h || []; c.cd = c.cd || {}; c.of = c.of || []; return c; }
+function mdBlock(i) {
+  const k = G.mode, c = mdCd(); if (i === mdMe()) return 'Você já treina este time.';
+  if (c.of.some(o => o.i === i)) return 'Proposta aceita: assuma em Perfil.';
+  if ((G.md.mv || []).some(m => m.from === i && m.y >= G.year - 1 && m.d && addDays(m.d, 365) > G.date)) return 'Você saiu deste time há menos de um ano.';
+  if (c.l.some(x => x.i === i)) return 'Aguardando a resposta.';
+  if (c.cd[i] && addDays(c.cd[i], 84) > G.date) return 'Nova candidatura a partir de ' + fd(addDays(c.cd[i], 84)) + '.';
+  if (c.l.length >= CD_MAX) return 'Máximo de ' + CD_MAX + ' candidaturas em análise.';
+  return null;
+}
+function mdDecide(i, late) {
+  const k = G.mode, { p, sit } = mdChance(k, i), roll = Math.random() * 100, nm = nwe(mdTm(k, i)), dir = k === 'kl' ? 'A presidência (' + nwe(KLC[i][5]) + ')' : 'A diretoria';
+  if (roll < (late ? Math.min(95, p + 8) : p)) { const c = mdCd(); c.of = c.of.filter(o => o.i !== i); c.of.push({ i, exp: addDays(G.date, G.md.fired ? 60 : 14) }); return ['acc', `${dir} do ${nm} aceitou! ${sit[0] === 'vaga' ? 'O time estava sem técnico.' : sit[0] === 'crise' ? 'O técnico atual será demitido e o cargo é seu.' : 'O time vai trocar de comando para ter você.'}`]; }
+  if (!late && !G.md.fired && roll < p + 20 && sit[0] !== 'bem') return ['wait'];
+  if (sit[0] === 'bem') return ['rej', `O ${nm} agradece, mas está satisfeito com o técnico atual.`];
+  if (mdRep() - mdLvl(k, i) < -12) return ['rej', `O ${nm} acha que o seu currículo ainda não está à altura do time (reputação ${mdRep()} contra ${mdLvl(k, i)}). Boas campanhas e títulos ajudam.`];
+  return ['rej', late ? `Depois de avaliar, o ${nm} fechou com outro treinador.` : `O ${nm} preferiu não avançar com a sua candidatura agora.`];
+}
+function mdApply(i) {
+  const b = mdBlock(i); if (b) return { res: 'x', msg: b };
+  const c = mdCd(), r = mdDecide(i, false);
+  if (r[0] === 'wait') { const due = addDays(G.date, 14); c.l.push({ i, d: G.date, due }); return { res: 'wait', msg: `O ${nwe(mdTm(G.mode, i))} recebeu o seu currículo e pediu um tempo para avaliar. A resposta sai até ${fd(due)}, depois das próximas rodadas.` }; }
+  c.cd[i] = G.date; c.h.unshift({ i, d: G.date, res: r[0], msg: r[1] }); c.h.length = Math.min(c.h.length, 8);
+  return { res: r[0], msg: r[1], i };
+}
+function mdCdTick() {   // respostas pendentes e propostas vencidas, a cada rodada
+  const c = G.md && G.md.cand; if (!c) return; c.of = (c.of || []).filter(o => o.exp >= G.date);
+  c.l = (c.l || []).filter(x => { if (x.due > G.date) return true; const r = mdDecide(x.i, true); c.cd[x.i] = G.date; c.h.unshift({ i: x.i, d: G.date, res: r[0], msg: r[1] }); c.h.length = Math.min(c.h.length, 8); if (r[0] === 'acc') G.md.cdNew = r[1]; return false; });
+}
+function mdMoveTo(i, why) {
+  const k = G.mode, old = mdMe(); if (i === old) return;
+  (G.md.mv = G.md.mv || []).push({ y: G.year, d: G.date, from: old, to: i, why: why || (G.md.fired ? 'Demissão' : 'Candidatura') });
+  G.xt[k] = i; G.teams[0].name = mdTm(k, i); G.md.fired = false; G.md.dir = 70; G.md.ult = null; G.md.why = null;
+  const c = mdCd(); c.of = []; c.l = c.l.filter(x => x.i !== i);
+}
+// demissão nos modos: confiança da diretoria/presidência em G.md.dir
+const mdSackOn = () => G.md.sack == null ? 1 : G.md.sack;
+function mdSack(L) {   // depois de cada bloco de jogos do seu time
+  const d0 = G.md.dir == null ? 65 : G.md.dir; let d = d0; G.md.dir = d;
+  if (G.md.fired) return;
+  const k = G.mode, lv = mdLvl(k, mdMe());
+  for (const x of L) {
+    const r = xRes(x); d = R.clamp(d + (r === 'V' ? 2.4 : r === 'E' ? -.4 : -3.2 - (lv >= 70 ? .8 : 0)), 0, 100); G.md.dir = d;
+    G.md.ls = r === 'D' ? (G.md.ls || 0) + 1 : 0;
+    if (!mdSackOn()) { G.md.ult = null; continue; }
+    const U = G.md.ult;
+    if (U) { U.j++; U.p += r === 'V' ? 3 : r === 'E' ? 1 : 0;
+      if (U.p >= U.need) { G.md.ult = null; G.md.dir = d = R.clamp(d + 10, 0, 100); G.md.sm = 'ok'; continue; }
+      if (U.j >= U.n) { mdFire('O ultimato não foi cumprido: ' + U.p + ' de ' + U.need + ' pontos nos últimos ' + U.n + ' jogos.'); return; } }
+    if (G.md.r <= 6) continue;
+    if (d < 8) { mdFire('A confiança ' + (k === 'kl' ? 'da presidência' : 'da diretoria') + ' chegou a ' + Math.round(d) + '%.'); return; }
+    if (G.md.ls >= 5 && d < 40) { mdFire(G.md.ls + ' derrotas seguidas.'); return; }
+    if (!G.md.ult && d < 22) { G.md.ult = { n: 3, j: 0, p: 0, need: 4 }; G.md.sm = 'ult'; }
+  }
+}
+function mdFire(why) {
+  const k = G.mode, me0 = mdMe(); G.md.fired = true; G.md.ult = null; G.md.why = why; G.md.sm = 'fired';
+  const l = mdTeams(k).filter(i => i !== me0).sort((a, b) => mdStrOf(k, a) - mdStrOf(k, b)).slice(0, 8).sort(() => Math.random() - .5).slice(0, 3);
+  const c = mdCd(); c.of = l.map(i => ({ i, exp: addDays(G.date, 60) })); c.l = [];
+}
+function mdSackLevel() {
+  const d = G.md.dir == null ? 65 : G.md.dir, U = G.md.ult, ls = G.md.ls || 0;
+  if (!mdSackOn()) return ['Demissão desligada', 'mu', 'Ligue em Config.'];
+  if (U) return ['Ultimato', 'red', `Faça ${U.need} pontos em ${U.n} jogos: ${U.p} em ${U.j} até agora.`];
+  if (d < 35 || ls >= 3) return ['Cargo ameaçado', 'red', `Confiança ${Math.round(d)}%${ls >= 2 ? ', ' + ls + ' derrotas seguidas' : ''}.`];
+  if (d < 55) return ['Sob observação', 'gold', `Confiança ${Math.round(d)}%.`];
+  return ['Cargo estável', 'neon', `Confiança ${Math.round(d)}%.`];
+}
+function mdCdPanel() {
+  const k = G.mode, c = mdCd();
+  const of = c.of.map(o => `<div class="rowb" style="cursor:default">${mdCr(k, o.i, 30)}<div class="g"><b>${nwe(mdTm(k, o.i))}</b><div><small>Quer você no comando • até ${fd(o.exp)}</small></div></div><button class="btn sm gold" data-a="mdcdgo" data-i="${o.i}">Assumir</button></div>`).join('');
+  const pend = c.l.map(x => `<div class="rowb" style="cursor:default">${mdCr(k, x.i, 30)}<div class="g"><b>${nwe(mdTm(k, x.i))}</b><div><small>⏳ Em avaliação • resposta até ${fd(x.due)}</small></div></div></div>`).join('');
+  const hist = c.h.slice(0, 4).map(x => `<div style="padding:5px 0;font-size:13px"><b class="${x.res === 'acc' ? 'neon' : 'red'}">${x.res === 'acc' ? '✅' : '❌'} ${nwe(mdTm(k, x.i))}</b> <span class="mu" style="font-size:11px">${fd(x.d)}</span><div class="mu" style="font-size:12px">${x.msg}</div></div>`).join('');
+  const mv = (G.md.mv || []).slice().reverse().map(m => `<tr><td>${m.y}</td><td class="l">${nwe(mdTm(k, m.from))} → ${nwe(mdTm(k, m.to))}</td><td>${m.why}</td></tr>`).join('');
+  return panel('Oferecer-se a outro time', '✉️', `<div class="mu" style="font-size:13px">Escolha um time e mande o seu currículo. A resposta depende da sua reputação no modo (<b>${mdRep()}</b>, pelo aproveitamento e títulos), do nível do time e da situação do técnico de lá.</div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="mdcdopen">🔎 Procurar times</button>${of ? `<div class="lab">Propostas</div>${of}` : ''}${pend ? `<div class="lab">Em avaliação</div>${pend}` : ''}${hist ? `<div class="lab">Últimas respostas</div>${hist}` : ''}`)
+    + (mv ? panelNP('Passagens', '🧭', `<table class="tbl"><tr><th>Ano</th><th class="l">Troca</th><th>Motivo</th></tr>${mv}</table>`) : '');
+}
+function mdCdModal() {
+  const k = G.mode, l = mdTeams(k).filter(i => i !== mdMe()).sort((a, b) => mdStrOf(k, b) - mdStrOf(k, a));
+  openModal(`${X()}<h3>✉️ Oferecer-se a outro time</h3><div class="mu" style="font-size:12px;margin-bottom:8px">Sua reputação no modo: <b>${mdRep()}</b> • em avaliação: ${mdCd().l.length}/${CD_MAX}</div>${l.map(i => { const ch = mdChance(k, i), b = mdBlock(i), lb = cdLab(ch.p); return `<div class="rowb" style="cursor:default">${mdCr(k, i, 30)}<div class="g"><b>${nwe(mdTm(k, i))}</b><div><small>Nível ${mdLvl(k, i)} • força ${Math.round(mdStrOf(k, i))}</small></div><div><small>${ch.sit[1]}</small></div></div>${b ? `<div style="text-align:right;max-width:120px"><small class="mu">${b}</small></div>` : `<div style="text-align:right"><div style="font-size:11px">Chance <b class="${lb[1]}">${lb[0]}</b></div><button class="btn sm" data-a="mdcdgo1" data-i="${i}">Candidatar-se</button></div>`}</div>`; }).join('')}`, k);
+}
+function mdCdRes(r) {
+  const ic = { acc: '✅', wait: '⏳', rej: '❌', x: 'ℹ️' }[r.res], cl = r.res === 'acc' ? 'ok' : r.res === 'rej' ? 'err' : '';
+  openModal(`${X()}<h3>${ic} Resposta da candidatura</h3><div class="msg ${cl}">${r.msg}</div><div class="sp"></div>${r.res === 'acc' ? `<button class="btn gold" style="width:100%" data-a="mdcdgo" data-i="${r.i}">✍️ Assumir agora</button><div class="sp"></div>` : ''}<div class="grid2"><button class="btn ghost" data-a="mdcdopen">Outros times</button><button class="btn ghost" data-a="close">${r.res === 'acc' ? 'Decidir depois' : 'Fechar'}</button></div>`, G.mode);
+}
+function mdSackModal() {
+  const s = G.md.sm; G.md.sm = null; const k = G.mode, nm = nwe(mdTm(k, mdMe())), who = k === 'kl' ? 'A presidência' : 'A diretoria';
+  if (s === 'ok') { openModal(`${X()}<h3 class="neon">💪 Ultimato cumprido</h3><div class="msg ok">${who} do ${nm} renova a confiança no seu trabalho.</div><div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`, k); return; }
+  if (s === 'ult' && G.md.ult) { const U = G.md.ult; openModal(`${X()}<h3 class="red">⚠️ Ultimato</h3><div class="msg err">${who} do ${nm} perdeu a paciência (confiança ${Math.round(G.md.dir)}%) e exige <b>${U.need} pontos nos próximos ${U.n} jogos</b>. Senão, você será demitido.</div><div class="sp"></div><button class="btn" style="width:100%" data-a="close">Entendido</button>`, k); return; }
+  if (s === 'fired' || G.md.fired) mdFiredModal();
+}
+function mdFiredModal() {
+  const k = G.mode, c = mdCd();
+  openModal(`<h3 class="red">Você foi demitido</h3><div class="msg err">${k === 'kl' ? 'A presidência' : 'A diretoria'} do ${nwe(mdTm(k, mdMe()))} encerrou o seu trabalho. ${G.md.why || ''}</div>${c.of.length ? `<div class="lab">Times interessados em você</div>${c.of.map(o => `<div class="rowb" data-a="mdcdgo" data-i="${o.i}">${mdCr(k, o.i, 30)}<div class="g"><b>${nwe(mdTm(k, o.i))}</b><div><small>Nível ${mdLvl(k, o.i)}</small></div></div><span class="gold">›</span></div>`).join('')}` : ''}<div class="sp"></div><button class="btn" style="width:100%" data-a="mdcdopen">✉️ Oferecer-se a outro time</button>`, k);
+}
+Object.assign(A, {
+  mdcdopen() { mdCdModal(); },
+  mdcdgo1(d) { const r = mdApply(+d.i); save(); render(); mdCdRes(r); },
+  mdcdgo(d) { const i = +d.i, c = mdCd(); if (!c.of.some(o => o.i === i)) { alert2('Proposta expirada.'); return; } mdMoveTo(i); save(true); $('#modal').innerHTML = ''; queue = []; ui().mdp = 'home'; render(); openModal(`${X()}<h3>💼 Novo desafio!</h3><div class="msg ok">Você agora comanda o <b>${nwe(mdTm(G.mode, i))}</b>.</div><button class="btn" style="width:100%" data-a="close">Começar</button>`, G.mode); },
+  mdsack() { G.md.sack = mdSackOn() ? 0 : 1; if (!G.md.sack) G.md.ult = null; save(); render(); },
+  mdfired() { mdFiredModal(); }
+});
+function mdCdNewModal() { const m = G.md.cdNew; G.md.cdNew = null; if (!m) return; openModal(`${X()}<h3>✉️ Resposta da candidatura</h3><div class="msg ok">${m}</div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="mdnav" data-p="prof">Ver em Perfil</button>`, G.mode); }
 
 function toastAb() { try { queue.push(() => alert2('Escalação automática desligada: a partir de agora vale a escalação que você montar. Para religar, use o painel Escalação automática.')); } catch (e) { } }
 
