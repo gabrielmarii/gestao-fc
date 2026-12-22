@@ -425,6 +425,7 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 }
 
 /* calendário mensal */
+.calph{padding:0 4px 10px 44px;font-size:12.5px}.calph>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px dashed var(--bd)}.calph b{font-weight:600}.calph span{text-align:right;color:var(--tx2)}.calph .pt{opacity:.5}.calph .nw b{color:var(--ac)}
 .calh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 6px}.calh .btn{width:40px;height:36px;padding:0;font-size:22px}
 .calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:2px 8px 8px}.calg .wd{text-align:center;font-size:11px;color:var(--tx3);font-weight:700;padding:2px 0}
 .cd{min-height:60px;border:1px solid var(--bd);border-radius:10px;background:var(--s2);padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:0;overflow:hidden}
@@ -1365,7 +1366,7 @@ function roundRobin(ids) {
   const n = ids.length; const a = R.shuffle(ids), rounds = [];
   for (let r = 0; r < n - 1; r++) {
     const m = [];
-    for (let i = 0; i < n / 2; i++) { let h = a[i], w = a[n - 1 - i]; if ((r + i) % 2) [h, w] = [w, h]; m.push([h, w]); }
+    for (let i = 0; i < n / 2; i++) { let h = a[i], w = a[n - 1 - i]; if ((i || r) % 2) [h, w] = [w, h]; m.push([h, w]); }   // casa e fora se alternam
     rounds.push(m); a.splice(1, 0, a.pop());
   }
   return rounds.concat(rounds.map(rd => rd.map(([h, w]) => [w, h])));
@@ -1379,21 +1380,21 @@ const rotV = (L, off) => L[(((G.year - 2027 + off) % L.length) + L.length) % L.l
 function pickVenues() { G.venues = { y: G.year, copa: rotV(CUPV, 0), lib: rotV(LIBV, 3) }; sedeVenues(); }
 
 function startSeason(first) {
-  try { pmNewYear(); } catch (e) { NWERR.push('prêmios: ' + e.message); }
-  const y = G.year; G.f2 = 1; G.ci = 0; G.date = y + (G.f2 ? "-01-02" : "-01-16"); G.ledger = {}; G.ledM = {}; G.mlog = []; G.cupOut = null; G.summary = G.summary || null;
-  G.teams.forEach(t => { t.s = { p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }; });
+  try { pmNewYear(G.eu ? 1 : 0); } catch (e) { NWERR.push('prêmios: ' + e.message); }
+  const y = G.year, euS = euKeep(); if (G.nc && G.fx) G.fx.r = 41; G.nc = 1; G.f2 = 1; G.adjL = []; G.ci = 0; G.date = y + (G.f2 ? "-01-02" : "-01-16"); G.ledger = {}; G.ledM = {}; G.mlog = []; G.cupOut = null; G.summary = G.summary || null;
+  G.teams.forEach(t => { if (euS && t.lg) return; t.s = { p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }; });   // na Europa a temporada atravessa o ano: a tabela continua
   { const tp = G.nst && G.nst.tp; G.nst = nwNst(); if (tp) G.nst.tp = tp; }
-  Object.values(G.players).forEach(p => { p.g = 0; p.gl = 0; p.a = 0; p.as = 0; p.al = 0; p.cs = 0; p.cl = 0; p.y = 0; p.inj = 0; p.susp = 0; });
+  Object.values(G.players).forEach(p => { p.g = 0; p.a = 0; p.as = 0; p.cs = 0; if (euS && p.club && (T(p.club) || {}).lg) return; p.gl = 0; p.al = 0; p.cl = 0; p.y = 0; p.inj = 0; p.susp = 0; });
   G.div = { 1: G.teams.filter(t => t.div === 1).map(t => t.id), 2: G.teams.filter(t => t.div === 2).map(t => t.id) };
   G.fix = { 1: roundRobin(G.div[1]), 2: roundRobin(G.div[2]) }; G.res = { 1: [], 2: [] };
-  LGS.forEach(l => { G.div[l] = G.teams.filter(t => t.lg === l).map(t => t.id); G.fix[l] = roundRobin(G.div[l]); G.res[l] = []; });
+  if (euS) LGS.forEach(l => { G.div[l] = euS.div[l]; G.fix[l] = euS.fix[l]; G.res[l] = euS.res[l]; });
   if (G.f2) buildLow2(); else buildLow();
   // copa
   const me = T(G.me);
   let top = G.div[1].map(T).sort((a, b) => b.rep - a.rep).slice(0, 16);
   if (me.div === 1 && !top.includes(me)) top[15] = me;
   G.cup = { teams: top.map(t => t.id), alive: top.map(t => t.id), stage: 0, ties: [], hist: [], champ: null };
-  G.cup.two = 1; pickVenues(); pushNews('Sorteios de ' + G.year + ' realizados: Copa do Brasil, Libertadores e Sul-Americana com datas definidas. Final da Copa do Brasil no ' + venueStr(G.venues.copa) + ' e da Libertadores no ' + venueStr(G.venues.lib) + '.', 'club'); drawCup(); buildCont(); buildExtra(); buildCal(); sedeNews();
+  G.cup.two = 1; pickVenues(); pushNews('Sorteios de ' + G.year + ' realizados: Copa do Brasil, Libertadores e Sul-Americana com datas definidas. Final da Copa do Brasil no ' + venueStr(G.venues.copa) + ' e da Libertadores no ' + venueStr(G.venues.lib) + '.', 'club'); drawCup(); buildCont(); buildExtra(); if (euS) euRest(euS); else euBoot(); buildCal(); sedeNews();
   // os estaduais não fazem parte do jogo (o período é ocupado por amistosos de pré-temporada)
   G.estWin = 0; G.estCur = {}; G.estName = null;
   // patrocínio, base, mercado
@@ -1407,6 +1408,7 @@ function startSeason(first) {
   nwPreview();
   try { regAnnounce(); } catch (e) { NWERR.push('regulamento: ' + e.message); }
   try { fkSeason(); } catch (e) { NWERR.push('feminino/kings: ' + e.message); }
+  try { reschedule(); } catch (e) { NWERR.push('remarcação: ' + e.message); }
 }
 function drawCup() {
   const c = G.cup; const al = R.shuffle(c.alive); const ties = [];
@@ -2189,6 +2191,7 @@ function koRun2(k, C, ev, out, rr) {
   C.hist.push({ name: nm + (last && neuAt(C, st) && C.venue ? ' • ' + C.venue : ''), ties: C.ties.map(t => Object.assign({}, t)) });
   nwKO(k, C.ties, nm, last, false);
   const w = C.ties.map(t => t.w), lo = C.ties.map(t => t.w === t.h ? t.a : t.h), pz = C.pz || CP[k] || [];
+  if (k === 'bpo') { bpoEnd(C, w, lo); return; }
   if (C.qual) {   // fases preliminares: quem passa vai à fase de grupos
     if (w.includes(G.me)) { G.contOut[k] = last ? 'Classificado' : C.ko[st + 1]; pushNews((last ? 'Classificado para a fase de grupos' : 'Avançou para a ' + C.ko[st + 1]) + ' (' + nmk + ').', 'result'); }
     else if (C.ties.some(mine)) { G.contOut[k] = 'Eliminado: ' + nm; pushNews('Eliminado ' + DA(k) + nmk + ' (' + nm.toLowerCase() + ').', 'result'); }
@@ -2279,7 +2282,7 @@ function buildCont2() {
   const pv = rotV(SULV, 1);
   G.cont = {};
   G.cont.libp = mkC2('libp', { teams: F1.concat(F2), ko: ['Fase 1', 'Fase 2', 'Fase 3'], legs: [2, 2, 2], ties: pairR(F1), x: { qual: 1, ent: { 1: F2 }, entMix: 1 } });
-  G.cont.sulap = mkC2('sulap', { teams: sp.flatMap(t => [t.h, t.a]), ko: ['Primeira Fase'], legs: [1], ties: sp, x: { qual: 1 } });
+  G.cont.sulap = mkC2('sulap', { teams: sp.flatMap(t => [t.h, t.a]), ko: ['Primeira Fase'], legs: [2], ties: sp, x: { qual: 1 } });
   G.cont.lib = mkC2('lib', { teams: dir.slice(), ko: ['Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], legs: [2, 2, 2, 1], x: { stage: 'g', adv: 'lib', neuF: 1, venue: venueStr((G.venues || {}).lib), pz: CP.lib2, pre: 1, holder: (q.libF || []).concat(BRg.filter(id => id === (q.libH || 0))) } });
   G.cont.sula = mkC2('sula', { teams: sulD.slice(), ko: ['Playoffs', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], legs: [2, 2, 2, 2, 1], x: { stage: 'g', adv: 'sula', neuF: 1, venue: venueStr(pv), pz: CP.sula2, pre: 1 } });
   G.contOut = {};
@@ -2311,7 +2314,7 @@ const UCLV = [['Estadio Metropolitano', 'Madri'], ['Allianz Arena', 'Munique'], 
 const UELV = [['Beşiktaş Stadium', 'Istambul'], ['Estadio de La Cartuja', 'Sevilha'], ['Stadion Narodowy', 'Varsóvia'], ['Estádio do Dragão', 'Porto'], ['Johan Cruyff Arena', 'Amsterdã']];
 const UECV = [['Red Bull Arena', 'Leipzig'], ['Tottenham Hotspur Stadium', 'Londres'], ['Stadion Maksimir', 'Zagreb'], ['Estádio Municipal de Braga', 'Braga'], ['Eden Arena', 'Praga']];
 function buildUEFA2() {
-  const q = G.qual || {};
+  if (!EUB) return; const q = G.qual || {};   // montadas em junho (euBuild)
   [['ucl', 4, 2, 8, UCLV], ['uel', 4, 2, 8, UELV], ['uecl', 6, 1, 6, UECV]].forEach(([k, np, per, nmd, V]) => {
     let ids = (q[k] || []).filter(id => T(id)).slice(0, 36);
     if (ids.length < 36) { const used = new Set(['ucl', 'uel', 'uecl'].flatMap(x => G.cont[x] ? G.cont[x].teams : []).concat(ids)); G.teams.filter(t => t.conf === 'EU' && !t.l2 && !used.has(t.id)).sort((a, b) => b.rep - a.rep).forEach(t => { if (ids.length < 36) ids.push(t.id); }); }
@@ -2319,7 +2322,7 @@ function buildUEFA2() {
     for (let i = 0; i < np; i++) pots.push(ord.slice(i * sz, (i + 1) * sz));
     const fix = swissDraw(pots, per, nmd) || [];
     G.cont[k] = mkC2(k, { groups: [ord], fix, ko: ['Playoffs', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], legs: [2, 2, 2, 2, 1], x: { lp: 1, adv: 'lp', neuF: 1, venue: venueStr(rotV(V, 0)), pz: CP[k + '2'] } });
-    if (ord.includes(G.me)) { G.contOut[k] = 'Fase de liga'; pushNews('Seu clube disputa a fase de liga da ' + CONTN[k] + ' ' + G.year + ' (' + nmd + ' jogos contra adversários sorteados).', 'club'); }
+    if (ord.includes(G.me)) { G.contOut[k] = 'Fase de liga'; pushNews('Seu clube disputa a fase de liga da ' + CONTN[k] + ' ' + syr(k) + ' (' + nmd + ' jogos contra adversários sorteados).', 'club'); }
   });
 }
 // vagas europeias da temporada seguinte (regras reais de cada liga, com cascata quando o clube já está classificado)
@@ -2377,12 +2380,13 @@ function interPrep(C) {
   if (s === 1 && wn[0]) C.ties = [newTie(C.r2, wn[0])];
   if (s === 2) { const lc = G.cont.lib && G.cont.lib.champ; if (lc) C.ties = [newTie(C.reps.CN, lc)]; }
   if (s === 3 && wn[1] && wn[2]) C.ties = [newTie(wn[2], wn[1])];
-  if (s === 4 && wn[3]) { const uc = G.cont.ucl && G.cont.ucl.champ; if (uc) C.ties = [newTie(uc, wn[3])]; }
+  if (s === 4 && wn[3]) { const uc = G.eu ? (G.euW || {}).ucl : G.cont.ucl && G.cont.ucl.champ; if (uc) C.ties = [newTie(uc, wn[3])]; }
   C.ties.forEach(t => [t.h, t.a].forEach(id => { if (!C.teams.includes(id)) C.teams.push(id); if (id === G.me && !G.contOut.inter) { G.contOut.inter = C.ko[s]; pushNews('Seu clube disputa a Copa Intercontinental (' + C.ko[s] + ').', 'club'); } }));
 }
 
 // ---------- copas nacionais e supercopas europeias ----------
 function buildEuroCups() {
+  if (!EUB) return;
   const q = G.qual || {}, lgT = l => G.teams.filter(t => t.lg === l).map(t => t.id), l2T = l => G.teams.filter(t => t.ext === l + '2').sort((a, b) => b.rep - a.rep).map(t => t.id);
   const me = G.me;
   const mk32 = (k, l, ko, legs, x) => { const ids = lgT(l).concat(l2T(l)).slice(0, 32); if (ids.length < 32) return; G.cx[k] = mkC2(k, { teams: ids, ko, legs, ties: pairR(ids), x: Object.assign({ pz: CP.ecup }, x) }); enter(k, ko[0]); };
@@ -2440,14 +2444,14 @@ function buildYX() {   // Copinha (128 clubes) e UEFA Youth League (36 clubes da
   if (!G.f2) return;
   const me = T(G.me);
   if (!(G.hist.cop || []).length) { const tm = n => (G.teams.find(t => t.name === n && !t.foreign && !t.ext) || {}).id; if (tm('Cruzeiro') && tm('São Paulo')) G.hist.cop = [{ y: 2026, champ: tm('Cruzeiro'), vice: tm('São Paulo'), art: { name: 'Jhuan Nunes', club: tm('Red Bull Bragantino') || 0, g: 6 } }, { y: 2025, champ: tm('São Paulo'), vice: 0, art: null }]; }
-  { const pool = G.teams.filter(t => !t.ext && !t.foreign).map(t => ({ id: t.id, v: t.rep + R.f(-14, 14) })).sort((a, b) => b.v - a.v).map(x => x.id);
+  if (!EUB) { const pool = G.teams.filter(t => !t.ext && !t.foreign).map(t => ({ id: t.id, v: t.rep + R.f(-14, 14) })).sort((a, b) => b.v - a.v).map(x => x.id);
     const n = pool.length >= 128 ? 128 : pool.length >= 64 ? 64 : 0;
     if (n) { const ids = pool.slice(0, n); if (!ids.includes(G.me) && me && !me.ext && !me.foreign) ids[n - 1] = G.me;
       const groups = drawGroups(ids, n / 4, { key: id => T(id).uf, max: () => 2 });
       G.cx.cop = mkC2('cop', { groups, fix: grpFix(groups, 3), ko: n === 128 ? ['Segunda Fase', 'Terceira Fase', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'] : ['Terceira Fase', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], legs: [1, 1, 1, 1, 1, 1], x: { adv: 'cop', neuF: 1, venue: 'Estádio do Pacaembu (São Paulo)', pz: CP.cop } });
       if (n === 64) G.cx.cop.pz = [.01, .005, .05, .05, .1, .2, .4, .8];
       enter('cop', 'Fase de grupos'); } }
-  { const ucl = G.cont && G.cont.ucl, mine = ucl && ucl.teams.includes(G.me), used = new Set(mine ? [] : [G.me]); let ids = ucl ? ucl.teams.filter(id => (mine || id !== G.me) && T(id)).slice(0, 36) : [];   // o seu clube europeu na Champions também tem time na Youth League
+  if (EUB) { const ucl = G.cont && G.cont.ucl, mine = ucl && ucl.teams.includes(G.me), used = new Set(mine ? [] : [G.me]); let ids = ucl ? ucl.teams.filter(id => (mine || id !== G.me) && T(id)).slice(0, 36) : [];   // o seu clube europeu na Champions também tem time na Youth League
     ids.forEach(id => used.add(id));
     const pool = G.teams.filter(t => t.conf === 'EU' && !t.l2 && !used.has(t.id)).sort((a, b) => b.rep - a.rep);
     pool.forEach(t => { if (ids.length < 36) { ids.push(t.id); used.add(t.id); } });
@@ -2483,7 +2487,7 @@ function buildLow2() {
   (G.cgs || []).concat(G.dgs || []).forEach(g => { delete G.div[g]; delete G.fix[g]; delete G.res[g]; });
   G.teams.forEach(t => { delete t.cg; if (t.div !== 4) delete t.grp; });
   const geo = (a, b) => UFO.indexOf(a.uf) - UFO.indexOf(b.uf) || (a.name < b.name ? -1 : 1);
-  const cT = G.teams.filter(t => !t.foreign && !t.ext && t.div === 3).sort(geo), c28 = cT.length >= 28, c0 = 6, d0 = 9;
+  const cT = G.teams.filter(t => !t.foreign && !t.ext && t.div === 3).sort(geo), c28 = cT.length >= 28, c0 = 0, d0 = 0;   // cada série tem as próprias datas (sem rodadas vazias no começo)
   G.lowf = { c0, d0, c28 }; G.cgs = []; G.div[3] = cT.map(t => t.id); G.fix[3] = []; G.res[3] = [];
   if (c28) { const h = Math.ceil(cT.length / 2); ['C1', 'C2'].forEach((g, i) => { const ids = cT.slice(i * h, (i + 1) * h).map(t => t.id); ids.forEach(id => { T(id).cg = g; }); G.cgs.push(g); G.div[g] = ids; G.fix[g] = padR(c0, roundRobin(ids)); G.res[g] = []; }); G.lowf.cL = G.fix.C1.length; }
   else { G.fix[3] = padR(c0, roundRobin(G.div[3]).slice(0, G.div[3].length - 1)); G.lowf.cL = G.fix[3].length; }
@@ -2706,6 +2710,7 @@ function compMatch(C, ev) {
 function userMatchOf(ev) {
   const me = G.me, t = T(me);
   if (ev.type === 'fr') return ev.nou ? null : { h: ev.h, a: ev.a, comp: 'Amistoso', k: 'fr' };
+  if (ev.type === 'liga' && ev.l != null) { if (ev.l !== dv(t)) return null; const m = lgMs(ev, lkey(t)).find(x => x[0] === me || x[1] === me); return m ? { h: m[0], a: m[1], comp: DNF[dv(t)], k: DK[dv(t)] } : null; }
   if (ev.type === 'liga') { const fx = G.fix[lkey(t)], m = fx && fx[ev.round] && fx[ev.round].find(x => x[0] === me || x[1] === me); return m ? { h: m[0], a: m[1], comp: DNF[dv(t)], k: DK[dv(t)] } : null; }
   if (ev.type === 'copa') { if (G.cup.stage === ev.stage && !G.cup.champ) { const lg = ev.leg, tie = G.cup.ties.find(x => (x.h === me || x.a === me) && x.w == null && (lg === undefined || (lg === 0 ? !x.l1 : !!x.l1 && !x.l2))); if (tie) return lg === 1 ? { h: tie.a, a: tie.h, comp: 'Copa do Brasil', k: 'copa' } : { h: tie.h, a: tie.a, comp: 'Copa do Brasil', k: 'copa', arena: ev.stage === 3 ? venueStr((G.venues || {}).copa) : undefined }; } return null; }
   for (const k of (ev.type === 'cont' ? GK : [ev.k])) {
@@ -2721,7 +2726,8 @@ function evInfo(ev) {
   if (ev.type === 'nt') { const st = ev.phase === 'g' ? 'Fase de grupos • ' + (ev.md + 1) + 'ª rodada' : NTKO[ev.k][ev.stage]; return { n: NTN[ev.k] + ' • ' + st, st }; }
   if (ev.type === 'oly') { const st = ev.phase === 'g' ? 'Fase de grupos' : OLYST[ev.stage]; return { n: 'Olimpíadas • ' + st, st }; }
   if (ev.type === 'fr') return { n: 'Amistoso • ' + FRN[ev.tag], st: FRN[ev.tag] };
-  if (ev.type === 'liga') return { n: 'Rodada ' + (ev.round + 1), st: 'Rodada ' + (ev.round + 1) };
+  if (ev.type === 'liga') { const st = 'Rodada ' + (ev.round + 1) + (ev.adj ? ' (remarcada)' : ''); return { n: st, st }; }
+  if (ev.type === 'fk' || ev.type === 'eut') return { n: ev.type === 'eut' ? 'Virada da temporada europeia' : (COMPS[ev.w] || { n: FXN[ev.w] }).n, st: '' };
   if (ev.type === 'copa') { const sx = ev.leg === 0 ? ' (ida)' : ev.leg === 1 ? ' (volta)' : ''; return { n: 'Copa do Brasil • ' + CUPN[ev.stage] + sx, st: CUPN[ev.stage] + sx }; }
   if (ev.type === 'cont') return { n: 'Copas continentais', st: ev.phase === 'g' ? 'Fase de grupos' : CONTST[ev.stage] };
   const C = getC(ev.k), ko = (C && C.ko) || KOW[ev.k] || CONTST;
@@ -2899,7 +2905,7 @@ function playLowG(k, ev, out) {
 
 // ---------- construção das competições da temporada ----------
 function regIds(regs) { return G.teams.filter(t => !t.foreign && regs.includes(UFREG[t.uf])).sort((a, b) => b.rep - a.rep).map(t => t.id); }
-function enter(k, stage) { const C = getC(k); if (C && C.teams.includes(G.me)) { G.contOut[k] = stage; pushNews('Seu clube disputa ' + (MASC(k) ? 'o ' : 'a ') + CONTN[k] + ' ' + G.year + '!', 'club'); } }
+function enter(k, stage) { const C = getC(k); if (C && C.teams.includes(G.me)) { G.contOut[k] = stage; pushNews('Seu clube disputa ' + (MASC(k) ? 'o ' : 'a ') + CONTN[k] + ' ' + syr(k) + '!', 'club'); } }
 // ---------- Campeonatos Estaduais ----------
 // Estados com poucos clubes no jogo se juntam a vizinhos (mínimo de 4 clubes). Só o estadual do seu clube é jogado.
 const FEDS = [['SP', 'Campeonato Paulista', ['SP']], ['RJ', 'Campeonato Carioca', ['RJ']], ['MG', 'Estadual Minas/Espírito Santo', ['MG', 'ES']], ['RS', 'Campeonato Gaúcho', ['RS']],
@@ -2999,6 +3005,7 @@ function friendlyPairs(n) {
   return out;
 }
 function buildCal() {
+  if (G.nc) return buildCalR();   // datas reais (saves de antes terminam a temporada com o calendário antigo)
   const y = G.year, cal = [], f2 = !!G.f2; const L0 = y + (f2 ? '-01-28' : '-02-27'); let d = L0, w = 0; const PRE = f2 ? ['01-04', '01-07'] : PRE_FR, FWK = f2 ? [8, 18, 31, 36, 41] : FIFA_WK;   // L0 = data da 1ª rodada do Brasileirão
   const X = (k, phase, i, off) => { const e = { type: 'x', aux: true, k, phase, date: addDays(d, off) }; e[phase === 'g' ? 'md' : 'stage'] = i; cal.push(e); };
   const fp = friendlyPairs(PRE.length + FWK.length); let fi = 0;
@@ -3031,10 +3038,278 @@ function buildCal() {
   cal.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);   // ordem cronológica (estável)
   G.cal = cal;
 }
+// ===================== CALENDÁRIO REAL =====================
+// Datas-base oficiais: CBF e Conmebol 2027, UEFA e ligas europeias 2026/27 (onde a tabela rodada a rodada ainda não saiu, as rodadas ocupam
+// os fins de semana e meios de semana livres). Nos outros anos vale o mesmo dia da semana mais próximo (cdt).
+// Cada campeonato tem os próprios eventos: { type: 'liga', l: 1 | 2 | 3 | 4 | 'ENG'…, round, date }; adj = jogo remarcado (h, a).
+// Na Europa a temporada vai de agosto a maio: atravessa o Ano-Novo e vira em junho (evento 'eut', função euTurn).
+const EUK = new Set(['ucl', 'uel', 'uecl', 'uyl', 'usup', 'facup', 'eflc', 'csh', 'cdr', 'sesp', 'cit', 'sita', 'dfb', 'dfls', 'cdf', 'tdc'].concat(LGS));
+let EUB = 0;   // 1 enquanto as competições europeias são montadas
+CONTN.bpo = 'Playoff de acesso da Série B';
+const syr = k => G.eu && EUK.has(k) ? G.eu.y + '/' + String(G.eu.y + 1).slice(2) : G.year;   // "2027/28" nas competições europeias
+const mainL = ev => !!ev && ev.type === 'liga' && !ev.adj && (ev.l == null || ev.l === 1);   // rodada da Série A: marca a semana do jogo (salários, olheiros, notícias)
+function cdt(y, md, by) {   // md (mês-dia) do ano-base by → mesma data no ano y, no mesmo dia da semana
+  by = by || 2027; const a = by + '-' + md, n = Math.round(daysTo(a, y + '-' + md) / 7); return addDays(a, n * 7);
+}
+const CR = {
+  a: '01-27 02-03 02-10 02-17 03-14 03-17 03-21 04-04 04-11 04-18 04-21 04-25 05-02 05-09 05-16 05-23 05-30 06-06 06-16 07-28 08-01 08-04 08-08 08-15 08-22 08-25 09-01 09-12 09-19 10-06 10-10 10-17 10-24 10-27 11-03 11-21 11-28 12-01'.split(' '),
+  b: '03-20 04-03 04-10 04-17 04-20 04-24 05-01 05-08 05-11 05-15 05-22 05-29 06-01 06-05 06-16 06-19 07-27 07-31 08-07 08-10 08-14 08-21 08-24 08-28 09-04 09-07 09-11 09-14 09-18 10-09 10-12 10-16 10-23 10-26 10-30 11-02 11-06 11-20'.split(' '),
+  c: '04-04 04-11 04-18 04-25 05-02 05-09 05-16 05-23 05-30 06-06 06-16 07-11 07-18 07-25 08-01 08-08 08-15 08-22 08-29 09-05'.split(' '), cx: ['04-21', '06-02', '07-14', '07-28', '08-11', '05-12'],
+  cq: ['09-12', '09-19', '09-26', '10-03', '10-10', '10-17'], cf: ['10-24', '10-31'],
+  d: '04-04 04-11 04-18 04-21 04-25 05-02 05-09 05-16 05-23 05-30'.split(' '), dk: [['06-06', '06-16'], ['07-11', '07-18'], ['07-25', '08-01'], ['08-08', '08-15'], ['08-22', '08-29'], ['09-05', '09-12']],
+  fifa: ['03-26', '06-11', '09-24', '09-29', '11-12']
+};
+// ligas europeias: [agosto a dezembro, janeiro a maio]
+const EC = {
+  ENG: ['08-23 08-30 09-06 09-13 09-20 10-11 10-18 10-25 11-01 11-08 11-22 11-29 12-02 12-06 12-13 12-20 12-27 12-30', '01-03 01-06 01-17 01-24 01-31 02-07 02-10 02-21 02-28 03-03 03-14 03-21 04-11 04-18 04-21 05-02 05-09 05-12 05-16 05-30'],
+  ESP: ['08-16 08-23 08-30 09-06 09-13 09-20 10-11 10-18 10-25 11-01 11-08 11-22 11-29 12-02 12-06 12-13 12-20', '01-03 01-10 01-17 01-24 01-31 02-14 02-21 02-28 03-07 03-14 03-21 04-04 04-11 04-18 04-21 05-02 05-09 05-12 05-16 05-23 05-30'],
+  ITA: ['08-23 08-30 09-06 09-13 09-20 10-11 10-18 10-25 10-28 11-01 11-08 11-22 11-29 12-06 12-13 12-20', '01-03 01-06 01-10 01-17 01-24 01-31 02-07 02-14 02-21 02-28 03-07 03-14 03-21 04-04 04-11 04-18 04-25 05-02 05-09 05-16 05-23 05-30'],
+  GER: ['08-29 09-05 09-12 09-19 10-10 10-17 10-24 10-31 11-07 11-21 11-28 12-05 12-12 12-19', '01-09 01-13 01-16 01-23 01-30 02-06 02-13 02-20 02-27 03-06 03-13 03-20 04-03 04-10 04-17 04-24 05-01 05-08 05-15 05-22'],
+  FRA: ['08-23 08-30 09-06 09-13 09-20 10-11 10-18 10-25 11-01 11-08 11-22 11-29 12-06 12-13 12-20', '01-03 01-17 01-24 01-31 02-07 02-14 02-21 02-28 03-07 03-14 03-21 04-04 04-11 04-18 04-25 05-02 05-09 05-16 05-29']
+};
+LGS.forEach(l => { EC[l] = EC[l].map(x => x.split(' ')); });
+// copas europeias: g = fase de liga, k = mata-mata ([ida, volta] ou data única). De agosto a dezembro a data é do ano de início da temporada
+const ECUP = {
+  ucl: { g: '09-09 10-14 10-21 11-04 11-25 12-09 01-20 01-27'.split(' '), k: [['02-17', '02-24'], ['03-10', '03-17'], ['04-07', '04-14'], ['04-28', '05-05'], '06-05'] },
+  uel: { g: '09-17 10-15 10-22 11-05 11-26 12-10 01-21 01-28'.split(' '), k: [['02-18', '02-25'], ['03-11', '03-18'], ['04-08', '04-15'], ['04-29', '05-06'], '05-26'] },
+  uecl: { g: '10-15 10-22 11-05 11-26 12-10 12-17'.split(' '), k: [['02-18', '02-25'], ['03-11', '03-18'], ['04-08', '04-15'], ['04-29', '05-06'], '06-02'] },
+  uyl: { g: '09-08 10-13 10-20 11-03 11-24 12-08'.split(' '), k: ['02-02', '02-23', '03-16', '04-16', '04-19'] },
+  usup: { k: ['08-12'] }, csh: { k: ['08-16'] }, tdc: { k: ['08-08'] }, dfls: { k: ['08-22'] }, sita: { k: ['12-19', '12-22'] }, sesp: { k: ['02-03', '02-07'] },
+  facup: { k: ['02-13', '03-06', '04-03', '04-24', '05-22'] }, eflc: { k: ['09-02', '10-28', '12-23', ['01-13', '02-03'], '03-21'] },
+  cdr: { k: ['12-15', '01-06', '01-13', ['02-10', '03-03'], '04-24'] }, cit: { k: ['08-15', '09-02', '12-02', '02-03', ['03-03', '04-21'], '05-19'] },
+  dfb: { k: ['10-28', '12-02', '02-03', '04-21', '05-29'] }, cdf: { k: ['01-10', '02-03', '03-03', '04-21', '05-22'] }
+};
+const EU_TURN = '06-08';
+function euEvents(Y, fall) {   // eventos da temporada europeia Y/Y+1: fall = os que caem até 31/12 de Y; senão, os de Y+1
+  const out = [], F = md => md > '07-15', D = md => cdt(F(md) ? Y : Y + 1, md, F(md) ? 2026 : 2027), ok = md => (D(md) <= Y + '-12-31') === !!fall;
+  LGS.forEach(l => EC[l][0].concat(EC[l][1]).forEach((md, i) => { if (ok(md)) out.push({ type: 'liga', l, round: i, date: D(md) }); }));
+  Object.keys(ECUP).forEach(k => {
+    const C = getC(k), P = ECUP[k]; if (!C) return;
+    (P.g || []).slice(0, C.fix.length).forEach((md, i) => { if (ok(md)) out.push({ type: 'x', aux: true, k, phase: 'g', md: i, date: D(md) }); });
+    P.k.forEach((p, s) => { if (s >= C.ko.length) return; (Array.isArray(p) ? p : [p]).forEach((md, j) => { if (ok(md)) { const e = { type: 'x', aux: true, k, phase: 'k', stage: s, date: D(md) }; if (Array.isArray(p)) e.leg = j; out.push(e); } }); });
+  });
+  return out;
+}
+// ---------- feminino e Kings League: datas próprias ----------
+const FKD = {
+  fem: { 0: '02-14', 1: '02-21', 2: '02-28', 3: '03-07', 4: '03-14', 5: '03-21', 6: '04-04', 7: '04-11', 8: '04-18', 9: '04-25', 10: '05-02', 11: '05-09', 12: '05-16', 13: '05-23', 14: '05-30', 15: '06-06', 16: '08-01', 18: '08-22', 19: '08-29', 21: '09-05', 22: '09-12', 24: '09-26', 25: '10-03' },
+  cb: { 7: '04-05', 8: '04-07', 11: '05-05', 15: '08-11', 19: '09-01', 20: '09-08', 25: '10-28', 26: '10-31', 32: '11-07', 33: '11-14' },
+  lib: { 26: '10-05', 28: '10-08', 29: '10-11', 30: '10-14', 32: '10-17', 33: '10-20', 35: '10-24' },
+  mund: { 0: '01-05', 1: '01-09', 2: '01-12', 3: '01-15', 4: '01-21', 5: '01-25', 6: '01-30' },
+  kl: { 3: '03-08', 4: '03-15', 5: '03-22', 6: '03-29', 7: '04-05', 8: '04-12', 9: '04-19', 10: '04-26', 11: '05-03', 12: '05-10', 13: '05-17', 25: '08-16', 26: '08-23', 27: '08-30', 28: '09-06', 29: '09-13', 30: '09-20', 31: '09-27', 32: '10-04', 33: '10-11', 34: '10-18', 35: '10-25' }
+};
+function fkEvents(y, mode) {   // mode: 'fem' ou 'kl' (carreiras próprias); vazio = todas
+  const out = []; Object.keys(FKD).forEach(w => { if ((mode && (mode === 'kl') !== (w === 'kl')) || (w === 'mund' && !fxMundYear(y))) return; Object.keys(FKD[w]).forEach(r => out.push({ type: 'fk', aux: true, w, r: +r, date: cdt(y, FKD[w][r]) })); });
+  return out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.r - b.r);
+}
+function fkEv(ev) {
+  if (!G.mode && (!G.fem || !G.kl || !G.fx || G.fem.y !== G.year || G.kl.y !== G.year || G.fx.y !== G.year)) { fkSeason(); fxSeason(); }
+  if (ev.w === 'fem') { femStep(G.fem, ev.r, false); G.fem.r = ev.r + 1; } else if (ev.w === 'kl') { klStep(G.kl, ev.r, false); G.kl.r = ev.r + 1; } else fxStep(ev.r, false, ev.w);
+  XQUIET = false;
+}
+// ---------- calendário do ano ----------
+function buildCalR() {
+  const y = G.year, cal = [], D = md => { const d = cdt(y, md); return d < y + '-01-02' ? y + '-01-02' : d; }, me = T(G.me), eu = !!me.lg;
+  const E = (k, phase, i, md, leg) => { if (!getC(k)) return; const e = { type: 'x', aux: true, k, phase, date: D(md) }; e[phase === 'g' ? 'md' : 'stage'] = i; if (leg != null) e.leg = leg; cal.push(e); };
+  const GR = (k, l) => l.forEach((d, i) => E(k, 'g', i, d)), KO = (k, l) => l.forEach((p, s) => Array.isArray(p) ? p.forEach((d, j) => E(k, 'k', s, d, j)) : E(k, 'k', s, p));
+  const big = y % 4 !== 3;   // Copa do Mundo, Copa América ou Mundial de Clubes no meio do ano: a parada começa antes
+  // Séries A, B, C e D
+  const LV = (l, L) => L.forEach((md, r) => cal.push({ type: 'liga', l, round: r, date: D(md) })), sw = (L, m) => big ? L.map(d => m[d] || d).sort() : L;
+  LV(1, sw(CR.a, { '06-16': '07-25' })); LV(2, sw(CR.b, { '06-16': '07-17', '06-19': '07-24' }));
+  { const n = G.lowf.cL; LV(3, CR.c.concat(CR.cx.slice(0, Math.max(0, n - CR.c.length))).sort().slice(0, n)); LV(4, CR.d.slice(0, (G.fix[(G.dgs || [])[0]] || []).length)); }
+  CR.cq.forEach((d, i) => cal.push({ type: 'x', aux: true, k: 'c', phase: 'g', md: i, date: D(d) })); CR.cf.forEach((d, i) => cal.push({ type: 'x', aux: true, k: 'c', phase: 'k', stage: i, date: D(d) }));
+  CR.dk.forEach((p, s) => p.forEach((d, j) => cal.push({ type: 'x', aux: true, k: 'd', phase: 'k', stage: s, leg: j, date: D(d) })));
+  ['11-23', '11-27'].forEach((d, j) => cal.push({ type: 'x', aux: true, k: 'bpo', phase: 'k', stage: 0, leg: j, date: D(d) }));
+  // Copa do Brasil (das quartas em diante, nos fins de semana) e Supercopa
+  [[0, 0, big ? '05-12' : '06-02'], [0, 1, big ? '06-02' : '06-23'], [1, 0, '08-29'], [1, 1, '09-05'], [2, 0, '10-31'], [2, 1, '11-07']].forEach(([s, j, d]) => cal.push({ type: 'copa', stage: s, leg: j, date: D(d) })); cal.push({ type: 'copa', stage: 3, date: D('12-05') });
+  KO('sup', ['01-24']); KO('rec', ['02-17', '02-24']);
+  // estadual (10/1 a 7/3) e regionais (24/3 a 13/6)
+  { const C = G.cx.est, sp = G.cx.sup && G.cx.sup.teams.includes(G.me) ? '01-22' : '01-24', lp = G.cont.libp && G.cont.libp.teams.includes(G.me);
+    if (C && C.pl) { GR('est', ['01-10', '01-13', '01-17', '01-20', sp, '01-31', '02-07', '02-14']); KO('est', ['02-21', '02-28', [lp ? '03-05' : '03-03', '03-07']]); }
+    else if (C && C.groups) { GR('est', ['01-10', '01-13', '01-17', '01-20', sp, '01-31', '02-07']); KO('est', [['02-14', '02-21'], ['02-28', '03-07']]); }
+    else if (C) KO('est', [['02-14', '02-21'], ['02-28', '03-07']]); }
+  const RG = ['03-24', '03-31', '04-06', '04-13', '04-27'];   // nas semanas de Libertadores e Sul-Americana os regionais ficam na terça
+  ['ne', 'verde'].forEach(k => { GR(k, RG); KO(k, ['05-04', ['05-18', '05-25'], ['06-09', '06-13']]); }); GR('ss', RG.concat('05-04')); KO('ss', [['05-18', '05-25'], ['06-09', '06-13']]);
+  // Libertadores e Sul-Americana
+  KO('libp', [['02-03', '02-10'], ['02-17', '02-24'], ['03-03', '03-10']]); KO('sulap', [['03-03', '03-10']]);
+  GR('lib', ['04-07', '04-14', '04-28', '05-05', '05-19', '05-26']); GR('sula', ['04-08', '04-15', '04-29', '05-06', '05-20', '05-27']);
+  KO('lib', [['08-11', '08-18'], ['09-08', '09-15'], ['10-13', '10-20'], '11-27']); KO('sula', [['07-21', '07-28'], ['08-12', '08-19'], ['09-09', '09-16'], ['10-14', '10-21'], '11-20']);
+  // Mundial de Clubes (meio do ano) e Intercontinental (dezembro)
+  { const V = G.venues || {}, s0 = addDays(D('06-16'), V.mund && V.mund.d0 != null ? V.mund.d0 : 1), fi = (V.inter && V.inter.fd) || y + '-12-18', X = (k, phase, i, date) => { if (!getC(k)) return; const e = { type: 'x', aux: true, k, phase, date }; e[phase === 'g' ? 'md' : 'stage'] = i; cal.push(e); };
+    [0, 4, 8].forEach((o, i) => X('mund', 'g', i, addDays(s0, o))); [12, 16, 20, 24].forEach((o, i) => X('mund', 'k', i, addDays(s0, o))); [-14, -11, -7, -4, 0].forEach((o, i) => X('inter', 'k', i, addDays(fi, o))); }
+  // base
+  GR('cop', ['01-04', '01-07', '01-10']); KO('cop', ['01-12', '01-14', '01-16', '01-18', '01-21', '01-25']);
+  GR('sub17', ['03-09', '04-06', '05-04']); KO('sub17', ['06-08', '07-13', '08-03']); GR('sub20', ['04-22', '05-13', '06-03']); KO('sub20', ['07-15', '08-05', '08-26']); KO('copa20', ['08-24', '09-14', '10-05', '10-26', '11-16']);
+  // Europa: 2º turno da temporada em curso, virada em junho (as datas de agosto em diante entram no evento 'eut')
+  if (G.eu) { if (G.eu.y === y - 1) { euEvents(y - 1, false).forEach(e => cal.push(e)); cal.push({ type: 'eut', aux: true, date: D(EU_TURN) }); } else euEvents(y, true).forEach(e => cal.push(e)); }
+  // amistosos de pré-temporada e datas FIFA
+  const PRE = eu ? ['07-25', '08-01'] : ['01-04', '01-07'], fp = friendlyPairs(PRE.length + CR.fifa.length), inM = G.cx.mund && G.cx.mund.teams.includes(G.me); let fi = 0;
+  PRE.forEach(d => { const p = fp[fi++]; if (p) cal.push({ type: 'fr', tag: 'pre', h: p.h, a: p.a, date: D(d) }); });
+  CR.fifa.forEach((d, i) => { const p = fp[fi++]; cal.push(!p || (inM && i === 1) ? { type: 'fr', tag: 'fifa', aux: true, nou: 1, date: D(d) } : { type: 'fr', tag: 'fifa', h: p.h, a: p.a, date: D(d) }); });
+  fkEvents(y).forEach(e => cal.push(e));
+  if (olyYear(y)) { olyBuild(y); olyEvents(y).forEach(e => cal.push(e)); }
+  try { ntCal(cal, y); } catch (e) { NWERR.push('seleções: ' + e.message); }
+  cal.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); G.cal = cal;
+}
+function calIns(e) { let i = G.ci + (G.cal[G.ci] && G.cal[G.ci].date <= e.date ? 1 : 0); while (i < G.cal.length && G.cal[i].date <= e.date) i++; G.cal.splice(i, 0, e); }   // entra na ordem das datas, sempre depois do evento atual
+// ---------- rodadas ----------
+const lgKeys = l => l === 3 ? (G.cgs && G.cgs.length ? G.cgs : [3]) : l === 4 ? G.dgs || [] : [l];
+const lgMs = (ev, key) => ((G.fix[key] || [])[ev.round] || []).filter(m => ev.adj ? m[0] === ev.h && m[1] === ev.a && !m[3] : !m[2]);   // m = [mandante, visitante, nova data, resultado antecipado]
+function ligaRun(ev, out) {
+  const me = T(G.me), l = ev.l, k = DK[l] || l, low = l === 3 || l === 4; NWQ.k = k;
+  lgKeys(l).forEach(key => {
+    const fx = (G.fix[key] || [])[ev.round]; if (!fx) return; const rr = [];
+    lgMs(ev, key).forEach(m => {
+      const [h, a] = m, res = simMatch(T(h), T(a)); applyTable(key, res); const x = { h, a, hg: res.hg, ag: res.ag }; rr.push(x);
+      if (ev.adj && !(G.res[key] || [])[ev.round]) m[3] = x;   // jogo antecipado: entra na rodada quando ela acontecer
+      if (h === G.me || a === G.me) out.user = { res, m: userResult(res, DNF[l], ev.round + 1, low ? me.div : l) };
+    });
+    G.res[key] = G.res[key] || [];
+    if (ev.adj) { if (G.res[key][ev.round]) G.res[key][ev.round] = G.res[key][ev.round].concat(rr); }
+    else G.res[key][ev.round] = rr.concat(fx.filter(m => m[3]).map(m => m[3]));
+    if (rr.length) out.results.push({ div: key, rr });
+  });
+  if (ev.adj) return;
+  if (l === 1) {
+    fin('sal', -payroll(me) / 38); fin('spon', me.spon.val / 38); fin('tv', tvRights(me) / 38);
+    if (ev.round === 29) { const ex = me.squad.map(P).filter(p => p.contract <= 1 && !p.loan); if (ex.length) pushNews('Contratos terminando: ' + ex.slice(0, 4).map(p => p.name).join(', ') + (ex.length > 4 ? ' e outros' : '') + '. Renove antes do fim da temporada!', 'market'); }
+  } else if (l === 2 && ev.round === G.fix[2].length - 1) bpoBuild();
+  else if (l === 3 && ev.round === G.lowf.cL - 1) endC2();
+  else if (l === 4 && ev.round === (G.fix[G.dgs[0]] || []).length - 1) endD2();
+}
+const jrOwn = () => { const t = T(G.me), k = lkey(t), n = (G.res[k] || []).length; return t.div !== 1 && n > 0 && n < (G.fix[k] || []).length; };   // a sua divisão está em andamento: o jornal cobre a rodada dela
+// ---------- Série B: 1º e 2º sobem direto; do 3º ao 6º disputam o playoff de acesso ----------
+function bpoBuild() {
+  const s = standings(2).map(t => t.id); G.cx.bpo = mkC2('bpo', { teams: s.slice(2, 6), ko: ['Playoff de acesso'], legs: [2], ties: [newTie(s[5], s[2]), newTie(s[4], s[3])], x: { pz: [] } });
+  pushNews('Fim dos pontos corridos da Série B: ' + T(s[0]).name + ' e ' + T(s[1]).name + ' sobem. Playoff de acesso: ' + G.cx.bpo.ties.map(t => T(t.h).name + ' x ' + T(t.a).name).join(' e ') + '.', s.slice(0, 6).includes(G.me) ? 'title' : 'result');
+  if (s.slice(2, 6).includes(G.me)) G.contOut.bpo = 'Playoff de acesso';
+}
+function bpoEnd(C, w, lo) {
+  C.promo = w; C.done = 1; C.stage = 'fim'; C.ties = []; pushNews('Playoff da Série B: ' + w.map(id => T(id).name).join(' e ') + ' garantem o acesso à Série A ' + (G.year + 1) + '.', w.includes(G.me) ? 'title' : 'result');
+  if (w.includes(G.me)) G.contOut.bpo = 'Acesso garantido'; else if (lo.includes(G.me)) G.contOut.bpo = 'Eliminado no playoff';
+}
+const upB = s2 => { const C = G.cx && G.cx.bpo; return C && C.promo ? s2.slice(0, 2).concat(C.promo.map(T)) : s2.slice(0, 4); };
+// ---------- Europa: temporada de agosto a maio ----------
+function euKeep() {   // Ano-Novo: guarda a temporada europeia em curso enquanto o resto do mundo recomeça
+  if (!G.eu) return null; const g = (o, ks) => { const r = {}; ks.forEach(k => { if (o && o[k] != null) r[k] = o[k]; }); return r; }, ks = [...EUK];
+  return { div: g(G.div, LGS), fix: g(G.fix, LGS), res: g(G.res, LGS), cont: g(G.cont, ['ucl', 'uel', 'uecl']), cx: g(G.cx, ks), sc: g(G.sc, ks), sa: g(G.sa, ks), ysc: g(G.ysc, ['uyl']), out: g(G.contOut, ks) };
+}
+function euRest(S) { Object.assign(G.cont, S.cont); Object.assign(G.cx, S.cx); Object.assign(G.sc, S.sc); Object.assign(G.sa, S.sa); Object.assign(G.ysc, S.ysc); Object.assign(G.contOut, S.out); }
+function euBuild(Y) {   // monta ligas, copas da UEFA, copas nacionais e supercopas da temporada Y/Y+1
+  LGS.forEach(l => { G.div[l] = G.teams.filter(t => t.lg === l).map(t => t.id); G.fix[l] = roundRobin(G.div[l]); G.res[l] = []; });
+  G.eu = { y: Y }; EUB = 1; try { buildUEFA2(); buildEuroCups(); buildYX(); } finally { EUB = 0; }
+}
+function euBoot() {   // carreira nova (ou save de antes): em janeiro a temporada europeia já está no meio, então o 1º turno é simulado aqui
+  const me = G.me, y = G.year, K = { nw: G.nw, news: G.news, nwId: G.nwId, date: G.date, out: G.contOut, on: NWQ.on, jd: G.jd, nst: G.nst }, dm = G.teams.find(t => t.ext === 'OC') || G.teams.find(t => t.ext && !t.lg && t.id !== me);
+  const L0 = [FINQ.length, XQ.length];
+  G.me = dm.id; G.year = y - 1; G.nw = []; G.news = []; G.contOut = {}; NWQ.on = false; G.nst = nwNst(); if (K.jd) G.jd = JSON.parse(JSON.stringify(K.jd));
+  const m0 = dm.money, led = JSON.stringify(G.ledger), ledM = JSON.stringify(G.ledM);
+  try {
+    euBuild(y - 1); const out = { results: [] };
+    euEvents(y - 1, true).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).forEach(e => { G.date = e.date; out.results.length = 0; PMR = {}; runEv0(e, out); }); PMR = {};
+  } catch (e) { NWERR.push('1º turno europeu: ' + (e.stack || e.message).split('\n').slice(0, 3).join(' | ')); }
+  G.me = me; G.year = y; G.nw = K.nw; G.news = K.news; G.nwId = K.nwId; G.date = K.date; G.contOut = K.out; NWQ.on = K.on; NWQ.k = null; G.nst = K.nst; if (K.jd) G.jd = K.jd; else delete G.jd; nwq.length = 0;
+  dm.money = m0; G.ledger = JSON.parse(led); G.ledM = JSON.parse(ledM); FINQ.length = L0[0]; XQ.length = L0[1];
+  Object.values(G.players).forEach(p => { p.g = 0; p.a = 0; p.as = 0; p.cs = 0; p.y = 0; p.inj = 0; p.susp = 0; });
+  EUK.forEach(k => { const C = getC(k); if (!C || !C.teams.includes(me)) return; G.contOut[k] = C.champ ? (C.champ === me ? 'Campeão' : 'Eliminado') : C.stage === 'g' ? 'Fase de liga' : C.ties.some(t => t.h === me || t.a === me) || (C.ent && Object.values(C.ent).some(e => e.includes(me))) ? C.ko[C.stage] : 'Eliminado'; });
+}
+function interFit() {   // a final do Intercontinental não pode cair em cima das copas do país do campeão europeu
+  const t = T((G.euW || {}).ucl), V = G.venues && G.venues.inter, f = G.cal.find(e => e.k === 'inter' && e.stage === 4); if (!t || !f) return;
+  const ks = { ENG: ['eflc'], ESP: ['cdr'], ITA: ['cit', 'sita'], GER: ['dfb'], FRA: ['cdf'] }[t.lg] || [], dd = G.cal.filter(e => ks.concat('ucl').includes(e.k) && e.date.slice(5) > '12-01').map(e => e.date);
+  const c = [0, 1, -1, 2, -2, 3, -3].map(n => addDays(f.date, n)).find(d => dd.every(x => Math.abs(daysTo(x, d)) > 1)); if (!c || c === f.date) return;
+  G.cal.splice(G.cal.indexOf(f), 1); f.date = c; calIns(f); if (V) V.fd = c;
+}
+function euTurn(ev) {   // junho: fecha a temporada europeia, define vagas, acesso e rebaixamento e monta a próxima
+  const y = G.year, me = T(G.me), R0 = {}, sn = syr('ucl'), my = me.lg;
+  const H = (k, champ, vice, ex, yy) => { if (!champ) return; const sc = topScorers(k, 1)[0], as = topScorers(k, 1, true)[0], f = a => a ? { name: a[0].name, club: a[0].club, g: a[1] } : null; (G.hist[k] = G.hist[k] || []).push(Object.assign({ y: yy || y, champ, vice: vice || 0, art: f(sc), ast: f(as) }, ex || {})); R0[k] = champ; };
+  LGS.forEach(l => { const st = standings(l); H(l, st[0].id, st[1].id, { pts: st[0].s.p, gp: st[0].s.gp, gc: st[0].s.gc }); (T(st[0].id).tl = T(st[0].id).tl || []).push([y, l]); });
+  EUK.forEach(k => { const C = getC(k); if (C) H(k, C.champ, C.vice, null, ['usup', 'csh', 'tdc', 'dfls', 'sita'].includes(k) ? y - 1 : y); });   // supercopas do 2º semestre valem para o ano em que foram jogadas
+  G.euRec = { y, r: R0 }; G.euW = { ucl: R0.ucl, uel: R0.uel, uecl: R0.uecl };
+  if (my) {   // balanço do seu clube europeu
+    const st = standings(my), pos = st.indexOf(me) + 1, exp = st.slice().sort((a, b) => b.rep - a.rep).indexOf(me) + 1, titles = Object.keys(R0).filter(k => R0[k] === G.me && k !== 'uyl').map(k => 'Campeão da ' + CONTN[k]);
+    const pz = [40, 30, 25, 20, 18, 16, 14, 12, 10, 9, 8, 7, 6, 5, 4.5, 4, 3.5, 3, 2.5, 2][pos - 1] * 1.15; fin('prem', pz + (pos === 1 ? me.spon.bonus : 0));
+    G.euSnap = { y, club: me.id, pos, exp, titles, sn };
+    G.coach.rep = R.clamp(G.coach.rep + (exp - pos) * .7 + titles.length * 5, 5, 100); G.board.dir = R.clamp(G.board.dir + (exp - pos) * 1.2 + titles.length * 6, 0, 100); G.board.fans = R.clamp(G.board.fans + (exp - pos) + titles.length * 8, 0, 100); me.pop = R.clamp(me.pop + titles.length * 2.5 + (exp - pos) * .1, 10, 99);
+    pushNews('Fim da temporada europeia ' + sn + ': ' + me.name + ' termina em ' + pos + 'º lugar na ' + EUN[my] + '. Premiação ' + money(pz) + '.' + (titles.length ? ' Títulos: ' + titles.join(', ') + '.' : ''), titles.length ? 'title' : 'club');
+  }
+  Object.assign(G.qual, qualEU2());
+  ['ucl', 'uel'].forEach(k => { if (T(R0[k])) T(R0[k]).rep = R.clamp(T(R0[k]).rep + 2, 15, 99); });
+  LGS.forEach(l => { const st = standings(l); st.forEach((t, i) => { t.rep = R.clamp(t.rep + (i < 3 ? 1 : i >= st.length - 3 ? -1 : 0), 15, 99); }); });
+  try { euroPyr({ lines: [] }); if (my && !me.lg) G.sackWhy = 'O clube caiu para a ' + L2N[my] + '.'; } catch (e) { NWERR.push('acesso/rebaixamento europeu: ' + e.message); }
+  G.teams.forEach(t => { if (t.lg || t.l2) { t.s = { p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }; if (t.lg) t.squad.forEach(id => { const p = P(id); if (p) { p.gl = 0; p.al = 0; p.cl = 0; } }); } });
+  EUK.forEach(k => { delete G.cont[k]; delete G.cx[k]; delete G.contOut[k]; delete G.sc[k]; if (G.sa) delete G.sa[k]; if (G.ysc) delete G.ysc[k]; });
+  { const M = pmS(), W = M.w = {}, ks = Object.keys(M.s).filter(k => EUK.has(k)); ks.forEach(k => { for (const id in M.s[k]) { const o = (W[id] = W[id] || [0, 0]), x = M.s[k][id]; o[0] += x[0]; o[1] += x[1]; } }); pmClear([...EUK]); }   // notas do 1º semestre contam para a Bola de Ouro
+  G.adjL = (G.adjL || []).filter(o => !LGS.includes(o.l));
+  euBuild(y); euEvents(y, true).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).forEach(calIns);
+  try { interFit(); } catch (e) { NWERR.push('intercontinental: ' + e.message); }
+  pushNews('Definidas as tabelas da temporada europeia ' + syr('ucl') + ': as ligas começam em agosto e a Champions em setembro.', my ? 'club' : 'result');
+  if (me.lg && G.qual.usup && G.qual.usup.includes(G.me)) pushNews('Seu clube disputa a Supercopa da UEFA em agosto.', 'club');
+}
+// ---------- jogos adiados e remarcados ----------
+// Nenhum clube joga em dias seguidos: quando uma copa cai a menos de 2 dias de um jogo da liga, o jogo da liga é remarcado para uma data livre
+// dos dois clubes. Além disso, alguns jogos são adiados por chuva, gramado etc. A última rodada nunca muda.
+const ADJW = ['temporal na cidade', 'gramado sem condições', 'show marcado para o estádio', 'falta de segurança para a partida', 'surto de gripe no elenco visitante'];
+const CLOSED = { BR: [['03-22', '03-30'], ['06-07', '06-15'], ['06-17', '07-20'], ['09-20', '10-05'], ['11-08', '11-16']], EU: [['03-22', '03-30'], ['06-06', '08-15'], ['09-21', '10-06'], ['11-09', '11-17']] };
+const evPairs = ev => {   // partidas já definidas do evento
+  if (ev.type === 'liga') return ev.l == null ? [] : lgKeys(ev.l).flatMap(k => lgMs(ev, k));
+  if (ev.type === 'copa') return G.cup.stage === ev.stage && !G.cup.champ ? G.cup.ties.filter(t => t.w == null).map(t => [t.h, t.a]) : [];
+  if (ev.type !== 'x' || YOUTH.includes(ev.k)) return [];
+  const C = getC(ev.k); if (!C || C.champ || C.done) return []; if (ev.phase === 'g') return C.stage === 'g' && C.fix[ev.md] || [];
+  return C.stage === ev.stage ? (C.v2 ? tiesOf(C, ev.stage) : C.ties).filter(t => t.w == null).map(t => [t.h, t.a]) : [];
+};
+function evAlive(ev) {   // clubes que ainda podem jogar o evento (para não remarcar um jogo em cima de uma fase futura)
+  if (ev.type === 'copa') return G.cup.champ || ev.stage <= G.cup.stage ? [] : G.cup.ties.flatMap(t => t.w != null ? [t.w] : [t.h, t.a]);
+  if (ev.type !== 'x' || YOUTH.includes(ev.k) || ev.phase !== 'k') return []; const C = getC(ev.k); if (!C || C.champ || C.done || C.stage === ev.stage) return [];
+  return C.stage === 'g' ? C.teams : C.ties.flatMap(t => t.w != null ? [t.w] : [t.h, t.a]).concat(C.ent ? Object.values(C.ent).flat() : []);
+}
+function adjNews(o) {
+  const L = G.adjL = G.adjL || [], i = L.findIndex(x => x.l === o.l && x.r === o.r && x.h === o.h && x.a === o.a); if (i >= 0) { o.from = L[i].from; L.splice(i, 1); } L.unshift(o); if (L.length > 60) L.length = 60;
+  const mine = o.h === G.me || o.a === G.me; if (!mine && o.l !== 1) return;
+  pushNews((o.to < o.from ? 'Jogo antecipado: ' : 'Jogo adiado: ') + T(o.h).name + ' x ' + T(o.a).name + ' (' + DNF[o.l] + ', ' + (o.r + 1) + 'ª rodada) sai de ' + fd(o.from).slice(0, 5) + ' para ' + fd(o.to).slice(0, 5) + '. Motivo: ' + o.why + '.', mine ? 'club' : 'result');
+}
+function reschedule(roll) {   // roll: evento da liga em que se sorteiam adiamentos por outros motivos
+  if (!G.nc || !G.cal || G.ci >= G.cal.length) return 0;
+  const day = d => Date.parse(d + 'T12:00:00Z') / 864e5, today = day(G.date), C = {}, S = {}, last = {}, jobs = [];
+  const put = (M, id, x) => { (M[id] = M[id] || []).push(x); };
+  for (let i = G.ci; i < G.cal.length; i++) {
+    const ev = G.cal[i]; if (ev.type !== 'liga' && ev.type !== 'copa' && ev.type !== 'x') continue; const d = day(ev.date);
+    if (ev.type === 'liga' && !ev.adj) last[ev.l] = d;
+    evPairs(ev).forEach(m => { const x = { d, ev, m }; put(C, m[0], x); put(C, m[1], x); if (ev.type === 'liga') jobs.push(x); }); evAlive(ev).forEach(id => put(S, id, d));
+    if (ev.k === 'inter' && ev.stage === 4 && (G.euW || {}).ucl && getC('inter').stage !== 4) put(C, G.euW.ucl, { d, ev });   // o campeão europeu já entra na final
+  }
+  LGS.forEach(l => { if (last[l] && G.date.slice(5) > EU_TURN) last[l] = day(G.year + '-12-31') + 1; });   // 1º turno europeu: dá para usar as datas livres até o fim do ano
+  (G.mlog || []).slice(0, 3).forEach(m => { if (!m.yth) put(C, G.me, { d: day(m.date), ev: {} }); });
+  const near = (id, d, me0, n) => (C[id] || []).find(x => x !== me0 && Math.abs(x.d - d) < n), soft = (id, d) => (S[id] || []).some(x => Math.abs(x - d) < 2); let n = 0;
+  jobs.forEach(x => {
+    let rnd = 0; const [h, a] = x.m, ev = x.ev; if (x.d <= today) return;
+    let w = [near(h, x.d, x, 2), near(a, x.d, x, 2)].filter(Boolean).find(z => z.ev.type !== 'liga' || z.ev.adj), why = w ? w.ev.type === 'copa' ? 'jogo da Copa do Brasil' : w.ev.type === 'x' ? 'jogo da ' + CONTN[w.ev.k] : 'acúmulo de jogos' : null;
+    if (w && w.ev.adj && !ev.adj) return;   // quem sai é o jogo já remarcado
+    if (!w && roll && ev === roll && !ev.adj && ev.round < (G.fix[lgKeys(ev.l)[0]] || []).length - 5 && Math.random() < .011) why = R.pick(ADJW), rnd = 1;
+    if (!why) return;
+    const Z = CLOSED[LGS.includes(ev.l) ? 'EU' : 'BR'], iso = d => new Date(d * 864e5).toISOString().slice(0, 10), y1 = day(G.year + '-12-31');
+    const open = (d, any) => { const s = iso(d), md = s.slice(5), wd = new Date(s + 'T12:00:00Z').getUTCDay(); return (any || (wd !== 1 && wd !== 5)) && d <= y1 && !(ev.l !== 3 && ev.l !== 4 && Z.some(z => md >= z[0] && md <= z[1])); };
+    const base = x.d, cand = []; for (let d = base + (rnd ? 4 : 1); d < last[ev.l] && d < base + 150; d++) cand.push(d); if (!rnd) for (let d = base - 1; d > today + 1; d--) cand.push(d);
+    let to = null; for (const [g, sf, any] of [[3, 1], [2, 1], [3, 0], [2, 0], [2, 0, 1]]) { to = cand.find(d => open(d, any) && !near(h, d, x, g) && !near(a, d, x, g) && (!sf || (!soft(h, d) && !soft(a, d)))); if (to != null) break; }
+    if (to == null) return;
+    const date = iso(to), from = ev.date, m = (G.fix[lgKeys(ev.l).find(k => (G.fix[k][ev.round] || []).some(z => z[0] === h && z[1] === a))][ev.round]).find(z => z[0] === h && z[1] === a);
+    if (ev.adj) { const i = G.cal.indexOf(ev); if (i > G.ci) G.cal.splice(i, 1); else return; }
+    m[2] = date; const e = { type: 'liga', l: ev.l, round: ev.round, adj: 1, h, a, date }; calIns(e); x.ev = e; x.d = to; n++;
+    adjNews({ l: ev.l, r: ev.round, h, a, from, to: date, why });
+  });
+  return n;
+}
+function calTick(ev) {   // depois de cada evento: refaz as datas quando uma copa muda de fase e sorteia os adiamentos da próxima rodada
+  if (!G.nc || G.ci >= G.cal.length) return;
+  try {
+    let roll = null; for (let i = G.ci; i < G.cal.length && daysTo(G.date, G.cal[i].date) <= 4; i++) { const e = G.cal[i]; if (e.type === 'liga' && !e.adj && !e.rl && e.l != null && e.l !== 4) { e.rl = 1; roll = e; break; } }
+    const kn = ev.type === 'eut' || ev.type === 'copa' || (ev.type === 'x' && !YOUTH.includes(ev.k)); if (kn || roll) reschedule(roll);
+  } catch (e) { NWERR.push('remarcação: ' + e.message); }
+}
+
 // eventos que não envolvem o técnico (competições de apoio) são simulados automaticamente
 function skipLead() {
   const out = { results: [] };
-  while (G.ci < G.cal.length && isSilent(G.cal[G.ci])) { const ev = G.cal[G.ci]; runEv(ev, out); G.date = addDays(ev.date, 1); G.ci++; }
+  while (G.ci < G.cal.length && isSilent(G.cal[G.ci])) { const ev = G.cal[G.ci]; runEv(ev, out); G.date = addDays(ev.date, 1); G.ci++; if (G.nc) (G.offers || []).forEach(o => { o.exp++; }); calTick(ev); }
 }
 function runEv0(ev, out) {
   const me = T(G.me);
@@ -3043,6 +3318,9 @@ function runEv0(ev, out) {
     if (ev.nou) return;
     const res = simMatch(T(ev.h), T(ev.a), { fr: true });
     out.user = { res, m: userResult(res, 'Amistoso', FRN[ev.tag], 0, true) };
+  } else if (ev.type === 'eut') { euTurn(ev);
+  } else if (ev.type === 'fk') { fkEv(ev);
+  } else if (ev.type === 'liga' && ev.l != null) { ligaRun(ev, out);
   } else if (ev.type === 'liga') {
     [1, 2].forEach(div => {
       const rr = []; NWQ.k = div === 1 ? 'liga' : 'b';
@@ -3104,8 +3382,9 @@ function runEv0(ev, out) {
 function finalizeHist(s1, s2, rec) {
   const y = G.year, H = (k, champ, vice, ex) => { if (!champ) return; const sc = topScorers(k, 1)[0], as = topScorers(k, 1, true)[0]; (G.hist[k] = G.hist[k] || []).push(Object.assign({ y, champ, vice: vice || 0, art: sc ? { name: sc[0].name, club: sc[0].club, g: sc[1] } : null, ast: as ? { name: as[0].name, club: as[0].club, g: as[1] } : null }, ex || {})); };
   const tx = t => ({ pts: t.s.p, gp: t.s.gp, gc: t.s.gc }); H('liga', s1[0].id, s1[1].id, tx(s1[0])); H('b', s2[0].id, s2[1].id, tx(s2[0])); H('copa', G.cup.champ, G.cup.vice, { venue: venueStr((G.venues || {}).copa) });
-  Object.keys(G.cont).forEach(k => { H(k, G.cont[k].champ, G.cont[k].vice, k === 'lib' ? { venue: venueStr((G.venues || {}).lib) } : null); rec[k] = G.cont[k].champ; });
-  Object.keys(G.cx).forEach(k => { const C = G.cx[k]; if (C) { H(k, C.champ, C.vice); rec[k] = C.champ; } });
+  Object.keys(G.cont).forEach(k => { if (G.eu && EUK.has(k)) return; H(k, G.cont[k].champ, G.cont[k].vice, k === 'lib' ? { venue: venueStr((G.venues || {}).lib) } : null); rec[k] = G.cont[k].champ; });
+  Object.keys(G.cx).forEach(k => { const C = G.cx[k]; if (G.eu && EUK.has(k)) return; if (C) { H(k, C.champ, C.vice); rec[k] = C.champ; } });
+  if (G.eu) { if (G.euRec && G.euRec.y === y) Object.assign(rec, G.euRec.r); return; }   // Europa: a temporada fecha em junho (euTurn)
   LGS.forEach(l => { if (G.res[l] && G.res[l].length) { const st = standings(l); H(l, st[0].id, st[1].id, tx(st[0])); T(st[0].id).tl.push([y, l]); rec[l] = st[0].id; } });
 }
 
@@ -3525,14 +3804,14 @@ function fxTour(k, S, r, quiet) {
   const gi = S.sch.g.indexOf(r); if (gi >= 0 && S.stage === 'g') fxGrp(k, S, gi, quiet);
   const ki = S.sch.k.indexOf(r); if (ki >= 0 && S.stage === ki) fxKO(k, S, ki, 0, quiet);
 }
-function fxStep(r, quiet) {
-  const X = G.fx; XQUIET = !!quiet;
-  if (r === 7 && !X.cb) fxCbBuild(quiet);
-  if (X.cb) FX_R.cb.forEach((rs, s) => { const j = rs.indexOf(r); if (j >= 0 && X.cb.stage === s) fxKO('cb', X.cb, s, j, quiet); });
-  if (r === 26 && !X.lib) fxLibBuild(quiet);
-  if (X.lib) fxTour('lib', X.lib, r, quiet);
-  if (r === 0 && fxMundYear(G.year) && !X.mund) fxMundBuild(quiet);
-  if (X.mund) fxTour('mund', X.mund, r, quiet);
+function fxStep(r, quiet, only) {   // only: 'cb', 'lib' ou 'mund' (cada copa tem as próprias datas no calendário real)
+  const X = G.fx, on = k => !only || only === k; XQUIET = !!quiet;
+  if (on('cb') && r === 7 && !X.cb) fxCbBuild(quiet);
+  if (on('cb') && X.cb) FX_R.cb.forEach((rs, s) => { const j = rs.indexOf(r); if (j >= 0 && X.cb.stage === s) fxKO('cb', X.cb, s, j, quiet); });
+  if (on('lib') && r === 26 && !X.lib) fxLibBuild(quiet);
+  if (on('lib') && X.lib) fxTour('lib', X.lib, r, quiet);
+  if (on('mund') && r === 0 && fxMundYear(G.year) && !X.mund) fxMundBuild(quiet);
+  if (on('mund') && X.mund) fxTour('mund', X.mund, r, quiet);
 }
 function fxSeason() {
   if (!G.fx) {
@@ -3765,7 +4044,7 @@ function jobReject(id) { G.jobs = (G.jobs || []).filter(x => x.id !== id); }
 const CD_MAX = 3, CD_CD = 120;
 function cdS() { const c = G.cand = G.cand || {}; c.n = c.n || 0; c.l = c.l || []; c.h = c.h || []; c.cd = c.cd || {}; return c; }
 const cdTitles = () => (G.coach.hist || []).reduce((a, x) => a + (x.titles || 0), 0) + (G.selTl || []).length + ((G.sel && G.sel.tl.length) || 0);
-const cdContract = () => !G.fired && (G.cal || []).slice(0, G.ci).some(e => e.type === 'liga');   // contrato em vigor depois da 1ª rodada da liga
+const cdContract = () => !G.fired && (G.cal || []).slice(0, G.ci).some(e => e.type === 'liga' && (e.l == null || e.l === dv(T(G.me))));   // contrato em vigor depois da 1ª rodada da liga
 const cdFee = () => cdContract() ? +(1 + T(G.me).rep / 22).toFixed(1) : 0;   // multa rescisória (R$ milhões), paga pelo clube novo
 const cdPool = () => G.teams.filter(t => t.id !== G.me && ((brClub(t) && t.div >= 1 && t.div <= 4) || t.lg));
 function cdSit(t) {   // situação do cargo de técnico no clube
@@ -4330,10 +4609,10 @@ function advance() {
     out.user.res.ev.filter(e => e.t === 'r' && e.team === G.me).forEach(e => pushNews('Expulso: ' + e.name + ' está suspenso.', 'injury'));
   }
   marketTick();
-  try { if (ev.type === 'liga') scTick(); if (out.user && !out.user.m.fr && !out.user.m.yth) pressCheck(ev, out.user.m); } catch (e) { NWERR.push('novidades: ' + e.message); }
+  try { if (mainL(ev)) scTick(); if (out.user && !out.user.m.fr && !out.user.m.yth) pressCheck(ev, out.user.m); } catch (e) { NWERR.push('novidades: ' + e.message); }
   G.date = addDays(ev.date, 1); jobExpire();
   try { sackCheck(out); } catch (e) { NWERR.push('demissão: ' + e.message); }
-  G.ci++;
+  G.ci++; calTick(ev);
   skipLead();   // competições de apoio que não envolvem o seu clube são simuladas sozinhas
   if (G.ci >= G.cal.length) endSeason();
   try { nwAfter(); } catch (e) { NWERR.push('depois do evento: ' + e.message); }
@@ -4370,7 +4649,7 @@ const NWO = { apf: ['Apito Final', 'AF'], bq: ['Bola Quente', 'BQ'], jr: ['Jorna
 const NWKN = { liga: 'Brasileirão', copas: 'Copas', mercado: 'Mercado', mundo: 'Mundo', base: 'Base', premios: 'Prêmios', clube: 'Clube' };
 const FEMT = new Set(['Chapecoense', 'Ferroviária', 'Juventus', 'Roma', 'Lazio', 'Fiorentina', 'Atalanta', 'Udinese', 'Universidad Católica', 'Universidad de Chile', 'Alianza Lima', 'Real Sociedad']);
 const tmv = t => { const f = FEMT.has(t.name), n = t.name; return { n, o: (f ? 'a ' : 'o ') + n, O: (f ? 'A ' : 'O ') + n, d: (f ? 'da ' : 'do ') + n, e: (f ? 'na ' : 'no ') + n, a: (f ? 'à ' : 'ao ') + n, p: (f ? 'pela ' : 'pelo ') + n, c: f ? 'campeã' : 'campeão', r: f ? 'rebaixada' : 'rebaixado', l: f ? 'eliminada' : 'eliminado', q: f ? 'classificada' : 'classificado', x: f ? 'a' : 'o', X: f ? 'A' : 'O' }; };
-const NWMASC = new Set(['liga', 'b', 'c', 'd', 'mund', 'sub20', 'sub17']);
+const NWMASC = new Set(['liga', 'bpo', 'b', 'c', 'd', 'mund', 'sub20', 'sub17']);
 const cmv = k => { const n = CONTN[k] || k, m = NWMASC.has(k); return { n, o: (m ? 'o ' : 'a ') + n, p: (m ? 'pelo ' : 'pela ') + n, d: (m ? 'do ' : 'da ') + n, e: (m ? 'no ' : 'na ') + n, a: (m ? 'ao ' : 'à ') + n }; };
 const NWQ = { on: false, k: null, d: '' }, nwq = [], NWERR = [];
 const NWW = { liga: 1, b: .65, copa: 1.1, lib: 1.25, sula: 1, ne: .6, verde: .5, sup: 1.1, rec: 1, mund: 1.2, inter: 1.1, ucl: .8, uel: .55, uecl: .45, ENG: .6, ESP: .6, ITA: .5, GER: .5, FRA: .5, sub20: .45, sub17: .35, copa20: .45, cop: .6, uyl: .4, c: .4, d: .3 };
@@ -4506,7 +4785,7 @@ const NWTP = {
   s_rel: [
     ['apf', 'Série A {yr}: {list} estão rebaixados', 'Quatro clubes caem para a Série B na próxima temporada.']],
   s_acc: [
-    ['apf', 'Série B {yr}: {list} conquistam o acesso', 'Os quatro primeiros colocados voltam à elite do futebol brasileiro em {yr1}.']],
+    ['apf', 'Série B {yr}: {list} conquistam o acesso', 'Os clubes garantiram vaga na elite do futebol brasileiro em {yr1}.']],
   reg_new: [
     ['jr', 'Regulamento {yr1}: {rc}', '{rt} A mudança vale a partir da temporada {yr1}.']],
   c_quad: [
@@ -4711,11 +4990,12 @@ function nwEnd(ev, out) {
 function runEv(ev, out) { let fp = null; try { fp = finPre(ev); } catch (e) { NWERR.push('final: ' + e.message); } nwBegin(ev); PMR = {}; try { runEv0(ev, out); } finally { try { pmEnd(ev); } catch (e) { NWERR.push('prêmios: ' + e.message); } try { finPost(fp); } catch (e) { NWERR.push('final: ' + e.message); } nwEnd(ev, out); } }
 
 function nwEvent(ev, out) {
-  if (ev.type === 'liga') nwTable(ev);
+  const lgN = ev.type === 'liga' && !ev.adj;
+  if (lgN) nwTable(ev);
   if (out.user && !out.user.m.yth) nwUser(out, ev);
   nwPortal(ev, out);
-  nwFlush(ev.type === 'liga' ? 10 : 7, ev.date);
-  if (ev.type === 'liga') jrBuild(ev);
+  nwFlush(ev.type === 'liga' ? (mainL(ev) ? 10 : 5) : 7, ev.date);
+  if (lgN && (ev.l == null || ev.l === dv(T(G.me)) || (ev.l === 1 && !jrOwn()))) jrBuild(ev);
 }
 // ---------- JORNAL DA RODADA: capa de jornal (fictício) no dia seguinte a cada rodada dos campeonatos ----------
 // Reúne as matérias publicadas desde a edição anterior (rodada e copas no meio da semana), os resultados, a ponta da tabela,
@@ -4723,7 +5003,7 @@ function nwEvent(ev, out) {
 const jrState = () => (G.jr = G.jr || { n: 0, on: 1, ed: null, nu: 0, last: G.nwId || 0 });
 function jrBuild(ev) {
   const J = jrState(), me = T(G.me), r = ev.round;
-  let key = lkey(me), rr = G.res[key] && G.res[key][r];
+  let key = ev.l === 1 ? 1 : lkey(me), rr = G.res[key] && G.res[key][r];
   if (!rr || !rr.length) { key = 1; rr = G.res[1] && G.res[1][r]; }
   if (!rr || !rr.length) return;
   const k = typeof key === 'number' ? DK[key] : LGS.includes(key) ? key : 'd', st = standings(key), ts = topScorers(k, 1)[0];
@@ -4790,8 +5070,9 @@ function nwStreak(res, k) {
 }
 // ---- tabela: líderes, Z4, turno, títulos antecipados, artilharia, técnicos demitidos ----
 function nwTable(ev) {
-  const nst = G.nst, rd = ev.round + 1, rem = 38 - rd, me = T(G.me);
-  [1, 2].forEach(div => {
+  const nst = G.nst, rd = ev.round + 1, me = T(G.me), all = ev.l == null;
+  const remOf = t => Math.max(0, 38 - (all ? rd : t.s.j));   // jogos que faltam (conta os adiados)
+  (all ? [1, 2] : ev.l === 1 || ev.l === 2 ? [ev.l] : []).forEach(div => {
     const st = standings(div), k = div === 1 ? 'liga' : 'b', C = cmv(k), mine = me.div === div, wt = (div === 1 ? 1 : .7) * (mine ? 1.2 : 1), Ld = st[0], pv = nst.lead[div];
     if (rd >= 3 && pv && pv !== Ld.id && Ld.id !== G.me) nwAdd('lider', { A: tmv(Ld), C, pts: Ld.s.p, rd, prev: tmv(T(pv)), gap: 'A vantagem para ' + st[1].name + ' é de ' + (Ld.s.p - st[1].s.p) + ' ponto(s).', sg: Ld.s.gp - Ld.s.gc, vit: Ld.s.v }, 3.4 * wt, 'liga', [Ld.id, pv]);
     nst.lead[div] = Ld.id;
@@ -4810,8 +5091,8 @@ function nwTable(ev) {
     }
     if (rd === 19) nwAdd('turno', { A: tmv(Ld), C, pts: Ld.s.p, z4: lstj(st.slice(16).map(t => t.name)), atk: st.slice().sort((a, b) => b.s.gp - a.s.gp)[0].name, art: (topScorers(k, 1)[0] || [{ name: 'indefinido' }])[0].name }, 5 * wt, 'liga', [Ld.id], Ld.id === G.me);
     if (rd === 10 || rd === 30) nwAdd('panorama', nwPanV(div, rd), 3.4 * wt, 'liga', st.slice(0, 3).map(t => t.id));
-    if (rd >= 28 && !nst.champ[div] && st[1] && Ld.s.p - st[1].s.p > rem * 3) { nst.champ[div] = 1; nwAdd('campeao_antec', { A: tmv(Ld), C, pts: Ld.s.p, rem }, 8 * wt, 'liga', [Ld.id], Ld.id === G.me); }
-    if (div === 1 && rd >= 28) st.slice(14).forEach(t => { if (!nst.rel[t.id] && t.s.p + rem * 3 < st[15].s.p) { nst.rel[t.id] = 1; nwAdd('rebx', { A: tmv(t), pts: t.s.p, rem }, 4.5, 'liga', [t.id], t.id === G.me); } });
+    if (rd >= 28 && !nst.champ[div] && st[1] && st.slice(1).every(t => t.s.p + remOf(t) * 3 < Ld.s.p)) { const rem = remOf(Ld); nst.champ[div] = 1; nwAdd('campeao_antec', { A: tmv(Ld), C, pts: Ld.s.p, rem }, 8 * wt, 'liga', [Ld.id], Ld.id === G.me); }
+    if (div === 1 && rd >= 28) st.slice(14).forEach(t => { const rem = remOf(t); if (!nst.rel[t.id] && t.s.p + rem * 3 < st[15].s.p) { nst.rel[t.id] = 1; nwAdd('rebx', { A: tmv(t), pts: t.s.p, rem }, 4.5, 'liga', [t.id], t.id === G.me); } });
     const ts = topScorers(k, 1)[0];
     if (ts) {
       const p = ts[0], g = ts[1], pr = nst.ts[div], t = T(p.club), v = { P: p.name, g, A: tmv(t), C }, u = p.club === G.me;
@@ -4819,7 +5100,7 @@ function nwTable(ev) {
       nst.ts[div] = { pid: p.id, g };
     }
   });
-  if ((me.div >= 3 || me.lg) && G.fix[lkey(me)] && ev.round < G.fix[lkey(me)].length) {   // o seu clube na Série C ou D ou em uma liga europeia
+  if ((me.div >= 3 || me.lg) && (all || ev.l === dv(me)) && G.fix[lkey(me)] && ev.round < G.fix[lkey(me)].length) {   // o seu clube na Série C ou D ou em uma liga europeia
     const key = lkey(me), st = standings(key), k = DK[dv(me)], C = cmv(k), Ld = st[0], pv = nst.lead[key], pos = st.indexOf(me) + 1, lim = me.lg ? 4 : me.div === 3 ? 8 : 2, old = nst.cls;
     if (rd >= 3 && pv && pv !== Ld.id && Ld.id !== G.me) nwAdd('lider', { A: tmv(Ld), C, pts: Ld.s.p, rd, prev: tmv(T(pv)), gap: 'A vantagem para ' + st[1].name + ' é de ' + (Ld.s.p - st[1].s.p) + ' ponto(s).', sg: Ld.s.gp - Ld.s.gc, vit: Ld.s.v }, 2.6, 'liga', [Ld.id, pv]);
     nst.lead[key] = Ld.id;
@@ -4830,7 +5111,8 @@ function nwTable(ev) {
     }
     nst.cls = cls;
   }
-  LGS.forEach(l => { if (!G.div[l] || me.lg === l) return; const st = standings(l), pv = nst.lead[l]; if (rd >= 4 && pv && pv !== st[0].id) nwAdd('lider', { A: tmv(st[0]), C: cmv(l), pts: st[0].s.p, rd, prev: tmv(T(pv)), gap: 'A vantagem para ' + st[1].name + ' é de ' + (st[0].s.p - st[1].s.p) + ' ponto(s).', sg: st[0].s.gp - st[0].s.gc, vit: st[0].s.v }, 1.7, 'mundo', [st[0].id, pv]); nst.lead[l] = st[0].id; });
+  LGS.forEach(l => { if (!G.div[l] || me.lg === l || (!all && ev.l !== l)) return; const st = standings(l), pv = nst.lead[l]; if (rd >= 4 && pv && pv !== st[0].id) nwAdd('lider', { A: tmv(st[0]), C: cmv(l), pts: st[0].s.p, rd, prev: tmv(T(pv)), gap: 'A vantagem para ' + st[1].name + ' é de ' + (st[0].s.p - st[1].s.p) + ' ponto(s).', sg: st[0].s.gp - st[0].s.gc, vit: st[0].s.v }, 1.7, 'mundo', [st[0].id, pv]); nst.lead[l] = st[0].id; });
+  if (!mainL(ev)) return;
   // técnicos de outros clubes: sequência de derrotas custa o emprego
   Object.entries(nst.st || {}).forEach(([sid, s]) => {
     const id = +sid; if (id === G.me || s.l < 4 || (nst.sk[id] != null && nst.sk[id] >= rd - 8) || Math.random() > .45) return;
@@ -4949,10 +5231,10 @@ function nwSeasonEnd(s1, s2) {
   const art = (topScorers('liga', 1)[0] || [{ name: 'indefinido' }, 0]);
   nwNow('s_champ', { A: tmv(c1), yr, pts: c1.s.p, vice: tmv(s1[1]) }, 'liga', [c1.id], u, d);
   nwNow('s_nums', { A: tmv(c1), yr, gp: c1.s.gp, gc: c1.s.gc, pts: c1.s.p, art: art[0].name + ' (' + art[1] + ' gols)' }, 'liga', [c1.id], u, d);
-  if (s2.slice(0, 4).some(t => t.id === G.me)) nwNow('uacc', { A: tmv(T(G.me)) }, 'liga', [G.me], 1, d);
+  if (upB(s2).some(t => t.id === G.me)) nwNow('uacc', { A: tmv(T(G.me)) }, 'liga', [G.me], 1, d);
   if (s1.slice(16).some(t => t.id === G.me)) nwNow('udown', { A: tmv(T(G.me)) }, 'liga', [G.me], 1, d);
   const dn = s1.slice(16); nwNow('s_rel', { list: lstj(dn.map(t => t.name)), yr }, 'liga', dn.map(t => t.id), dn.some(t => t.id === G.me), d);
-  const up = s2.slice(0, 4); nwNow('s_acc', { list: lstj(up.map(t => t.name)), yr, yr1: yr + 1 }, 'liga', up.map(t => t.id), up.some(t => t.id === G.me), d);
+  const up = upB(s2); nwNow('s_acc', { list: lstj(up.map(t => t.name)), yr, yr1: yr + 1 }, 'liga', up.map(t => t.id), up.some(t => t.id === G.me), d);
   try { nwSeasonX(s1, s2); } catch (e) { NWERR.push('temporada: ' + e.message); }
 }
 function nwQual() { if (!G.qual || !G.qual.lib) return; nwNow('s_lib', { yr1: G.year + 1, list: lstj(G.qual.lib.slice(0, 6).map(id => T(id).name)) }, 'copas', G.qual.lib.slice(0, 3), G.qual.lib.includes(G.me), G.nwd); }
@@ -5230,12 +5512,13 @@ function nwRoundX(ev) {
   nwq.forEach(it => { if (it.mx) nwImpact(it.mx); if (it.ty === 'sack' || it.ty === 'hire') it.ev = 'c' + it.tm[0] + ':' + rd; });
   // resultados da rodada (todas as partidas, com autores dos gols)
   [[1, 'liga'], [2, 'b']].forEach(([div, k]) => {
-    if (div === 2 && me.div !== 2) return; const ms = NWR.m.filter(x => x.k === k); if (!ms.length) return;
+    if (div === 2 && me.div !== 2 || (ev.l != null && ev.l !== div)) return; const ms = NWR.m.filter(x => x.k === k); if (!ms.length) return;
     const g = ms.reduce((s, x) => s + x.hg + x.ag, 0), big = ms.slice().sort((a, b) => Math.abs(b.hg - b.ag) - Math.abs(a.hg - a.ag))[0], C = cmv(k), st = standings(div);
     nwNow('rod_res', { C, rd, n: ms.length, g, mx: big && Math.abs(big.hg - big.ag) >= 3 ? 'A maior goleada foi ' + T(big.hg > big.ag ? big.h : big.a).name + ' ' + Math.max(big.hg, big.ag) + 'x' + Math.min(big.hg, big.ag) + '.' : 'Líder da rodada: ' + st[0].name + '.', $x: { ev: 'r' + k + rd + ':' + G.year, mx: { dg: 1, cp: k, rd: rd + 'ª rodada', dt: ev.date, rr: ms.map(x => [x.h, x.a, x.hg, x.ag, x.gl]) }, u: me.div === div ? 1 : 0, imp: 2 } }, 'liga', st.slice(0, 2).map(t => t.id), 0, ev.date);
     if (div === 1 && rd % 4 === 0) { const mand = ms.filter(x => x.hg > x.ag).length, vis = ms.filter(x => x.ag > x.hg).length, art = topScorers('liga', 1)[0];
       nwNow('est_rod', { C, rd, n: ms.length, g, avg: (g / ms.length).toFixed(1).replace('.', ','), mand, emp: ms.length - mand - vis, vis, top: art ? 'Artilheiro do campeonato: ' + art[0].name + ' (' + art[1] + ' gols).' : '', $x: { ev: 'e' + rd + ':' + G.year } }, 'liga', [], 0, ev.date); }
   });
+  if (!mainL(ev)) { nwq.forEach(it => { if (it.mx) nwImpact(it.mx); }); return; }
   // craque e seleção da rodada (Série A): os mesmos da aba Prêmios
   const sr = (pmS().rd.liga || []).slice(-1)[0];
   if (sr && sr[0] === 'Rodada ' + rd) {
@@ -5337,7 +5620,7 @@ function nwPreGame() {
   nwNow('pre_u', v, k === 'amistoso' ? 'clube' : nwKind(k), [G.me, opp.id], 1, G.date);
   if (rv || (!isLg && /quartas|semi|final/i.test(evInfo(ev).st || ''))) nwNow('dec_pre', Object.assign({}, v, { $x: { ev: 'dp' + i + ':' + G.year } }), 'clube', [G.me, opp.id], 1, G.date);
   for (let j = G.ci; j < G.cal.length && j < G.ci + 12; j++) {   // clássico da próxima rodada
-    const e2 = G.cal[j]; if (e2.type !== 'liga' || c.pgc === G.year + ':' + e2.round) continue; c.pgc = G.year + ':' + e2.round;
+    const e2 = G.cal[j]; if (!mainL(e2) || c.pgc === G.year + ':' + e2.round) continue; c.pgc = G.year + ':' + e2.round;
     const fx = (G.fix[1][e2.round] || []).find(([h, a]) => h !== G.me && a !== G.me && nwRiv(T(h), T(a))); if (fx) { const st1 = standings(1), A = T(fx[0]), B = T(fx[1]);
       nwNow('pre_cl', { A: tmv(A), B: tmv(B), C: cmv('liga'), rv: nwRiv(A, B), rd: e2.round + 1, pa: st1.indexOf(A) + 1, pb: st1.indexOf(B) + 1, $x: { ev: 'pc' + e2.round + ':' + G.year } }, 'liga', [A.id, B.id], 0, G.date); } break;
   }
@@ -5357,7 +5640,7 @@ function nwConv(ev) {
   nwNow('conv', { list: pl.map(p => p.name + ' (' + T(p.club).short + ')').join(', '), u: mine.length ? 'Do seu clube: ' + mine.map(p => p.name).join(', ') + '.' : 'Nenhum jogador do seu clube foi chamado.', $x: { ev: 'cv' + ev.date, pl: pl[0].id } }, 'mundo', pl.slice(0, 3).map(p => p.club), mine.length > 0, ev.date);
 }
 function nwPortal(ev, out) {
-  try { if (ev.type === 'liga') nwRoundX(ev); if (ev.type === 'fr' && ev.tag === 'fifa') nwConv(ev); } catch (e) { NWERR.push('portal: ' + (e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
+  try { if (ev.type === 'liga' && !ev.adj && (ev.l == null || ev.l <= 2)) nwRoundX(ev); if (ev.type === 'fr' && ev.tag === 'fifa') nwConv(ev); } catch (e) { NWERR.push('portal: ' + (e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }
 }
 // ================= PORTAL: interface =================
 const nwNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -5489,7 +5772,7 @@ function pmOld() {
   Object.values(G.players || {}).forEach(p => { if (p.tr) p.aw = Math.max(p.aw || 0, p.tr.length); });
 }
 const pmClear = ks => { const M = pmS(); ks.forEach(k => { delete M.s[k]; delete M.rd[k]; }); };
-function pmNewYear() { const M = pmS(); pmClear(Object.keys(M.s).concat(Object.keys(M.rd)).filter(k => pmKind(k) === 'm')); }
+function pmNewYear(eu) { const M = pmS(); pmClear(Object.keys(M.s).concat(Object.keys(M.rd)).filter(k => pmKind(k) === 'm' && !(eu && EUK.has(k)))); }   // eu: a temporada europeia continua no ano novo
 // ---------- notas ----------
 function pmNote(raw, ovr) { let n = 5.7 + raw * .62 + (ovr - 70) / 50; if (n > 8.5) n = 8.5 + (n - 8.5) * .45; return Math.round(R.clamp(n, 3, 10) * 10); }
 function pmAdd(k, id, n, club, pos, g, a, cs, best) {
@@ -5630,8 +5913,8 @@ function pmFxFinish(k, S, quiet) {   // copas femininas: só as goleadoras são 
 // ---------- prêmios mundiais ----------
 function pmWorld() {
   const ch = {}, add = (id, v) => { if (id) ch[id] = (ch[id] || 0) + v; }, s1 = standings(1), fin1 = k => { const C = k === 'copa' ? G.cup : G.cont[k]; return C && C.champ; };
-  if (s1[0] && s1[0].s.j) add(s1[0].id, 2); add(fin1('copa'), 1); add(fin1('lib'), 3); add(fin1('ucl'), 4); LGS.forEach(l => { if (G.res[l] && G.res[l].length) add(standings(l)[0].id, 2); });
-  const S = pmS().s, N = {}; Object.keys(S).forEach(k => { if (pmKind(k) !== 'm') return; const m = S[k]; for (const id in m) { const o = (N[id] = N[id] || [0, 0]); o[0] += m[id][0]; o[1] += m[id][1]; } });
+  if (s1[0] && s1[0].s.j) add(s1[0].id, 2); add(fin1('copa'), 1); add(fin1('lib'), 3); add(G.eu ? (G.euW || {}).ucl : fin1('ucl'), 4); if (G.eu) LGS.forEach(l => add(((G.euRec || {}).r || {})[l], 2)); else LGS.forEach(l => { if (G.res[l] && G.res[l].length) add(standings(l)[0].id, 2); });
+  const S = pmS().s, N = {}; Object.entries(pmS().w || {}).forEach(([id, x]) => { N[id] = x.slice(); }); Object.keys(S).forEach(k => { if (pmKind(k) !== 'm') return; const m = S[k]; for (const id in m) { const o = (N[id] = N[id] || [0, 0]); o[0] += m[id][0]; o[1] += m[id][1]; } });
   const all = G.teams.flatMap(t => t.squad.map(P)).filter(p => p && p.a), mx = all.reduce((m, p) => Math.max(m, p.a), 0), pl = all.filter(p => p.a >= Math.min(15, Math.ceil(mx * .4))).map(p => {
     const n = N[p.id], nt = n ? n[1] / n[0] / 10 : 0; return { id: p.id, name: p.name, pos: p.pos, age: p.age, club: p.club, ovr: p.ovr, g: p.g || 0, a: p.as || 0, cs: p.cs || 0, j: p.a, nt, v: p.ovr + (p.g || 0) + .7 * (p.as || 0) + (p.pos === 'GL' ? .6 * (p.cs || 0) : 0) + (nt ? (nt - 6.5) * 5 : 0) + (ch[p.club] || 0) };
   }).sort((a, b) => b.v - a.v);
@@ -5654,7 +5937,7 @@ function computeAwards() {   // fim da temporada: junta os prêmios do ano e ent
   (G.aw = G.aw || []).push(rec);
   ['ball', 'young', 'shoe', 'wgk', 'fball'].forEach(t => pmGive(t, '', w[t])); w.xi.forEach(x => pmGive('wxi', '', x));
   try { nwAward('aw_ball', w.ball, 'ball'); nwAward('aw_young', w.young, 'ball'); } catch (e) { NWERR.push('prêmios: ' + e.message); }
-  M.now = {}; M.q.push(['gala', 1, y]); pmTrim();
+  delete M.w; M.now = {}; M.q.push(['gala', 1, y]); pmTrim();
   const xi = {}, out = []; M.log.forEach(([yy, ty, k, nm]) => { if (yy !== y) return; if (ty === 'xi' || ty === 'wxi') { const l = k ? 'Seleção: ' + pmName(k) : pmLab(ty, k); (xi[l] = xi[l] || []).push(nm); } else out.push(pmLab(ty, k) + (k ? ' (' + pmName(k) + ')' : '') + ': ' + nm); });
   return out.concat(Object.entries(xi).map(([l, n]) => l + ': ' + n.join(', ')));
 }
@@ -5689,40 +5972,40 @@ function endSeason() {
   sum.awards = computeAwards();
   try { nwSeasonEnd(s1, s2); } catch (e) { NWERR.push('fim de temporada: ' + e.message); }
   s1[0].tl.push([y, 'liga']); s2[0].tl.push([y, 'b']);
-  const myTab = standings(lkey(me)), pos = myTab.indexOf(me) + 1;
+  const myTab = standings(lkey(me)), euU = G.eu && me.lg, euP = euU && G.euSnap && G.euSnap.y === y && G.euSnap.club === me.id ? G.euSnap : null, pos = euP ? euP.pos : myTab.indexOf(me) + 1;   // clube europeu: vale a temporada que terminou em junho
   const prizes1 = [40, 30, 25, 20, 18, 16, 14, 12, 10, 9, 8, 7, 6, 5, 4.5, 4, 3.5, 3, 2.5, 2], prizes2 = [10, 7, 6, 5, 4.5, 4, 3.5, 3, 2.8, 2.5, 2.3, 2, 1.8, 1.6, 1.4, 1.2, 1, .9, .8, .7];
   const prizes3 = PRZ3, prizes4 = PRZ4;
-  const prArr = me.lg ? prizes1.map(v => v * 1.15) : ([prizes1, prizes2, prizes3, prizes4][me.div - 1] || [0]); const prize = prArr[pos - 1] || 0; fin('prem', prize);
-  sum.lines.push([DN[dv(me)] + (me.div === 4 ? ' • ' + grpN(me.grp) : '') + ': ' + pos + 'º lugar', 'Premiação ' + money(prize)]);
-  const titles = [];
-  { const cp = me.lg ? standings(me.lg)[0] : me.div === 1 ? s1[0] : me.div === 2 ? s2[0] : (G.cx[DK[me.div]] && G.cx[DK[me.div]].champ ? T(G.cx[DK[me.div]].champ) : null); if (cp === me) { titles.push((me.lg ? 'Campeão da ' : 'Campeão ') + DNF[dv(me)].replace('Brasileirão', 'Brasileiro')); fin('prem', me.spon.bonus); } }
+  const prArr = me.lg ? prizes1.map(v => v * 1.15) : ([prizes1, prizes2, prizes3, prizes4][me.div - 1] || [0]); const prize = euU ? 0 : prArr[pos - 1] || 0; if (prize) fin('prem', prize);
+  sum.lines.push([DN[dv(me)] + (me.div === 4 ? ' • ' + grpN(me.grp) : '') + ': ' + pos + 'º lugar', euP ? 'Temporada ' + euP.sn : euU ? 'Temporada em andamento' : 'Premiação ' + money(prize)]);
+  const titles = euP ? euP.titles.slice() : [];
+  if (!euU) { const cp = me.lg ? standings(me.lg)[0] : me.div === 1 ? s1[0] : me.div === 2 ? s2[0] : (G.cx[DK[me.div]] && G.cx[DK[me.div]].champ ? T(G.cx[DK[me.div]].champ) : null); if (cp === me) { titles.push((me.lg ? 'Campeão da ' : 'Campeão ') + DNF[dv(me)].replace('Brasileirão', 'Brasileiro')); fin('prem', me.spon.bonus); } }
   if (G.cup.champ === G.me) titles.push('Campeão da Copa do Brasil');
   if (G.cont.lib.champ === G.me) titles.push('Campeão da Libertadores');
   if (G.cont.sula.champ === G.me) titles.push('Campeão da Sul-Americana');
   ['ucl', 'uel', 'uecl'].forEach(k => { if (G.cont[k] && G.cont[k].champ === G.me) titles.push('Campeão da ' + CONTN[k]); });
-  ['est', 'ne', 'verde', 'ss', 'sup', 'rec', 'mund', 'inter', 'usup', 'facup', 'eflc', 'csh', 'cdr', 'sesp', 'cit', 'sita', 'dfb', 'dfls', 'cdf', 'tdc'].forEach(k => { if (G.cx[k] && G.cx[k].champ === G.me) titles.push('Campeão ' + (k === 'rec' || k === 'sup' ? 'da ' : k === 'mund' || k === 'est' ? 'do ' : 'da ') + CONTN[k]); });
+  ['est', 'ne', 'verde', 'ss', 'sup', 'rec', 'mund', 'inter', 'usup', 'facup', 'eflc', 'csh', 'cdr', 'sesp', 'cit', 'sita', 'dfb', 'dfls', 'cdf', 'tdc'].forEach(k => { if (G.eu && EUK.has(k)) return; if (G.cx[k] && G.cx[k].champ === G.me) titles.push('Campeão ' + (k === 'rec' || k === 'sup' ? 'da ' : k === 'mund' || k === 'est' ? 'do ' : 'da ') + CONTN[k]); });
   sum.cont = Object.entries(G.contOut || {}).filter(([k]) => !YOUTH.includes(k)).map(([k, v]) => CONTN[k] + ': ' + v);
   sum.base = Object.entries(G.contOut || {}).filter(([k]) => YOUTH.includes(k)).map(([k, v]) => CONTN[k] + ': ' + v);
-  { const q = qualBR2(s1); const lib = q.lib.concat(q.libP), sula = q.sula; G.qual = Object.assign(G.qual || {}, q, qualEU2());
+  { const q = qualBR2(s1); const lib = q.lib.concat(q.libP), sula = q.sula; G.qual = Object.assign(G.qual || {}, q, G.eu ? {} : qualEU2());
     G.qual.mund = []; G.qual.mund32 = mundYear(y + 1) ? mundQual32(y + 1) : null; G.qual.sup = G.cup.champ ? [s1[0].id, G.cup.champ === s1[0].id ? s1[1].id : G.cup.champ] : null;
     G.qual.rec = G.cont.lib.champ && G.cont.sula.champ ? [G.cont.lib.champ, G.cont.sula.champ] : null;
     if (lib.includes(G.me)) pushNews('Vaga na Libertadores ' + (G.year + 1) + ' garantida!', 'title'); else if (sula.includes(G.me)) pushNews('Vaga na Sul-Americana ' + (G.year + 1) + ' garantida!', 'result');
     if (G.qual.sup && G.qual.sup.includes(G.me)) pushNews('Seu clube disputará a Supercopa do Brasil ' + (G.year + 1) + '.', 'result');
     if (G.qual.rec && G.qual.rec.includes(G.me)) pushNews('Seu clube disputará a Recopa Sul-Americana ' + (G.year + 1) + '.', 'result');
     if (G.qual.mund32 && G.qual.mund32.includes(G.me)) pushNews('Seu clube está no Mundial de Clubes ' + (G.year + 1) + ' (32 clubes)!', 'title');
-    if (G.qual.usup && G.qual.usup.includes(G.me)) pushNews('Seu clube disputará a Supercopa da UEFA ' + (G.year + 1) + '.', 'result');
-    ['ucl', 'uel', 'uecl'].forEach(k => { if (G.qual[k] && G.qual[k].includes(G.me)) pushNews('Vaga ' + (k === 'ucl' ? 'na ' : 'na ') + CONTN[k] + ' ' + (G.year + 1) + ' garantida!', k === 'ucl' ? 'title' : 'result'); }); try { nwQual(); } catch (e) { NWERR.push('qual: ' + e.message); } }
+    if (!G.eu && G.qual.usup && G.qual.usup.includes(G.me)) pushNews('Seu clube disputará a Supercopa da UEFA ' + (G.year + 1) + '.', 'result');
+    if (!G.eu) ['ucl', 'uel', 'uecl'].forEach(k => { if (G.qual[k] && G.qual[k].includes(G.me)) pushNews('Vaga ' + (k === 'ucl' ? 'na ' : 'na ') + CONTN[k] + ' ' + (G.year + 1) + ' garantida!', k === 'ucl' ? 'title' : 'result'); }); try { nwQual(); } catch (e) { NWERR.push('qual: ' + e.message); } }
   G.teams.filter(t => t.foreign).forEach(t => { t.rep = R.clamp(t.rep + R.rnd(-1, 1) + ([G.cont.lib.champ, G.cont.sula.champ].includes(t.id) ? 2 : 0), 30, 95); });
   { const eu = ['ucl', 'uel', 'uecl'].map(k => G.cont[k] && G.cont[k].champ); G.teams.filter(t => t.ext).forEach(t => { t.rep = R.clamp(t.rep + R.rnd(-1, 1) + (eu.includes(t.id) ? 2 : 0), 15, 99); });
-    LGS.forEach(l => { if (!(G.res[l] && G.res[l].length)) return; const st = standings(l); st.forEach((t, i) => { t.rep = R.clamp(t.rep + (i < 3 ? 1 : i >= st.length - 3 ? -1 : 0), 15, 99); }); }); }
-  sum.titles = titles; sum.pos = pos; sum.cup = G.cupOut || (me.div === 1 ? 'Não classificado' : '—'); sum.champ1 = s1[0].name; sum.champB = s2[0].name; sum.champC = G.cx.c && G.cx.c.champ ? T(G.cx.c.champ).name : null; sum.champD = G.cx.d && G.cx.d.champ ? T(G.cx.d.champ).name : null; sum.art = rec.art; if (me.lg) { sum.lgn = EUN[me.lg]; sum.champU = myTab[0].name; const ta = topScorers(me.lg, 1)[0]; sum.artU = ta ? { name: ta[0].name, g: ta[1] } : null; }
+    if (!G.eu) LGS.forEach(l => { if (!(G.res[l] && G.res[l].length)) return; const st = standings(l); st.forEach((t, i) => { t.rep = R.clamp(t.rep + (i < 3 ? 1 : i >= st.length - 3 ? -1 : 0), 15, 99); }); }); }
+  sum.titles = titles; sum.pos = pos; sum.cup = G.cupOut || (me.div === 1 ? 'Não classificado' : '—'); sum.champ1 = s1[0].name; sum.champB = s2[0].name; sum.champC = G.cx.c && G.cx.c.champ ? T(G.cx.c.champ).name : null; sum.champD = G.cx.d && G.cx.d.champ ? T(G.cx.d.champ).name : null; sum.art = rec.art; if (me.lg) { sum.lgn = EUN[me.lg]; sum.champU = euU && G.euRec && G.euRec.r[me.lg] ? T(G.euRec.r[me.lg]).name : myTab[0].name; const ta = topScorers(me.lg, 1)[0]; sum.artU = ta ? { name: ta[0].name, g: ta[1] } : null; }
   sum.world = ['ucl', 'uel', 'uecl', 'usup', 'mund', 'inter', 'ne', 'verde', 'ss', 'sup', 'rec', 'ENG', 'ESP', 'ITA', 'GER', 'FRA', 'facup', 'cdr', 'cit', 'dfb', 'cdf'].filter(k => rec[k]).map(k => [CONTN[k], T(rec[k]).name]);
   // reputação / diretoria
-  const exp = (G.div[lkey(me)] || []).map(T).sort((a, b) => b.rep - a.rep).indexOf(me) + 1;
-  const dr = (exp - pos) * .7 + titles.length * 5 + (pos <= 4 && me.div === 1 ? 2 : 0);
+  const exp = euU ? (euP ? euP.exp : pos) : (G.div[lkey(me)] || []).map(T).sort((a, b) => b.rep - a.rep).indexOf(me) + 1;
+  const dr = euP ? (titles.length - euP.titles.length) * 5 : (exp - pos) * .7 + titles.length * 5 + (pos <= 4 && me.div === 1 ? 2 : 0);
   G.coach.rep = R.clamp(G.coach.rep + dr, 5, 100);
-  G.board.dir = R.clamp(G.board.dir + (exp - pos) * 1.2 + titles.length * 6, 0, 100); G.board.fans = R.clamp(G.board.fans + (exp - pos) * 1 + titles.length * 8, 0, 100);
-  me.pop = R.clamp(me.pop + titles.length * 2.5 + (exp - pos) * .1, 10, 99);
+  if (!euP) { G.board.dir = R.clamp(G.board.dir + (exp - pos) * 1.2 + titles.length * 6, 0, 100); G.board.fans = R.clamp(G.board.fans + (exp - pos) * 1 + titles.length * 8, 0, 100);
+  me.pop = R.clamp(me.pop + titles.length * 2.5 + (exp - pos) * .1, 10, 99); }   // Europa: já avaliado em junho
   sum.expect = exp;
   // histórico do técnico
   const avg = Math.round(teamOvr(me));
@@ -5770,7 +6053,7 @@ function endSeason() {
   { const fr = new Set(G.free); Object.keys(G.players).forEach(k => { const p = G.players[k]; if (p && !p.club && !fr.has(p.id)) { hofAdd(p); gone(p); } }); }   // dispensados que saíram da lista de livres não ficam como órfãos no save
   ensureSquad(me);
   // rebaixamento / acesso
-  const down = s1.slice(16), up = s2.slice(0, 4);
+  const down = s1.slice(16), up = upB(s2);
   down.forEach(t => { t.div = 2; t.rep = Math.max(20, t.rep - 3); }); up.forEach(t => { t.div = 1; t.rep = Math.min(100, t.rep + 2); });
   if (up.includes(me)) { sum.lines.push(['Acesso à Série A!', '']); pushNews('ACESSO! ' + me.name + ' está na Série A.', 'title'); }
   if (down.includes(me)) { sum.lines.push(['Rebaixado para a Série B', '']); pushNews('Rebaixamento. ' + me.name + ' disputará a Série B.', 'injury'); me.pop = Math.max(10, me.pop - 4); G.board.dir -= 20; G.board.fans -= 15; }
@@ -5803,8 +6086,8 @@ function endSeason() {
   } catch (e) { NWERR.push('fim de temporada (novidades): ' + e.message); }
   G.seasonHist.push({ year: y, pos, club: me.name, titles });
   G.summary = sum;
-  { const ch = me.lg ? standings(me.lg)[0] : s1[0]; pushNews('Fim da temporada ' + y + '! ' + ch.name + (me.lg ? ' é o campeão da ' + EUN[me.lg] + '.' : ' é o campeão brasileiro.'), ch.id === G.me ? 'title' : 'club'); }
-  try { euroPyr(sum); } catch (e) { NWERR.push('acesso/rebaixamento europeu: ' + e.message); }
+  { const ch = euU ? (G.euRec && T(G.euRec.r[me.lg])) || myTab[0] : me.lg ? standings(me.lg)[0] : s1[0]; pushNews('Fim da temporada ' + y + '! ' + ch.name + (me.lg ? ' é o campeão da ' + EUN[me.lg] + '.' : ' é o campeão brasileiro.'), ch.id === G.me ? 'title' : 'club'); }
+  try { if (!G.eu) euroPyr(sum); } catch (e) { NWERR.push('acesso/rebaixamento europeu: ' + e.message); }
   G.year++;
   // promove base automático? não: mantém lista
   startSeason(false);
@@ -5909,7 +6192,7 @@ function jd() {
   return J;
 }
 // ---------- janelas de transferência ----------
-const JANBR = [['01-02', '03-03', '1ª janela'], ['07-01', '09-02', '2ª janela']], JANEU = [['01-02', '02-02', 'janela de inverno'], ['07-01', '09-01', 'janela de verão']];
+const JANBR = [['01-04', '03-02', '1ª janela'], ['07-19', '09-10', '2ª janela']], JANEU = [['01-01', '02-01', 'janela de inverno'], ['07-01', '09-01', 'janela de verão']];
 const JLIV = { BR: '09-30', EU: '12-31' };   // prazo final para registrar atletas sem contrato
 const janL = t => (t && t.lg ? JANEU : JANBR);
 function janNow(d, t) { const md = String(d || G.date).slice(5, 10); const w = janL(t).find(x => md >= x[0] && md <= x[1]); return w || null; }
@@ -6150,7 +6433,7 @@ function jurTick(out) {
   });
   if (J.cs.length > 140) { const keep = J.cs.filter(c => c.st !== 'fim'), done = J.cs.filter(c => c.st === 'fim'); J.cs = keep.concat(done.slice(0, Math.max(40, 140 - keep.length))).sort((a, b) => b.id - a.id); }
   // dívidas e bans
-  jurDebt(); jurAiBans(ev && ev.type === 'liga');
+  jurDebt(); jurAiBans(ev && mainL(ev));
 }
 // notícias do jurídico (portal "Zona Mista"): categoria própria
 NWMASC.add('est');   // "no Campeonato Carioca"
@@ -7189,6 +7472,8 @@ function calItems() {
     const yth = YOUTH.includes(um.k), home = um.h === G.me && !um.arena, tp = !yth && !home && UT[i] ? UT[i].tp : null;
     add(ev.date, { done: false, ev, um, idx: i, opp: um.h === G.me ? um.a : um.h, home: um.h === G.me, comp: um.comp, yth, tp: tp && tp.cost > 0 ? tp : null, nxt: i === G.ci });
   }
+  const W = {}, of = x => !x.yth && !(x.done ? x.m.fr || x.m.yth : x.ev.type === 'fr'); Object.keys(D).forEach(d => D[d].forEach(x => { if (of(x)) (W[wkOf(d)] = W[wkOf(d)] || []).push(x); }));
+  Object.values(W).forEach(l => { if (l.length > 1) l.forEach(x => { x.dbl = 1; }); });   // dois jogos oficiais na mesma semana
   return D;
 }
 const calRange = () => { const ds = G.cal.map(e => e.date).concat((G.mlog || []).map(m => m.date)).filter(d => d && d.slice(0, 4) == G.year).sort(); return [ds[0] ? ds[0].slice(0, 7) : G.year + '-01', ds.length ? ds[ds.length - 1].slice(0, 7) : G.year + '-12']; };
@@ -7199,15 +7484,65 @@ function calMonth() {
 }
 const tripIc = tp => tp ? (tp.md === 'b' ? '🚌' : '✈️') : '';
 const kmS = km => km.toLocaleString('pt-BR') + ' km';
+const wkOf = d => addDays(d, -((new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7));   // segunda-feira da semana
+const adjOf = (h, a, d) => (G.adjL || []).find(o => o.h === h && o.a === a && o.to === d);
 function calRow(x) {
+  const aj = x.done ? !x.yth && adjOf(x.m.h, x.m.a, x.m.date) : x.ev.adj && adjOf(x.um.h, x.um.a, x.ev.date);
   const o = T(x.opp), sc = x.done ? (x.m.h === G.me ? x.m.hg + '-' + x.m.ag : x.m.ag + '-' + x.m.hg) : '';
   const sdC = !x.done && G.cx && G.cx[x.um.k] && G.cx[x.um.k].sede, where = x.done ? (x.home ? 'Em casa' : x.m.trip && x.m.trip.sd ? '🌍 ' + x.m.trip.to : 'Fora') : x.um.arena ? (sdC ? '🌍 Sede: ' + sdC + ' • ' : 'Campo neutro • ') + x.um.arena : x.home ? 'Em casa' : 'Fora • ' + (locOf(o) || {}).c;
   const trv = x.tp ? ` • ${tripIc(x.tp)} ${kmS(x.tp.km)}` : '';
   const bc = !x.done && !x.yth ? ' • 📺 ' + bcOf(x.um.k, x.ev, x.um.h, x.um.a).join(', ') : '';
   const lg = compLogo(x.done ? '' : x.um.k, x.comp);
-  return `<div class="rowb" data-a="club" data-id="${x.opp}"><div style="width:44px;font-weight:700;font-size:13px">${fd(x.done ? x.m.date : x.ev.date).slice(0, 5)}</div><div class="g" style="min-width:0"><div>${lg ? lg + ' ' : ''}${x.yth ? 'Base • ' : ''}${x.comp}${x.nxt ? ' <span class="badge b-c">próximo</span>' : ''}</div><small>${where}${trv}${x.done && x.m.att ? ' • público ' + x.m.att.toLocaleString('pt-BR') : ''}${bc}</small></div><div class="cl"><b>${o.short}</b>${crest(o, 24)}</div>${x.done ? `<span class="num" style="font-size:18px;width:46px;text-align:right">${sc}</span><i class="cr ${x.m.r}">${x.m.r}</i>` : ''}</div>`;
+  return `<div class="rowb" data-a="club" data-id="${x.opp}"><div style="width:44px;font-weight:700;font-size:13px">${fd(x.done ? x.m.date : x.ev.date).slice(0, 5)}</div><div class="g" style="min-width:0"><div>${lg ? lg + ' ' : ''}${x.yth ? 'Base • ' : ''}${x.comp}${x.nxt ? ' <span class="badge b-c">próximo</span>' : ''}${x.dbl ? ' <span class="badge b-s">rodada dupla</span>' : ''}${aj ? ' <span class="badge b-i">' + (aj.to < aj.from ? 'antecipado' : 'remarcado') + '</span>' : ''}</div><small>${aj ? 'Era em ' + fd(aj.from).slice(0, 5) + ' (' + aj.why + ') • ' : ''}${where}${trv}${x.done && x.m.att ? ' • público ' + x.m.att.toLocaleString('pt-BR') : ''}${bc}</small></div><div class="cl"><b>${o.short}</b>${crest(o, 24)}</div>${x.done ? `<span class="num" style="font-size:18px;width:46px;text-align:right">${sc}</span><i class="cr ${x.m.r}">${x.m.r}</i>` : ''}</div>`;
 }
+// ---------- todos os campeonatos: datas e fases ----------
+const CALG = [['Brasil', ['liga', 'b', 'bpo', 'c', 'd', 'copa', 'sup', 'est', 'ne', 'verde', 'ss']], ['América do Sul e mundo', ['libp', 'lib', 'sulap', 'sula', 'rec', 'mund', 'inter', 'wc', 'ca', 'oly', 'fifa']], ['Europa', ['ucl', 'uel', 'uecl', 'usup'].concat(LGS, ['facup', 'eflc', 'csh', 'cdr', 'sesp', 'cit', 'sita', 'dfb', 'dfls', 'cdf', 'tdc'])], ['Feminino e Kings League', ['fem', 'fcb', 'flib', 'fmund', 'kl']], ['Base', ['cop', 'copa20', 'sub20', 'sub17', 'uyl']]];
+const calNm = k => k === 'fifa' ? 'Datas FIFA' : k === 'liga' ? 'Brasileirão Série A' : k === 'b' ? 'Brasileirão Série B' : k === 'wc' || k === 'ca' ? NTN[k] : k === 'oly' ? 'Olimpíadas (futebol)' : CONTN[k] || k;
+const calMin = (k, ev) => {   // o seu clube está neste evento?
+  if (ev.type === 'liga') return (G.div[lkey(me())] || []).length && ev.l === dv(me()); if (ev.type === 'copa') return G.cup.teams.includes(G.me); const C = ev.type === 'x' && getC(k); return !!(C && C.teams && C.teams.includes(G.me)); };
+function calAll() {   // { competição: [{ n: fase, d: [datas] }] }
+  const M = {}, fkN = (w, r) => {
+    if (w === 'fem') { if (r < 17) return '1ª fase (17 rodadas)'; const s = FEM_KR.findIndex(x => x.includes(r)); return ['Quartas de Final', 'Semifinal', 'Final'][s]; }
+    if (w === 'kl') { const s = r <= KL_R[0][3] ? 0 : 1, x = KL_R[s]; return 'Split ' + (s + 1) + (r <= x[1] ? ' • fase de liga' : ' • playoffs'); }
+    const S = G.fx && G.fx[w], g = { lib: [28, 29, 30], mund: [1, 2, 3] }[w], k = { lib: [32, 33, 35], mund: [4, 5, 6] }[w];
+    if (w === 'cb') { const s = FX_R.cb.findIndex(x => x.includes(r)); return s < 0 ? 'Sorteio' : ['1ª fase', '2ª fase', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'][s]; }
+    return g.includes(r) ? 'Fase de grupos' : k.includes(r) ? ['Quartas de Final', 'Semifinal', 'Final'][k.indexOf(r)] : w === 'mund' ? 'Play-in' : 'Sorteio'; };
+  const add = (k, n, ev) => { const L = (M[k] = M[k] || []); let p = L.find(x => x.n === n); if (!p) L.push(p = { n, d: [], ev }); if (!p.d.includes(ev.date)) p.d.push(ev.date); };
+  const evs = G.cal.filter(e => !(G.eu && EUK.has(e.type === 'liga' ? e.l : e.k))).concat(G.eu ? euEvents(G.eu.y, true).concat(euEvents(G.eu.y, false)) : []);
+  evs.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).forEach(e => {
+    if (e.type === 'liga') { if (e.adj || e.l == null) return; const k = DK[e.l] || e.l, t = (G.fix[lgKeys(e.l)[0]] || []).length; add(k, e.l === 3 ? '1ª fase' : e.l === 4 ? 'Fase de grupos' : e.round < t / 2 ? '1º turno' : '2º turno', e); }
+    else if (e.type === 'copa') add('copa', CUPN[e.stage], e); else if (e.type === 'fr') { if (e.tag === 'fifa') add('fifa', 'Seleções em campo', e); }
+    else if (e.type === 'x') { const lw = (e.k === 'c' || e.k === 'd') && !getC(e.k); if (getC(e.k) || e.k === 'bpo' || lw) add(e.k, lw ? (e.k === 'c' ? (e.phase === 'g' ? 'Quadrangulares' : 'Final') : ['2ª Fase', '3ª Fase', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'][e.stage]) : e.k === 'bpo' ? 'Ida e volta (3º x 6º, 4º x 5º)' : evInfo(e).st.replace(/ \((ida|volta)\)$/, ''), e); }
+    else if (e.type === 'nt') add(e.k, evInfo(e).st.replace(/ • .*/, ''), e); else if (e.type === 'oly') add('oly', evInfo(e).st, e);
+    else if (e.type === 'fk') { const n = fkN(e.w, e.r), k = { cb: 'fcb', lib: 'flib', mund: 'fmund' }[e.w] || e.w; if (n !== 'Sorteio') add(k, n, e); }
+  });
+  return M;
+}
+const calD = (a, y) => fd(a).slice(0, 5) + (y ? '/' + a.slice(2, 4) : '');
+function pCalAll() {
+  const M = calAll(), u = ui(), td = G.date, eu = k => G.eu && EUK.has(k);
+  const tog = calTog();
+  if (!G.nc) return tog + panelNP('Todos os campeonatos', '🗓️', '<div class="pb mu">O calendário com as datas reais começa na próxima temporada. Esta termina com as datas em que foi iniciada.</div>');
+  return tog + CALG.map(([g, ks]) => {
+    const rows = ks.filter(k => M[k]).map(k => {
+      const L = M[k], all = L.flatMap(p => p.d), a = all[0], b = all[all.length - 1], cur = L.find(p => p.d[p.d.length - 1] >= td), on = u.calK === k, mine = L.some(p => calMin(k, p.ev)), nx = all.find(d => d >= td);
+      const st = !cur ? 'Encerrado' : a > td ? 'Começa em ' + calD(a) : cur.n + ' • próxima data ' + calD(nx);
+      const det = on ? `<div class="calph">${L.map(p => { const past = p.d[p.d.length - 1] < td, yy = eu(k); return `<div class="${past ? 'pt' : p === cur ? 'nw' : ''}"><b>${p.n}</b><span>${p.d.length > 6 ? calD(p.d[0], yy) + ' a ' + calD(p.d[p.d.length - 1], yy) + ' (' + p.d.length + ' datas)' : p.d.map(d => calD(d, yy)).join(' • ')}</span></div>`; }).join('')}</div>` : '';
+      return `<div class="rowb" data-a="calk" data-v="${k}"><div style="width:30px;text-align:center">${compLogo(k, calNm(k)) || '🌍'}</div><div class="g" style="min-width:0"><div>${calNm(k)}${mine ? ' <span class="badge b-c">seu clube</span>' : ''}</div><small>${st}</small></div><div class="cl" style="font-size:12.5px;white-space:nowrap">${a === b ? calD(a) : calD(a) + ' a ' + calD(b)}</div><span class="mu">${on ? '▾' : '▸'}</span></div>${det}`;
+    }).join('');
+    return rows ? panelNP(g, g === 'Brasil' ? '🇧🇷' : g === 'Europa' ? '🇪🇺' : g === 'Base' ? '🌱' : g[0] === 'F' ? '⚽' : '🌎', `<div class="pb" style="padding-top:0">${rows}</div>`, g === 'Europa' && G.eu ? syr('ucl') : G.year) : '';
+  }).join('');
+}
+function pCalAdj() {
+  const L = (G.adjL || []).slice(), up = o => o.to >= G.date; L.sort((a, b) => up(b) - up(a) || (a.to < b.to ? -1 : 1) * (up(a) ? 1 : -1));
+  const mine = o => o.h === G.me || o.a === G.me, flt = ui().calAf || 'all', R1 = L.filter(o => flt === 'all' || (flt === 'me' ? mine(o) : o.l === 1));
+  const rows = R1.slice(0, 40).map(o => { const h = T(o.h), a = T(o.a), res = lgKeys(o.l).flatMap(k => (G.res[k] || [])[o.r] || []).find(x => x.h === o.h && x.a === o.a);
+    return `<div class="rowb" style="cursor:default${mine(o) ? ';background:var(--acs)' : ''}"><div class="g" style="min-width:0"><div>${crest(h, 20)} <b>${h.short}</b> ${res ? res.hg + ' x ' + res.ag : 'x'} <b>${a.short}</b> ${crest(a, 20)}</div><small>${DNF[o.l]} • ${o.r + 1}ª rodada • ${o.why}</small></div><div style="text-align:right;font-size:12.5px;white-space:nowrap"><s class="mu">${calD(o.from)}</s> <b>${calD(o.to)}</b><div><span class="badge ${res ? 'b-c' : 'b-i'}">${res ? 'disputado' : o.to < o.from ? 'antecipado' : 'adiado'}</span></div></div></div>`; }).join('');
+  return calTog() + panelNP('Jogos adiados e remarcados', '🔁', `<div class="pb" style="display:flex;gap:6px;flex-wrap:wrap;padding-bottom:4px">${[['all', 'Todos'], ['1', 'Série A'], ['me', 'Meu clube']].map(([v, n]) => `<span class="chip ${flt === v ? 'on' : ''}" data-a="calaf" data-v="${v}">${n}</span>`).join('')}</div><div class="pb" style="padding-top:0">${rows || '<div class="mu">Nenhum jogo adiado por enquanto. Quando uma copa cai perto de um jogo da liga, ou quando a chuva atrapalha, a nova data aparece aqui.</div>'}</div>`, L.length ? L.filter(up).length + ' a jogar' : '');
+}
+const calTog = () => `<div style="display:flex;gap:6px;overflow-x:auto;padding:12px 16px 0">${[['', '📅 Meu clube'], ['all', '🗓️ Campeonatos'], ['adj', '🔁 Adiados']].map(([v, n]) => `<span class="chip ${(ui().calV || '') === v ? 'on' : ''}" data-a="calv" data-v="${v}">${n}</span>`).join('')}</div>`;
 function pCal() {
+  if (ui().calV === 'all') return pCalAll(); if (ui().calV === 'adj') return pCalAdj();
   const u = ui(), ym = calMonth(), [a, b] = calRange(), D = calItems(), y = +ym.slice(0, 4), mo = +ym.slice(5, 7);
   const first = new Date(Date.UTC(y, mo - 1, 1)).getUTCDay(), nd = new Date(Date.UTC(y, mo, 0)).getUTCDate(), today = G.date;
   let cells = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(w => `<div class="wd">${w}</div>`).join('') + '<div class="cd x"></div>'.repeat(first);
@@ -7227,7 +7562,7 @@ function pCal() {
   const days = Object.keys(D).filter(d => u.calD ? d === u.calD : d.slice(0, 7) === ym).sort(), rows = days.map(d => D[d].map(calRow).join('')).join('');
   const st = Object.keys(D).filter(d => d.slice(0, 7) === ym).reduce((s, d) => { D[d].forEach(x => { if (x.yth) return; s.n++; if (x.home && !(x.um && x.um.arena)) s.h++; else s.f++; if (x.tp) s.km += x.tp.km; }); return s; }, { n: 0, h: 0, f: 0, km: 0 });
   const ttl = u.calD ? fd(u.calD) : 'Jogos de ' + MESES[mo - 1];
-  return panelNP('Calendário', '📅', head + `<div class="calg">${cells}</div>` + leg, `${st.n} jogo${st.n === 1 ? '' : 's'} • ${st.h} em casa • ${st.f} fora`)
+  return calTog() + panelNP('Calendário', '📅', head + `<div class="calg">${cells}</div>` + leg, `${st.n} jogo${st.n === 1 ? '' : 's'} • ${st.h} em casa • ${st.f} fora`)
     + panelNP(ttl, '🗓️', (u.calD ? `<div class="pb" style="padding-bottom:4px"><span class="chip" data-a="cald" data-v="">‹ Mês inteiro</span></div>` : '') + (rows || `<div class="pb mu">${u.calD ? 'Seu clube não joga neste dia.' : 'Seu clube não tem jogos neste mês.'}</div>`) + (st.km ? `<div class="pb mu" style="font-size:12px">Deslocamento no mês: <b class="gold">${kmS(st.km)}</b>. Detalhes na aba Gestão › Logística.</div>` : ''));
 }
 
@@ -7235,7 +7570,7 @@ function pCal() {
 const EXPC = [['sal', 'Salários', '#4DA3FF'], ['viag', 'Viagens e hospedagem', '#F0BE4B'], ['stad', 'Estádio (operação de jogos)', '#2DD36F'], ['base', 'Base e obras', '#B07CFF'], ['comp', 'Contratações e multas', '#EF5B5B']];
 function gesProj() {   // despesas previstas até o fim da temporada
   const t = me(); let lr = 0, hm = 0;
-  for (let i = G.ci; i < G.cal.length; i++) { const ev = G.cal[i]; if (ev.type === 'liga') lr++; const um = userMatchOf(ev); if (um && um.h === G.me && !um.arena && !YOUTH.includes(um.k)) hm++; }
+  for (let i = G.ci; i < G.cal.length; i++) { const ev = G.cal[i]; if (mainL(ev)) lr++; const um = userMatchOf(ev); if (um && um.h === G.me && !um.arena && !YOUTH.includes(um.k)) hm++; }
   const tr = seasonTrips().filter(x => !x.done).reduce((s, x) => s + x.tp.cost, 0);
   return { sal: payroll(t) / 38 * lr, viag: tr, stad: t.cap * 20 / 1e6 * hm, lr, hm };
 }
@@ -7336,7 +7671,7 @@ const REGS = [['BR', 'Brasil'], ['SA', 'América do Sul'], ['EU', 'Europa'], ['W
 const SPECIAL = ['prizes', 'awards', 'records', 'archive', 'wc', 'oly', 'draw', 'ca', 'elim'];
 const QTXT = {
   liga: 'Pontos corridos em dois turnos. Os 4 primeiros vão à Libertadores, o 5º e o 6º à Sul-Americana e os 4 últimos caem para a Série B.',
-  b: 'Pontos corridos em dois turnos. Os 4 primeiros sobem para a Série A e os 4 últimos caem para a Série C.',
+  b: '20 clubes em pontos corridos (38 rodadas). O 1º e o 2º sobem direto; do 3º ao 6º jogam o playoff de acesso (3º x 6º e 4º x 5º, ida e volta), que dá as outras 2 vagas na Série A. Os 4 últimos caem para a Série C.',
   c: '20 clubes. 1ª fase em turno único (19 rodadas); os 8 melhores formam 2 quadrangulares (ida e volta). Os 2 primeiros de cada grupo sobem para a Série B e os vencedores dos grupos decidem o título em 2 jogos. Os 4 últimos da 1ª fase caem para a Série D.',
   d: '64 clubes em 8 grupos regionais (ida e volta). Os 2 primeiros de cada grupo vão ao mata-mata (oitavas, quartas, semifinal e final) e os 4 semifinalistas sobem para a Série C. Não há rebaixamento: as vagas dos rebaixados da Série C repõem os 4 acessos.',
   copa: '16 clubes da Série A (por reputação). Oitavas, quartas e semifinais em jogos de ida e volta (agregado, gols fora e pênaltis); a final é jogo único em estádio neutro, que muda todo ano. O campeão vai à Libertadores e à Supercopa.',
@@ -7506,7 +7841,8 @@ function compHead(k) {
   if (C && C.champ) champ = `<div class="cl" style="justify-content:center;font-size:20px;margin:6px 0">${cr(C.champ, 50)}<div><b class="gold">${tn(C.champ)}</b><div class="mu" style="font-size:12px">Campeão${C.vice ? ' • Vice: ' + tn(C.vice) : ''}</div></div></div>`;
   if (K.t === 'K' && !C && k !== 'copa') st += `<div class="msg">${k === 'inter' ? 'Os participantes são definidos ao fim das finais da Champions e da Libertadores.' : k === 'copa20' ? 'A primeira edição começa em ' + (G.year + 1) + '.' : 'Ainda sem edição: depende dos campeões da temporada anterior, e começa em ' + (G.year + 1) + '.'}</div>`;
   const bl = bcAll(k), tv = bl.length ? `<div class="mu" style="font-size:12px;margin-top:8px">Onde assistir</div><div class="bcw" style="margin-top:4px">${bcChips(bl)}</div>` : '';
-  return panel(cName(k) + ' ' + G.year, cIcon(k), st + champ + `<div class="mu" style="font-size:12px">${qtxt(k)}</div>` + tv);
+  if (k === 'b' && G.cx && G.cx.bpo) { const B = G.cx.bpo; st += `<div class="lab">Playoff de acesso à Série A</div>` + tieTbl(B.ties.length ? B.ties : B.hist[0] ? B.hist[0].ties : []); }
+  return panel(cName(k) + ' ' + syr(k), cIcon(k), st + champ + `<div class="mu" style="font-size:12px">${qtxt(k)}</div>` + tv);
 }
 function viewDTable() {
   const gs = G.dgs || [], g = dgOf(); if (!g) return panel('Ainda sem tabela', '⏳', '<span class="mu">A temporada ainda não começou.</span>');
@@ -7518,6 +7854,7 @@ function viewTable(k) {
   if (k === 'd') return viewDTable();
   const dv = divOf(k), st = standings(dv), n = st.length; let col, leg;
   if (k === 'liga') { col = i => i < 4 ? '#2DD36F' : i === 4 ? '#7BD13B' : i < 11 ? '#F0BE4B' : i > 15 ? '#EF5B5B' : 'transparent'; leg = '🟩 Libertadores (grupos) • 🟢 Libertadores (fase preliminar) • 🟨 Sul-Americana • 🟥 Rebaixamento (as vagas da Copa do Brasil podem empurrar as da tabela)'; }
+  else if (k === 'b' && G.nc) { col = i => i < 2 ? '#2DD36F' : i < 6 ? '#F0BE4B' : i > 15 ? '#EF5B5B' : 'transparent'; leg = '🟩 Acesso direto • 🟨 Playoff de acesso (3º x 6º e 4º x 5º, ida e volta) • 🟥 Rebaixamento'; }
   else if (k === 'b') { col = i => i < 4 ? '#2DD36F' : i > 15 ? '#EF5B5B' : 'transparent'; leg = '🟩 Acesso • 🟥 Rebaixamento'; }
   else if (k === 'c' && G.lowf && G.lowf.c28) { return ['C1', 'C2'].map((g, gi) => { const s2 = standings(g); return panelNP('Grupo ' + 'AB'[gi], '📋', `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>V</th><th>SG</th></tr>${s2.map((t, i) => `<tr class="${t.id === G.me ? 'me' : ''}" data-a="club" data-id="${t.id}"><td style="border-left:3px solid ${i < 4 ? '#2DD36F' : i >= s2.length - 3 ? '#EF5B5B' : 'transparent'}">${i + 1}</td><td class="l"><div class="cl">${crest(t, 20)}<span class="n">${t.name}</span></div></td><td><b>${t.s.p}</b></td><td>${t.s.j}</td><td>${t.s.v}</td><td>${t.s.gp - t.s.gc}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:11px">🟩 Quadrangulares • 🟥 Rebaixamento</div>`); }).join(''); }
   else if (k === 'c') { const nd = G.lowf ? 2 : 4; col = i => i < 8 ? '#2DD36F' : i >= n - nd ? '#EF5B5B' : 'transparent'; leg = '🟩 Quadrangulares • 🟥 Rebaixamento'; }
@@ -7627,7 +7964,7 @@ function sedePanels(tb) {   // Mundial, Intercontinental e Mundial Feminino: sed
   let h = '';
   if (V.mund && G.cx && G.cx.mund && G.cx.mund.sede) h += panel('Mundial de Clubes ' + G.year, '🌐', box(V.mund) + tb(xr('mund')));
   if (V.inter && G.cx && G.cx.inter && G.cx.inter.sede) h += panel('Copa Intercontinental ' + G.year, '🏆', box(V.inter) + tb(xr('inter')));
-  if (V.fmund) { const lr = r => G.cal.find(e => e.type === 'liga' && e.round === r), rows = [['Play-in', 0], ['Fase de grupos • rodada 1', 1], ['Fase de grupos • rodada 2', 2], ['Fase de grupos • rodada 3', 3], ['Quartas de Final', 4], ['Semifinal', 5], ['Final', 6]].map(([l, r]) => [l, lr(r)]).filter(x => x[1]);
+  if (V.fmund) { const lr = r => G.cal.find(e => G.nc ? e.type === 'fk' && e.w === 'mund' && e.r === r : e.type === 'liga' && e.round === r), rows = [['Play-in', 0], ['Fase de grupos • rodada 1', 1], ['Fase de grupos • rodada 2', 2], ['Fase de grupos • rodada 3', 3], ['Quartas de Final', 4], ['Semifinal', 5], ['Final', 6]].map(([l, r]) => [l, lr(r)]).filter(x => x[1]);
     h += panel('Mundial de Clubes Feminino ' + G.year, '🌐', box(V.fmund) + tb(rows)); }
   return h;
 }
@@ -8371,6 +8708,9 @@ const A = {
   nav(d) { const u = ui(); if (u.tab === 'news') u.nwSnap = null; u.page = d.p; render(); }, go(d) { const u = ui(); u.page = d.p; if (d.s) u.sub.squad = d.s; render(); },
   tab(d) { const u = ui(); if (u.tab === 'news' && d.v !== 'news') u.nwSnap = null; u.tab = d.v; render(); }, nws(d) { nwsModal(+d.id); }, pftl() { const u = ui(); u.pftl = !u.pftl; render(); }, sub(d) { ui().sub[d.k] = d.v; render(); if (d.k === 'ck') { const e = document.querySelector('.cgrid + .panel'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
   player(d) { playerModal(+d.id); }, club(d) { clubModal(+d.id); },
+  calaf(d) { ui().calAf = d.v; render(); },
+  calv(d) { ui().calV = d.v; render(); },
+  calk(d) { const u = ui(); u.calK = u.calK === d.v ? null : d.v; render(); },
   calm(d) { const u = ui(); u.calD = null; if (+d.v === 0) u.calM = null; else { const [y, m] = calMonth().split('-').map(Number), dt = new Date(Date.UTC(y, m - 1 + +d.v, 1)); u.calM = dt.toISOString().slice(0, 7); } render(); },
   cald(d) { const u = ui(); u.calD = d.v && u.calD !== d.v ? d.v : null; render(); },
   trip(d) { const u = ui(), i = +d.i; u.trip = u.trip === i ? null : i; u.tmap = null; render(); },
@@ -8985,7 +9325,7 @@ function finPost(L) {
 function finRec(o) { try { FINQ.push(Object.assign({ st: 'Final', w: finW(o.k), yr: G.year }, o)); } catch (e) { } }
 // última rodada do campeonato com o título em aberto para o seu time
 function finLiga(ev) {
-  if (ev.type !== 'liga') return null; const t = me(); if (!(t.div === 1 || t.lg)) return null;
+  if (ev.type !== 'liga') return null; const t = me(); if (ev.l != null && (ev.adj || ev.l !== dv(t))) return null; if (!(t.div === 1 || t.lg)) return null;
   const key = lkey(t), fx = G.fix && G.fix[key]; if (!fx || ev.round !== fx.length - 1) return null;
   const st = standings(key), i = st.findIndex(x => x.id === G.me); if (i < 0) return null;
   const gap = i === 0 ? st[0].s.p - st[1].s.p : st[0].s.p - st[i].s.p; if (gap > 3) return null;
@@ -9156,13 +9496,17 @@ function xMatchOf(ev) {   // o evento tem jogo de um time extra que você comand
       const m = ev.phase === 'g' ? brIn(O, ev.md) : (t => t && [t.a, t.b])((O.ties || []).find(t => t.a === 'Brasil' || t.b === 'Brasil'));
       return m ? { tag: 'Seleção', a: m[0], b: m[1], comp: 'Olimpíadas ' + O.y } : null; }
     if (ev.type === 'fr' && ev.tag === 'fifa' && G.sel) return { tag: 'Seleção', a: 'Brasil', b: '', comp: elimW(G.year) && !(G.elim && G.elim.done && G.elim.W === elimW(G.year)) ? 'Eliminatórias' : 'Amistoso internacional' };
-    if (ev.type === 'liga') {
-      const c = femCmd(), F = G.fem, r = ev.round;
+    if (ev.type === 'fk' && FXN[ev.w]) {   // copas femininas com datas próprias
+      const c = femCmd(), S = G.fx && G.fx.y === G.year && G.fx[ev.w]; if (c < 0 || !S || S.champ != null || !S.teams.some(fxMine)) return null;
+      const live = S.stage === 'g' ? S.sch && S.sch.g.includes(ev.r) : (S.ties || []).some(t => fxMine(t.h) || fxMine(t.a));
+      return live ? { tag: 'Time feminino', a: FEMC[c][0], b: '', comp: FXN[ev.w] } : null; }
+    if ((ev.type === 'liga' && ev.l == null) || ev.type === 'fk') {
+      const c = ev.w === 'kl' ? -1 : femCmd(), F = G.fem, r = ev.type === 'fk' ? ev.r : ev.round;
       if (c >= 0 && F && F.y === G.year) {
         if (r < F.fix.length) { const m = F.fix[r].find(x => x.includes(c)); if (m) return { tag: 'Time feminino', a: FEMC[m[0]][0], b: FEMC[m[1]][0], comp: COMPS.fem.n }; }
         for (let s = 0; s < FEM_KR.length; s++) if ((r === FEM_KR[s][0] || r === FEM_KR[s][1]) && F.ko && F.stage === s && F.ko.ties.some(t => t.h === c || t.a === c)) return { tag: 'Time feminino', a: FEMC[c][0], b: '', comp: COMPS.fem.n };
       }
-      const k = klCmd(); if (k >= 0 && G.kl && KL_R.some(x => r >= x[0] && r <= x[1])) return { tag: 'Kings League', a: KLC[k][0], b: '', comp: COMPS.kl.n };
+      const k = ev.w === 'fem' ? -1 : klCmd(); if (k >= 0 && G.kl && KL_R.some(x => r >= x[0] && r <= x[1])) return { tag: 'Kings League', a: KLC[k][0], b: '', comp: COMPS.kl.n };
     }
   } catch (e) { }
   return null;
@@ -9378,7 +9722,8 @@ const MDK = { fem: 'gestaofc5_fem', kl: 'gestaofc5_kl' }, MDN = { fem: 'Brasilei
 const mdTm = (k, i) => k === 'fem' ? FEMC[i][0] : KLC[i][0];
 const mdCr = (k, i, s) => k === 'fem' ? femCr(i, s) : klCr(i, s);
 const mdMe = () => G.xt[G.mode];
-const mdDate = r => addDays(G.year + (G.mode === 'fem' ? '-03-14' : '-03-07'), r * 7);
+const mdLen = () => G.md && G.md.q ? G.md.q.length : MDS[G.mode];
+const mdDate = r => G.md && G.md.q && G.md.q.length ? G.md.q[Math.min(r, G.md.q.length - 1)].date : addDays(G.year + (G.mode === 'fem' ? '-03-14' : '-03-07'), r * 7);
 const mdCache = {};
 function mdInfo(k) {
   let raw = null; try { raw = localStorage.getItem(MDK[k]); } catch (e) { } if (!raw) return null;
@@ -9394,6 +9739,7 @@ function mdNew(k, i) {
   G.xt[k] = i;
   if (k === 'fem') { G.fem = femInit(); G.fem.y = G.year - 1; femSeason(G.fem); G.fem.r = 0; fxSeason(); G.fx.r = 0; }
   else { G.kl = klInit(); G.kl.y = G.year - 1; klNewYear(G.kl); }
+  G.md.q = fkEvents(G.year, k); G.date = mdDate(0);
   mdClean(); save(true);
 }
 function mdLoad(k) {
@@ -9401,7 +9747,8 @@ function mdLoad(k) {
 }
 function mdStep() {   // uma rodada do calendário de referência (as mesmas datas da carreira principal)
   const r = G.md.r; G.date = mdDate(r); XC = {}; PMR = {};
-  if (G.mode === 'fem') { femStep(G.fem, r, false); fxStep(r, false); G.fem.r = G.fx.r = r + 1; }
+  if (G.md.q) { const e = G.md.q[r]; fkEv(e); if (e.w === 'kl') KL_R.forEach((x, sp) => { if (e.r === x[3]) G.md.sp[sp] = klStand(G.kl).indexOf(mdMe()) + 1; }); }
+  else if (G.mode === 'fem') { femStep(G.fem, r, false); fxStep(r, false); G.fem.r = G.fx.r = r + 1; }
   else { klStep(G.kl, r, false); KL_R.forEach((x, sp) => { if (r === x[3]) G.md.sp[sp] = klStand(G.kl).indexOf(mdMe()) + 1; }); }
   G.md.r = r + 1; XQUIET = false;
   try { pmEnd({ type: 'md' }); } catch (e) { NWERR.push('prêmios: ' + e.message); }
@@ -9412,7 +9759,7 @@ function mdRec(L) {
 }
 function mdRun(all) {   // joga até a próxima partida do seu time (ou até o fim da temporada)
   const L = [];
-  try { while (G.md.r < MDS[G.mode]) { mdStep(); const q = XQ.splice(0); L.push(...q); if (q.length && !all) break; } } catch (e) { NWERR.push('modo ' + G.mode + ': ' + e.message); }
+  try { while (G.md.r < mdLen()) { mdStep(); const q = XQ.splice(0); L.push(...q); if (q.length && !all) break; } } catch (e) { NWERR.push('modo ' + G.mode + ': ' + e.message); }
   mdClean(); mdRec(L); try { mdSack(L); } catch (e) { NWERR.push('demissão: ' + e.message); } save(); return L;
 }
 function mdResModal(L, title) {
@@ -9422,11 +9769,11 @@ function mdResModal(L, title) {
 function mdNext() {
   const k = G.mode, i = mdMe();
   if (k === 'fem') {
-    const F = G.fem; for (let r = G.md.r; r < F.fix.length; r++) { const m = F.fix[r].find(x => x.includes(i)); if (m) return { h: m[0], a: m[1], comp: COMPS.fem.n, st: 'Rodada ' + (r + 1), wx: wxAt(locOf(femCl(m[0]) || fxT(m[0])), mdDate(r)) }; }
+    const F = G.fem; for (let r = G.md.q ? F.res.length : G.md.r; r < F.fix.length; r++) { const m = F.fix[r].find(x => x.includes(i)); if (m) return { h: m[0], a: m[1], comp: COMPS.fem.n, st: 'Rodada ' + (r + 1), wx: wxAt(locOf(femCl(m[0]) || fxT(m[0])), ((G.md.q || []).find(e => e.w === 'fem' && e.r === r) || { date: mdDate(r) }).date) }; }
     if (F.ko && F.champ == null) { const t = F.ko.ties.find(t => t.h === i || t.a === i); if (t && t.w == null) { const v = !!t.l1; return { h: v ? t.h : t.a, a: v ? t.a : t.h, comp: COMPS.fem.n, st: F.ko.nm + (v ? ' (volta)' : ' (ida)') }; } }
     return null;
   }
-  const K = G.kl; if (K.rd < K.fix.length && G.md.r <= KL_R[K.sp][1]) { const m = K.fix[K.rd].find(x => x.includes(i)); if (m) return { h: m[0], a: m[1], comp: COMPS.kl.n, st: 'Split ' + (K.sp + 1) + ' • Jornada ' + (K.rd + 1) }; }
+  const K = G.kl; if (K.rd < K.fix.length && (G.md.q || G.md.r <= KL_R[K.sp][1])) { const m = K.fix[K.rd].find(x => x.includes(i)); if (m) return { h: m[0], a: m[1], comp: COMPS.kl.n, st: 'Split ' + (K.sp + 1) + ' • Jornada ' + (K.rd + 1) }; }
   return null;
 }
 function mdSum() {   // resumo da temporada que terminou
@@ -9449,7 +9796,7 @@ function mdNextSeason() {
   const s = mdSum(); G.md.hist.push(s); s.tl.forEach(n => G.md.tl.push([s.y, n]));
   { const k = G.mode, i = mdMe(), ex = mdTeams(k).sort((a, b) => mdStrOf(k, b) - mdStrOf(k, a)).indexOf(i) + 1, pos = s.pos || ex; G.md.dir = R.clamp((G.md.dir == null ? 65 : G.md.dir) + (ex - pos) * 1.5 + s.tl.length * 8 + 6, 15, 100); G.md.ult = null; G.md.ls = 0; }
   try { pmModeEnd(); } catch (e) { NWERR.push('prêmios: ' + e.message); }
-  G.year++; G.md.r = 0; G.md.sp = {}; G.date = mdDate(0);
+  G.year++; G.md.r = 0; G.md.sp = {}; G.md.q = fkEvents(G.year, G.mode); G.date = mdDate(0);
   if (G.mode === 'fem') { femSeason(G.fem); G.fem.r = 0; G.fx.r = 41; fxSeason(); G.fx.r = 0; }
   else klNewYear(G.kl);
   mdClean(); save(true); queue = []; $('#modal').innerHTML = ''; render();
@@ -9477,7 +9824,7 @@ function mdNav() {
 function mdAct() {
   const k = G.mode;
   if (G.md.fired) return `<div class="act"><div class="t"><b class="red">Você foi demitido</b><span class="mu">Escolha um novo time</span></div><button class="btn gold" data-a="mdfired">Propostas</button></div>`;
-  if (G.md.r >= MDS[k]) return `<div class="act"><div class="t"><b>Fim da temporada ${G.year}</b><span class="mu">Veja o resumo e comece a próxima</span></div><button class="btn gold" data-a="mdend">🏁 Resumo</button></div>`;
+  if (G.md.r >= mdLen()) return `<div class="act"><div class="t"><b>Fim da temporada ${G.year}</b><span class="mu">Veja o resumo e comece a próxima</span></div><button class="btn gold" data-a="mdend">🏁 Resumo</button></div>`;
   const n = mdNext(), i = mdMe(); let t1 = 'Próxima rodada', t2 = 'Os próximos jogos dependem da classificação', cr = '';
   if (n) { const o = n.h === i ? n.a : n.h; t1 = (n.h === i ? 'vs ' : '@ ') + mdTm(k, o); t2 = n.comp + ' • ' + n.st; cr = mdCr(k, o, 30); }
   return `<div class="act">${cr}<div class="t"><b>${nwe(t1)}</b><span class="mu">${t2}</span></div><button class="btn ghost" data-a="mdsim" title="Simular sem assistir" style="margin-right:6px">⏩</button><button class="btn gold" data-a="mdplay">▶ Jogar</button>${PCKH}</div>`;
@@ -9489,7 +9836,7 @@ function mdStatRow(k, i) {
 function mdHome() {
   const k = G.mode, i = mdMe(), n = mdNext();
   const nx = n ? `<div class="match"><div>${mdCr(k, n.h, 64)}<div class="tn">${nwe(mdTm(k, n.h)).toUpperCase()}</div></div><div><div style="font-size:30px">${cIcon(k)}</div><div class="gold" style="font-weight:700;font-size:12px">${n.st.toUpperCase()}</div></div><div>${mdCr(k, n.a, 64)}<div class="tn">${nwe(mdTm(k, n.a)).toUpperCase()}</div></div></div>`
-    + (n.wx ? `<div class="info">${ambInfo({ wx: n.wx, x: 1 })}</div>` : '') : `<div class="mu">${G.md.r >= MDS[k] ? 'Temporada encerrada. Toque em Resumo para começar a próxima.' : 'Sem jogo marcado na tabela agora. Toque em Jogar para avançar até o próximo compromisso.'}</div>`;
+    + (n.wx ? `<div class="info">${ambInfo({ wx: n.wx, x: 1 })}</div>` : '') : `<div class="mu">${G.md.r >= mdLen() ? 'Temporada encerrada. Toque em Resumo para começar a próxima.' : 'Sem jogo marcado na tabela agora. Toque em Jogar para avançar até o próximo compromisso.'}</div>`;
   const nw = (G.nw || []).slice(0, 6).map(x => `<div style="padding:6px 0;border-bottom:1px solid var(--ln,rgba(255,255,255,.08))"><b style="font-size:13px">${nwe(x.h)}</b><div class="mu" style="font-size:12px">${nwe(x.b || '')}</div></div>`).join('');
   const sl = mdSackLevel(), cof = (G.md.cand && G.md.cand.of || []).length;
   return (cof && !G.md.fired ? `<div class="msg ok" data-a="mdnav" data-p="prof" style="cursor:pointer;margin:10px 16px 0">💼 ${cof} time(s) querem você. Toque para ver em Perfil.</div>` : '')
@@ -9562,9 +9909,9 @@ Object.assign(A, {
   mdnav(d) { ui().mdp = d.p; if ($('#modal')) $('#modal').innerHTML = ''; render(); },
   mdplay() {
     if (G.md.fired) { mdFiredModal(); return; }
-    if (G.md.r >= MDS[G.mode]) { mdEndModal(); return; }
+    if (G.md.r >= mdLen()) { mdEndModal(); return; }
     const L = mdRun(false); render();
-    if (!L.length) { if (G.md.r >= MDS[G.mode]) { pmQueue(); if (queue.length) { queue.push(mdEndModal); queue.shift()(); } else mdEndModal(); } else if (G.md.cdNew) mdCdNewModal(); return; }
+    if (!L.length) { if (G.md.r >= mdLen()) { pmQueue(); if (queue.length) { queue.push(mdEndModal); queue.shift()(); } else mdEndModal(); } else if (G.md.cdNew) mdCdNewModal(); return; }
     if (G.xt.auto) { mdResModal(L, 'Resultado'); pmQueue(); if (G.md.sm) queue.push(mdSackModal); if (G.md.cdNew) queue.push(mdCdNewModal); return; }
     queue = L.map(x => () => xLive(x)); pmQueue(); if (G.md.sm) queue.push(mdSackModal); if (G.md.cdNew) queue.push(mdCdNewModal); queue.shift()();
   },
