@@ -5810,7 +5810,130 @@ function crestSvg(t) {
 function crest(t, s = 40) {
   if (!t) return '';
   const key = (t.name || '') + '|' + t.c1 + '|' + t.c2 + '|' + t.short; const inner = _crc[key] || (_crc[key] = crestSvg(t));
-  return `<svg width="${s}" height="${Math.round(s * 1.1)}" viewBox="0 0 100 110" style="flex:0 0 auto">${inner}</svg>`;
+  const of = ofOn() && OFC[t.name] ? t.name : '', url = of && _ofu[of];
+  return `<svg width="${s}" height="${Math.round(s * 1.1)}" viewBox="0 0 100 110" style="flex:0 0 auto${url ? ofGlow(of) : ''}"${of && url === undefined ? ` data-of="${of.replace(/"/g, '&quot;')}"` : ''}>${url ? ofImg(url) : inner}</svg>`;
+}
+// ===== Escudos oficiais (opcionais) =====
+// As imagens NÃO ficam no projeto: são baixadas da internet quando o escudo aparece na tela e guardadas no aparelho (Cache API).
+// Sem internet, sem ficha ou com erro, vale o escudo minimalista acima. Para uma versão sem escudos oficiais (ex.: Play Store),
+// troque OF_LIB para false: o botão some da Config. e nada é baixado.
+const OF_LIB = true, OFKEY = 'gestaofc_escudos', OF_CACHE = 'gfc-escudos-v1';   // nome fora do padrão gestaofc-*: o sw.js apaga caches antigos com esse prefixo
+const ofOn = () => { if (!OF_LIB) return false; try { return localStorage.getItem(OFKEY) !== '0'; } catch (e) { return true; } };
+const ofSet = v => { try { localStorage.setItem(OFKEY, v ? '1' : '0'); } catch (e) { } };
+// Ficha: número = id na ESPN ('d' = versão para fundo escuro, 'g' = com contorno claro); texto = arquivo na Wikimedia
+// (p = Wikipédia em português, c = Commons; maiúscula = arquivo original, sem miniatura)
+const OFC = {
+  'Flamengo': 819, 'Palmeiras': 2029, 'Cruzeiro': 2022, 'Fluminense': 3445, 'Corinthians': 874, 'São Paulo': 2026, 'Atlético-MG': 7632, 'Botafogo': 6086, 'Grêmio': 6273,
+  'Athletico-PR': 'g3458', 'Bahia': 9967, 'Santos': 2674, 'Fortaleza': 6272, 'Coritiba': 3456, 'Vitória': 3457, 'Juventude': 6270, 'Novorizontino': 18127, 'Vila Nova': 9973,
+  'Internacional': 1936, 'Mirassol': 9169, 'Ceará': 9969, 'Sport': 7635, 'Goiás': 3395, 'Criciúma': 'g9971', 'CRB': 9970, 'Remo': 4936, 'Náutico': 7633, 'Chapecoense': 9318,
+  'Operário-PR': 18187, 'São Bernardo': 11268, 'Cuiabá': 17313, 'Botafogo-SP': 10281, 'Santa Cruz': 4929, 'Athletic': 20851, 'Inter de Limeira': 18963, 'Boca Juniors': 5, 'River Plate': 16,
+  'Racing Club': 15, 'Independiente': 11, 'Lanús': 12, 'Peñarol': 2683, 'Colo-Colo': 2688, 'Universidad Católica': 885, 'Universidad de Chile': 4139, 'Independiente del Valle': 17086,
+  'Barcelona SC': 2686, 'Olimpia': 2675, 'Cerro Porteño': 2671, 'Atlético Nacional': 5264, 'Millonarios': 5484, 'Bolívar': 2681, 'Alianza Lima': 2680, 'Universitario': 2685,
+  'Deportivo Cali': 2672, 'Danubio': 4817, 'Caracas': 4811, 'Arsenal': 359, 'Aston Villa': 362, 'Bournemouth': 349, 'Brentford': 337, 'Chelsea': 363, 'Coventry City': 388,
+  'Crystal Palace': 384, 'Everton': 368, 'Fulham': 370, 'Hull City': 306, 'Ipswich Town': 373, 'Leeds United': 357, 'Liverpool': 364, 'Manchester City': 382, 'Manchester United': 360,
+  'Nottingham Forest': 393, 'Sunderland': 366, 'Alavés': 96, 'Atlético de Madrid': 1068, 'Barcelona': 83, 'Celta de Vigo': 85, 'Elche': 3751, 'Espanyol': 88, 'Getafe': 2922, 'Levante': 1538,
+  'Málaga': 99, 'Osasuna': 97, 'Racing Santander': 87, 'Rayo Vallecano': 101, 'Real Betis': 244, 'Real Madrid': 86, 'Real Sociedad': 89, 'Sevilla': 243, 'Valencia': 94, 'Villarreal': 102,
+  'Atalanta': 105, 'Bologna': 107, 'Cagliari': 2925, 'Como': 2572, 'Fiorentina': 109, 'Frosinone': 4057, 'Genoa': 3263, 'Juventus': 'd111', 'Lazio': 112, 'Lecce': 113, 'Milan': 103,
+  'Monza': 4007, 'Napoli': 114, 'Parma': 115, 'Sassuolo': 3997, 'Torino': 239, 'Udinese': 118, 'Venezia': 17530, 'Augsburg': 3841, 'Werder Bremen': 137, 'Borussia Dortmund': 124,
+  'Eintracht Frankfurt': 125, 'Freiburg': 126, 'RB Leipzig': 11420, 'Bayer Leverkusen': 131, 'Borussia Mönchengladbach': 268, 'Schalke 04': 133, 'Angers': 7868, 'Brest': 6997,
+  'Le Havre': 3236, 'Le Mans': 2697, 'Lens': 175, 'Lille': 166, 'Lorient': 273, 'Lyon': 167, 'Marseille': 176, 'Nice': 2502, 'Paris FC': 6851, 'Paris Saint-Germain': 160, 'Strasbourg': 180,
+  'Toulouse': 179, 'Troyes': 170, 'Benfica': 1929, 'Porto': 437, 'Sporting CP': 2250, 'Braga': 2994, 'Club Brugge': 570, 'Anderlecht': 441, 'Galatasaray': 432, 'Fenerbahçe': 436,
+  'Beşiktaş': 1895, 'Celtic': 256, 'Rangers': 257, 'Olympiacos': 'g435', 'Shakhtar Donetsk': 493, 'Al Hilal': 929, 'Al Nassr': 817, 'Urawa Red Diamonds': 3385, 'Al Ahly': 10207,
+  'Mamelodi Sundowns': 7084, 'Club América': 227, 'Monterrey': 220, 'Seattle Sounders': 9726, 'Auckland City': 7279, 'Avaí': 9966, 'Ponte Preta': 3459, 'Guarani': 3448, 'Paysandu': 15424,
+  'Figueirense': 3461, 'Sampaio Corrêa': 4873, 'CSA': 7531, 'Londrina': 17333, 'ABC': 9965, 'Brusque': 18428, 'Volta Redonda': 4806, 'Tombense': 17339, 'Botafogo-PB': 17317,
+  'Confiança': 4875, 'Ypiranga': 4935, 'Amazonas': 21888, 'Floresta': 18958, 'Aparecidense': 18188, 'Rio Branco-AC': 17319, 'Manaus': 18959, 'São Raimundo-RR': 17723, 'Real Ariquemes': 18960,
+  'Treze': 4902, 'Moto Club': 4908, 'América-RN': 7634, 'Salgueiro': 1361, 'ASA': 6196, 'Itabaiana': 6214, 'Juazeirense': 18191, 'Brasiliense': 9968, 'Ceilândia': 6219, 'Anápolis': 18424,
+  'Caldense': 17318, 'Democrata-GV': 18396, 'Madureira': 4786, 'Bangu': 10265, 'Nova Iguaçu': 6087, 'Portuguesa-RJ': 18134, 'Portuguesa': 4773, 'Santo André': 17720, 'Água Santa': 18128,
+  'Cianorte': 4909, 'Joinville': 13143, 'Brasil de Pelotas': 17134, 'São José-RS': 7389, 'Novo Hamburgo': 7388, 'Ituano': 4774, 'Uberlândia': 9460, 'Princesa do Solimões': 17336,
+  'Parnahyba': 7506, 'Luverdense': 15576, 'Avenida': 10266, 'Vélez Sarsfield': 21, 'San Lorenzo': 18, 'Argentinos Juniors': 3, 'Rosario Central': 17, 'Huracán': 10, 'Newell\'s Old Boys': 14,
+  'Platense': 7764, 'Gimnasia La Plata': 9, 'Defensor Sporting': 1007, 'Boston River': 9999, 'Montevideo Wanderers': 5501, 'Coquimbo Unido': 8186, 'Palestino': 4422, 'Huachipato': 4134,
+  'Ñublense': 7427, 'Audax Italiano': 4138, 'Emelec': 2668, 'Aucas': 6017, 'Orense': 20695, 'El Nacional': 882, 'Libertad': 2670, 'Sportivo Trinidense': 7466, '2 de Mayo': 6097,
+  'Sportivo Ameliano': 21313, 'Independiente Medellín': 2690, 'América de Cali': 8109, 'Deportes Tolima': 5489, 'The Strongest': 2687, 'Always Ready': 19425, 'Blooming': 6047,
+  'Oriente Petrolero': 2682, 'Nacional Potosí': 10311, 'San Antonio Bulo Bulo': 22137, 'Aurora': 6046, 'Sporting Cristal': 2673, 'Melgar': 7312, 'Cusco FC': 11995, 'ADT': 21314,
+  'Sport Huancayo': 10318, 'Deportivo Táchira': 4818, 'Academia Puerto Cabello': 18995, 'Carabobo': 6037, 'Metropolitanos': 13481, 'Monagas': 6041, 'Deportivo La Guaira': 17090,
+  'Santa Clara': 12215, 'AZ Alkmaar': 140, 'Twente': 152, 'Go Ahead Eagles': 3706, 'Utrecht': 153, 'Antwerp': 17544, 'Samsunspor': 11429, 'Trabzonspor': 997, 'Aberdeen': 263, 'PAOK': 605,
+  'Panathinaikos': 443, 'Dynamo Kyiv': 440, 'Viktoria Plzeň': 11706, 'Sigma Olomouc': 609, 'Midtjylland': 572, 'Brøndby': 575, 'Bodø/Glimt': 2980, 'Molde': 2715, 'Djurgården': 2339,
+  'Basel': 989, 'Young Boys': 2722, 'Dinamo Zagreb': 597, 'Rijeka': 2988, 'Hajduk Split': 489, 'Lech Poznań': 2990, 'Ferencváros': 622, 'FCSB': 484, 'Universitatea Craiova': 8089,
+  'Maccabi Tel Aviv': 524, 'Pafos': 22281, 'AEK Larnaca': 4039, 'Kairat Almaty': 2528, 'Qarabağ': 10414, 'Slovan Bratislava': 521, 'Shamrock Rovers': 2564, 'Ulsan HD': 7120, 'Al Ain': 7128,
+  'Al-Ahli': 8346, 'Pachuca': 234, 'Cruz Azul': 218, 'LAFC': 18966, 'Inter Miami': 20232, 'Burnley': 379, 'Leicester City': 375, 'Southampton': 376, 'Middlesbrough': 369, 'Norwich City': 381,
+  'Sheffield United': 398, 'Watford': 395, 'Stoke City': 336, 'Derby County': 374, 'Mallorca': 84, 'Girona': 9812, 'Las Palmas': 98, 'Real Valladolid': 95, 'Leganés': 17534, 'Granada': 3747,
+  'Real Zaragoza': 91, 'Sporting Gijón': 3788, 'Almería': 6832, 'Cádiz': 3842, 'Eibar': 3752, 'Huesca': 5413, 'Pisa': 3956, 'Hellas Verona': 'd119', 'Empoli': 2574, 'Sampdoria': 2734,
+  'Palermo': 2923, 'Bari': 106, 'Spezia': 4056, 'Cremonese': 4050, 'Salernitana': 3240, 'Modena': 'g2573', 'Cesena': 3337, 'Catanzaro': 3257, 'St. Pauli': 270, 'Hertha Berlin': 129,
+  'Fortuna Düsseldorf': 9707, 'Hannover 96': 2428, 'Kaiserslautern': 130, 'Karlsruher SC': 4471, 'Holstein Kiel': 7884, 'Nantes': 165, 'Montpellier': 274, 'Saint-Étienne': 178,
+  'Metz': 'g177', 'Caen': 2927, 'Guingamp': 171, 'Bastia': 173, 'Grenoble': 6994, 'Amiens': 3335, 'Dunkerque': 7732, 'Vasco': 3454, 'Bragantino': 6079, 'Atlético-GO': 10357,
+  'Ferroviária': 18126, 'Estudiantes': 8, 'Talleres': 19, 'Nacional (URU)': 2684, 'LDU Quito': 4816, 'Brighton': 331, 'Newcastle': 361, 'Tottenham': 'd367', 'Athletic Bilbao': 93,
+  'Deportivo La Coruña': 90, 'Inter de Milão': 110, 'Roma': 104, 'Union Berlin': 598, 'Elversberg': 10388, 'Hamburger SV': 127, 'Hoffenheim': 7911, 'Colônia': 122, 'Mainz 05': 2950,
+  'Bayern de Munique': 132, 'Paderborn': 3307, 'Stuttgart': 134, 'Auxerre': 172, 'Monaco': 174, 'Ajax': 139, 'PSV': 148, 'Feyenoord': 142, 'Red Bull Salzburg': 2790, 'Slavia Praga': 494,
+  'Caxias': 17131, 'Nacional-AM': 17325, 'Campinense': 7509, 'Sergipe': 4874, 'Villa Nova': 4910, 'América-MG': 6154, 'Belgrano': 4, 'Liverpool (URU)': 5492, 'Racing (URU)': 9903,
+  'Universidad Católica (ECU)': 9283, 'Guaraní (PAR)': 7385, 'Nacional (PAR)': 5584, 'Santa Fe': 5488, 'Cienciano': 3372, 'Vitória SC': 5309, 'Union Saint-Gilloise': 5807, 'Genk': 938,
+  'Gent': 3611, 'Başakşehir': 7914, 'Hearts': 262, 'Sturm Graz': 3746, 'Rapid Wien': 519, 'LASK': 4411, 'AEK Atenas': 887, 'Sparta Praga': 433, 'Copenhagen': 909, 'Brann': 620, 'Malmö': 2720,
+  'Häcken': 7834, 'Lausanne': 'g11551', 'Partizan': 541, 'Legia Varsóvia': 555, 'Jagiellonia': 11505, 'Ludogorets': 13018, 'Celje': 3362, 'Espérance de Tunis': 8377, 'West Ham': 371,
+  'Wolverhampton': 380, 'West Bromwich': 383, 'Wolfsburg': 138, 'Heidenheim': 6418, 'Bochum': 121, 'Nürnberg': 269, 'Darmstadt': 3812, 'Greuther Fürth': 3070, 'Magdeburg': 10382,
+  'Reims': 3243, 'Red Star': 11884, 'Clermont': 3171, 'Laval': 3266, 'Rennes': 169, 'Junior Barranquilla': 4815, 'Wydad Casablanca': 8625, 'River-PI': 17709, 'São Caetano': 18479,
+  'Boavista': 900, 'Universidad Central': 10094, 'Estrela Vermelha': 2290, 'Raków': 21005, 'Omonia': 617, 'Red Bull Bragantino': 6079, 'Racing': 15, 'Nacional': 2684, 'Rio Branco': 17319,
+  'Caracas FC': 4811, 'PSG': 160, 'Tigres UANL': 232, 'Melbourne City': 11143,
+  'Ferroviário': 'c2/20/Escudo_do_Ferroviário_Atlético_Clube.png', 'Trem': 'Cd/d8/Trem_Desportivo_Clube_(2022).png', 'Águia de Marabá': 'p3/3d/Águia_de_Marabá.png',
+  'Altos': 'pd/df/Associação_Atlética_de_Altos.png', 'Maranhão': 'p6/6d/Maranhão_Atlético_Clube.png', 'Iguatu': 'p2/29/Associação_Desportiva_Iguatu.png',
+  'Retrô': 'p4/4b/Retrô_FC_Brasil-PE_(BRA).png', 'Jacuipense': 'p3/3d/ECJacuipense.png', 'Mixto': 'c9/94/Mixto_EC.svg', 'Pouso Alegre': 'p9/99/Pouso_Alegre_Futebol_Clube.png',
+  'Rio Branco-ES': 'c6/62/Logo_Rio_Branco.svg', 'Real Noroeste': 'pc/c8/RealNoroesteCFC.png', 'Noroeste': 'ce/e6/Esporte_Clube_Noroeste.svg', 'Azuriz': 'c3/3f/Azuriz_FC.png',
+  'Cascavel': 'p2/29/FC_Cascavel.png', 'Marcílio Dias': 'p3/3f/Clube_Náutico_Marcílio_Dias.png', 'Barra': 'cd/dd/Barra_FC_novo_escudo_2026.png', 'Pelotas': 'ca/aa/Esporte_Clube_Pelotas.svg',
+  'Tuna Luso': 'c0/01/Tuna_Luso_1903.svg', 'Galvez': 'Pf/fc/Galvez_ac.png', 'Porto Velho': 'p6/67/PortoVelhoEC.png', 'Bragantino-PA': 'p9/96/BragantinoCP2018.png',
+  'Tocantinópolis': 'cd/d6/Tocantinopolis_EC.svg', 'Serra Branca': 'p2/29/SerraBrancaEC.png', 'IAPE': 'p7/79/IAPEfc.png', 'CSE': 'c3/38/CSE_logo.svg', 'Lagarto': 'pe/e5/LagartoFC.png',
+  'Bahia de Feira': 'c0/0b/Associação_Desportiva_Bahia_de_Feira.png', 'Real Brasília': 'c8/8f/RealBrasíliaFC.svg', 'Ipatinga': 'p9/95/IpatingaFC.png',
+  'North': 'p8/8d/Logo_do_North_Esporte_Clube.png', 'Porto Vitória': 'pf/fa/Escudo_Porto_Vitória.png', 'Vitória-ES': 'pe/e7/VitóriaFCES.png',
+  'Sampaio Corrêa-RJ': 'p4/4e/Sampaio_Corrêa-RJ_logo.png', 'Capivariano': 'c4/43/Capivariano_FC.png', 'Concórdia': 'p1/16/Concórdia_Atlético_Clube.png',
+  'Guarany de Bagé': 'c5/57/Guarany_Futebol_Clube.svg', 'Pyramids': 'pe/ee/Pyramids_FC.png', 'Atlético-CE': 'p2/2d/FCAtléticoCearense.png',
+  'Gama': 'c7/7d/Sociedade_Esportiva_do_Gama_logo_(1_gold_star).svg', 'Operário-VG': 'c2/2a/Operário_Varzea-grandense.png',
+  'Velo Clube': 'c7/74/Escudo_Oficial_da_Associação_Esportiva_Velo_Clube_Rioclarense.svg', 'Maracanã-CE': 'pd/d6/Maracanã_Esporte_Clube.png', 'Potiguar': 'P1/1c/ACDPotiguar.png',
+  'Atlético de Alagoinhas': 'ce/ea/AA_Alagoinhas_-_BA.svg', 'Capital-DF': 'pa/a8/Capital_CF_escudo_(2024).png', 'União Rondonópolis': 'p2/28/UniãoRondonópolis.png',
+  'Costa Rica-MS': 'pd/d4/CostaRicaEC.png', 'Primavera': 'p0/0c/Esporte_Clube_Primavera_logo.png', 'Castanhal': 'cb/b0/Castanhal_Esporte_Clube.svg', 'Goiânia': 'cc/cc/Goiania_EC.svg',
+  'Americano': 'c6/6f/Americano_Futebol_Clube_logo.svg', 'XV de Piracicaba': 'cc/c5/Esporte_Clube_XV_de_Novembro_de_Piracicaba_logo.svg', 'São José-SP': 'c8/85/São_José_Esporte_Clube.svg',
+  'Rio Branco-PR': 'ca/a0/EscudoRioBrancoSC.png', 'Hercílio Luz': 'cd/d6/Hercílio_Luz.png', 'Goiatuba': 'pe/ed/Goiatuba_Esporte_Clube_logo.png', 'GAS': 'p6/60/GASampaio_(1).png',
+  'Ypiranga-AP': 'p6/62/Ypiranga_Clube_-_logo.png', 'Central': 'p2/2a/CentralSC.png', 'Afogados': 'p1/1a/AfogadosIFC.gif', 'Horizonte': 'ca/a8/Horizonte_Futebol_Clube.png',
+  'Juventus-SP': 'ce/e5/Juventus_da_Mooca.svg', 'Kindermann': 'p8/8e/Kindermann.png', 'Rio Preto': 'p4/4f/Rio_Preto_EC.png', 'Taubaté': 'c1/1c/Escudo_do_Esporte_Clube_Taubaté.svg',
+  'Minas Brasília': 'pc/ce/Minas_Brasília_Tênis_Clube.jpg', 'Iranduba': 'p0/0c/ECIrandubaA.png', '3B da Amazônia': 'P1/1d/3B_da_Amazônia.png', 'LOUD SC': 'c9/9f/LOUD_logo.svg',
+  'Gotham FC': 'p0/03/NJ_NY_Gotham_FC_logo.png', 'Orlando Pride': 'P9/93/OrlandoPride_Logo.png', 'AS FAR': 'cc/c5/AS_FAR_logo.png', 'Sousa': 'pb/ba/SousaEC.png',
+  'Maricá': 'c1/19/Maricá_Futebol_Clube_logo.png', 'Operário-MS': 'c3/30/Operario_FC_MS.svg', 'Fluminense-PI': 'c8/8a/FluminenseECpiaui.png', 'Barcelona de Ilhéus': 'p6/6d/Barcelona-BA.png',
+  'Palmas': 'p8/83/PalmasFutebolRegatas.png', 'Santana': 'c9/99/Santana_EC.png', 'São José': 'c8/85/São_José_Esporte_Clube.svg'
+};
+const _ofu = {}, _oft = {};   // _ofu: nome -> endereço local da imagem (null = falhou); _oft: tentativas por clube
+const _ofq = { e: { q: [], n: 0, max: 6 }, w: { q: [], n: 0, max: 1 } };   // filas: ESPN até 6 por vez; Wikimedia uma por vez (ela limita pedidos em rajada)
+function ofUrl(k) {
+  if (typeof k === 'number' || /^[dg]\d+$/.test(k)) return `https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500${k[0] === 'd' ? '-dark' : ''}/${String(k).replace(/\D/g, '')}.png&w=200&h=200`;
+  const w = /^p/i.test(k) ? 'pt' : 'commons', dir = k.slice(1, 6), f = encodeURIComponent(k.slice(6));
+  return /^[PC]/.test(k) ? `https://upload.wikimedia.org/wikipedia/${w}/${dir}${f}` : `https://thumb.wikimedia.org/wikipedia/${w}/thumb/${dir}${f}/250px-${f}${/\.svg$/i.test(k) ? '.png' : ''}`;
+}
+const ofImg = url => `<image href="${url}" x="0" y="2" width="100" height="106"/>`;
+const ofGlow = n => ({ g: ';filter:drop-shadow(0 0 1px rgba(255,255,255,.75))', d: ';filter:drop-shadow(0 0 1px rgba(0,0,0,.8))' }[String(OFC[n])[0]] || '');
+async function ofFetch(url) {
+  let c = null; try { c = await caches.open(OF_CACHE); const h = await c.match(url); if (h) return await h.blob(); } catch (e) { }
+  const r = await fetch(url, { mode: 'cors', credentials: 'omit' });
+  if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) throw Object.assign(new Error('escudo ' + r.status), { again: r.status === 429 || r.status >= 500 });
+  if (c) try { await c.put(url, r.clone()); } catch (e) { }
+  return await r.blob();
+}
+function ofAdd(n) { const l = _ofq[/^[pc]/i.test(OFC[n]) ? 'w' : 'e']; if (!l.q.includes(n)) l.q.push(n); ofNext(l); }
+function ofNext(l) {
+  while (l.n < l.max && l.q.length) {
+    const n = l.q.shift(); l.n++;
+    ofFetch(ofUrl(OFC[n])).then(b => { _ofu[n] = URL.createObjectURL(b); ofSwap(n); }).catch(e => {
+      const t = _oft[n] = (_oft[n] || 0) + 1;
+      if (e && e.again && t < 4) setTimeout(() => ofAdd(n), t * 15000); else _ofu[n] = null;   // servidor ocupado: tenta de novo mais tarde
+    }).then(() => { l.n--; ofNext(l); });
+  }
+}
+function ofSwap(n) {   // troca o minimalista pelo oficial nos escudos que já estão na tela
+  if (!ofOn()) return;
+  document.querySelectorAll('svg[data-of]').forEach(e => { if (e.dataset.of !== n) return; e.innerHTML = ofImg(_ofu[n]); e.style.cssText += ofGlow(n); e.removeAttribute('data-of'); });
+}
+if (OF_LIB && window.IntersectionObserver && window.MutationObserver) {   // só baixa o que aparece na tela
+  const io = new IntersectionObserver(es => {
+    es.forEach(x => { if (!x.isIntersecting) return; io.unobserve(x.target); const n = x.target.dataset.of; if (!n) return; if (_ofu[n]) ofSwap(n); else if (_ofu[n] === undefined && !_ofw.has(n)) { _ofw.add(n); ofAdd(n); } });
+  }, { rootMargin: '200px' });
+  const _ofw = new Set(); let tm = 0;
+  const scan = () => { tm = 0; if (ofOn()) document.querySelectorAll('svg[data-of]').forEach(e => io.observe(e)); };
+  new MutationObserver(() => { if (!tm) tm = setTimeout(scan, 60); }).observe(document.documentElement, { childList: true, subtree: true });
+  addEventListener('online', () => { for (const n in _ofu) if (_ofu[n] === null) { delete _ofu[n]; delete _oft[n]; _ofw.delete(n); } if (ofOn() && G) render(); });   // a internet voltou: tenta de novo
 }
 // ===== Bandeiras das seleções (SVG simplificado, 30x20) =====
 const _fr = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
@@ -7023,13 +7146,14 @@ function pSet() {
     + abPanel()
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
     + panel('Campo animado', '🏟️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Campo visto de cima durante as partidas ao vivo: os jogadores se movem, a bola rola e os lances (gols, chances, escanteios, faltas, cartões e a pausa para hidratação) aparecem no gramado. O resultado não muda. Também dá para ligar ou desligar durante o jogo, no botão 🏟️.</div><button class="btn sm ${pchOn() ? 'gold' : 'ghost'}" data-a="pchset">${pchOn() ? 'Ligado' : 'Desligado'}</button></div>`)
+    + (OF_LIB ? panel('Escudos oficiais', '🛡️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Mostra os escudos reais dos clubes. As imagens vêm da internet na primeira vez que o clube aparece e ficam guardadas neste aparelho, para funcionar offline depois. Sem internet, ou se faltar a imagem, aparece o escudo minimalista do jogo. Desligado, o jogo usa só os minimalistas.</div><button class="btn sm ${ofOn() ? 'gold' : 'ghost'}" data-a="ofset">${ofOn() ? 'Ligado' : 'Desligado'}</button></div>`) : '')
     + xtSetPanel()
     + panel('Demissão por resultados', '🪑', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">A diretoria cobra resultados: com a confiança abaixo de 22% vem um ultimato (4 pontos em 3 jogos) e a demissão chega se ele não for cumprido, se a confiança cair abaixo de 8% ou depois de 5 derrotas seguidas com a confiança abaixo de 40%. Demitido, você recebe propostas e pode se oferecer a outros clubes.</div><button class="btn sm ${sackOn() ? 'gold' : 'ghost'}" data-a="sackset">${sackOn() ? 'Ligado' : 'Desligado'}</button></div>`)
     + panel('Jornal da Rodada', '📰', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Capa de jornal com as notícias, os resultados e a tabela, no dia seguinte a cada rodada do campeonato. ${G.jr && G.jr.ed ? 'A última edição também fica em Início › Notícias.' : ''}</div><button class="btn sm ${!G.jr || G.jr.on ? 'gold' : 'ghost'}" data-a="jrset">${!G.jr || G.jr.on ? 'Ligado' : 'Desligado'}</button></div>`)
     + panel('Eventos de final', '🏆', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Cerimônia antes das suas finais (escudos, estádio, troféu, escalações e a véspera), pódio com a entrega da taça e capa especial do jornal. Em "minhas + destaques", a final mais importante que você só acompanha também aparece.</div><button class="btn sm ${finCfg().on ? 'gold' : 'ghost'}" data-a="finset">${['Desligado', 'Só as minhas', 'Minhas + destaques'][finCfg().on]}</button></div>`)
     + panel('Backup do save', '📦', `<div class="mu" style="font-size:13px">Guarde sua carreira num arquivo para não perder o progresso ao trocar de celular, limpar os dados do navegador ou reinstalar o app. Para continuar em outro aparelho, abra o jogo lá e use <b>Restaurar backup</b>. Exportar e restaurar aqui usam o Save ${SLOT}.</div><div class="sp"></div><div class="grid2"><button class="btn" data-a="exportsave">📤 Exportar</button><button class="btn ghost" data-a="importsave">📂 Restaurar</button></div>${G.bkAt ? `<div class="mu" style="font-size:12px;margin-top:8px">Último backup: ${G.bkAt}</div>` : ''}`)
     + panel('Portal de notícias', '🔔', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Avisos rápidos na tela para contratações, demissões, títulos, clássicos e recordes. Eles só aparecem depois que a partida termina.</div><button class="btn sm ${nwCfg().nt ? 'gold' : 'ghost'}" data-a="nwnt">${nwCfg().nt ? 'Ligado' : 'Desligado'}</button></div>`)
-    + panel('Sobre', 'ℹ️', '<div class="mu" style="font-size:13px">Escudos são desenhos minimalistas e originais, inspirados no formato e nas cores de cada clube (não são os logos oficiais), e não há fotos oficiais. Mais de 2 mil jogadores reais (Séries A e B, sul-americanos, clubes do mundo e as cinco grandes ligas europeias) aparecem só como nome; overall e valores são estimativas e o elenco pode estar desatualizado. Séries C e D, reservas e base são fictícios. Temporada com amistosos de pré-temporada, 38 rodadas (a liga para nas datas FIFA, quando os clubes fazem amistosos), Copa do Brasil, Libertadores e Sul-Americana, quatro divisões (Séries A a D) com acesso e rebaixamento. O regulamento muda com os anos: a Central de Competições mostra as regras em vigor, as mudanças aprovadas, os recordes de cada competição e o arquivo de temporadas. Os estaduais não são disputados. A aba Notícias reúne matérias fictícias de portais esportivos inventados, escritas pela simulação a partir do que acontece com os clubes do jogo. Você pode criar o seu próprio jogador na tela inicial (antes da carreira) ou em Elenco › Meu jogador: idade, overall, potencial e atributos são de livre escolha, e o foco de treino ajuda o atributo escolhido a crescer a cada temporada.</div>');
+    + panel('Sobre', 'ℹ️', '<div class="mu" style="font-size:13px">' + (OF_LIB ? 'Os escudos oficiais pertencem aos clubes, são carregados da internet e podem ser desligados em Escudos oficiais. ' : '') + 'Os escudos do jogo são desenhos minimalistas e originais, inspirados no formato e nas cores de cada clube (não são os logos oficiais), e não há fotos oficiais. Mais de 2 mil jogadores reais (Séries A e B, sul-americanos, clubes do mundo e as cinco grandes ligas europeias) aparecem só como nome; overall e valores são estimativas e o elenco pode estar desatualizado. Séries C e D, reservas e base são fictícios. Temporada com amistosos de pré-temporada, 38 rodadas (a liga para nas datas FIFA, quando os clubes fazem amistosos), Copa do Brasil, Libertadores e Sul-Americana, quatro divisões (Séries A a D) com acesso e rebaixamento. O regulamento muda com os anos: a Central de Competições mostra as regras em vigor, as mudanças aprovadas, os recordes de cada competição e o arquivo de temporadas. Os estaduais não são disputados. A aba Notícias reúne matérias fictícias de portais esportivos inventados, escritas pela simulação a partir do que acontece com os clubes do jogo. Você pode criar o seu próprio jogador na tela inicial (antes da carreira) ou em Elenco › Meu jogador: idade, overall, potencial e atributos são de livre escolha, e o foco de treino ajuda o atributo escolhido a crescer a cada temporada.</div>');
 }
 
 // ---------- MODAIS: jogador / clube / escalação ----------
@@ -7516,7 +7640,7 @@ const A = {
   savegame() { alert2(save(true) ? 'Jogo salvo!' : 'Não foi possível salvar: o navegador bloqueou ou lotou o armazenamento. Tente fora do modo anônimo ou libere espaço.'); },
   newgame() { if (!G || G.fired) { G = null; $('#modal').innerHTML = ''; render(); return; } openModal(`${X()}<h3>Novo jogo no Save ${SLOT}?</h3><div class="mu">O progresso desta carreira será perdido. Se quiser guardá-la, volte e use <b>Trocar de save</b> para começar a nova carreira no outro save.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="newgo">Sim, recomeçar</button>`); },
   newgo() { clearTimeout(saveT); saveT = null; try { if (G) pfSync(); } catch (e) { } slotWrite(SLOT, null); G = null; $('#modal').innerHTML = ''; queue = []; render(); },
-  speed() { window.__speed(); }, skip() { window.__skip(); }, pchtog() { if (window.__pchTog) window.__pchTog(); }, pchset() { pchSet(!pchOn()); render(); }, hydraGo() { if (window.__hydraGo) window.__hydraGo(); },
+  speed() { window.__speed(); }, skip() { window.__skip(); }, pchtog() { if (window.__pchTog) window.__pchTog(); }, pchset() { pchSet(!pchOn()); render(); }, ofset() { ofSet(!ofOn()); render(); }, hydraGo() { if (window.__hydraGo) window.__hydraGo(); },
   preg(d) { A.pdiv({ v: d.v === 'eu' ? 'ENG' : '1' }); },
   pdiv(d) { const v = /^\d$/.test(d.v) ? +d.v : d.v; pick.div = v; pick.id = typeof v === 'string' ? extId(EXT.map((c, j) => ({ c, j })).filter(x => x.c[7] === v).sort((a, b) => b.c[5] - a.c[5] || a.j - b.j)[0].j) : pick.div >= 3 ? lowId(LOW.map((c, j) => ({ c, j })).filter(x => x.c[7] === pick.div).sort((a, b) => b.c[5] - a.c[5] || a.j - b.j)[0].j) : CLUBS.map((c, i) => ({ c, i })).filter(x => x.c[6] === pick.div).sort((a, b) => b.c[5] - a.c[5] || a.i - b.i)[0].i + 1; startScreen(); }, pteam(d) { if (pick.id === +d.id) return; pick.id = +d.id; startScreen(); const e = document.querySelector('#tlist .tm.on'); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
   pdiff(d) { pick.diff = +d.v; startScreen(); }, pinj(d) { pick.inj = injClean(d.v); const e = document.getElementById('injv'); if (e) e.value = ''; injSync(); }, psort(d) { pick.sort = d.v; startScreen(); },
