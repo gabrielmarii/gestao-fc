@@ -122,6 +122,6 @@ Abrir o `index.html` por duplo clique também funciona para jogar, só que sem i
 
 ## Escudos e logos oficiais
 
-Os escudos dos clubes, os logos dos campeonatos e as bandeiras **não ficam neste repositório**: o jogo baixa cada imagem (ESPN, Wikimedia e flagcdn) quando ela aparece na tela e guarda no aparelho. Sem internet, ou se faltar a imagem, vale o escudo minimalista do jogo. O jogador liga e desliga em *Config. › Escudos e logos oficiais*.
+Os escudos dos clubes, os logos dos campeonatos e as bandeiras **não ficam neste repositório**: o jogo baixa cada imagem (ESPN, Wikimedia e flagcdn) quando ela aparece na tela e guarda no aparelho. Enquanto a imagem não chega, aparece uma silhueta neutra. Sem internet, ou se faltar a imagem, vale o escudo minimalista do jogo. O jogador liga e desliga em *Config. › Escudos e logos oficiais*.
 
 As marcas são dos clubes e das organizadoras. Para uma versão de loja (Play Store), troque `OF_LIB = true` por `false` no `index.html`: o botão some e nada é baixado.
