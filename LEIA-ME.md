@@ -117,3 +117,11 @@ Abrir o `index.html` por duplo clique também funciona para jogar, só que sem i
 | `og-image.png` | Imagem de prévia ao compartilhar o link (1200×630) |
 | `_headers` | Regras de cache do Netlify (ignorado em outras hospedagens) |
 | `.nojekyll` | Evita processamento do GitHub Pages |
+
+---
+
+## Escudos oficiais
+
+Os escudos oficiais **não ficam neste repositório**: o jogo baixa cada imagem (ESPN e Wikimedia) quando o clube aparece na tela e guarda no aparelho. Sem internet, ou se faltar a imagem, vale o escudo minimalista do jogo. O jogador liga e desliga em *Config. › Escudos oficiais*.
+
+As marcas são dos clubes. Para uma versão de loja (Play Store), troque `OF_LIB = true` por `false` no `index.html`: o botão some e nada é baixado.
