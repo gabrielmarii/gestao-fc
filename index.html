@@ -370,6 +370,54 @@ input[type=range]{width:100%;accent-color:var(--ac)}
   .start,.dock>div{max-width:680px}
 }
 
+/* ----- computador: ações na lateral, telas largas, atalhos ----- */
+.nav kbd,.rowb kbd,.nav .navx,.act .pck{display:none}
+@media (max-width:899px){.pcx{display:none!important}}
+.lnp{display:flex;flex-direction:column}.lnp>.c1,.lnp>.c2{display:contents}.lnp .lo1{order:1}.lnp .lo2{order:2}.lnp .lo3{order:3}.lnp .lo4{order:4}
+.tbl th[data-a]{cursor:pointer}.tbl th[data-a]:hover,.tbl th.so{color:var(--ac)}
+kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(--bd2);border-bottom-width:2px;border-radius:6px;background:var(--s2);color:var(--tx2);text-align:center;white-space:nowrap}
+.kbl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--bd);font-size:13px}.kbl span:last-child{display:flex;gap:4px;flex:0 0 auto}
+[draggable=true]{cursor:grab}.dgo{outline:2px dashed var(--ac);outline-offset:-2px;background:var(--acs)!important}.dgs{opacity:.4}
+@media (min-width:900px){
+  .nav{overflow-y:auto;scrollbar-width:none}.nav div{flex:0 0 auto}
+  .nav .navx{display:flex;height:38px;font-size:13px}.nav .navx.f1{margin-top:auto}
+  .tbl .n{max-width:260px}
+  .tbl tr:not(.me):hover td{background:var(--s2)}
+  /* Config. em duas colunas */
+  .pg-set{columns:2;column-gap:0;padding-top:12px}.pg-set>.panel{margin:0 16px 12px;break-inside:avoid}
+  /* partida ao vivo: janela larga, campo de um lado e lances do outro */
+  .sheet.live{max-width:1080px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);column-gap:16px;align-content:start}
+  .sheet.live>*{grid-column:1/-1}
+  .sheet.live>.pchw:not([hidden]){grid-column:1;margin:2px 0 0;align-items:flex-start}
+  .sheet.live>.pchw:not([hidden])~.evs{grid-column:2;max-height:none;height:0;min-height:100%}
+}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  .rowb kbd{display:block}.nav kbd{display:block;margin-left:auto;opacity:.75}
+  *{scrollbar-width:thin;scrollbar-color:var(--bd2) transparent}
+}
+/* botão de jogar na barra lateral: não cobre mais as tabelas */
+@media (min-width:900px) and (min-height:640px){
+  .act{left:14px;right:auto;bottom:14px;width:204px;flex-wrap:wrap;gap:8px 10px;padding:12px;z-index:21}
+  .act .btn{flex:1 1 0;min-width:0;min-height:40px;padding:0 4px;gap:5px;font-size:14px;margin:0!important}
+  .act .t{flex:1 1 130px}.act>.t:first-child{flex-basis:100%}
+  .nav{padding-bottom:196px}
+  #app.game{padding-bottom:40px}
+}
+@media (min-width:900px) and (max-height:780px){.nav{gap:2px;padding-top:16px}.nav:before{padding-bottom:12px}.nav div{height:40px}.nav .navx{height:34px}}
+@media (min-width:900px) and (min-height:640px) and (hover:hover) and (pointer:fine){.act .pck{display:block;flex:1 0 100%;text-align:center;font-size:11px;color:var(--tx3)}}
+@media (min-width:1100px){
+  .lnp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.lnp>.c1,.lnp>.c2{display:block;min-width:0}.lnp .panel{margin-left:8px;margin-right:8px}.lnp{padding:0 8px}
+  .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:0 8px}.g2>.panel{margin-left:8px;margin-right:8px}.g2>.panel:only-child,.g2>:not(.panel):not(.gc){grid-column:1/-1}.g2>.gc{min-width:0}.g2>.gc>.panel{margin-left:8px;margin-right:8px}.g2.tb{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+}
+@media (min-width:1800px){
+  #app.game .hd{padding-left:max(28px,calc((100% - 1520px)/2));padding-right:max(28px,calc((100% - 1520px)/2))}
+  .pg,.tabs,.subs,.cgrid{max-width:1520px}.cgrid{grid-template-columns:repeat(5,1fr)}
+  .nx{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+  .nx>.c2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.nx .qk{grid-column:1/-1}.nx>.c2>.panel{margin-left:8px;margin-right:8px}
+  .g2:not(.tb){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pg-set{columns:3}
+}
+
 /* calendário mensal */
 .calh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 6px}.calh .btn{width:40px;height:36px;padding:0;font-size:22px}
 .calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:2px 8px 8px}.calg .wd{text-align:center;font-size:11px;color:var(--tx3);font-weight:700;padding:2px 0}
@@ -6182,8 +6230,24 @@ function applyTheme(k) {
   if (de.__th !== css) { de.__th = css; de.style.cssText = css; }
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', o ? o.bg : '#0A100D');
 }
+// ---------- computador: telas largas e dicas de atalho (as teclas ficam no fim do arquivo) ----------
+const PC_MQ = window.matchMedia('(min-width:1100px)'), PC_FINE = window.matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)');
+const PC_WIDE_LIVE = window.matchMedia('(min-width:900px)');   // partida ao vivo com campo e lances lado a lado
+const pcWide = () => PC_MQ.matches, pcDrag = () => PC_FINE.matches ? ' draggable="true"' : '';
+const pcK = n => `<kbd>${n + 1}</kbd>`, PCKH = '<div class="pck"><kbd>Espaço</kbd> para continuar</div>';
+const pcSvg = d => `<svg class="ei" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const pcNav = () => (document.fullscreenEnabled ? `<div class="navx f1" data-a="pcfull"><b>${pcSvg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>')}</b>Tela cheia<kbd>F</kbd></div>` : '')
+  + `<div class="navx ${document.fullscreenEnabled ? '' : 'f1'}" data-a="pckeys"><b>${pcSvg('<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>')}</b>Atalhos<kbd>?</kbd></div>`;
+// colunas ordenáveis: chave -> [rótulo, valor, ordem natural (1 = crescente)]
+const SQS = { ovr: ['Overall', p => p.ovr], pos: ['Posição', p => POS.indexOf(p.pos), 1], pot: ['Potencial', p => p.pot], age: ['Idade', p => p.age, 1], wage: ['Salário', p => p.wage], val: ['Valor', p => plVal(p)], g: ['Gols', p => p.g || 0], as: ['Assistências', p => p.as || 0], ctr: ['Contrato', p => p.contract, 1], name: ['Nome', p => p.name, 1] };
+const MKS = { ovr: SQS.ovr, pos: SQS.pos, pot: SQS.pot, age: SQS.age, wage: SQS.wage, name: SQS.name, value: ['Valor', p => p.club ? plVal(p) * 1.15 : 0, 1] };
+function sqCmp(k, d, S) {   // d = 1 inverte a ordem natural da coluna; empate decide pelo overall
+  const [, v, up] = (S || SQS)[k], sg = (up ? 1 : -1) * (d ? -1 : 1);
+  return (a, b) => { const x = v(a), y = v(b); return (typeof x === 'string' ? x.localeCompare(y, 'pt-BR') : x - y) * sg || b.ovr - a.ovr; };
+}
+const sortTh = (act, k, l, cur, d, S, c) => `<th class="${c || ''}${cur === k ? ' so' : ''}" data-a="${act}" data-k="${k}" title="Ordenar por ${S[k][0].toLowerCase()}">${l}${cur === k ? (S[k][2] ? 1 : 0) ^ (d ? 1 : 0) ? ' ▴' : ' ▾' : ''}</th>`;
 // ---------- modal ----------
-function openModal(html, k) { const o = k && thOf(k); $('#modal').innerHTML = EI(`<div class="ov" data-a="ovclose"><div class="sheet" id="sheet"${o ? ` style="${o.css}"` : ''}>${html}</div></div>`); }
+function openModal(html, k) { const o = k && thOf(k); $('#modal').innerHTML = EI(`<div class="ov" data-a="ovclose"><div class="sheet${html.includes('id="mn"') ? ' live' : ''}" id="sheet"${o ? ` style="${o.css}"` : ''}>${html}</div></div>`); }
 function closeModal() { clearInterval(liveTimer); liveTimer = null; cpD = null; $('#modal').innerHTML = ''; const f = queue.shift(); if (f) setTimeout(f, 60); else render(); }
 const X = () => `<span class="x" data-a="close">✕</span>`;
 
@@ -6198,7 +6262,7 @@ function header() {
 }
 function navBar() {
   const u = ui(); const it = [['home', '🏠', 'Início'], ['cal', '📅', 'Calendário'], ['comp', '🏆', 'Competições'], ['squad', '👥', 'Elenco'], ['fin', '💼', 'Gestão'], ['set', '⚙️', 'Config.']];
-  return `<div class="nav">${it.map(([p, i, l]) => `<div class="${u.page === p ? 'on' : ''}" data-a="nav" data-p="${p}"><b>${i}</b>${l}</div>`).join('')}</div>`;
+  return `<div class="nav">${it.map(([p, i, l], n) => `<div class="${u.page === p ? 'on' : ''}" data-a="nav" data-p="${p}"><b>${i}</b>${l}${pcK(n)}</div>`).join('')}${pcNav()}</div>`;
 }
 function actBar() {
   if (G.fired) return `<div class="act"><div class="t"><b class="red">Você foi demitido</b><span class="mu">${(G.jobs || []).length ? 'Há clubes interessados em você' : 'Ofereça-se a outro clube'}</span></div><button class="btn gold" data-a="firedinfo">Propostas</button></div>`;
@@ -6206,7 +6270,7 @@ function actBar() {
   if (nm && nm.idx === G.ci) { const o = nm.h === G.me ? nm.a : nm.h; t1 = (nm.h === G.me ? 'vs ' : '@ ') + tn(o); t2 = (compLogo(nm.k, nm.comp) ? compLogo(nm.k, nm.comp) + ' ' : '') + nm.comp + ' • ' + fd(ev.date); bt = '▶ Jogar'; }
   else { const xm = xMatchOf(ev); if (xm) { t1 = xm.tag + ': ' + xm.a + (xm.b ? ' x ' + xm.b : ''); t2 = xm.comp + ' • ' + fd(ev.date); bt = '▶ Jogar'; } else { t1 = 'Rodada sem jogo do seu clube'; t2 = evInfo(ev).n + ' • ' + fd(ev.date); bt = '⏩ Simular'; } }
   const yq = nm && nm.idx === G.ci && YOUTH.includes(nm.k) ? '<button class="btn ghost" data-a="playq" style="margin-right:6px">⏩ Simular</button>' : '';
-  return `<div class="act">${nm && nm.idx === G.ci ? crest(T(nm.h === G.me ? nm.a : nm.h), 30) : ''}<div class="t"><b>${t1}</b><span class="mu">${t2}</span></div>${yq}<button class="btn gold" data-a="play">${bt}</button></div>`;
+  return `<div class="act">${nm && nm.idx === G.ci ? crest(T(nm.h === G.me ? nm.a : nm.h), 30) : ''}<div class="t"><b>${t1}</b><span class="mu">${t2}</span></div>${yq}<button class="btn gold" data-a="play">${bt}</button>${PCKH}</div>`;
 }
 function render() {
   if (!G) { applyTheme(null); startScreen(); return; }
@@ -7034,7 +7098,7 @@ function compView(k) {
   tabs.push(['rec', 'Recordes']);
   let sb = u.sub.csub; if (!tabs.some(x => x[0] === sb)) sb = tabs[0][0];
   const body = sb === 'table' ? viewTable(k) : sb === 'round' ? viewRounds(k) : sb === 'scorers' ? viewScorers(k) : sb === 'hist' ? viewHist(k) : sb === 'rec' ? viewRec(k) : sb === 'grp' ? viewGroups(k) : viewKO(k);
-  return compHead(k) + regChanges(k) + subs(tabs, sb, 'csub') + body;
+  return compHead(k) + regChanges(k) + subs(tabs, sb, 'csub') + (!pcWide() ? body : sb === 'table' ? `<div class="g2 tb"><div class="gc">${body}</div><div class="gc">${viewScorers(k)}</div></div>` : sb === 'grp' ? `<div class="g2">${body}</div>` : body);
 }
 function pComp() {
   const u = ui(), sb = u.sub; let ck = sb.ck && (SPECIAL.includes(sb.ck) || COMPS[sb.ck]) ? sb.ck : DK[dv(me())];
@@ -7047,9 +7111,9 @@ const clubKind = t => t.ext ? (t.lg ? COMPS[t.lg].n : t.l2 ? L2N[t.l2] + ' (2ª 
 function pSquad() {
   const u = ui(), sb = u.sub.squad, t = me(); let b = '';
   if (sb === 'list') {
-    const srt = u.sort || 'ovr'; const pl = t.squad.map(P).sort((a, b) => srt === 'pos' ? POS.indexOf(a.pos) - POS.indexOf(b.pos) || b.ovr - a.ovr : srt === 'age' ? a.age - b.age : srt === 'wage' ? b.wage - a.wage : b[srt] - a[srt]);
-    b = panelNP('Meu Elenco (' + pl.length + ')', '👥', `<div style="padding:8px 10px;display:flex;justify-content:space-between;align-items:center"><span class="mu">Folha: <b class="gold">${money(payroll(t))}</b>/ano</span><select class="sel" data-c="sort"><option value="ovr">Overall</option><option value="pos" ${srt === 'pos' ? 'selected' : ''}>Posição</option><option value="pot" ${srt === 'pot' ? 'selected' : ''}>Potencial</option><option value="age" ${srt === 'age' ? 'selected' : ''}>Idade</option><option value="wage" ${srt === 'wage' ? 'selected' : ''}>Salário</option></select></div>
-    <table class="tbl"><tr><th class="l">Pos</th><th class="l">Nome</th><th>Id</th><th>Ovr</th><th>Pot</th><th>Salário</th><th>Ctr</th></tr>${pl.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.cp ? '⭐ ' : ''}${p.name}<div>${stBadge(p)}</div></td><td>${p.age}</td><td>${ov(p.ovr)}</td><td class="mu">${p.pot}</td><td style="font-size:12px">${money(p.wage)}</td><td class="${p.contract <= 1 ? 'red' : ''}">${p.contract}a</td></tr>`).join('')}</table>`);
+    const srt = SQS[u.sort] ? u.sort : 'ovr', pl = t.squad.map(P).sort(sqCmp(srt, u.sortD)), th = (k, l, c) => sortTh('sqs', k, l, srt, u.sortD, SQS, c);
+    b = panelNP('Meu Elenco (' + pl.length + ')', '👥', `<div style="padding:8px 10px;display:flex;justify-content:space-between;align-items:center"><span class="mu">Folha: <b class="gold">${money(payroll(t))}</b>/ano</span><select class="sel" data-c="sort">${Object.keys(SQS).map(k => `<option value="${k}" ${srt === k ? 'selected' : ''}>${SQS[k][0]}</option>`).join('')}</select></div>
+    <table class="tbl"><tr>${th('pos', 'Pos', 'l')}${th('name', 'Nome', 'l')}${th('age', 'Id')}${th('ovr', 'Ovr')}${th('pot', 'Pot')}${th('g', 'Gols', 'pcx')}${th('as', 'Assist.', 'pcx')}${th('val', 'Valor', 'pcx')}${th('wage', 'Salário')}${th('ctr', 'Ctr')}</tr>${pl.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.cp ? '⭐ ' : ''}${p.name}<div>${stBadge(p)}</div></td><td>${p.age}</td><td>${ov(p.ovr)}</td><td class="mu">${p.pot}</td><td class="pcx">${p.g || 0}</td><td class="pcx">${p.as || 0}</td><td class="pcx" style="font-size:12px">${money(plVal(p))}</td><td style="font-size:12px">${money(p.wage)}</td><td class="${p.contract <= 1 ? 'red' : ''}">${p.contract}a</td></tr>`).join('')}</table>`);
   } else if (sb === 'lineup') b = pLineup();
   else if (sb === 'market') b = pMarket();
   else if (sb === 'offers') b = pOffers();
@@ -7060,23 +7124,26 @@ function pSquad() {
 }
 function pLineup() {
   const t = me(), slots = FORMS[t.form]; const lu = getLineup(t); const st = strengthOf(t, lu);
-  const rows = lu.map((id, i) => { const p = P(id), e = p.ovr * fit(p.pos, slots[i]); return `<div class="rowb" data-a="slot" data-i="${i}"><div style="width:34px;font-weight:700" class="gold">${slots[i]}</div><div class="g"><b>${p.name}</b> <small>${p.pos} • ${p.age} anos</small><div>${stBadge(p)}</div></div>${ov(e)}</div>`; }).join('');
-  const bench = t.squad.map(P).filter(p => !lu.includes(p.id)).sort((a, b) => b.ovr - a.ovr).slice(0, 7);
-  return abPanel(true) + tacPanel() + panel('Escalação', '📋', `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><select class="sel" data-c="form" style="flex:1">${Object.keys(FORMS).map(f => `<option ${f === t.form ? 'selected' : ''}>${f}</option>`).join('')}</select><button class="btn sm" data-a="auto">Automático</button></div><div class="grid3" style="margin-bottom:6px"><div class="tile"><b>${Math.round(st.ovr)}</b><span>Overall</span></div><div class="tile"><b>${Math.round(st.atk)}</b><span>Ataque</span></div><div class="tile"><b>${Math.round(st.def)}</b><span>Defesa</span></div></div><div class="mu" style="font-size:12px">Toque numa posição para trocar o jogador.</div>${rows}`)
-    + panelNP('Banco de reservas', '🪑', `<table class="tbl">${bench.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}</td><td>${p.age}</td><td>${ov(p.ovr)}</td><td>${stBadge(p)}</td></tr>`).join('')}</table>`);
+  const rows = lu.map((id, i) => { const p = P(id), e = p.ovr * fit(p.pos, slots[i]); return `<div class="rowb" data-a="slot" data-i="${i}" data-dp="${id}"${pcDrag()}><div style="width:34px;font-weight:700" class="gold">${slots[i]}</div><div class="g"><b>${p.name}</b> <small>${p.pos} • ${p.age} anos</small><div>${stBadge(p)}</div></div>${ov(e)}</div>`; }).join('');
+  const bench = t.squad.map(P).filter(p => !lu.includes(p.id)).sort((a, b) => b.ovr - a.ovr);
+  return `<div class="lnp"><div class="c1"><div class="lo3">` + panel('Escalação', '📋', `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><select class="sel" data-c="form" style="flex:1">${Object.keys(FORMS).map(f => `<option ${f === t.form ? 'selected' : ''}>${f}</option>`).join('')}</select><button class="btn sm" data-a="auto">Automático</button></div><div class="grid3" style="margin-bottom:6px"><div class="tile"><b>${Math.round(st.ovr)}</b><span>Overall</span></div><div class="tile"><b>${Math.round(st.atk)}</b><span>Ataque</span></div><div class="tile"><b>${Math.round(st.def)}</b><span>Defesa</span></div></div><div class="mu" style="font-size:12px">Toque numa posição para trocar o jogador.${pcDrag() ? ' No computador, também dá para arrastar um jogador até a posição.' : ''}</div>${rows}`)
+    + '</div></div><div class="c2"><div class="lo4">' + panelNP('Banco de reservas', '🪑', `<table class="tbl">${bench.map((p, n) => `<tr data-a="player" data-id="${p.id}" data-dp="${p.id}"${pcDrag()}${n > 6 ? ' class="pcx"' : ''}><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}</td><td>${p.age}</td><td>${ov(p.ovr)}</td><td>${stBadge(p)}</td></tr>`).join('')}</table>`) + '</div><div class="lo1">' + abPanel(true) + '</div><div class="lo2">' + tacPanel() + '</div></div></div>';
 }
 function marketList() {
-  const f = ui().mk; const base = [];
+  const f = ui().mk, q = norm(f.q || '').trim(); const base = [];
   G.teams.forEach(t => { if (t.id !== G.me && !outMkt(t)) t.squad.forEach(id => base.push(P(id))); }); G.free.forEach(id => base.push(P(id)));
-  let l = base.filter(p => p && (f.g === 'all' || POSG[p.pos] === f.g || p.pos === f.g) && p.age <= f.age && p.ovr >= f.ovr && (f.src === 'all' || (f.src === 'free' ? !p.club : !!p.club)) && !(p.loan));
-  l.sort((a, b) => f.sort === 'value' ? plVal(a) - plVal(b) : f.sort === 'pot' ? b.pot - a.pot : f.sort === 'age' ? a.age - b.age : b.ovr - a.ovr);
-  return l.slice(0, 40);
+  let l = base.filter(p => p && (f.g === 'all' || POSG[p.pos] === f.g || p.pos === f.g) && p.age <= f.age && p.ovr >= f.ovr && (f.src === 'all' || (f.src === 'free' ? !p.club : !!p.club)) && !(p.loan) && (!q || norm(p.name + ' ' + (p.club ? T(p.club).name : 'livre')).includes(q)));
+  return l.sort(sqCmp(MKS[f.sort] ? f.sort : 'ovr', f.d, MKS)).slice(0, pcWide() ? 100 : 40);
+}
+function mkTable() {
+  const f = ui().mk, l = marketList(), th = (k, lb, c) => sortTh('mks', k, lb, f.sort, f.d, MKS, c);
+  return `<table class="tbl"><tr>${th('pos', 'Pos', 'l')}${th('name', 'Nome', 'l')}${th('age', 'Id')}${th('ovr', 'Ovr')}${th('pot', 'Pot')}${th('wage', 'Salário', 'pcx')}${th('value', 'Valor')}</tr>${l.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}<div class="mu" style="font-size:11px">${p.club ? T(p.club).name : 'Livre'}</div></td><td>${p.age}</td><td>${ov(p.ovr)}</td><td class="mu">${p.pot}</td><td class="pcx" style="font-size:12px">${money(p.wage)}</td><td style="font-size:12px">${p.club ? money(plVal(p) * 1.15) : 'Grátis'}</td></tr>`).join('') || '<tr><td colspan="7" class="mu">Nada encontrado.</td></tr>'}</table>`;
 }
 function pMarket() {
-  const f = ui().mk; const l = marketList();
+  const f = ui().mk;
   const sel = (k, opts) => `<select class="sel" data-c="mk" data-k="${k}" style="max-width:48%">${opts.map(([v, lb]) => `<option value="${v}" ${String(f[k]) === String(v) ? 'selected' : ''}>${lb}</option>`).join('')}</select>`;
-  return panelNP('Mercado de Transferências', '🔁', `<div style="padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap">${sel('g', [['all', 'Todas posições'], ['G', 'Goleiros'], ['D', 'Defensores'], ['M', 'Meio-campo'], ['A', 'Atacantes']])}${sel('src', [['all', 'Todos'], ['free', 'Livres'], ['club', 'De clubes']])}${sel('ovr', [[0, 'Qualquer overall'], [50, 'Overall 50+'], [60, 'Overall 60+'], [70, 'Overall 70+'], [80, 'Overall 80+']])}${sel('age', [[40, 'Qualquer idade'], [23, 'Até 23 anos'], [28, 'Até 28 anos'], [33, 'Até 33 anos']])}${sel('sort', [['ovr', 'Maior overall'], ['pot', 'Maior potencial'], ['value', 'Menor valor'], ['age', 'Mais jovens']])}</div>
-  <table class="tbl"><tr><th class="l">Pos</th><th class="l">Nome</th><th>Id</th><th>Ovr</th><th>Pot</th><th>Valor</th></tr>${l.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}<div class="mu" style="font-size:11px">${p.club ? T(p.club).name : 'Livre'}</div></td><td>${p.age}</td><td>${ov(p.ovr)}</td><td class="mu">${p.pot}</td><td style="font-size:12px">${p.club ? money(plVal(p) * 1.15) : 'Grátis'}</td></tr>`).join('') || '<tr><td colspan=6 class="mu">Nada encontrado.</td></tr>'}</table>`);
+  return panelNP('Mercado de Transferências', '🔁', `<div class="srch" style="margin:0 10px"><input type="text" id="mkq" placeholder="Buscar jogador ou clube" value="${nwe(f.q || '')}" autocomplete="off"></div><div style="padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap">${sel('g', [['all', 'Todas posições'], ['G', 'Goleiros'], ['D', 'Defensores'], ['M', 'Meio-campo'], ['A', 'Atacantes']])}${sel('src', [['all', 'Todos'], ['free', 'Livres'], ['club', 'De clubes']])}${sel('ovr', [[0, 'Qualquer overall'], [50, 'Overall 50+'], [60, 'Overall 60+'], [70, 'Overall 70+'], [80, 'Overall 80+']])}${sel('age', [[40, 'Qualquer idade'], [23, 'Até 23 anos'], [28, 'Até 28 anos'], [33, 'Até 33 anos']])}${sel('sort', [['ovr', 'Maior overall'], ['pot', 'Maior potencial'], ['value', 'Menor valor'], ['age', 'Mais jovens'], ['wage', 'Maior salário'], ['name', 'Nome (A a Z)'], ['pos', 'Posição']])}</div>
+  <div id="mkl">${mkTable()}</div>`);
 }
 function pOffers() {
   const t = me(); const listed = t.squad.map(P).filter(p => p.listed);
@@ -7400,7 +7467,7 @@ function pchMake(o) {
     });
   };
   const size = () => {
-    const w = Math.max(200, (cv.parentNode && cv.parentNode.clientWidth) || 320); let ww = w, hh = w / RAT; const mx = Math.max(150, Math.min(320, innerHeight * .34)); if (hh > mx) { hh = mx; ww = hh * RAT; }
+    const w = Math.max(200, (cv.parentNode && cv.parentNode.clientWidth) || 320); let ww = w, hh = w / RAT; const mx = Math.max(150, PC_WIDE_LIVE.matches ? Math.min(560, innerHeight * .5) : Math.min(320, innerHeight * .34)); if (hh > mx) { hh = mx; ww = hh * RAT; }
     const d = Math.min(2, window.devicePixelRatio || 1);
     if (Math.round(ww) !== W || Math.round(hh) !== HH || d !== dpr) { W = Math.round(ww); HH = Math.round(hh); dpr = d; cv.width = W * dpr; cv.height = HH * dpr; cv.style.width = W + 'px'; cv.style.height = HH + 'px'; }
   };
@@ -7648,7 +7715,7 @@ function startFilter() {
 
 // ---------- AÇÕES ----------
 const A = {
-  ovclose(d, e) { if (e.target.classList.contains('ov')) closeModal(); }, close() { closeModal(); },
+  ovclose(d, e) { if (e.target.classList.contains('ov') && !pcKeepModal()) closeModal(); }, close() { closeModal(); },
   nav(d) { const u = ui(); if (u.tab === 'news') u.nwSnap = null; u.page = d.p; render(); }, go(d) { const u = ui(); u.page = d.p; if (d.s) u.sub.squad = d.s; render(); },
   tab(d) { const u = ui(); if (u.tab === 'news' && d.v !== 'news') u.nwSnap = null; u.tab = d.v; render(); }, nws(d) { nwsModal(+d.id); }, pftl() { const u = ui(); u.pftl = !u.pftl; render(); }, sub(d) { ui().sub[d.k] = d.v; render(); if (d.k === 'ck') { const e = document.querySelector('.cgrid + .panel'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
   player(d) { playerModal(+d.id); }, club(d) { clubModal(+d.id); },
@@ -7823,8 +7890,8 @@ A.buy2 = function (d) { const id = [...document.querySelectorAll('[data-a=buy]')
 const C = {
   dg(v) { ui().dg = v; ui().rnd = null; render(); }, ary(v) { ui().ary = +v; render(); }, wcy(v) { ui().wcy = +v; render(); }, olyy(v) { ui().olyy = +v; render(); },
   ccont(v) { ui().ccont = v; render(); }, h2h(v) { ui().h2h = +v; render(); }, h2hf(v) { ui().h2hf = v; render(); }, champ(v) { ui().champ = v; render(); }, awy(v) { ui().awy = +v; render(); }, cdiv(v) { ui().cdiv = +v; ui().rnd = null; render(); }, rnd(v) { ui().rnd = +v; render(); },
-  sort(v) { ui().sort = v; render(); }, form(v) { const t = me(); t.form = v; t.lineup = autoLineup(t, v); render(); },
-  mk(v, el) { const k = el.dataset.k; ui().mk[k] = ['ovr', 'age'].includes(k) ? +v : v; render(); },
+  sort(v) { ui().sort = v; ui().sortD = 0; render(); }, form(v) { const t = me(); t.form = v; t.lineup = autoLineup(t, v); render(); },
+  mk(v, el) { const k = el.dataset.k; if (k === 'sort') ui().mk.d = 0; ui().mk[k] = ['ovr', 'age'].includes(k) ? +v : v; render(); },
   price(v) { me().price = +v; const e = $('#pv'); if (e) e.textContent = 'R$' + v; },
   cname(v) { G.coach.name = v.replace(/[<>&"'`\\]/g, '').trim() || G.coach.name; }, diff(v) { G.diff = +v; },
   pcoach(v) { pick.coach = v; }, pdiff(v) { pick.diff = +v; }, pinj(v, el) { pick.inj = injClean(v); if (el && v !== '' && String(pick.inj) !== String(v).trim()) el.value = pick.inj; injSync(); }, pq(v) { pick.q = v; startFilter(); },
@@ -8151,7 +8218,7 @@ function tAch() {
 }
 function pressModal() {
   const p = G.press; if (!p) return; const o = T(p.opp);
-  openModal(`<h3>🎙 Coletiva de imprensa</h3><div class="mu" style="margin-bottom:6px">${p.comp}: ${p.sc} contra ${o.name}</div><div class="msg"><b>Repórter:</b> ${p.q}</div><div class="lab">Como você responde?</div>${p.opts.map(i => `<div class="rowb" data-a="pressans" data-i="${i}"><div class="g">${PRESS[p.r][i][0]}</div></div>`).join('')}<div class="mu" style="font-size:12px;margin-top:8px">A resposta mexe com o moral do elenco, a torcida e a diretoria. Em clássicos e finais o efeito é maior.</div>`);
+  openModal(`<h3>🎙 Coletiva de imprensa</h3><div class="mu" style="margin-bottom:6px">${p.comp}: ${p.sc} contra ${o.name}</div><div class="msg"><b>Repórter:</b> ${p.q}</div><div class="lab">Como você responde?</div>${p.opts.map((i, n) => `<div class="rowb" data-a="pressans" data-i="${i}">${pcK(n)}<div class="g">${PRESS[p.r][i][0]}</div></div>`).join('')}<div class="mu" style="font-size:12px;margin-top:8px">A resposta mexe com o moral do elenco, a torcida e a diretoria. Em clássicos e finais o efeito é maior.</div>`);
 }
 function pressResult(eff) { openModal(`${X()}<h3>🎙 Repercussão</h3>${eff.length ? eff.map(e => `<div class="msg">${e}</div>`).join('') : '<div class="msg">Sem grandes efeitos.</div>'}<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`); }
 function achModal() {
@@ -8741,7 +8808,7 @@ function mdHeader() {
 }
 function mdNav() {
   const p = ui().mdp || 'home', it = [['home', '🏠', 'Início'], ['comp', '🏆', 'Competições'], ['squad', '👥', 'Elenco'], ['prof', '🏅', 'Perfil'], ['set', '⚙️', 'Config.']];
-  return `<div class="nav">${it.map(([v, i, l]) => `<div class="${p === v ? 'on' : ''}" data-a="mdnav" data-p="${v}"><b>${i}</b>${l}</div>`).join('')}</div>`;
+  return `<div class="nav">${it.map(([v, i, l], n) => `<div class="${p === v ? 'on' : ''}" data-a="mdnav" data-p="${v}"><b>${i}</b>${l}${pcK(n)}</div>`).join('')}${pcNav()}</div>`;
 }
 function mdAct() {
   const k = G.mode;
@@ -8749,7 +8816,7 @@ function mdAct() {
   if (G.md.r >= MDS[k]) return `<div class="act"><div class="t"><b>Fim da temporada ${G.year}</b><span class="mu">Veja o resumo e comece a próxima</span></div><button class="btn gold" data-a="mdend">🏁 Resumo</button></div>`;
   const n = mdNext(), i = mdMe(); let t1 = 'Próxima rodada', t2 = 'Os próximos jogos dependem da classificação', cr = '';
   if (n) { const o = n.h === i ? n.a : n.h; t1 = (n.h === i ? 'vs ' : '@ ') + mdTm(k, o); t2 = n.comp + ' • ' + n.st; cr = mdCr(k, o, 30); }
-  return `<div class="act">${cr}<div class="t"><b>${nwe(t1)}</b><span class="mu">${t2}</span></div><button class="btn ghost" data-a="mdsim" style="margin-right:6px">⏩</button><button class="btn gold" data-a="mdplay">▶ Jogar</button></div>`;
+  return `<div class="act">${cr}<div class="t"><b>${nwe(t1)}</b><span class="mu">${t2}</span></div><button class="btn ghost" data-a="mdsim" title="Simular sem assistir" style="margin-right:6px">⏩</button><button class="btn gold" data-a="mdplay">▶ Jogar</button>${PCKH}</div>`;
 }
 function mdStatRow(k, i) {
   if (k === 'fem') { const F = G.fem, s = F.st[i], p = femStand(F).indexOf(i) + 1; return s ? `${p}º lugar • ${s.p} pontos • ${s.v}V ${s.e}E ${s.d}D • saldo ${s.gp - s.gc}` : (p ? 'Ainda sem jogos nesta temporada' : 'Fora da Série A1'); }
@@ -9014,6 +9081,89 @@ Object.assign(A, {
 function mdCdNewModal() { const m = G.md.cdNew; G.md.cdNew = null; if (!m) return; openModal(`${X()}<h3>✉️ Resposta da candidatura</h3><div class="msg ok">${m}</div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="mdnav" data-p="prof">Ver em Perfil</button>`, G.mode); }
 
 function toastAb() { try { queue.push(() => alert2('Escalação automática desligada: a partir de agora vale a escalação que você montar. Para religar, use o painel Escalação automática.')); } catch (e) { } }
+
+// ---------- COMPUTADOR: teclado, arrastar e soltar, tela cheia ----------
+const PC_TH = { J: 'Jogos', V: 'Vitórias', E: 'Empates', D: 'Derrotas', P: 'Pontos', PTS: 'Pontos', SG: 'Saldo de gols', GP: 'Gols pró', GC: 'Gols contra', POS: 'Posição', ID: 'Idade', OVR: 'Overall', POT: 'Potencial', CTR: 'Contrato (anos)', 'G/A': 'Gols e assistências', '#': 'Colocação', 'V-E-D': 'Vitórias, empates e derrotas', 'APROV.': 'Aproveitamento' };
+// partida rolando no computador: clique fora da janela não fecha o jogo sem querer
+const pcKeepModal = () => { const c = $('#ctl'); return PC_FINE.matches && !!(c && c.children.length); };
+function pcFull() {
+  const d = document;
+  try { const p = d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => nwFlash('O navegador não liberou a tela cheia.')); } catch (e) { nwFlash('O navegador não liberou a tela cheia.'); }
+}
+function pcKeysModal() {
+  const L = [['Jogar, continuar ou fechar o resultado', ['Espaço', 'Enter']], ['Simular sem assistir', ['S']], ['Trocar de página', [G && G.mode ? '1 a 5' : '1 a 6']], ['Aba anterior ou próxima (no Calendário, o mês)', ['←', '→']]];
+  if (!G || !G.mode) L.push(['Segunda linha de abas', ['Shift', '← →']], ['Escalação', ['L']], ['Mercado', ['M']]);
+  L.push(['Buscar (clube, jogador ou notícia)', ['/']], ['Fechar janela', ['Esc']], ['Responder na coletiva', ['1', '2', '3']], ['Salvar', ['Ctrl', 'S']], ['Tela cheia', ['F']], ['Partida: velocidade', ['V']], ['Partida: pular para o fim', ['P']], ['Partida: mostrar ou esconder o campo', ['C']], ['Esta lista', ['?']]);
+  openModal(`${X()}<h3>Atalhos do teclado</h3><div class="mu" style="font-size:13px;margin-bottom:8px">Para jogar no computador sem largar o teclado. Com o mouse, clique no título de uma coluna para ordenar o elenco e o mercado, e arraste jogadores para montar a escalação.</div>${L.map(([t, k]) => `<div class="kbl"><span>${t}</span><span>${k.map(x => `<kbd>${x}</kbd>`).join('')}</span></div>`).join('')}`);
+}
+Object.assign(A, {
+  pcfull() { pcFull(); }, pckeys() { pcKeysModal(); },
+  sqs(d) { const u = ui(), c = SQS[u.sort] ? u.sort : 'ovr'; u.sortD = c === d.k && !u.sortD ? 1 : 0; u.sort = d.k; render(); },
+  mks(d) { const f = ui().mk; f.d = f.sort === d.k && !f.d ? 1 : 0; f.sort = d.k; render(); }
+});
+// Ações do teclado sempre clicam no botão que está na tela, então valem as mesmas regras do mouse e do toque.
+function pcKeyModal(k, m) {
+  const sh = $('#sheet'), hit = s => { const b = m.querySelector(s); if (b && !b.disabled) b.click(); return !!b; };
+  if (k === 'Escape') { const b = m.querySelectorAll('[data-a=close]'); if (b.length) b[b.length - 1].click(); return true; }
+  if (k === ' ' || k === 'Enter') {
+    if (hit('[data-a=hydraGo]') || hit('.btn[data-a=finskip]')) return true;
+    const c = m.querySelectorAll('.btn[data-a=close]'); if (c.length) { c[c.length - 1].click(); return true; }
+    const b = m.querySelectorAll('.btn'); if (b.length === 1 && !b[0].disabled && !b[0].classList.contains('red')) b[0].click();
+    return true;
+  }
+  if (/^[1-9]$/.test(k)) { const b = m.querySelectorAll('[data-a=pressans]')[+k - 1]; if (b) b.click(); return !!b; }
+  if (k === 'v') return hit('[data-a=speed]');
+  if (k === 'p') return hit('[data-a=skip]');
+  if (k === 'c') return hit('[data-a=pchtog]');
+  const dy = { ArrowDown: 60, ArrowUp: -60, PageDown: 400, PageUp: -400 }[k];
+  if (dy && sh) { sh.scrollBy(0, dy); return true; }
+  return false;
+}
+function pcKeyPage(k, e) {
+  const app = APP(), hit = s => { const b = app.querySelector(s); if (b && !b.disabled) b.click(); return !!b; };
+  if (k === '/') { const i = app.querySelector('#mkq,#nwq,#pq'); if (i) { i.focus(); i.select(); } return !!i; }
+  if (!G) return false;
+  if (k === ' ' || k === 'Enter') return hit('.act .btn.gold');
+  if (k === 's') return hit('.act [data-a=playq],.act [data-a=mdsim]');
+  if (/^[1-9]$/.test(k)) { const b = app.querySelectorAll('.nav>[data-p]')[+k - 1]; if (b) b.click(); return !!b; }
+  if (k === 'l' && !G.mode) { A.go({ p: 'squad', s: 'lineup' }); return true; }
+  if (k === 'm' && !G.mode) { A.go({ p: 'squad', s: 'market' }); return true; }
+  if (k === 'ArrowLeft' || k === 'ArrowRight') {
+    const dir = k === 'ArrowLeft' ? -1 : 1;
+    if (!e.shiftKey && hit(`[data-a=calm][data-v="${dir}"]`)) return true;
+    const g = [...app.querySelectorAll('.tabs,main .subs')][e.shiftKey ? 1 : 0]; if (!g) return false;
+    const l = [...g.children], i = l.findIndex(x => x.classList.contains('on')), n = l[(i + dir + l.length) % l.length];
+    if (n) n.click(); return true;
+  }
+  return false;
+}
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.isComposing || document.getElementById('splash')) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, t = e.target;
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && k === 's') { e.preventDefault(); if (G && !e.repeat) nwFlash(save(true) ? 'Jogo salvo!' : 'Não foi possível salvar.'); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (t.closest && t.closest('input,select,textarea,[contenteditable]')) { if (k === 'Escape') t.blur(); return; }
+  if ((k === ' ' || k === 'Enter') && t.closest && t.closest('button,a')) return;   // botão com foco: o navegador já clica nele
+  if (e.repeat && !/^(Arrow|Page)(Up|Down)$/.test(k)) { if (k === ' ') e.preventDefault(); return; }
+  const m = $('#modal'), open = !!(m && m.firstElementChild);
+  if (k === 'f' && document.fullscreenEnabled) { e.preventDefault(); pcFull(); return; }
+  if (k === '?' && !open) { e.preventDefault(); pcKeysModal(); return; }
+  if (open ? pcKeyModal(k, m) : pcKeyPage(k, e)) e.preventDefault();
+});
+// busca do mercado: filtra enquanto digita, sem perder o foco
+let _mkT = 0;
+document.addEventListener('input', e => { if (!e.target || e.target.id !== 'mkq') return; ui().mk.q = e.target.value; clearTimeout(_mkT); _mkT = setTimeout(() => { const b = $('#mkl'); if (b && G) b.innerHTML = EI(mkTable()); }, 150); });
+// escalação: arrastar um jogador (titular ou reserva) até uma posição
+let _dp = null;
+const pcDrop = e => _dp && e.target.closest ? e.target.closest('.rowb[data-a=slot][data-dp]') : null, pcDgo = x => document.querySelectorAll('.dgo').forEach(o => { if (o !== x) o.classList.remove('dgo'); });
+document.addEventListener('dragstart', e => { const r = e.target.closest && e.target.closest('[data-dp]'); if (!r) return; _dp = r.dataset.dp; r.classList.add('dgs'); if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); } });
+document.addEventListener('dragover', e => { const r = pcDrop(e); pcDgo(r); if (r && r.dataset.dp !== _dp) { e.preventDefault(); r.classList.add('dgo'); } });
+document.addEventListener('drop', e => { const r = pcDrop(e); if (!r) return; e.preventDefault(); const id = _dp; _dp = null; if (r.dataset.dp !== id) A.setslot({ i: r.dataset.i, id }); });
+document.addEventListener('dragend', () => { _dp = null; pcDgo(null); document.querySelectorAll('.dgs').forEach(o => o.classList.remove('dgs')); });
+// dica com o nome completo ao passar o mouse nas siglas das tabelas
+document.addEventListener('mouseover', e => { const h = e.target.closest && e.target.closest('.tbl th'); if (h && !h.title) { const n = PC_TH[h.textContent.trim().toUpperCase()]; if (n) h.title = n; } });
+// a tela mudou de tamanho entre estreita e larga: redesenha as páginas que têm versão lado a lado
+[PC_MQ, PC_FINE].forEach(q => { if (q.addEventListener) q.addEventListener('change', () => { if (G && !$('#modal').firstElementChild) render(); }); });
 
 G = null; render();
 </script>
