@@ -1158,9 +1158,10 @@ function teamOvr(t) { return strengthOf(t, autoLineup(t, t.form)).ovr; }
 const WX = {   // g: gols; eq: quanto a diferença técnica pesa; y: cartões; inj: lesões; att: público; fat: cansaço extra
   sol: { i: '☀️', n: 'Tempo bom', e: 'sem efeito no jogo', g: 1, eq: 1, y: 0, inj: 1, att: 1 },
   nub: { i: '☁️', n: 'Nublado', e: 'sem efeito no jogo', g: 1, eq: 1, y: 0, inj: 1, att: .99 },
-  chu: { i: '🌧️', n: 'Chuva', e: 'gramado pesado, menos gols, jogo mais igual e mais faltas', g: .95, eq: .88, y: .3, inj: 1.15, att: .9 },
+  chu: { i: '🌧️', n: 'Chuva', e: 'gramado pesado, menos gols, jogo mais igual e mais faltas', x: 'gramado pesado, menos gols e jogo mais igual', g: .95, eq: .88, y: .3, inj: 1.15, att: .9 },
   tem: { i: '⛈️', n: 'Temporal', e: 'campo encharcado, bem menos gols, jogo mais igual e público menor', g: .87, eq: .74, y: .5, inj: 1.3, att: .76 },
-  cal: { i: '🥵', n: 'Calor forte', e: 'cansa mais o elenco e castiga quem joga pressionando', g: .97, eq: 1, y: 0, inj: 1.3, att: .97, fat: 8 },
+  // x: texto dos jogos simplificados (feminino, Seleção e base), que não têm faltas, cansaço nem estilo
+  cal: { i: '🥵', n: 'Calor forte', e: 'cansa mais o elenco e castiga quem joga pressionando', x: 'ritmo mais lento e um pouco menos de gols', g: .97, eq: 1, y: 0, inj: 1.3, att: .97, fat: 8 },
   fri: { i: '🥶', n: 'Frio intenso', e: 'jogo um pouco mais travado', g: .97, eq: .97, y: 0, inj: 1.1, att: .94 },
   nev: { i: '❄️', n: 'Neve', e: 'a bola não rola, menos gols e jogo mais igual', g: .89, eq: .82, y: .2, inj: 1.2, att: .85 }
 };
@@ -1181,6 +1182,7 @@ function wxAt(loc, date) {   // clima de uma cidade { c, la, lo, alt, br, cc } n
   if (wet) { t -= 3; k = t <= 0 ? 'nev' : hard && t > 14 ? 'tem' : 'chu'; } else k = t >= 32 ? 'cal' : t <= 6 ? 'fri' : cld ? 'nub' : 'sol';
   return { k, t: Math.round(t), c: loc.c };
 }
+const wxE = (w, x) => x && WX[w.k].x || WX[w.k].e;
 const wxP = w => w ? WX[w.k] : WX.sol;
 // torcida: quanto o mandante ganha com a casa cheia (ou perde com ela vazia), em pontos de força
 const pubPts = (fill, n) => R.clamp((fill - .62) * 4.5 + Math.log2(Math.max(500, n) / 22000) * .35, -2, 2);
@@ -1197,15 +1199,15 @@ function ambMatch(h, a, opt) {   // condições de uma partida entre clubes (sim
 }
 function ambPrev(nm) {   // previsão do próximo jogo do clube, para a tela inicial
   const h = T(nm.h), a = T(nm.a), yth = YOUTH.includes(nm.k), wx = wxAt(matchLoc(nm), nm.ev.date);
-  return { wx, pub: yth ? null : nm.arena ? { neu: 1 } : (p => { if (nm.k === 'fr') p.n = Math.round(p.n * .55); return p; })(pubOf(h, a, wx, 1)) };
+  return { wx, x: yth, pub: yth ? null : nm.arena ? { neu: 1 } : (p => { if (nm.k === 'fr') p.n = Math.round(p.n * .55); return p; })(pubOf(h, a, wx, 1)) };
 }
 const ambWxTx = w => w ? `${WX[w.k].i} ${WX[w.k].n}, ${w.t}°C` : '';
 const ambPubTx = p => !p ? '' : p.cl ? '🔒 Portões fechados' : p.neu ? (p.n ? '👥 ' + p.n.toLocaleString('pt-BR') + ' • ' : '👥 ') + 'torcida dividida' : p.n ? `👥 ${p.n.toLocaleString('pt-BR')}${p.f && !p.fr ? ` (${p.f}%)` : ''}` : '';
 function ambLine(wx, pub, ind) {   // faixa com o clima e o público, no topo da partida ao vivo
   const l = [ind ? '🏟️ Ginásio coberto' : ambWxTx(wx), ambPubTx(pub)].filter(Boolean); return l.length ? `<div class="ambl">${l.map(x => `<span>${x}</span>`).join('')}</div>` : '';
 }
-function ambTalk(wx, pub, nm) {   // comentários do primeiro minuto
-  const L = []; if (wx && !['sol', 'nub'].includes(wx.k)) L.push(`${WX[wx.k].i} <b>${WX[wx.k].n}</b>${wx.c ? ' em ' + wx.c : ''}: ${WX[wx.k].e}`);
+function ambTalk(wx, pub, nm, x) {   // comentários do primeiro minuto
+  const L = []; if (wx && !['sol', 'nub'].includes(wx.k)) L.push(`${WX[wx.k].i} <b>${WX[wx.k].n}</b>${wx.c ? ' em ' + wx.c : ''}: ${wxE(wx, x)}`);
   if (pub && ambOn('c')) { if (pub.cl) L.push('🔒 Portões fechados: jogo sem torcida'); else if (pub.boo) L.push(`📣 A torcida do ${nm} está na bronca e o time sente a pressão`); else if (pub.pts > .7) L.push(`📣 Casa cheia: a torcida do ${nm} empurra o time`); else if (pub.pts < -.9) L.push(`📣 Pouca gente no estádio: o ${nm} perde força em casa`); }
   return L;
 }
@@ -6445,7 +6447,7 @@ function pHome() {
   return `<div class="tabs">${tabs.map(([k, l]) => `<div class="tab ${u.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${l}</div>`).join('')}</div>` + b;
 }
 function ambInfo(o) {   // previsão do tempo e público esperado, no quadro do próximo jogo
-  const w = o.wx, p = o.pub, tx = w ? `Previsão: ${WX[w.k].n.toLowerCase()}, ${w.t}°C${['sol', 'nub'].includes(w.k) ? '' : ' • ' + WX[w.k].e}` : '';
+  const w = o.wx, p = o.pub, tx = w ? `Previsão: ${WX[w.k].n.toLowerCase()}, ${w.t}°C${['sol', 'nub'].includes(w.k) ? '' : ' • ' + wxE(w, o.x)}` : '';
   const pt = p && p.n ? `Público esperado: cerca de ${(Math.round(p.n / 100) * 100).toLocaleString('pt-BR')}${ambOn('c') ? p.boo ? ' • a torcida está na bronca' : p.pts > .7 ? ' • casa cheia ajuda o mandante' : p.pts < -.9 ? ' • casa vazia enfraquece o mandante' : '' : ''}` : '';
   return (tx ? `<div style="align-items:flex-start"><span>${WX[w.k].i}</span><span>${tx}</span></div>` : '') + (pt ? `<div style="align-items:flex-start"><span>👥</span><span>${pt}</span></div>` : '');
 }
@@ -7783,7 +7785,7 @@ function liveMatch(out) {
   };
   const tick = () => {
     min++; const mn = $('#mn'); if (!mn) { clearInterval(liveTimer); return; } mn.textContent = min + "'";
-    if (min === 1) ambTalk(r.wx, r.pub, H.short).forEach(h => log(1, h));
+    if (min === 1) ambTalk(r.wx, r.pub, H.short, m.yth).forEach(h => log(1, h));
     if (min === 45) { log(45, '⏸ Intervalo'); if (ambOn('c') && r.pub && r.pub.n) { if (sa > sh) log(45, `📣 Vaias da torcida do ${H.short} na saída para o vestiário`); else if (sh > sa) log(45, `📣 O time do ${H.short} sai aplaudido`); } } if (min === 46) { log(46, '▶ Começa o 2º tempo'); if (pc && !skipping) pc.half(); }
     if (pc) pc.min(min);
     if (proc()) return; after();
@@ -8775,7 +8777,7 @@ function xLive(x) {
   };
   const tick = () => {
     min++; const mn = $('#mn'); if (!mn) { clearInterval(liveTimer); liveTimer = null; return; } mn.textContent = min + "'";
-    if (min === 1) ambTalk(x.wx, x.pub, x.H.s).forEach(h => log(1, h));
+    if (min === 1) ambTalk(x.wx, x.pub, x.H.s, 1).forEach(h => log(1, h));
     if (min === Math.round(dur / 2)) log(min, '⏸ Intervalo'); if (min === Math.round(dur / 2) + 1 && pc && !skipping) pc.half();
     if (pc) pc.min(min);
     if (proc()) return; after();
@@ -9057,7 +9059,7 @@ function mdStatRow(k, i) {
 function mdHome() {
   const k = G.mode, i = mdMe(), n = mdNext();
   const nx = n ? `<div class="match"><div>${mdCr(k, n.h, 64)}<div class="tn">${nwe(mdTm(k, n.h)).toUpperCase()}</div></div><div><div style="font-size:30px">${cIcon(k)}</div><div class="gold" style="font-weight:700;font-size:12px">${n.st.toUpperCase()}</div></div><div>${mdCr(k, n.a, 64)}<div class="tn">${nwe(mdTm(k, n.a)).toUpperCase()}</div></div></div>`
-    + (n.wx ? `<div class="info">${ambInfo({ wx: n.wx })}</div>` : '') : `<div class="mu">${G.md.r >= MDS[k] ? 'Temporada encerrada. Toque em Resumo para começar a próxima.' : 'Sem jogo marcado na tabela agora. Toque em Jogar para avançar até o próximo compromisso.'}</div>`;
+    + (n.wx ? `<div class="info">${ambInfo({ wx: n.wx, x: 1 })}</div>` : '') : `<div class="mu">${G.md.r >= MDS[k] ? 'Temporada encerrada. Toque em Resumo para começar a próxima.' : 'Sem jogo marcado na tabela agora. Toque em Jogar para avançar até o próximo compromisso.'}</div>`;
   const nw = (G.nw || []).slice(0, 6).map(x => `<div style="padding:6px 0;border-bottom:1px solid var(--ln,rgba(255,255,255,.08))"><b style="font-size:13px">${nwe(x.h)}</b><div class="mu" style="font-size:12px">${nwe(x.b || '')}</div></div>`).join('');
   const sl = mdSackLevel(), cof = (G.md.cand && G.md.cand.of || []).length;
   return (cof && !G.md.fired ? `<div class="msg ok" data-a="mdnav" data-p="prof" style="cursor:pointer;margin:10px 16px 0">💼 ${cof} time(s) querem você. Toque para ver em Perfil.</div>` : '')
