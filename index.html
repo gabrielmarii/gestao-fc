@@ -5811,7 +5811,7 @@ function crest(t, s = 40) {
   if (!t) return '';
   const key = (t.name || '') + '|' + t.c1 + '|' + t.c2 + '|' + t.short; const inner = _crc[key] || (_crc[key] = crestSvg(t));
   const of = ofOn() && OFC[t.name] ? t.name : '', url = of && _ofu[of];
-  return `<svg width="${s}" height="${Math.round(s * 1.1)}" viewBox="0 0 100 110" style="flex:0 0 auto${url ? ofGlow(of) : ''}"${of && url === undefined ? ` data-of="${of.replace(/"/g, '&quot;')}"` : ''}>${url ? ofImg(url) : inner}</svg>`;
+  return `<svg width="${s}" height="${Math.round(s * 1.1)}" viewBox="0 0 100 110" style="flex:0 0 auto${url ? ofGlow(of) : ''}"${of && url === undefined ? ` data-of="${of.replace(/"/g, '&quot;')}"` : ''}>${url ? ofImg(url, of) : inner}</svg>`;
 }
 // ===== Escudos oficiais (opcionais) =====
 // As imagens NÃO ficam no projeto: são baixadas da internet quando o escudo aparece na tela e guardadas no aparelho (Cache API).
@@ -5820,8 +5820,8 @@ function crest(t, s = 40) {
 const OF_LIB = true, OFKEY = 'gestaofc_escudos', OF_CACHE = 'gfc-escudos-v1';   // nome fora do padrão gestaofc-*: o sw.js apaga caches antigos com esse prefixo
 const ofOn = () => { if (!OF_LIB) return false; try { return localStorage.getItem(OFKEY) !== '0'; } catch (e) { return true; } };
 const ofSet = v => { try { localStorage.setItem(OFKEY, v ? '1' : '0'); } catch (e) { } };
-// Ficha: número = id na ESPN ('d' = versão para fundo escuro, 'g' = com contorno claro); texto = arquivo na Wikimedia
-// (p = Wikipédia em português, c = Commons; maiúscula = arquivo original, sem miniatura)
+// Ficha: número = id na ESPN ('d' = versão para fundo escuro, 'g' = com contorno claro); l/L = logo de competição na ESPN (L = para fundo escuro); F = bandeira (flagcdn); texto = arquivo na Wikimedia
+// (p = Wikipédia em português, e = em inglês, c = Commons; maiúscula = arquivo original, sem miniatura)
 const OFC = {
   'Flamengo': 819, 'Palmeiras': 2029, 'Cruzeiro': 2022, 'Fluminense': 3445, 'Corinthians': 874, 'São Paulo': 2026, 'Atlético-MG': 7632, 'Botafogo': 6086, 'Grêmio': 6273,
   'Athletico-PR': 'g3458', 'Bahia': 9967, 'Santos': 2674, 'Fortaleza': 6272, 'Coritiba': 3456, 'Vitória': 3457, 'Juventude': 6270, 'Novorizontino': 18127, 'Vila Nova': 9973,
@@ -5894,17 +5894,46 @@ const OFC = {
   'Minas Brasília': 'pc/ce/Minas_Brasília_Tênis_Clube.jpg', 'Iranduba': 'p0/0c/ECIrandubaA.png', '3B da Amazônia': 'P1/1d/3B_da_Amazônia.png', 'LOUD SC': 'c9/9f/LOUD_logo.svg',
   'Gotham FC': 'p0/03/NJ_NY_Gotham_FC_logo.png', 'Orlando Pride': 'P9/93/OrlandoPride_Logo.png', 'AS FAR': 'cc/c5/AS_FAR_logo.png', 'Sousa': 'pb/ba/SousaEC.png',
   'Maricá': 'c1/19/Maricá_Futebol_Clube_logo.png', 'Operário-MS': 'c3/30/Operario_FC_MS.svg', 'Fluminense-PI': 'c8/8a/FluminenseECpiaui.png', 'Barcelona de Ilhéus': 'p6/6d/Barcelona-BA.png',
-  'Palmas': 'p8/83/PalmasFutebolRegatas.png', 'Santana': 'c9/99/Santana_EC.png', 'São José': 'c8/85/São_José_Esporte_Clube.svg'
+  'Palmas': 'p8/83/PalmasFutebolRegatas.png', 'Santana': 'c9/99/Santana_EC.png', 'São José': 'c8/85/São_José_Esporte_Clube.svg',
+  'Maringá': 'cb/b0/Escudo_do_Maringá_FC_2026.png', 'FURIA F.C.': 'ea/ad/FURIA_Esports_logo.svg', 'Fluxo FC': 'cc/cd/Escudofluxow7m.png',
+  // competições (c:chave; estadual por UF) e bandeiras das seleções (b:nome)
+  'c:liga': 'L85', 'c:b': 'L2299', 'c:copa': 'l528', 'c:lib': 'L58', 'c:libp': 'L58', 'c:sula': 'l1208', 'c:sulap': 'l1208', 'c:rec': 'L2335', 'c:ucl': 'L2', 'c:uel': 'L2310',
+  'c:uecl': 'L20296', 'c:usup': 'L1272', 'c:ENG': 'L23', 'c:ESP': 'L15', 'c:ITA': 'L12', 'c:GER': 'L10', 'c:FRA': 'L9', 'c:facup': 'L40', 'c:eflc': 'L41', 'c:cdr': 'L80', 'c:sesp': 'l431',
+  'c:cit': 'l2192', 'c:dfb': 'L2061', 'c:cdf': 'L182', 'c:mund': 'L1932', 'c:wc': 'L4', 'c:ca': 'L83', 'c:elim': 'L65', 'c:oly': 'L71', 'c:est-RJ': 'L2265', 'c:est-SP': 'L2322',
+  'c:est-RS': 'L2272', 'c:est-MG': 'L2360', 'c:c': 'ce/ef/Campeonato_Brasileiro_Série_C_logo_(2022).svg', 'c:d': 'c2/2e/Campeonato_Brasileiro_Série_D_logo_(2022).svg',
+  'c:verde': 'e1/16/Copa_Verde_de_Futebol.png', 'c:ne': 'e0/05/Copa_do_Nordeste.png', 'c:inter': 'e3/3a/FIFA_Intercontinental_Cup_logo.svg', 'c:kl': 'ec/c4/Kingsleaguelogo.png',
+  'c:sup': 'ca/a8/Supercopa_Rei_logo_(2023).svg', 'c:sita': 'e8/87/Supercoppa_Italiana_logo.svg', 'c:tdc': 'c8/80/Trophée_des_Champions_logo_(2024).svg',
+  'c:uyl': 'c8/82/UEFA_Youth_League.svg', 'c:csh': 'ed/d6/FA_Community_Shield_logo.svg', 'c:dfls': 'e1/15/Franz_Beckenbauer_Supercup_logo.svg',
+  'c:sub20': 'pe/ee/Campeonato_Brasileiro_Sub-20_de_2017.png', 'c:copa20': 'p6/61/CBR-SUB20-2025.png', 'c:flib': 'pb/bd/LibertadoresFeminina2017.jpg', 'c:ss': 'p5/5d/Copa_Sul-Sudeste.png',
+  'c:fem': 'c4/40/Brasileirão_Feminino_A1_2025_SemNaming-04.png', 'c:est-AL': 'pa/a0/Campeonato_Alagoano_2026.png', 'c:est-AM': 'pa/ae/Barezão_logo.png',
+  'c:est-MA': 'P0/01/Campeonato_Maranhense_2026.png', 'c:est-PA': 'p9/93/Parazão_2027.jpg', 'c:est-PB': 'c1/1f/Logo_do_Campeonato_Paraibano_(2027-).png',
+  'c:est-PR': 'pd/d0/ParanaenseFutebol.png',
+  'b:Brasil': 'Fbr', 'b:Argentina': 'Far', 'b:França': 'Ffr', 'b:Itália': 'Fit', 'b:Bélgica': 'Fbe', 'b:Espanha': 'Fes', 'b:Inglaterra': 'Fgb-eng', 'b:Portugal': 'Fpt', 'b:Alemanha': 'Fde',
+  'b:Holanda': 'Fnl', 'b:Uruguai': 'Fuy', 'b:Croácia': 'Fhr', 'b:Colômbia': 'Fco', 'b:Equador': 'Fec', 'b:Venezuela': 'Fve', 'b:Marrocos': 'Fma', 'b:Suíça': 'Fch', 'b:Dinamarca': 'Fdk',
+  'b:Noruega': 'Fno', 'b:Estados Unidos': 'Fus', 'b:México': 'Fmx', 'b:Japão': 'Fjp', 'b:Coreia do Sul': 'Fkr', 'b:Senegal': 'Fsn', 'b:Sérvia': 'Frs', 'b:Paraguai': 'Fpy',
+  'b:Nigéria': 'Fng', 'b:Canadá': 'Fca', 'b:Austrália': 'Fau', 'b:Nova Zelândia': 'Fnz', 'b:Fiji': 'Ffj', 'b:Ilhas Salomão': 'Fsb', 'b:Irã': 'Fir', 'b:Iraque': 'Fiq', 'b:Egito': 'Feg',
+  'b:Gana': 'Fgh', 'b:Mali': 'Fml', 'b:Costa do Marfim': 'Fci', 'b:Chile': 'Fcl', 'b:Peru': 'Fpe', 'b:Bolívia': 'Fbo', 'b:Arábia Saudita': 'Fsa', 'b:Uzbequistão': 'Fuz',
+  'b:Costa Rica': 'Fcr', 'b:Panamá': 'Fpa', 'b:Honduras': 'Fhn', 'b:Turquia': 'Ftr', 'b:Áustria': 'Fat', 'b:Ucrânia': 'Fua'
 };
+// ajuste por imagem: g = contorno claro; w = placa branca atrás (logos escuros que somem no fundo do app)
+const OFX = { 'Maringá': 'g', 'c:liga': 'w', 'c:c': 'w', 'c:d': 'w', 'c:copa': 'w', 'c:sula': 'w', 'c:sulap': 'w', 'c:inter': 'w', 'c:uyl': 'w', 'c:dfls': 'w', 'c:tdc': 'w', 'c:est-AL': 'w', 'c:est-PR': 'w', 'c:ca': 'w' };
+const ofKey = k => k === 'c:est' ? 'c:est-' + (G && G.me && me() ? me().uf : '') : k;   // o estadual usa o logo do estado do clube
+const ofWk = k => /^[pce][0-9a-f]\//i.test(k);
 const _ofu = {}, _oft = {};   // _ofu: nome -> endereço local da imagem (null = falhou); _oft: tentativas por clube
 const _ofq = { e: { q: [], n: 0, max: 6 }, w: { q: [], n: 0, max: 1 } };   // filas: ESPN até 6 por vez; Wikimedia uma por vez (ela limita pedidos em rajada)
 function ofUrl(k) {
   if (typeof k === 'number' || /^[dg]\d+$/.test(k)) return `https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500${k[0] === 'd' ? '-dark' : ''}/${String(k).replace(/\D/g, '')}.png&w=200&h=200`;
-  const w = /^p/i.test(k) ? 'pt' : 'commons', dir = k.slice(1, 6), f = encodeURIComponent(k.slice(6));
-  return /^[PC]/.test(k) ? `https://upload.wikimedia.org/wikipedia/${w}/${dir}${f}` : `https://thumb.wikimedia.org/wikipedia/${w}/thumb/${dir}${f}/250px-${f}${/\.svg$/i.test(k) ? '.png' : ''}`;
+  if (/^l\d+$/i.test(k)) return `https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500${k[0] === 'L' ? '-dark' : ''}/${k.slice(1)}.png&w=200&h=200`;
+  if (k[0] === 'F') return `https://flagcdn.com/w160/${k.slice(1)}.png`;
+  const w = { p: 'pt', e: 'en', c: 'commons' }[k[0].toLowerCase()], dir = k.slice(1, 6), f = encodeURIComponent(k.slice(6));
+  return /^[PCE]/.test(k) ? `https://upload.wikimedia.org/wikipedia/${w}/${dir}${f}` : `https://thumb.wikimedia.org/wikipedia/${w}/thumb/${dir}${f}/250px-${f}${/\.svg$/i.test(k) ? '.png' : ''}`;
 }
-const ofImg = url => `<image href="${url}" x="0" y="2" width="100" height="106"/>`;
-const ofGlow = n => ({ g: ';filter:drop-shadow(0 0 1px rgba(255,255,255,.75))', d: ';filter:drop-shadow(0 0 1px rgba(0,0,0,.8))' }[String(OFC[n])[0]] || '');
+function ofImg(url, n) {
+  if (n.startsWith('b:')) return `<image href="${url}" width="30" height="20" preserveAspectRatio="${n === 'b:Suíça' ? 'xMidYMid slice' : 'none'}"/>`;
+  if (n.startsWith('c:')) return OFX[n] === 'w' ? `<rect width="40" height="40" rx="7" fill="#fff"/><image href="${url}" x="2.5" y="2.5" width="35" height="35"/>` : `<image href="${url}" width="40" height="40"/>`;
+  return `<image href="${url}" x="0" y="2" width="100" height="106"/>`;
+}
+const ofGlow = n => n[1] === ':' ? '' : ({ g: ';filter:drop-shadow(0 0 1px rgba(255,255,255,.75))', d: ';filter:drop-shadow(0 0 1px rgba(0,0,0,.8))' }[OFX[n] || String(OFC[n])[0]] || '');
 async function ofFetch(url) {
   let c = null; try { c = await caches.open(OF_CACHE); const h = await c.match(url); if (h) return await h.blob(); } catch (e) { }
   const r = await fetch(url, { mode: 'cors', credentials: 'omit' });
@@ -5912,7 +5941,7 @@ async function ofFetch(url) {
   if (c) try { await c.put(url, r.clone()); } catch (e) { }
   return await r.blob();
 }
-function ofAdd(n) { const l = _ofq[/^[pc]/i.test(OFC[n]) ? 'w' : 'e']; if (!l.q.includes(n)) l.q.push(n); ofNext(l); }
+function ofAdd(n) { const l = _ofq[ofWk(OFC[n]) ? 'w' : 'e']; if (!l.q.includes(n)) l.q.push(n); ofNext(l); }
 function ofNext(l) {
   while (l.n < l.max && l.q.length) {
     const n = l.q.shift(); l.n++;
@@ -5922,17 +5951,17 @@ function ofNext(l) {
     }).then(() => { l.n--; ofNext(l); });
   }
 }
-function ofSwap(n) {   // troca o minimalista pelo oficial nos escudos que já estão na tela
+function ofSwap(n) {   // troca o desenho do jogo pela imagem oficial no que já está na tela (sem n: tudo o que já foi baixado)
   if (!ofOn()) return;
-  document.querySelectorAll('svg[data-of]').forEach(e => { if (e.dataset.of !== n) return; e.innerHTML = ofImg(_ofu[n]); e.style.cssText += ofGlow(n); e.removeAttribute('data-of'); });
+  document.querySelectorAll('svg[data-of]').forEach(e => { const k = ofKey(e.dataset.of); if (n ? k !== n : !_ofu[k]) return; e.innerHTML = ofImg(_ofu[k], k); e.style.cssText += ofGlow(k); e.removeAttribute('data-of'); });
 }
 if (OF_LIB && window.IntersectionObserver && window.MutationObserver) {   // só baixa o que aparece na tela
   const io = new IntersectionObserver(es => {
-    es.forEach(x => { if (!x.isIntersecting) return; io.unobserve(x.target); const n = x.target.dataset.of; if (!n) return; if (_ofu[n]) ofSwap(n); else if (_ofu[n] === undefined && !_ofw.has(n)) { _ofw.add(n); ofAdd(n); } });
+    es.forEach(x => { if (!x.isIntersecting) return; io.unobserve(x.target); const n = ofKey(x.target.dataset.of || ''); if (!OFC[n]) return; if (_ofu[n]) ofSwap(n); else if (_ofu[n] === undefined && !_ofw.has(n)) { _ofw.add(n); ofAdd(n); } });
   }, { rootMargin: '200px' });
   const _ofw = new Set(); let tm = 0;
   const scan = () => { tm = 0; if (ofOn()) document.querySelectorAll('svg[data-of]').forEach(e => io.observe(e)); };
-  new MutationObserver(() => { if (!tm) tm = setTimeout(scan, 60); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(() => { ofSwap(); if (!tm) tm = setTimeout(scan, 60); }).observe(document.documentElement, { childList: true, subtree: true });
   addEventListener('online', () => { for (const n in _ofu) if (_ofu[n] === null) { delete _ofu[n]; delete _oft[n]; _ofw.delete(n); } if (ofOn() && G) render(); });   // a internet voltou: tenta de novo
 }
 // ===== Bandeiras das seleções (SVG simplificado, 30x20) =====
@@ -5989,8 +6018,9 @@ const FLAG = {
 };
 const _flc = {};
 function flag(n, h = 14) {   // bandeira da seleção (genérica, com a sigla, se o país não estiver na lista)
-  const b = _flc[n] || (_flc[n] = FLAG[n] || _fr(0, 0, 30, 20, '#55606a') + `<text x="15" y="13.5" text-anchor="middle" font-family="Arial" font-weight="700" font-size="9" fill="#fff">${String(n).slice(0, 3).toUpperCase()}</text>`);
-  return `<svg class="flg" width="${Math.round(h * 1.5)}" height="${h}" viewBox="0 0 30 20" style="flex:0 0 auto;vertical-align:-2px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.25)"><g>${b}</g></svg>`;
+  const of = ofOn() && OFC['b:' + n] ? 'b:' + n : '', url = of && _ofu[of];
+  const b = url ? ofImg(url, of) : _flc[n] || (_flc[n] = FLAG[n] || _fr(0, 0, 30, 20, '#55606a') + `<text x="15" y="13.5" text-anchor="middle" font-family="Arial" font-weight="700" font-size="9" fill="#fff">${String(n).slice(0, 3).toUpperCase()}</text>`);
+  return `<svg class="flg"${of && url === undefined ? ` data-of="${of}"` : ''} width="${Math.round(h * 1.5)}" height="${h}" viewBox="0 0 30 20" style="flex:0 0 auto;vertical-align:-2px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.25)"><g>${b}</g></svg>`;
 }
 const fln = (n, h) => `${flag(n, h)} ${n}`;   // bandeira + nome
 const cr = (id, s) => crest(T(id), s);
@@ -6000,6 +6030,7 @@ function compLogo(k, nm) {
   const n = nm && String(nm).replace(/ \d{4}$/, '');
   let kk = LGO[k] ? k : DK[k] || '';
   if (!LGO[kk] && n) { kk = Object.keys(CN).find(x => CN[x] === n) || ''; if (!kk) { const d = Object.keys(DNF).find(x => DNF[x] === n); kk = d ? (DK[d] || d) : ''; } }
+  if (!LGO[kk] && n) kk = /^Copa do Mundo(?! de Clubes)/.test(n) ? 'wc' : /^Copa América/.test(n) ? 'ca' : /^Eliminatórias/.test(n) ? 'elim' : /^Olimp/.test(n) ? 'oly' : '';
   return LGO[kk] || '';
 }
 function cupLogo(s = 40, k, nm) { return `<div style="font-size:${s * .8}px;line-height:1">${compLogo(k, nm) || '🏆'}</div>`; }
@@ -6656,6 +6687,11 @@ const QTXT = {
     cdf: { n: 'Copa da França', r: 'EU', t: 'K' }, tdc: { n: 'Supercopa da França', r: 'EU', t: 'K' }
   });
   ['libp', 'sulap', 'ss', 'usup', 'facup', 'eflc', 'csh', 'cdr', 'sesp', 'cit', 'sita', 'dfb', 'dfls', 'cdf', 'tdc'].forEach(k => { COMPS[k].ic = LGO[k]; CONTN[k] = COMPS[k].n; });
+  const N = (bg, ring, t, lb) => S(`<circle cx="20" cy="20" r="18" fill="${bg}" stroke="${ring}" stroke-width="2.6"/><text x="20" y="24.4" text-anchor="middle" font-family="Arial" font-weight="700" font-size="12" fill="#fff">${t}</text>`, lb);
+  LGO.wc = N('#5A1030', '#E2BC4A', 'CM', 'Copa do Mundo'); LGO.ca = N('#0A3A7A', '#E2BC4A', 'CA', 'Copa América'); LGO.elim = N('#0A5A33', '#9FD0FF', 'EL', 'Eliminatórias');
+  // logo oficial (ver Escudos oficiais): marca o desenho com a chave; a troca acontece quando ele aparece na tela
+  if (OF_LIB) Object.keys(LGO).forEach(k => { if (OFC['c:' + k] || k === 'est') LGO[k] = LGO[k].replace('<svg ', `<svg data-of="c:${k}" `); });
+  Object.keys(COMPS).forEach(k => { if (LGO[k]) COMPS[k].ic = LGO[k]; }); Object.keys(ICON).forEach(k => { if (LGO[k]) ICON[k] = LGO[k]; });
   COMPS.verde.t = 'G';
   Object.assign(NWW, { libp: .7, sulap: .4, ss: .45, usup: .6, facup: .55, eflc: .4, csh: .4, cdr: .55, sesp: .45, cit: .5, sita: .4, dfb: .5, dfls: .35, cdf: .45, tdc: .35 });
   Object.assign(CP, {
@@ -6708,7 +6744,7 @@ const QTXT = {
 const compList = r => r === 'PR' ? ['awards', 'records', 'archive'] : r === 'SE' ? ['wc', 'ca', 'elim', 'oly'] : (r === 'BR' ? ['liga', 'b', 'c', 'd'] : []).concat(Object.keys(COMPS).filter(k => COMPS[k].r === r && !(r === 'BR' && ['liga', 'b', 'c', 'd'].includes(k)))).concat(r === 'BR' ? ['draw', 'prizes'] : []);
 const rgOf = k => k === 'prizes' || k === 'draw' ? 'BR' : k === 'wc' || k === 'oly' || k === 'ca' || k === 'elim' ? 'SE' : k === 'awards' || k === 'records' || k === 'archive' ? 'PR' : COMPS[k].r;
 const cName = k => k === 'draw' ? 'Sorteio e datas' : k === 'oly' ? 'Olimpíadas (Futebol)' : k === 'wc' ? 'Copa do Mundo (Seleções)' : k === 'ca' ? 'Copa América' : k === 'elim' ? 'Eliminatórias Sul-Americanas' : k === 'prizes' ? 'Premiação em dinheiro' : k === 'awards' ? 'Prêmios individuais' : k === 'archive' ? 'Arquivo de temporadas' : k === 'records' ? 'Artilharia histórica' : COMPS[k].n;
-const cIcon = k => k === 'draw' ? '🎲' : k === 'oly' ? LGO.oly : k === 'wc' ? '🌍' : k === 'ca' ? '🏆' : k === 'elim' ? '📋' : k === 'prizes' ? '💰' : k === 'awards' ? '🏅' : k === 'archive' ? '📜' : k === 'records' ? '📈' : COMPS[k].ic;
+const cIcon = k => k === 'draw' ? '🎲' : k === 'oly' ? LGO.oly : k === 'wc' || k === 'ca' || k === 'elim' ? LGO[k] : k === 'prizes' ? '💰' : k === 'awards' ? '🏅' : k === 'archive' ? '📜' : k === 'records' ? '📈' : COMPS[k].ic;
 const divOf = k => k === 'liga' ? 1 : k === 'b' ? 2 : k === 'c' ? 3 : k;
 const dgOf = () => { const g = G.dgs || [], u = ui(); return g.includes(u.dg) ? u.dg : (me().div === 4 ? me().grp : g[0]); };
 function compStatus(k) {
@@ -7146,14 +7182,14 @@ function pSet() {
     + abPanel()
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
     + panel('Campo animado', '🏟️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Campo visto de cima durante as partidas ao vivo: os jogadores se movem, a bola rola e os lances (gols, chances, escanteios, faltas, cartões e a pausa para hidratação) aparecem no gramado. O resultado não muda. Também dá para ligar ou desligar durante o jogo, no botão 🏟️.</div><button class="btn sm ${pchOn() ? 'gold' : 'ghost'}" data-a="pchset">${pchOn() ? 'Ligado' : 'Desligado'}</button></div>`)
-    + (OF_LIB ? panel('Escudos oficiais', '🛡️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Mostra os escudos reais dos clubes. As imagens vêm da internet na primeira vez que o clube aparece e ficam guardadas neste aparelho, para funcionar offline depois. Sem internet, ou se faltar a imagem, aparece o escudo minimalista do jogo. Desligado, o jogo usa só os minimalistas.</div><button class="btn sm ${ofOn() ? 'gold' : 'ghost'}" data-a="ofset">${ofOn() ? 'Ligado' : 'Desligado'}</button></div>`) : '')
+    + (OF_LIB ? panel('Escudos e logos oficiais', '🛡️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Mostra os escudos reais dos clubes, os logos dos campeonatos e as bandeiras das seleções. As imagens vêm da internet na primeira vez que aparecem e ficam guardadas neste aparelho, para funcionar offline depois. Sem internet, ou se faltar a imagem, aparece o desenho minimalista do jogo. Desligado, o jogo usa só os minimalistas.</div><button class="btn sm ${ofOn() ? 'gold' : 'ghost'}" data-a="ofset">${ofOn() ? 'Ligado' : 'Desligado'}</button></div>`) : '')
     + xtSetPanel()
     + panel('Demissão por resultados', '🪑', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">A diretoria cobra resultados: com a confiança abaixo de 22% vem um ultimato (4 pontos em 3 jogos) e a demissão chega se ele não for cumprido, se a confiança cair abaixo de 8% ou depois de 5 derrotas seguidas com a confiança abaixo de 40%. Demitido, você recebe propostas e pode se oferecer a outros clubes.</div><button class="btn sm ${sackOn() ? 'gold' : 'ghost'}" data-a="sackset">${sackOn() ? 'Ligado' : 'Desligado'}</button></div>`)
     + panel('Jornal da Rodada', '📰', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Capa de jornal com as notícias, os resultados e a tabela, no dia seguinte a cada rodada do campeonato. ${G.jr && G.jr.ed ? 'A última edição também fica em Início › Notícias.' : ''}</div><button class="btn sm ${!G.jr || G.jr.on ? 'gold' : 'ghost'}" data-a="jrset">${!G.jr || G.jr.on ? 'Ligado' : 'Desligado'}</button></div>`)
     + panel('Eventos de final', '🏆', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Cerimônia antes das suas finais (escudos, estádio, troféu, escalações e a véspera), pódio com a entrega da taça e capa especial do jornal. Em "minhas + destaques", a final mais importante que você só acompanha também aparece.</div><button class="btn sm ${finCfg().on ? 'gold' : 'ghost'}" data-a="finset">${['Desligado', 'Só as minhas', 'Minhas + destaques'][finCfg().on]}</button></div>`)
     + panel('Backup do save', '📦', `<div class="mu" style="font-size:13px">Guarde sua carreira num arquivo para não perder o progresso ao trocar de celular, limpar os dados do navegador ou reinstalar o app. Para continuar em outro aparelho, abra o jogo lá e use <b>Restaurar backup</b>. Exportar e restaurar aqui usam o Save ${SLOT}.</div><div class="sp"></div><div class="grid2"><button class="btn" data-a="exportsave">📤 Exportar</button><button class="btn ghost" data-a="importsave">📂 Restaurar</button></div>${G.bkAt ? `<div class="mu" style="font-size:12px;margin-top:8px">Último backup: ${G.bkAt}</div>` : ''}`)
     + panel('Portal de notícias', '🔔', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Avisos rápidos na tela para contratações, demissões, títulos, clássicos e recordes. Eles só aparecem depois que a partida termina.</div><button class="btn sm ${nwCfg().nt ? 'gold' : 'ghost'}" data-a="nwnt">${nwCfg().nt ? 'Ligado' : 'Desligado'}</button></div>`)
-    + panel('Sobre', 'ℹ️', '<div class="mu" style="font-size:13px">' + (OF_LIB ? 'Os escudos oficiais pertencem aos clubes, são carregados da internet e podem ser desligados em Escudos oficiais. ' : '') + 'Os escudos do jogo são desenhos minimalistas e originais, inspirados no formato e nas cores de cada clube (não são os logos oficiais), e não há fotos oficiais. Mais de 2 mil jogadores reais (Séries A e B, sul-americanos, clubes do mundo e as cinco grandes ligas europeias) aparecem só como nome; overall e valores são estimativas e o elenco pode estar desatualizado. Séries C e D, reservas e base são fictícios. Temporada com amistosos de pré-temporada, 38 rodadas (a liga para nas datas FIFA, quando os clubes fazem amistosos), Copa do Brasil, Libertadores e Sul-Americana, quatro divisões (Séries A a D) com acesso e rebaixamento. O regulamento muda com os anos: a Central de Competições mostra as regras em vigor, as mudanças aprovadas, os recordes de cada competição e o arquivo de temporadas. Os estaduais não são disputados. A aba Notícias reúne matérias fictícias de portais esportivos inventados, escritas pela simulação a partir do que acontece com os clubes do jogo. Você pode criar o seu próprio jogador na tela inicial (antes da carreira) ou em Elenco › Meu jogador: idade, overall, potencial e atributos são de livre escolha, e o foco de treino ajuda o atributo escolhido a crescer a cada temporada.</div>');
+    + panel('Sobre', 'ℹ️', '<div class="mu" style="font-size:13px">' + (OF_LIB ? 'Os escudos e logos oficiais pertencem aos clubes e às organizadoras, são carregados da internet e podem ser desligados em Escudos e logos oficiais. ' : '') + 'Os escudos do jogo são desenhos minimalistas e originais, inspirados no formato e nas cores de cada clube (não são os logos oficiais), e não há fotos oficiais. Mais de 2 mil jogadores reais (Séries A e B, sul-americanos, clubes do mundo e as cinco grandes ligas europeias) aparecem só como nome; overall e valores são estimativas e o elenco pode estar desatualizado. Séries C e D, reservas e base são fictícios. Temporada com amistosos de pré-temporada, 38 rodadas (a liga para nas datas FIFA, quando os clubes fazem amistosos), Copa do Brasil, Libertadores e Sul-Americana, quatro divisões (Séries A a D) com acesso e rebaixamento. O regulamento muda com os anos: a Central de Competições mostra as regras em vigor, as mudanças aprovadas, os recordes de cada competição e o arquivo de temporadas. Os estaduais não são disputados. A aba Notícias reúne matérias fictícias de portais esportivos inventados, escritas pela simulação a partir do que acontece com os clubes do jogo. Você pode criar o seu próprio jogador na tela inicial (antes da carreira) ou em Elenco › Meu jogador: idade, overall, potencial e atributos são de livre escolha, e o foco de treino ajuda o atributo escolhido a crescer a cada temporada.</div>');
 }
 
 // ---------- MODAIS: jogador / clube / escalação ----------
