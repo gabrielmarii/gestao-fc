@@ -1328,6 +1328,7 @@ function fillTeam(t) {
   const cm = cmpOf(t), full = Object.values(cm).reduce((a, b) => a + b, 0);
   for (const pos in cm) for (let i = (cnt[pos] || 0); i < cm[pos] && (t.squad.length < full || (pos === 'GL' && i < 2)); i++) t.squad.push(mkPlayer(pos, base + R.rnd(-10, 6), ageRand(), t.id, { name: nameFor(t) }).id);
 }
+const Y0 = 2027;   // primeira temporada de toda carreira: só contam campeões daqui em diante
 function seedTitles() { G.teams.forEach(t => { t.tl = []; }); G.champs = []; }
 function seedH2H(me) { me.h2h = {}; G.teams.forEach(o => { if (o.id !== me.id) me.h2h[o.id] = { w: 0, d: 0, l: 0, rec: [] }; }); }
 const QUAL0 = { lib: ['Flamengo', 'Palmeiras', 'Cruzeiro', 'Fluminense', 'Corinthians'], libP: ['São Paulo', 'Atlético-MG'], sula: ['Botafogo', 'Grêmio', 'Athletico-PR', 'Bahia', 'Santos', 'Vasco'] };   // vagas da 1ª temporada
@@ -2443,7 +2444,6 @@ function buildReg2() {
 function buildYX() {   // Copinha (128 clubes) e UEFA Youth League (36 clubes da Champions + campeões nacionais)
   if (!G.f2) return;
   const me = T(G.me);
-  if (!(G.hist.cop || []).length) { const tm = n => (G.teams.find(t => t.name === n && !t.foreign && !t.ext) || {}).id; if (tm('Cruzeiro') && tm('São Paulo')) G.hist.cop = [{ y: 2026, champ: tm('Cruzeiro'), vice: tm('São Paulo'), art: { name: 'Jhuan Nunes', club: tm('Red Bull Bragantino') || 0, g: 6 } }, { y: 2025, champ: tm('São Paulo'), vice: 0, art: null }]; }
   if (!EUB) { const pool = G.teams.filter(t => !t.ext && !t.foreign).map(t => ({ id: t.id, v: t.rep + R.f(-14, 14) })).sort((a, b) => b.v - a.v).map(x => x.id);
     const n = pool.length >= 128 ? 128 : pool.length >= 64 ? 64 : 0;
     if (n) { const ids = pool.slice(0, n); if (!ids.includes(G.me) && me && !me.ext && !me.foreign) ids[n - 1] = G.me;
@@ -3199,15 +3199,17 @@ function euBuild(Y) {   // monta ligas, copas da UEFA, copas nacionais e superco
   LGS.forEach(l => { G.div[l] = G.teams.filter(t => t.lg === l).map(t => t.id); G.fix[l] = roundRobin(G.div[l]); G.res[l] = []; });
   G.eu = { y: Y }; EUB = 1; try { buildUEFA2(); buildEuroCups(); buildYX(); } finally { EUB = 0; }
 }
+const SUPER2 = ['usup', 'csh', 'tdc', 'dfls', 'sita'];   // supercopas do 2º semestre: valem para o ano em que foram jogadas
 function euBoot() {   // carreira nova (ou save de antes): em janeiro a temporada europeia já está no meio, então o 1º turno é simulado aqui
   const me = G.me, y = G.year, K = { nw: G.nw, news: G.news, nwId: G.nwId, date: G.date, out: G.contOut, on: NWQ.on, jd: G.jd, nst: G.nst }, dm = G.teams.find(t => t.ext === 'OC') || G.teams.find(t => t.ext && !t.lg && t.id !== me);
-  const L0 = [FINQ.length, XQ.length];
+  const L0 = [FINQ.length, XQ.length], tl0 = G.teams.map(t => (t.tl || []).length);
   G.me = dm.id; G.year = y - 1; G.nw = []; G.news = []; G.contOut = {}; NWQ.on = false; G.nst = nwNst(); if (K.jd) G.jd = JSON.parse(JSON.stringify(K.jd));
   const m0 = dm.money, led = JSON.stringify(G.ledger), ledM = JSON.stringify(G.ledM);
   try {
     euBuild(y - 1); const out = { results: [] };
     euEvents(y - 1, true).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).forEach(e => { G.date = e.date; out.results.length = 0; PMR = {}; runEv0(e, out); }); PMR = {};
   } catch (e) { NWERR.push('1º turno europeu: ' + (e.stack || e.message).split('\n').slice(0, 3).join(' | ')); }
+  G.teams.forEach((t, i) => { if (t.tl) t.tl.length = tl0[i]; }); if (G.eu) G.eu.boot = 1;   // o que foi decidido antes da carreira não conta como título
   G.me = me; G.year = y; G.nw = K.nw; G.news = K.news; G.nwId = K.nwId; G.date = K.date; G.contOut = K.out; NWQ.on = K.on; NWQ.k = null; G.nst = K.nst; if (K.jd) G.jd = K.jd; else delete G.jd; nwq.length = 0;
   dm.money = m0; G.ledger = JSON.parse(led); G.ledM = JSON.parse(ledM); FINQ.length = L0[0]; XQ.length = L0[1];
   Object.values(G.players).forEach(p => { p.g = 0; p.a = 0; p.as = 0; p.cs = 0; p.y = 0; p.inj = 0; p.susp = 0; });
@@ -3223,8 +3225,8 @@ function euTurn(ev) {   // junho: fecha a temporada europeia, define vagas, aces
   const y = G.year, me = T(G.me), R0 = {}, sn = syr('ucl'), my = me.lg;
   const H = (k, champ, vice, ex, yy) => { if (!champ) return; const sc = topScorers(k, 1)[0], as = topScorers(k, 1, true)[0], f = a => a ? { name: a[0].name, club: a[0].club, g: a[1] } : null; (G.hist[k] = G.hist[k] || []).push(Object.assign({ y: yy || y, champ, vice: vice || 0, art: f(sc), ast: f(as) }, ex || {})); R0[k] = champ; };
   LGS.forEach(l => { const st = standings(l); H(l, st[0].id, st[1].id, { pts: st[0].s.p, gp: st[0].s.gp, gc: st[0].s.gc }); (T(st[0].id).tl = T(st[0].id).tl || []).push([y, l]); });
-  EUK.forEach(k => { const C = getC(k); if (C) H(k, C.champ, C.vice, null, ['usup', 'csh', 'tdc', 'dfls', 'sita'].includes(k) ? y - 1 : y); });   // supercopas do 2º semestre valem para o ano em que foram jogadas
-  G.euRec = { y, r: R0 }; G.euW = { ucl: R0.ucl, uel: R0.uel, uecl: R0.uecl };
+  EUK.forEach(k => { const C = getC(k), s2 = SUPER2.includes(k); if (C && !(s2 && (G.eu.boot || y - 1 < Y0))) H(k, C.champ, C.vice, null, s2 ? y - 1 : y); });
+  G.euRec = { y, r: Object.fromEntries(Object.entries(R0).filter(([k]) => !SUPER2.includes(k))) }; G.euW = { ucl: R0.ucl, uel: R0.uel, uecl: R0.uecl };
   if (my) {   // balanço do seu clube europeu
     const st = standings(my), pos = st.indexOf(me) + 1, exp = st.slice().sort((a, b) => b.rep - a.rep).indexOf(me) + 1, titles = Object.keys(R0).filter(k => R0[k] === G.me && k !== 'uyl').map(k => 'Campeão da ' + CONTN[k]);
     const pz = [40, 30, 25, 20, 18, 16, 14, 12, 10, 9, 8, 7, 6, 5, 4.5, 4, 3.5, 3, 2.5, 2][pos - 1] * 1.15; fin('prem', pz + (pos === 1 ? me.spon.bonus : 0));
@@ -3424,8 +3426,6 @@ const FEMC = [
   ['3B da Amazônia', '3B', 'AM', '#0b6b34', '#f6c63a', 's', 58, ''], ['Mirassol', 'MIR', 'SP', '#f6c63a', '#0b6b34', 's', 58, 'Mirassol']
 ];
 const FEM_A1 = 18, FEM_STAR = { 'Bia Zaneratto': 8, 'Gabi Zanotti': 7, 'Andressa Alves': 6, 'Cristiane': 6, 'Tamires': 5, 'Yoreli Rincón': 6, 'Marília Furiel': 6, 'Jhonson': 5, 'Duda Sampaio': 5, 'Gadú': 4, 'Érika': 4, 'Lorena Benítez': 4, 'Ariel Godoi': 4, 'Sole Jaimes': 4, 'Mariana Larroquette': 4, 'Thaisa': 4 };
-// campeões reais (2018–2026) — a carreira começa em 2027
-const FEM_H0 = [[2018, 'Corinthians', 'Rio Preto'], [2019, 'Ferroviária', 'Corinthians'], [2020, 'Corinthians', 'Kindermann'], [2021, 'Corinthians', 'Palmeiras'], [2022, 'Corinthians', 'Internacional'], [2023, 'Corinthians', 'Ferroviária'], [2024, 'Corinthians', 'São Paulo'], [2025, 'Corinthians', 'Cruzeiro'], [2026, 'São Paulo', 'Corinthians', 'Marília Furiel', 11]];
 const FNF = ['Ana', 'Bia', 'Carol', 'Duda', 'Gabi', 'Júlia', 'Larissa', 'Letícia', 'Mariana', 'Camila', 'Bruna', 'Isa', 'Lara', 'Manu', 'Rafa', 'Yasmin', 'Vitória', 'Giovanna', 'Thaís', 'Luana', 'Clara', 'Alice', 'Sofia', 'Helena', 'Laura', 'Nathália', 'Jéssica', 'Amanda', 'Kamila', 'Raquel'];
 const FEM_QF = [[0, 7], [3, 4], [1, 6], [2, 5]];   // quartas: 1º x 8º, 4º x 5º, 2º x 7º, 3º x 6º (vencedores dos 2 primeiros e dos 2 últimos se cruzam na semi)
 const FEM_KR = [[18, 19, 'Quartas de Final'], [21, 22, 'Semifinal'], [24, 25, 'Final']];   // rodadas do Brasileirão masculino em que cada fase é jogada (ida, volta)
@@ -3466,8 +3466,7 @@ function femFill(F, c) {   // garante elenco mínimo (2 goleiras, 5 defensoras, 
   Object.keys(need).forEach(p => { let have = F.pl.filter(x => x.c === c && x.p === p).length; while (have++ < need[p]) femMkP(F, femName(F), p, c, r - 13 + R.rnd(-5, 4), R.rnd(17, 21), true); });
 }
 function femInit() {
-  const F = { y: G.year, nid: 0, pl: [], a1: FEMC.slice(0, FEM_A1).map((x, i) => i), a2: FEMC.map((x, i) => i).slice(FEM_A1), st: {}, fix: [], res: [], ko: null, khist: [], champ: null, vice: null, hist: FEM_H0.map(h => ({ y: h[0], champ: h[1], vice: h[2], art: h[3] ? { name: h[3], club: h[1] === 'São Paulo' ? 'Cruzeiro' : '', g: h[4] } : null })), done: 0, rel: null, up: null };
-  F.hist[F.hist.length - 1].art.club = 'Cruzeiro';
+  const F = { y: G.year, nid: 0, pl: [], a1: FEMC.slice(0, FEM_A1).map((x, i) => i), a2: FEMC.map((x, i) => i).slice(FEM_A1), st: {}, fix: [], res: [], ko: null, khist: [], champ: null, vice: null, hist: [], done: 0, rel: null, up: null };
   FEMC.forEach((c, i) => {
     const r = c[6], ro = fkParse(c[8]);
     ro.forEach(([n, p], j) => { const off = { G: -1, D: 0, M: 1, A: 1 }[p] + (j % 3 === 0 ? 2 : 0); femMkP(F, n, p, i, r - 10 + off + R.rnd(-6, 5) + (FEM_STAR[n] || 0), R.rnd(19, 33)); });
@@ -3517,7 +3516,7 @@ function femSeason(F) {   // nova edição: elenco envelhece, aposentadorias, me
   F.y = G.year; F.st = {}; F.fix = roundRobin(F.a1.slice()).slice(0, F.a1.length - 1); F.res = []; F.ko = null; F.khist = []; F.champ = null; F.vice = null; F.done = 0; F.rel = null; F.up = null; F.stage = -1;
   const me = T(G.me), mi = F.a1.findIndex(i => femMine(i)); if (mi >= 0) { fin('prem', .72); pushNews('Brasileirão Feminino: o time feminino do ' + me.name + ' recebe a cota de participação da CBF (R$ 720 mil).', 'club'); }
   if (tr.length) nwNow('fem_mkt', { yr: G.year, list: lstj(tr.map(t => t[0] + ' (' + t[1] + ' → ' + t[2] + ')')) }, 'fem', tr.map(t => (femCl(FEMC.findIndex(c => c[0] === t[2])) || {}).id).filter(Boolean).slice(0, 1), 0, G.date);
-  nwNow('fem_open', { yr: G.year, fav: FEMC[femStand(F).sort((a, b) => femStr(F, b) - femStr(F, a))[0]][0], ch: (F.hist[F.hist.length - 1] || {}).champ || '—' }, 'fem', [], mi >= 0, G.date);
+  nwNow('fem_open', { yr: G.year, fav: FEMC[femStand(F).sort((a, b) => femStr(F, b) - femStr(F, a))[0]][0], ch: F.hist.length ? 'Atual campeão: ' + F.hist[F.hist.length - 1].champ + '. ' : '' }, 'fem', [], mi >= 0, G.date);
 }
 function femKO(F, ties, nm) { F.ko = { nm, ties: ties.map(([h, a]) => ({ h, a, l1: null, l2: null, pen: null, w: null })) }; }
 function femLeg(F, leg) {
@@ -3815,7 +3814,7 @@ function fxStep(r, quiet, only) {   // only: 'cb', 'lib' ou 'mund' (cada copa te
 }
 function fxSeason() {
   if (!G.fx) {
-    G.fx = { y: G.year - 1, r: 99, sc: {}, dr: {}, pn: {}, cb: null, lib: null, mund: null, hist: { cb: [], mund: [], lib: [[2021, 'Corinthians', 'Santa Fe'], [2022, 'Palmeiras', 'Boca Juniors'], [2023, 'Corinthians', 'Palmeiras'], [2024, 'Corinthians', 'Santa Fe'], [2025, 'Corinthians', 'Deportivo Cali']].map(h => ({ y: h[0], champ: h[1], vice: h[2], art: null })) } };
+    G.fx = { y: G.year - 1, r: 99, sc: {}, dr: {}, pn: {}, cb: null, lib: null, mund: null, hist: { cb: [], mund: [], lib: [] } };
   }
   const X = G.fx;
   if (X.y !== G.year) { for (let i = X.r || 0; i <= 40 && X.r < 41; i++) fxStep(i, true); X.y = G.year; X.r = 0; X.sc = {}; X.cb = X.lib = X.mund = null; FXE.forEach((e, j) => { X.dr[j + 100] = R.rnd(-4, 4); }); }
@@ -6491,7 +6490,19 @@ function save(now) {   // agrupa gravações seguidas (a compressão leva uma fr
   if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode) pfSync(); } catch (e) { } localStorage.setItem(svKey(), packSave(G)); return true; } } catch (e) { svFail(e); } return false; }
   if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) { try { if (!G.mode) pfSync(); } catch (e) { } } if (G) localStorage.setItem(svKey(), packSave(G)); } catch (e) { svFail(e); } }, 2500);
 }
-function load() { try { const s = localStorage.getItem(SKEY); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); return true; } catch (e) { return false; } }
+// Só valem campeões do próprio save: tira de saves antigos os campeões reais que vinham de fábrica (Copinha, Brasileirão e
+// Libertadores femininos) e as supercopas europeias decididas antes do início da carreira.
+function histClean() {
+  const H = G.hist || {}, own = h => h.y >= Y0;
+  SUPER2.forEach(k => { const h = (H[k] || []).find(x => x.y === Y0 - 1); if (!h) return; const n = 'Campeão da ' + CONTN[k];
+    ((G.coach && G.coach.hist) || []).concat(G.euSnap || []).forEach(x => { const L = x.tl || x.titles; if ((x.year || x.y) !== Y0 || x.club !== h.champ || !Array.isArray(L) || !L.includes(n)) return; L.splice(L.indexOf(n), 1); if (x.tl) x.titles = L.length; }); });
+  Object.keys(H).forEach(k => { if (Array.isArray(H[k])) H[k] = H[k].filter(own); });
+  if (G.fem && G.fem.hist) G.fem.hist = G.fem.hist.filter(own);
+  if (G.fx && G.fx.hist) Object.keys(G.fx.hist).forEach(k => { G.fx.hist[k] = G.fx.hist[k].filter(own); });
+  (G.teams || []).forEach(t => { if (t.tl) t.tl = t.tl.filter(x => x[0] >= Y0); });
+  SUPER2.forEach(k => { if (G.euRec && G.euRec.r) delete G.euRec.r[k]; (G.champs || []).forEach(r => { const h = (H[k] || []).find(x => x.y === r.year); if (!h) delete r[k]; else if (r[k]) r[k] = h.champ; }); });
+}
+function load() { try { const s = localStorage.getItem(SKEY); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); return true; } catch (e) { return false; } }
 </script>
 <script>
 'use strict';
@@ -9003,7 +9014,7 @@ Object.assign(NWTP, {
     ['apf', '{C.O} é {C.c} do Brasileirão Feminino {yr}!', 'Na final contra {V.o}, {sc}. É o {nt} {C.d} na competição. Artilheira: {art}.'],
     ['jr', 'Taça do Brasileirão Feminino fica com {C.o}', '{C.O} superou {V.o} na decisão: {sc}. Artilheira do campeonato: {art}.']],
   fem_open: [
-    ['n10', 'Começa o Brasileirão Feminino {yr}', '18 clubes em turno único; as oito melhores vão às quartas e as duas últimas caem. Atual campeão: {ch}. Favorito pela força do elenco: {fav}.']],
+    ['n10', 'Começa o Brasileirão Feminino {yr}', '18 clubes em turno único; as oito melhores vão às quartas e as duas últimas caem. {ch}Favorito pela força do elenco: {fav}.']],
   fem_mkt: [
     ['bq', 'Mercado do futebol feminino agita a pré-temporada {yr}', 'Transferências de destaque: {list}.']],
   kl_res: [
@@ -9079,7 +9090,7 @@ function fkHist(k) {
   const rk = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const ci = n => k === 'fem' ? FEMC.findIndex(c => c[0] === n) : KLC.findIndex(c => c[0] === n), cc = n => { const i = ci(n); return i < 0 ? '' : k === 'fem' ? femCr(i, 20) : klCr(i, 20); };
   return (rk.length ? panelNP('Maiores campeões', '🏆', `<table class="tbl">${rk.map(([n, c], i) => `<tr><td>${i + 1}</td><td class="l"><div class="cl">${cc(n)}<span class="n">${nwe(n)}</span></div></td><td><b>${c}</b> título${c > 1 ? 's' : ''}</td></tr>`).join('')}</table>`) : '') +
-    panelNP('Histórico de campeões', '📜', `<table class="tbl"><tr><th>${k === 'fem' ? 'Ano' : 'Edição'}</th><th class="l">Campeão</th><th class="l">Vice</th><th class="l">Artilharia</th></tr>${h.map(x => `<tr><td>${x.y}${x.sp ? '<div class="mu" style="font-size:10px">Split ' + x.sp + '</div>' : ''}</td><td class="l"><div class="cl">${cc(x.champ)}<span class="n">${nwe(x.champ)}</span></div></td><td class="l n" style="font-size:12px">${nwe(x.vice || '—')}</td><td class="l n" style="font-size:12px">${x.art ? nwe(x.art.name) + ' (' + x.art.g + ')' : '—'}</td></tr>`).join('') || '<tr><td colspan=4 class="mu">Nenhuma edição concluída ainda.</td></tr>'}</table>${k === 'fem' ? '<div class="pb mu" style="font-size:11px">Campeãs reais de 2018 a 2026; a partir de 2027, a história é a da sua carreira.</div>' : ''}`);
+    panelNP('Histórico de campeões', '📜', `<table class="tbl"><tr><th>${k === 'fem' ? 'Ano' : 'Edição'}</th><th class="l">Campeão</th><th class="l">Vice</th><th class="l">Artilharia</th></tr>${h.map(x => `<tr><td>${x.y}${x.sp ? '<div class="mu" style="font-size:10px">Split ' + x.sp + '</div>' : ''}</td><td class="l"><div class="cl">${cc(x.champ)}<span class="n">${nwe(x.champ)}</span></div></td><td class="l n" style="font-size:12px">${nwe(x.vice || '—')}</td><td class="l n" style="font-size:12px">${x.art ? nwe(x.art.name) + ' (' + x.art.g + ')' : '—'}</td></tr>`).join('') || '<tr><td colspan=4 class="mu">Nenhuma edição concluída ainda.</td></tr>'}</table>`);
 }
 function klHead() {
   const K = G.kl, h = fkOn('kl') ? K.hist.filter(x => x.y === G.year) : [];
@@ -9743,7 +9754,7 @@ function mdNew(k, i) {
   mdClean(); save(true);
 }
 function mdLoad(k) {
-  try { const s = localStorage.getItem(MDK[k]); if (!s) return false; const g = unpackSave(s); if (!g || g.mode !== k) return false; G = g; G.ui = G.ui || {}; G.md.sp = G.md.sp || {}; return true; } catch (e) { return false; }
+  try { const s = localStorage.getItem(MDK[k]); if (!s) return false; const g = unpackSave(s); if (!g || g.mode !== k) return false; G = g; G.ui = G.ui || {}; G.md.sp = G.md.sp || {}; histClean(); return true; } catch (e) { return false; }
 }
 function mdStep() {   // uma rodada do calendário de referência (as mesmas datas da carreira principal)
   const r = G.md.r; G.date = mdDate(r); XC = {}; PMR = {};
