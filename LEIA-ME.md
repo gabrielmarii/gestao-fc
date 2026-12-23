@@ -125,3 +125,9 @@ Abrir o `index.html` por duplo clique também funciona para jogar, só que sem i
 Os escudos dos clubes, os logos dos campeonatos e as bandeiras **não ficam neste repositório**: o jogo baixa cada imagem (ESPN, Wikimedia e flagcdn) quando ela aparece na tela e guarda no aparelho. Enquanto a imagem não chega, aparece uma silhueta neutra. Sem internet, ou se faltar a imagem, vale o escudo minimalista do jogo. O jogador liga e desliga em *Config. › Escudos e logos oficiais*.
 
 As marcas são dos clubes e das organizadoras. Para uma versão de loja (Play Store), troque `OF_LIB = true` por `false` no `index.html`: o botão some e nada é baixado.
+
+---
+
+## Celular deitado
+
+Com o celular deitado, o jogo usa o mesmo layout do computador: o script no topo do `index.html` monta a página com pelo menos 900 px de largura e reduz para caber na tela (classe `land` no `<html>`). Em pé nada muda. Em *Config. › Posição da tela* dá para deixar automático ou travar em pé ou deitado.

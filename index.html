@@ -1,5 +1,35 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* Celular deitado: a página é montada na largura de um notebook e reduzida para caber na tela,
+   então vale o mesmo layout do computador. Em pé (e em tablets e computadores) nada muda. */
+(function () {
+  var de = document.documentElement, vp = document.querySelector('meta[name=viewport]'), STD = vp.content, K = 1.4;
+  function turned() {
+    var o = window.screen && screen.orientation;
+    if (o && o.type) return o.type.indexOf('landscape') === 0;
+    return typeof window.orientation === 'number' ? Math.abs(window.orientation) === 90 : matchMedia('(orientation:landscape)').matches;
+  }
+  function fit() {
+    var land = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600 && turned(), v = window.visualViewport, c = STD;
+    if (land) {
+      // largura visível real, qualquer que seja o zoom atual (já desconta recorte da câmera e barras)
+      var w = v ? v.width * v.scale : Math.max(screen.width, screen.height), W = Math.max(900, Math.round(w * K));
+      c = 'width=' + W + ',initial-scale=' + (Math.floor(w / W * 1e4) / 1e4);
+    }
+    var ch = de.classList.contains('land') !== land;
+    de.classList.toggle('land', land);
+    if (vp.content !== c) vp.content = c;
+    if (ch && window.gfcTurn) window.gfcTurn();   // o jogo redesenha a página na nova posição
+  }
+  var t = 0;
+  function later() { fit(); clearTimeout(t); t = setTimeout(fit, 250); }
+  window.gfcLand = function () { return de.classList.contains('land'); };
+  fit();
+  addEventListener('resize', later); addEventListener('orientationchange', later);
+  if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', later);
+})();
+</script>
 <meta name="description" content="Comande um clube do Brasil ou da Europa: escalação, mercado, base, Séries A a D, Copa do Brasil, Libertadores e Champions League. Grátis, funciona offline.">
 <meta name="theme-color" content="#0A100D">
 <meta name="color-scheme" content="dark">
@@ -441,6 +471,7 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 @media (orientation:landscape) and (max-height:500px){.sheet.live .ambl,.sheet.live .scoreb svg,.sheet.live .scoreb img{display:none}.sheet.live .scoreb .sc{font-size:28px}.sheet.live .lvcp{display:none}.sheet.live{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.lvseg button,.lvg button{font-size:11.5px;min-height:34px;white-space:nowrap}
   .lvq{padding:8px 12px}.lvq h4,.lvq .mu,.sheet.live .lvd{display:none}.lvq p{font-size:13px;line-height:1.3;margin:0 0 6px}.lvo{gap:5px}.lvo button{min-height:36px;font-size:13px}.lvt{margin:7px 0 0}}
 @media (max-height:700px) and (orientation:portrait){.lvq{padding:9px 12px}.lvq h4{font-size:19px}.lvq p{font-size:13px;margin:0 0 7px}.lvq .mu{display:none}.lvo{gap:6px}.lvo button{min-height:40px}.lvt{margin:8px 0 0}}
+html.land .lvq .mu{display:none}
 @media (max-height:700px) and (max-width:899px),(max-height:500px){.sheet.live:has(>.lvp.ask)>#ctl{display:none}}
 @media (min-width:1100px){
   .lnp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.lnp>.c1,.lnp>.c2{display:block;min-width:0}.lnp .panel{margin-left:8px;margin-right:8px}.lnp{padding:0 8px}
@@ -537,6 +568,31 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
   .dnx{padding:6px 8px 8px}.dnx .cp{height:26px;font-size:23px}.dnx .mt{margin:2px 0 4px}.dnx .mt svg{width:34px;height:37px}.dnx .mt b{font-size:20px}.dnx div.st1{font-size:12.5px;line-height:1.3}.dnx small{font-size:11.5px;line-height:1.3}
 }
 @media (min-width:900px) and (max-width:1179px){#app.game>.hd .board{flex:0 0 310px}#app.game>.hd .top{flex:1}#app.game>.hd .coach{flex-wrap:nowrap;white-space:nowrap}#app.game>.hd .idt{column-gap:10px}.tabs{column-gap:15px}.tab{font-size:15px}.dh{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr)}.dh-cl,.dnx em{display:none}.dnx .mt svg{width:30px;height:33px}.dnx .mt b{font-size:17px}.dh-nx{gap:6px}.dnx{padding-left:5px;padding-right:5px}}
+
+/* celular deitado: mesmo layout do notebook, em telas de 500 a 580 px de altura (ver o script da viewport no topo) */
+@media (min-width:900px){
+  html.land{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html.land #app.game{--fh:48px;padding-bottom:64px}html.land #app.game.fit{padding-bottom:var(--fh)}
+  html.land #app.game>.hd{padding-top:5px;min-height:52px}html.land #app.game>.hd h1{font-size:24px;line-height:1.05}html.land #app.game>.hd .cmp{height:22px}
+  html.land #app.game>.hd .top>svg,html.land #app.game>.hd .top>:first-child{width:68px;height:75px}
+  html.land #app.game>.nav>div{height:38px;font-size:18px}
+  html.land .tab{padding:6px 2px;font-size:16.5px}html.land .tabs{padding-top:2px}
+  html.land #app.game>.act .btn{min-height:40px}html.land #app.game>.act .pck [data-a=pckeys],html.land .pck kbd{display:none}
+  html.land .dh{padding-top:7px;padding-bottom:7px;gap:8px;grid-template-rows:minmax(194px,1fr) auto}html.land .dh-sd{gap:8px}
+  html.land .dh .dtb td{height:calc((100cqh - 62px)/7);font-size:min(14px,calc((100cqh - 62px)/9.5))}
+  html.land .dh .dtb td svg{height:min(24px,calc((100cqh - 76px)/7))}html.land .dh .dtb td:last-child b{font-size:min(17px,calc((100cqh - 62px)/9))}
+  html.land .drr{height:calc((100cqh - 36px)/3)}html.land .drr .mt svg{height:min(26px,calc((100cqh - 46px)/3))}
+  html.land .dh-as{padding:6px 12px 8px;gap:6px}html.land .dh-as .btn{min-height:34px;padding:0 6px}html.land .dh-as .dsp{max-width:104px;font-size:12px}html.land .dh-as .rw>svg{display:none}
+  html.land .dnx{padding:4px 6px 6px}html.land .dnx .cp{height:24px;font-size:20px}html.land .dnx .mt{margin:1px 0 3px}
+  html.land .ov{padding:10px}html.land .sheet{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+  html.land #ntf{bottom:60px}
+  /* partida ao vivo: placar baixo para campo, lances e botões caberem juntos; avisos não cobrem o jogo */
+  html.land .sheet.live{padding:8px 16px 10px}html.land .sheet.live .scoreb{padding:0 0 2px}
+  html.land .sheet.live .scoreb>div:not(:nth-child(2)){display:flex;align-items:center;justify-content:center;gap:12px}html.land .sheet.live .scoreb>div:first-child{flex-direction:row-reverse}
+  html.land .sheet.live .scoreb svg{width:42px;height:46px}html.land .sheet.live .scoreb .sc{font-size:38px}
+  html.land:has(.sheet.live) #ntf{visibility:hidden}
+  html.land .start{padding-top:14px}
+}
 
 /* calendário mensal */
 .calph{padding:0 4px 10px 44px;font-size:12.5px}.calph>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px dashed var(--bd)}.calph b{font-weight:600}.calph span{text-align:right;color:var(--tx2)}.calph .pt{opacity:.5}.calph .nw b{color:var(--ac)}
@@ -1709,7 +1765,7 @@ const simPoss = (h, a, sh, sa) => 50 + (sh.mid - sa.mid) * 1.1 + 3 + ((PSH[h.sty
 function simMatch(h, a, opt) {
   opt = opt || {};
   let hl = getLineup(h), al = getLineup(a), amb = ambMatch(h, a, opt); const isV = varHas(NWQ.k, opt);
-  const lv = LVP && (h.id === G.me || a.id === G.me) ? lvHook({ key: 'c:' + h.id + ':' + a.id, club: 1, h, a, hl, al, opt, amb, isV, mi: h.id === G.me ? 0 : 1 }) : null;
+  const lv = LVP && (h.id === G.me || a.id === G.me) ? lvHook({ key: 'c:' + h.id + ':' + a.id, club: 1, h, a, hl, al, opt, amb: Object.assign({}, amb, { pub: Object.assign({}, amb.pub) }), isV, mi: h.id === G.me ? 0 : 1 }) : null;
   if (lv) { hl = lv.hl; al = lv.al; amb = lv.amb; }
   const { sh, sa, lh, la } = simLam(h, a, hl, al, opt, amb);
   let hg = lv ? lv.g[0] : R.pois(lh), ag = lv ? lv.g[1] : R.pois(la);
@@ -7477,13 +7533,13 @@ function tDash() {
   const jn = (G.jobs || []).length + (G.selInv ? 1 : 0), ban = jn ? `<div class="msg ok" data-a="tab" data-v="jobs" style="cursor:pointer;margin:12px 16px 0">💼 Você tem ${jn} proposta(s) de emprego. Toque para ver.</div>` : '';
   // clube: técnico na sala de imprensa e a última notícia do time
   const club = `<div class="dcv dh-cl" style="--c1:${t.c1};--c2:${t.c2}" ${mine ? `data-a="nws" data-id="${mine.i}"` : 'data-a="tab" data-v="career"'}><div class="dcs"><div class="wal">${crest(t, 46).repeat(30)}</div>${DMAN}</div><div class="dcp"><b>${mine ? nwe(mine.h) : nwe(G.coach.name) + ' comanda o ' + nwe(t.name)}</b><small>${G.fired ? 'Sem clube no momento' : `Situação no cargo: <span class="${sl[1]}">${sl[0]}</span>`}</small></div></div>`;
-  // classificação: os 10 primeiros ou as 10 posições em volta do seu clube
-  const st = standings(lkey(t)), k0 = st.indexOf(t), from = k0 < 10 ? 0 : Math.min(k0 - 5, Math.max(0, st.length - 10)), z = t.lg ? SLOTS.ucl[t.lg] : t.div === 1 && ruleAt('lib5', G.year + 1) ? 5 : ZN[t.div] || 4;
-  const tab = panelNP('Classificação', '📋', `<table class="tbl dtb"><tr><th>#</th><th class="l">Clube</th><th>J</th><th>SG</th><th>P</th></tr>${st.slice(from, from + 10).map((c, i) => `<tr class="${c === t ? 'me' : ''}" data-a="club" data-id="${c.id}"><td style="box-shadow:inset 3px 0 0 ${from + i < z ? 'var(--ok)' : 'transparent'}">${from + i + 1}</td><td class="l"><div class="cl">${crest(c, 22)}<span class="n">${c.name}</span></div></td><td>${c.s.j}</td><td>${c.s.gp - c.s.gc}</td><td><b>${c.s.p}</b></td></tr>`).join('')}</table>`, `<span data-a="go" data-p="comp" style="cursor:pointer">${DN[dv(t)]}${t.div === 4 ? ' • ' + grpN(t.grp) : ''}</span>`).replace('class="panel"', 'class="panel dh-tb"');
+  // classificação: os 10 primeiros ou as 10 posições em volta do seu clube (7 com o celular deitado)
+  const st = standings(lkey(t)), k0 = st.indexOf(t), nr = gfcLand() ? 7 : 10, from = k0 < nr ? 0 : Math.min(k0 - (nr >> 1), Math.max(0, st.length - nr)), z = t.lg ? SLOTS.ucl[t.lg] : t.div === 1 && ruleAt('lib5', G.year + 1) ? 5 : ZN[t.div] || 4;
+  const tab = panelNP('Classificação', '📋', `<table class="tbl dtb"><tr><th>#</th><th class="l">Clube</th><th>J</th><th>SG</th><th>P</th></tr>${st.slice(from, from + nr).map((c, i) => `<tr class="${c === t ? 'me' : ''}" data-a="club" data-id="${c.id}"><td style="box-shadow:inset 3px 0 0 ${from + i < z ? 'var(--ok)' : 'transparent'}">${from + i + 1}</td><td class="l"><div class="cl">${crest(c, 22)}<span class="n">${c.name}</span></div></td><td>${c.s.j}</td><td>${c.s.gp - c.s.gc}</td><td><b>${c.s.p}</b></td></tr>`).join('')}</table>`, `<span data-a="go" data-p="comp" style="cursor:pointer">${DN[dv(t)]}${t.div === 4 ? ' • ' + grpN(t.grp) : ''}</span>`).replace('class="panel"', 'class="panel dh-tb"');
   const news = slides.length ? `<div class="dcv dh-hd"><div class="hnt" id="hnt">${slides.map(n => `<div class="hns" data-a="nws" data-id="${n.i}">${nwArt(n, true)}<div class="dcp"><b>${nwe(n.h)}</b><p>${nwe(n.b)}</p></div></div>`).join('')}</div>${slides.length > 1 ? `<div class="hnd">${slides.map((n, i) => `<button class="${i ? '' : 'on'}" data-a="hndot" data-i="${i}" aria-label="Manchete ${i + 1} de ${slides.length}"></button>`).join('')}</div>` : ''}</div>`
     : '<div class="dcv dh-hd"><div class="dcp"><b>A imprensa ainda não tem assunto</b><p>Jogue a primeira partida para as manchetes aparecerem aqui.</p></div></div>';
   const nx = `<div class="dh-nx">${games.map((m, i) => `<div class="dnx${i ? '' : ' on'}" ${i ? `data-a="dcal" data-v="${m.ev.date}"` : 'data-a="tab" data-v="match"'}>${i ? '' : '<em>Próximo</em>'}<div class="cp">${compLogo(m.k, m.comp) || '🏆'}</div><div class="mt">${cr(m.h, 50)}<b>${hourOf(m.ev)}</b>${cr(m.a, 50)}</div><div class="st1">${m.arena || T(m.h).arena}</div><small>${m.ev.date.slice(0, 4) == G.year ? fd(m.ev.date).slice(0, 5) : fd(m.ev.date)} • ${YOUTH.includes(m.k) ? 'Base • ' : ''}${m.comp}</small></div>`).join('') || '<div class="dnx" data-a="nav" data-p="cal"><div class="st1">Nenhum jogo marcado</div><small>Avance a temporada para definir os próximos</small></div>'}${games.length && games.length < 7 ? '<div class="dnx nt" style="--c:' + (games.length + 1) + '" data-a="nav" data-p="cal"><small>Os próximos jogos entram aqui quando saírem os confrontos das copas e o calendário da nova temporada.</small></div>' : ''}</div>`;
-  const last = lastGames(5), res = panelNP('Resultados', '🕑', last.length ? `<div class="drs">${last.map(m => `<div class="drr" data-a="${m.date.slice(0, 4) == G.year ? 'dcal' : 'club'}" data-v="${m.date}" data-id="${m.h === G.me ? m.a : m.h}"><i class="cr ${m.r}">${m.r}</i><div class="mt">${cr(m.h, 28)}<b>${m.hg} x ${m.ag}</b>${cr(m.a, 28)}</div><div class="dt"><span>${m.h === G.me ? tn(m.a) : tn(m.h)}</span><small>${m.pen ? `Pên. ${m.pen[0]}-${m.pen[1]} • ` : ''}${fd(m.date).slice(0, 5)} • ${m.yth ? 'Base • ' : ''}${m.comp}</small></div></div>`).join('')}</div>` : '<div class="pb mu">Os resultados aparecem aqui depois da primeira partida.</div>', '<span data-a="dres" style="cursor:pointer">Ver no calendário</span>').replace('class="panel"', 'class="panel dh-rs"');
+  const last = lastGames(gfcLand() ? 3 : 5), res = panelNP('Resultados', '🕑', last.length ? `<div class="drs">${last.map(m => `<div class="drr" data-a="${m.date.slice(0, 4) == G.year ? 'dcal' : 'club'}" data-v="${m.date}" data-id="${m.h === G.me ? m.a : m.h}"><i class="cr ${m.r}">${m.r}</i><div class="mt">${cr(m.h, 28)}<b>${m.hg} x ${m.ag}</b>${cr(m.a, 28)}</div><div class="dt"><span>${m.h === G.me ? tn(m.a) : tn(m.h)}</span><small>${m.pen ? `Pên. ${m.pen[0]}-${m.pen[1]} • ` : ''}${fd(m.date).slice(0, 5)} • ${m.yth ? 'Base • ' : ''}${m.comp}</small></div></div>`).join('')}</div>` : '<div class="pb mu">Os resultados aparecem aqui depois da primeira partida.</div>', '<span data-a="dres" style="cursor:pointer">Ver no calendário</span>').replace('class="panel"', 'class="panel dh-rs"');
   const as = `<div class="dh-as"><div class="rw" data-a="tab" data-v="stats">${crest(t, 38)}<div><small>Seguidores</small><b>${followers(t)}</b></div></div>${t.spon ? `<div class="rw" data-a="go" data-p="fin" data-f="spon"><span class="dsp">${nwe(t.spon.name)}</span><div><small>Patrocinador</small>${money(t.spon.val)}/ano</div></div>` : ''}<div class="bt"><button class="btn sm" data-a="go" data-p="squad" data-s="lineup">📋 Escalação</button><button class="btn sm" data-a="go" data-p="squad" data-s="market">🔁 Mercado</button></div></div>`;
   const al = ban + (G.fired || sl[1] !== 'red' ? '' : sackPanel());
   return (al ? `<div class="dal">${al}</div>` : '') + `<div class="dh">${club}${tab}${news}${nx}<div class="dh-sd">${res}${as}</div></div>`;
@@ -8467,6 +8523,29 @@ function pCp() {
   return b;
 }
 
+// ---------- posição da tela no celular (em pé ou deitado) ----------
+const ORIKEY = 'gfc_tela', ORIS = [['auto', 'Automática'], ['pe', 'Em pé'], ['deitado', 'Deitado']];
+const oriGet = () => { try { const v = localStorage.getItem(ORIKEY); return ORIS.some(o => o[0] === v) ? v : 'auto'; } catch (e) { return 'auto'; } };
+const oriApp = () => !!(window.GFCAndroid && GFCAndroid.setOrientation);
+const oriPhone = () => navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600;
+const oriCan = () => oriApp() || !!(window.screen && screen.orientation && screen.orientation.lock && document.fullscreenEnabled);
+// tap = veio de um toque: no navegador, travar a posição exige tela cheia, que só abre com um toque
+async function oriApply(tap) {
+  const m = oriGet();
+  if (oriApp()) { try { GFCAndroid.setOrientation(m); } catch (e) { } return true; }
+  if (!oriCan()) return m === 'auto';
+  try {
+    if (m === 'auto') { screen.orientation.unlock(); if (tap && document.fullscreenElement) await document.exitFullscreen(); return true; }
+    if (tap && !document.fullscreenElement && !matchMedia('(display-mode: standalone)').matches) await document.documentElement.requestFullscreen();
+    await screen.orientation.lock(m === 'pe' ? 'portrait' : 'landscape');
+    return true;
+  } catch (e) { return false; }
+}
+function oriPanel() {
+  if (!oriPhone()) return '';
+  return panel('Posição da tela', '📱', `<div class="mu" style="font-size:13px">Com o celular deitado, o jogo usa o mesmo visual do computador. ${oriCan() ? 'Automática acompanha o giro do celular; as outras opções deixam a tela sempre naquela posição.' : 'É só girar o celular, com a rotação automática dele ligada.'}</div>${oriCan() ? `<div class="bcw" style="margin-top:10px">${ORIS.map(o => `<button type="button" class="chip ${oriGet() === o[0] ? 'on' : ''}" data-a="oriset" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>` : ''}`);
+}
+
 // ---------- CONFIG ----------
 function pSet() {
   return panel('Configurações', '⚙️', `<div class="lab">Nome do treinador</div><input type="text" id="cname" value="${G.coach.name}" data-c="cname"><div class="lab">Dificuldade</div><select class="sel" style="max-width:100%;width:100%" data-c="diff"><option value="0" ${G.diff == 0 ? 'selected' : ''}>Fácil</option><option value="1" ${G.diff == 1 ? 'selected' : ''}>Normal</option><option value="2" ${G.diff == 2 ? 'selected' : ''}>Difícil</option></select>
@@ -8475,6 +8554,7 @@ function pSet() {
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
     + lvSetPanel()
     + panel('Campo animado', '🏟️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Campo visto de cima durante as partidas ao vivo: os jogadores se movem, a bola rola e os lances (gols, chances, escanteios, faltas, cartões e a pausa para hidratação) aparecem no gramado. O resultado não muda. Também dá para ligar ou desligar durante o jogo, no botão 🏟️.</div><button class="btn sm ${pchOn() ? 'gold' : 'ghost'}" data-a="pchset">${pchOn() ? 'Ligado' : 'Desligado'}</button></div>`)
+    + oriPanel()
     + ambPanel()
     + (OF_LIB ? panel('Escudos e logos oficiais', '🛡️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Mostra os escudos reais dos clubes, os logos dos campeonatos e as bandeiras das seleções. As imagens vêm da internet na primeira vez que aparecem e ficam guardadas neste aparelho, para funcionar offline depois. Sem internet, ou se faltar a imagem, aparece o desenho minimalista do jogo. Desligado, o jogo usa só os minimalistas.</div><button class="btn sm ${ofOn() ? 'gold' : 'ghost'}" data-a="ofset">${ofOn() ? 'Ligado' : 'Desligado'}</button></div>`) : '')
     + xtSetPanel()
@@ -9014,7 +9094,7 @@ function liveCoach(it) {
   const stopT = () => { clearInterval(liveTimer); liveTimer = null; };
   const go = () => { stopT(); if (!alive() || paused || hold || ask || skipping || over) return; liveTimer = setInterval(tick, 260 / speed); };
   const pause = k => { paused = k; stopT(); if (k === 'us' && pc) pc.still(1); foot(); if (k === 'ht') { tab = 'jogo'; pan(); } };
-  const resume = () => { clearTimeout(brT); brT = null; const k = paused; if (!k) return; paused = ''; out = -1; if (pc) { if (k === 'hyd') pc.hyd(false); else pc.still(0); } if (k === 'ht') { log(46, '▶ Começa o 2º tempo'); if (pc) pc.half(); } else if (k === 'hyd') log(min, '▶ Bola rolando de novo'); foot(); pan(); if (Q.length) next(); else go(); };
+  const resume = () => { clearTimeout(brT); brT = null; const k = paused; if (!k) return; paused = ''; out = -1; if (pc) { if (k === 'hyd') pc.hyd(false); else pc.still(0); } if (k === 'ht') { log(46, '▶ Começa o 2º tempo'); if (pc) pc.half(); } else if (k === 'hyd') log(min, '▶ Bola rolando de novo'); foot(); pan(); cont(); };
   // ---------- efeitos dos lances ----------
   const tn = s => nmS(tms[s]), who = (n, s) => n ? nwe(n) + ' (' + tn(s) + ')' : nmL(tms[s]);
   const rec = e => { if (!ev.includes(e)) ev.push(e); };
@@ -9062,7 +9142,7 @@ function liveCoach(it) {
     if (skipping || !pc) { hit(); end(); return false; }
     hold = true; stopT(); pc.solve(a.s, q.k, ok ? 'g' : w, a.p.name, hit, () => { if (!hold) return; hold = false; end(); cont(); }); return true;
   };
-  const cont = () => { if (!alive()) return; if (Q.length) next(); else { after(); go(); } };
+  const cont = () => { if (!alive() || paused || hold || ask) return; if (Q.length && next()) return; after(); go(); };   // segue o jogo depois de um lance ou de uma pausa
   const askNow = a => {
     if (a.vr) { log(min, '🖥️ <b>VAR</b> chama o árbitro e <b>marca pênalti</b> para o ' + tn(a.s)); }
     if (skipping) { answer(a, Math.floor(Math.random() * 3), true); return false; }
@@ -9358,7 +9438,7 @@ const A = {
   newgame() { if (!G || G.fired) { G = null; $('#modal').innerHTML = ''; render(); return; } openModal(`${X()}<h3>Novo jogo no Save ${SLOT}?</h3><div class="mu">O progresso desta carreira será perdido. Se quiser guardá-la, volte e use <b>Trocar de save</b> para começar a nova carreira no outro save.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="newgo">Sim, recomeçar</button>`); },
   newgo() { clearTimeout(saveT); saveT = null; try { if (G) pfSync(); } catch (e) { } slotWrite(SLOT, null); G = null; $('#modal').innerHTML = ''; queue = []; render(); },
   ambset(d) { (G.amb = G.amb || {})[d.k] = ambOn(d.k) ? 0 : 1; save(); render(); },
-  speed() { window.__speed(); }, skip() { window.__skip(); }, pchtog() { if (window.__pchTog) window.__pchTog(); }, pchset() { pchSet(!pchOn()); render(); }, ofset() { ofSet(!ofOn()); ofCls(); render(); }, lvtab(d) { lvUI('tab', d.v); }, lvment(d) { lvUI('ment', +d.v); }, lvcall(d) { lvUI('call', +d.i); }, lvtalk(d) { lvUI('talk', +d.i); }, lvout(d) { lvUI('out', +d.i); }, lvin(d) { lvUI('in', +d.id); }, lvans(d) { lvUI('ans', +d.i); }, lvgo() { lvUI('go'); },
+  speed() { window.__speed(); }, skip() { window.__skip(); }, pchtog() { if (window.__pchTog) window.__pchTog(); }, pchset() { pchSet(!pchOn()); render(); }, oriset(d) { try { localStorage.setItem(ORIKEY, d.v); } catch (e) { } render(); oriApply(true).then(ok => { if (!ok) alert2('Não deu para travar a tela aqui. Gire o celular com a rotação automática ligada.'); }); }, ofset() { ofSet(!ofOn()); ofCls(); render(); }, lvtab(d) { lvUI('tab', d.v); }, lvment(d) { lvUI('ment', +d.v); }, lvcall(d) { lvUI('call', +d.i); }, lvtalk(d) { lvUI('talk', +d.i); }, lvout(d) { lvUI('out', +d.i); }, lvin(d) { lvUI('in', +d.id); }, lvans(d) { lvUI('ans', +d.i); }, lvgo() { lvUI('go'); },
   lvnext() { if (!LVS) { closeModal(); return; } LVS.i++; liveCoach(LVS.L[LVS.i]); }, lvset() { lvSet(!lvOn()); render(); },
   hydraGo() { if (window.__hydraGo) window.__hydraGo(); },
   preg(d) { A.pdiv({ v: d.v === 'eu' ? 'ENG' : '1' }); },
@@ -10780,8 +10860,10 @@ document.addEventListener('dragend', () => { _dp = null; pcDgo(null); document.q
 // dica com o nome completo ao passar o mouse nas siglas das tabelas
 document.addEventListener('mouseover', e => { const h = e.target.closest && e.target.closest('.tbl th'); if (h && !h.title) { const n = PC_TH[h.textContent.trim().toUpperCase()]; if (n) h.title = n; } });
 // a tela mudou de tamanho entre estreita e larga: redesenha as páginas que têm versão lado a lado
+window.gfcTurn = () => { if (G && !$('#modal').firstElementChild) render(); };
 [PC_MQ, PC_FINE].forEach(q => { if (q.addEventListener) q.addEventListener('change', () => { if (G && !$('#modal').firstElementChild) render(); }); });
 
+oriApply(false);
 G = null; render();
 // ===================== PRÊMIOS OFICIAIS: telas =====================
 const pmCr = (k, c, s) => { const d = pmKind(k); if (c == null) return ''; return d === 'fem' ? femCr(c, s) : d === 'fx' ? fxCr(c, s) : d === 'kl' ? klCr(c, s) : T(c) ? crest(T(c), s) : ''; };
