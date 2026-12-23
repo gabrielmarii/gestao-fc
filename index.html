@@ -8423,10 +8423,10 @@ function compHead(k) {
   if (k === 'copa') C = G.cup; else if (K.t === 'G' || K.t === 'K' || K.t === 'S') C = getC(k);
   const mine = k === 'copa' ? G.cupOut : G.contOut[k];
   if (C && C.teams && C.teams.includes(G.me)) st = `<div class="msg ok">✅ Seu clube participa${mine ? ': <b>' + mine + '</b>' : ''}</div>`;
-  if (K.t === 'L' && (k === 'liga' ? me().div === 1 : k === 'b' ? me().div === 2 : me().lg === k)) st = `<div class="msg ok">Sua posição: <b>${standings(lkey(me())).indexOf(me()) + 1}º</b> • ${me().s.p} pontos</div>`;
+  if (K.t === 'L' && (k === 'liga' ? me().div === 1 : k === 'b' ? me().div === 2 : me().lg === k)) st = `<div class="msg ok">Sua posição: <b>${standings(lkey(me())).indexOf(me()) + 1}º</b> • ${me().s.p} pontos${odMine(k)}</div>`;
   if (K.t === 'S') {
     const dv = k === 'c' ? 3 : 4, mm = me(), stn = mm.div === dv ? standings(lkey(mm)) : null; st = '';
-    if (stn) st += `<div class="msg ok">Sua posição${dv === 4 ? ' no ' + grpN(mm.grp) : mm.cg ? ' no Grupo ' + (mm.cg === 'C1' ? 'A' : 'B') : ''}: <b>${stn.indexOf(mm) + 1}º</b> • ${mm.s.p} pontos${mine ? ' • <b>' + mine + '</b>' : ''}</div>`;
+    if (stn) st += `<div class="msg ok">Sua posição${dv === 4 ? ' no ' + grpN(mm.grp) : mm.cg ? ' no Grupo ' + (mm.cg === 'C1' ? 'A' : 'B') : ''}: <b>${stn.indexOf(mm) + 1}º</b> • ${mm.s.p} pontos${mine ? ' • <b>' + mine + '</b>' : ''}${odMine(k)}</div>`;
     else if (mine) st += `<div class="msg ok">✅ Seu clube participa: <b>${mine}</b></div>`;
     if (C && C.promo) st += `<div class="msg">✅ Acesso garantido à ${k === 'c' ? 'Série B' : 'Série C'} ${G.year + 1}: ${C.promo.map(tn).join(', ')}</div>`;
     if (!C) st += `<div class="msg">${k === 'c' ? 'Os quadrangulares são definidos ao fim da 1ª fase.' : 'O mata-mata é definido ao fim da fase de grupos.'}</div>`;
@@ -8438,22 +8438,67 @@ function compHead(k) {
   if (k === 'b' && G.cx && G.cx.bpo) { const B = G.cx.bpo; st += `<div class="lab">Playoff de acesso à Série A</div>` + tieTbl(B.ties.length ? B.ties : B.hist[0] ? B.hist[0].ties : []); }
   return panel(cName(k) + ' ' + syr(k), cIcon(k), st + champ + `<div class="mu" style="font-size:12px">${qtxt(k)}</div>` + tv);
 }
+// ---------- chances de título, vaga e queda ----------
+// Joga as rodadas que faltam 500 vezes com a força atual dos times. Fica só na memória (nada vai para o save) e é refeito quando sai jogo novo.
+const ODN = 500, ODC = {};
+function oddsZones(k, n) {   // [rótulo, primeira posição, última posição]
+  const q = (n0, l) => [l, n - n0, n - 1];
+  if (k === 'liga') return [['Título', 0, 0], ['Libertadores', 0, 4], q(4, 'Queda')];
+  if (k === 'b') return G.nc ? [['Acesso direto', 0, 1], ['Playoff', 2, 5], q(4, 'Queda')] : [['Título', 0, 0], ['Acesso', 0, 3], q(4, 'Queda')];
+  if (k === 'c') return G.lowf && G.lowf.c28 ? [['Quadrangular', 0, 3], q(3, 'Queda')] : [['Quadrangular', 0, 7], q(G.lowf ? 2 : 4, 'Queda')];
+  if (k === 'd') return [['Mata-mata', 0, G.lowf ? 3 : 1]];
+  return [['Título', 0, 0], ['Champions', 0, (QA[k] || [4])[0] - 1], q(RELN[k] || 3, 'Queda')];
+}
+function odds(k, key) {
+  const ids = G.div[key]; if (!ids || !ids.length || !G.fix[key]) return null;
+  const sig = [svKey(), G.year, G.date, G.cup && G.cup.hist.length, ids.reduce((a, i) => a + T(i).s.j * 97 + T(i).s.p, 0)].join('/'), c0 = ODC[key]; if (c0 && c0.sig === sig) return c0.o;
+  const n = ids.length, ix = new Map(ids.map((id, i) => [id, i])), S = ids.map(id => { const t = T(id), x = strengthOf(t, id === G.me ? getLineup(t) : autoLineup(t, t.form)); return [x.atk, x.def]; }), Z = oddsZones(k, n);
+  const M = []; G.fix[key].forEach((fx, r) => { const done = (G.res[key] || [])[r] || []; (fx || []).forEach(m => { if (m[3] || done.some(x => x.h === m[0] && x.a === m[1])) return; const h = ix.get(m[0]), a = ix.get(m[1]); if (h != null && a != null) M.push([h, a]); }); });
+  const p0 = ids.map(i => T(i).s.p), v0 = ids.map(i => T(i).s.v), g0 = ids.map(i => T(i).s.gp - T(i).s.gc), f0 = ids.map(i => T(i).s.gp), left = new Array(n).fill(0); M.forEach(([h, a]) => { left[h]++; left[a]++; });
+  const cnt = ids.map(() => Z.map(() => 0)), pois = l => { const L = Math.exp(-l); let x = 0, q = Math.random(); while (q > L && x < 9) { x++; q *= Math.random(); } return x; };
+  const N = M.length ? ODN : 1, ord = ids.map((_, i) => i);
+  for (let s = 0; s < N; s++) {
+    const p = p0.slice(), v = v0.slice(), g = g0.slice(), f = f0.slice(), fm = ids.map(() => (Math.random() + Math.random() - 1) * 3);   // cada time pode render um pouco mais ou menos até o fim
+    for (const [h, a] of M) {
+      const x = pois(Math.min(4.5, 1.45 * Math.exp(.035 * (S[h][0] + fm[h] - S[a][1] - fm[a])))), y = pois(Math.min(4.5, 1.1 * Math.exp(.035 * (S[a][0] + fm[a] - S[h][1] - fm[h]))));
+      g[h] += x - y; g[a] += y - x; f[h] += x; f[a] += y; if (x > y) { p[h] += 3; v[h]++; } else if (x < y) { p[a] += 3; v[a]++; } else { p[h]++; p[a]++; }
+    }
+    ord.sort((a, b) => p[b] - p[a] || v[b] - v[a] || g[b] - g[a] || f[b] - f[a]).forEach((i, pos) => Z.forEach((z, j) => { if (pos >= z[1] && pos <= z[2]) cnt[i][j]++; }));
+  }
+  const mx = p0.map((p, i) => p + left[i] * 3), o = { z: Z.map(z => z[0]), left: M.length, by: {} };
+  ids.forEach((id, i) => {
+    // posições ainda possíveis pela matemática: só aí a chance vira 0% ou 100%
+    const best = p0.filter((p, j) => j !== i && p > mx[i]).length, worst = mx.filter((m, j) => j !== i && m >= p0[i]).length;
+    o.by[id] = Z.map((z, j) => { const x = cnt[i][j] / N * 100; if (!M.length) return x; if (best > z[2] || worst < z[1]) return 0; if (best >= z[1] && worst <= z[2]) return 100; return R.clamp(x, .4, 99.6); });
+  });
+  ODC[key] = { sig, o }; return o;
+}
+const odTx = x => x <= 0 ? '0%' : x >= 100 ? '100%' : x < 1 ? '<1%' : x > 99 ? '>99%' : Math.round(x) + '%';
+const odBar = () => `<div class="subs" style="padding:8px 10px 2px"><div class="chip ${ui().sub.tv !== 'o' ? 'on' : ''}" data-a="sub" data-k="tv" data-v="p">📋 Pontos</div><div class="chip ${ui().sub.tv === 'o' ? 'on' : ''}" data-a="sub" data-k="tv" data-v="o">🎲 Chances</div></div>`;
+function odTable(k, key) {
+  const o = odds(k, key), st = standings(key); if (!o) return '<div class="pb mu">As chances aparecem quando a tabela de jogos estiver definida.</div>';
+  const cl = l => l === 'Queda' ? '239,91,91' : l === 'Título' ? '240,190,75' : l === 'Playoff' ? '77,163,255' : '45,211,111';
+  return `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th>${o.z.map(z => `<th>${z}</th>`).join('')}</tr>${st.map((t, i) => `<tr class="${t.id === G.me ? 'me' : ''}" data-a="club" data-id="${t.id}"><td>${i + 1}</td><td class="l"><div class="cl">${crest(t, 20)}<span class="n">${t.name}</span></div></td><td><b>${t.s.p}</b></td>${o.by[t.id].map((x, j) => `<td class="num" style="${x > 0 ? `background:rgba(${cl(o.z[j])},${(.06 + x / 100 * .4).toFixed(2)})` : 'opacity:.45'}">${odTx(x)}</td>`).join('')}</tr>`).join('')}</table><div class="pb mu" style="font-size:11px">${o.left ? 'Estimativa: os ' + o.left + ' jogos que faltam são simulados ' + ODN + ' vezes com a força atual dos times. 0% e 100% só quando a matemática confirma.' : 'Fase encerrada: posições definidas.'}</div>`;
+}
+const odMine = k => { const t = me(), key = lkey(t); if (!(G.div[key] || []).includes(t.id)) return ''; const o = odds(k, key); return o && o.left ? `<div class="mu" style="font-size:12px;margin-top:4px">🎲 Suas chances: ${o.z.map((z, i) => z + ' <b>' + odTx(o.by[t.id][i]) + '</b>').join(' • ')}</div>` : ''; };
 function viewDTable() {
   const gs = G.dgs || [], g = dgOf(); if (!g) return panel('Ainda sem tabela', '⏳', '<span class="mu">A temporada ainda não começou.</span>');
   const ufs = x => [...new Set(G.div[x].map(id => T(id).uf))].join('/'), st = standings(g);
   const sel = `<div style="padding:8px 10px"><select class="sel" data-c="dg" style="max-width:100%;width:100%">${gs.map(x => `<option value="${x}" ${x === g ? 'selected' : ''}>${grpN(x)} • ${ufs(x)}</option>`).join('')}</select></div>`;
-  return panelNP(grpN(g), '📋', sel + `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>V</th><th>SG</th></tr>${st.map((t, i) => `<tr class="${t.id === G.me ? 'me' : ''}" data-a="club" data-id="${t.id}"><td style="border-left:3px solid ${i < (G.lowf ? 4 : 2) ? '#2DD36F' : 'transparent'}">${i + 1}</td><td class="l"><div class="cl">${crest(t, 20)}<span class="n">${t.name}</span></div></td><td><b>${t.s.p}</b></td><td>${t.s.j}</td><td>${t.s.v}</td><td>${t.s.gp - t.s.gc}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:11px">🟩 Mata-mata (${G.lowf ? '4' : '2'} primeiros do grupo)</div>`);
+  if (ui().sub.tv === 'o') return panelNP(grpN(g), '📋', odBar() + sel + odTable('d', g));
+  return panelNP(grpN(g), '📋', odBar() + sel + `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>V</th><th>SG</th></tr>${st.map((t, i) => `<tr class="${t.id === G.me ? 'me' : ''}" data-a="club" data-id="${t.id}"><td style="border-left:3px solid ${i < (G.lowf ? 4 : 2) ? '#2DD36F' : 'transparent'}">${i + 1}</td><td class="l"><div class="cl">${crest(t, 20)}<span class="n">${t.name}</span></div></td><td><b>${t.s.p}</b></td><td>${t.s.j}</td><td>${t.s.v}</td><td>${t.s.gp - t.s.gc}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:11px">🟩 Mata-mata (${G.lowf ? '4' : '2'} primeiros do grupo)</div>`);
 }
 function viewTable(k) {
   if (k === 'd') return viewDTable();
+  if (ui().sub.tv === 'o') return k === 'c' && G.lowf && G.lowf.c28 ? odBar() + ['C1', 'C2'].map((g, i) => panelNP('Grupo ' + 'AB'[i], '📋', odTable('c', g))).join('') : panelNP('Chances', '🎲', odBar() + odTable(k, divOf(k)));
   const dv = divOf(k), st = standings(dv), n = st.length; let col, leg;
   if (k === 'liga') { col = i => i < 4 ? '#2DD36F' : i === 4 ? '#7BD13B' : i < 11 ? '#F0BE4B' : i > 15 ? '#EF5B5B' : 'transparent'; leg = '🟩 Libertadores (grupos) • 🟢 Libertadores (fase preliminar) • 🟨 Sul-Americana • 🟥 Rebaixamento (as vagas da Copa do Brasil podem empurrar as da tabela)'; }
   else if (k === 'b' && G.nc) { col = i => i < 2 ? '#2DD36F' : i < 6 ? '#F0BE4B' : i > 15 ? '#EF5B5B' : 'transparent'; leg = '🟩 Acesso direto • 🟨 Playoff de acesso (3º x 6º e 4º x 5º, ida e volta) • 🟥 Rebaixamento'; }
   else if (k === 'b') { col = i => i < 4 ? '#2DD36F' : i > 15 ? '#EF5B5B' : 'transparent'; leg = '🟩 Acesso • 🟥 Rebaixamento'; }
-  else if (k === 'c' && G.lowf && G.lowf.c28) { return ['C1', 'C2'].map((g, gi) => { const s2 = standings(g); return panelNP('Grupo ' + 'AB'[gi], '📋', `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>V</th><th>SG</th></tr>${s2.map((t, i) => `<tr class="${t.id === G.me ? 'me' : ''}" data-a="club" data-id="${t.id}"><td style="border-left:3px solid ${i < 4 ? '#2DD36F' : i >= s2.length - 3 ? '#EF5B5B' : 'transparent'}">${i + 1}</td><td class="l"><div class="cl">${crest(t, 20)}<span class="n">${t.name}</span></div></td><td><b>${t.s.p}</b></td><td>${t.s.j}</td><td>${t.s.v}</td><td>${t.s.gp - t.s.gc}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:11px">🟩 Quadrangulares • 🟥 Rebaixamento</div>`); }).join(''); }
+  else if (k === 'c' && G.lowf && G.lowf.c28) { return odBar() + ['C1', 'C2'].map((g, gi) => { const s2 = standings(g); return panelNP('Grupo ' + 'AB'[gi], '📋', `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>V</th><th>SG</th></tr>${s2.map((t, i) => `<tr class="${t.id === G.me ? 'me' : ''}" data-a="club" data-id="${t.id}"><td style="border-left:3px solid ${i < 4 ? '#2DD36F' : i >= s2.length - 3 ? '#EF5B5B' : 'transparent'}">${i + 1}</td><td class="l"><div class="cl">${crest(t, 20)}<span class="n">${t.name}</span></div></td><td><b>${t.s.p}</b></td><td>${t.s.j}</td><td>${t.s.v}</td><td>${t.s.gp - t.s.gc}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:11px">🟩 Quadrangulares • 🟥 Rebaixamento</div>`); }).join(''); }
   else if (k === 'c') { const nd = G.lowf ? 2 : 4; col = i => i < 8 ? '#2DD36F' : i >= n - nd ? '#EF5B5B' : 'transparent'; leg = '🟩 Quadrangulares • 🟥 Rebaixamento'; }
   else { const q = QA[k] || [4, 1, 1], a = q[0], b = a + q[1], c = b + q[2], rl = RELN[k] || 3, po = RELPO[k] ? 1 : 0; col = i => i < a ? '#2DD36F' : i < b ? '#F0BE4B' : i < c ? '#4DA3FF' : i >= n - rl ? '#EF5B5B' : po && i === n - rl - 1 ? '#F08A4B' : 'transparent'; leg = '🟩 Champions League • 🟨 Europa League • 🟦 Conference League' + (k === 'ENG' ? ' (a Copa da Liga também dá vaga)' : '') + ' • 🟥 Rebaixamento' + (po ? ' • 🟧 Playoff' : '') + '. A copa nacional dá vaga na Europa League.'; }
-  return panelNP('Classificação', '📋', `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>V</th><th>SG</th></tr>${st.map((t, i) => `<tr class="${t.id === G.me ? 'me' : ''}" data-a="club" data-id="${t.id}"><td style="border-left:3px solid ${col(i)}">${i + 1}</td><td class="l"><div class="cl">${crest(t, 20)}<span class="n">${t.name}</span></div></td><td><b>${t.s.p}</b></td><td>${t.s.j}</td><td>${t.s.v}</td><td>${t.s.gp - t.s.gc}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:11px">${leg}</div>`);
+  return panelNP('Classificação', '📋', odBar() + `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>V</th><th>SG</th></tr>${st.map((t, i) => `<tr class="${t.id === G.me ? 'me' : ''}" data-a="club" data-id="${t.id}"><td style="border-left:3px solid ${col(i)}">${i + 1}</td><td class="l"><div class="cl">${crest(t, 20)}<span class="n">${t.name}</span></div></td><td><b>${t.s.p}</b></td><td>${t.s.j}</td><td>${t.s.v}</td><td>${t.s.gp - t.s.gc}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:11px">${leg}</div>`);
 }
 function viewRounds(k) {
   const u = ui(), d = k === 'd' ? dgOf() : k === 'c' && G.lowf && G.lowf.c28 ? (me().cg || 'C1') : divOf(k), R_ = G.res[d] || [], last = R_.length; const r = u.rnd != null ? Math.min(u.rnd, last - 1) : last - 1;
