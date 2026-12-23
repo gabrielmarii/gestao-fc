@@ -488,6 +488,23 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 .hns .nct{display:none}.hns .dcp{padding-bottom:34px;min-height:112px}.hns .dcp b{font-size:21px;-webkit-line-clamp:2}
 .hnd{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;z-index:2}
 .hnd button{width:26px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.hnd button::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--tx);opacity:.4}.hnd button.on::before{opacity:1}
+.hnd button.on::before{width:20px;border-radius:4px}.hnd button::before{transition:width .3s}
+.hns{overflow:hidden}.dcx>.dcp::before{content:'';position:absolute;inset:-700px 0 0}
+.dh .ph .dic{display:grid;place-items:center;flex:0 0 26px;height:26px;font-size:21px;line-height:1}.dh .ph .dic svg{width:26px;height:26px}
+.dh-tb .ph h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.dh-tb .ph .r{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.dh-tb .ph .r button{width:36px;height:36px;margin:-6px 0;padding:0;border:0;border-radius:6px;background:none;color:var(--tx2);font:600 22px/1 var(--ui);cursor:pointer}.dh-tb .ph .r button:hover{background:var(--s3);color:var(--tx)}
+.dh .dtb tr.gh td{text-align:left;padding-left:45px;color:var(--tx2);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.dh .dtb tr.pad td{cursor:default}.dh .dtb tr.pad:hover td{background:none}.dh .dtb th[colspan]{padding-left:14px}
+.dko{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:0 10px}.dko>span{display:flex;align-items:center;gap:7px;min-width:0;color:var(--tx2)}.dko>span:first-child{justify-content:flex-end}.dko>span.w{color:var(--tx);font-weight:700}
+.dko i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dko svg{flex:none}.dh .dtb td .dko b{min-width:40px;text-align:center;white-space:nowrap}.dko b small{display:inline;margin-left:4px;font:600 11px/1 var(--ui);color:var(--tx2)}
+.drw{overflow:hidden}i.cr.o{background:var(--s3);color:var(--tx2);font-size:10px}
+.fol{display:flex;align-items:baseline;gap:8px}.fol b{font-variant-numeric:tabular-nums}.fdt{font-size:12px;font-weight:600;white-space:nowrap}.fdt.up{color:var(--ok)}.fdt.dn{color:#ff8a80}
+@media (prefers-reduced-motion:no-preference){
+  .hns .nart{transition:transform .8s ease-out}.hns.on .nart{transform:scale(1.07);transition:transform 9s ease-out}
+  .hns .nart>:not(.nct){transform:scale(.8);opacity:.35;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s}.hns .dcp b,.hns .dcp p{transform:translateY(12px);opacity:.25;transition:transform .5s ease-out,opacity .4s}.hns .dcp p{transition-delay:.1s}
+  .hns.on .nart>:not(.nct),.hns.on .dcp b,.hns.on .dcp p{transform:none;opacity:1}
+  .dcs .wal{animation:dwal 24s ease-in-out infinite alternate}
+}
+@keyframes dwal{from{transform:rotate(-5deg) scale(1.08) translate(-12px,-6px)}to{transform:rotate(-5deg) scale(1.08) translate(12px,8px)}}
 .dh-nx{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 .dnx{position:relative;padding:12px 14px 14px;border-radius:8px;background:color-mix(in srgb,var(--s2) 88%,transparent);text-align:center;cursor:pointer;min-width:0}
 .dnx.nt{display:grid;place-items:center}.dnx.nt small{white-space:normal}
@@ -7433,6 +7450,7 @@ function render() {
   document.querySelectorAll('.tl').forEach(e => { e.scrollLeft = 1e5; });
   document.querySelectorAll('.tabs').forEach(tb => { const on = tb.querySelector('.tab.on'); if (on) tb.scrollLeft = Math.max(0, on.getBoundingClientRect().left - tb.getBoundingClientRect().left + tb.scrollLeft - (tb.clientWidth - on.offsetWidth) / 2); });
   if (lastPage !== u.page) { window.scrollTo(0, 0); lastPage = u.page; } else window.scrollTo(0, y);
+  if (u.page === 'home' && u.tab === 'next') dlUp();
 }
 const panel = (title, icon, body, right) => `<div class="panel"><div class="ph"><span style="font-size:20px">${icon}</span><h2>${title}</h2>${right ? `<span class="r">${right}</span>` : ''}</div><div class="pb">${body}</div></div>`;
 const panelNP = (title, icon, body, right) => `<div class="panel"><div class="ph"><span style="font-size:20px">${icon}</span><h2>${title}</h2>${right ? `<span class="r">${right}</span>` : ''}</div>${body}</div>`;
@@ -7463,35 +7481,166 @@ function lastGames(n) {   // últimos resultados do clube, do mais novo para o m
   const yt = yAuto() ? [] : (G.ylog || []).map(x => Object.assign({}, x, { date: x.d, yth: 1 }));
   return (G.mlog || []).concat(G.mlogP || [], yt).filter(m => m.date && (m.h === G.me || m.a === G.me)).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, n);
 }
-function followers(t) {   // seguidores nas redes: estimativa do jogo pela reputação, pelos títulos e pelo humor da torcida
-  const v = Math.pow(10, 3.2 + t.rep * .048) * (.8 + G.board.fans / 250) * (1 + Math.min(.3, (t.tl || []).length * .004)) + t.s.p * 137;
-  return Math.round(v).toLocaleString('pt-BR');
+function folBase(t) {   // seguidores nas redes: estimativa do jogo pela reputação, pelos títulos e pelo humor da torcida
+  return Math.round(Math.pow(10, 3.2 + t.rep * .048) * (.8 + G.board.fans / 250) * (1 + Math.min(.3, (t.tl || []).length * .004)) + t.s.p * 137);
 }
+function folNow(t) { const w = G.fw && G.fw.c === t.id ? G.fw : (G.fw = { c: t.id, d: 0 }); return folBase(t) + w.d; }
+function folStep(t) {   // vaivém dos seguidores com o Painel aberto: a torcida feliz e a vitória puxam para cima, a derrota para baixo
+  const b = folBase(t), now = folNow(t), w = G.fw, l = lastGames(1)[0], lim = Math.round(b * .02);
+  const up = Math.max(.2, Math.min(.85, .55 + (G.board.fans - 50) / 200 + (l ? l.r === 'V' ? .15 : l.r === 'D' ? -.22 : 0 : 0)));
+  const n = Math.max(1, Math.round(b * (.00002 + Math.random() * .00022))), d = Math.max(-lim, Math.min(lim, w.d + (Math.random() < up ? n : -n)));
+  const v = d - w.d; w.d = d; return [now, now + v, v];
+}
+// ---------- painel vivo: classificação de todos os campeonatos, resultados e notícias que se alternam sozinhos ----------
+const DL = { key: '', tk: '', pass: {}, ci: 0, hi: 0, ri: 0, at: {} };   // o que está na tela agora e a hora da próxima troca de cada quadro
+const DLT = { tab: 8000, club: 9000, hero: 7000, res: 4500 };
+const dlRows = () => gfcLand() ? 7 : 10;
+const dlKeys = () => { const own = DK[me().div] || me().lg, l = [].concat(...['BR', 'SA', 'EU', 'WD', 'FE', 'KL', 'SE'].map(compList)).filter(k => COMPS[k] || ['wc', 'ca', 'elim', 'oly'].includes(k)); const mine = l.filter(k => { const C = k === 'copa' ? G.cup : getC(k); return k !== own && C && C.teams && C.teams.includes(G.me); }); return [...new Set([own].concat(mine, l))]; };
+function dlBlocks(k) {   // campeonato em blocos: t = título do bloco, r = linhas prontas da tabela; k = 1 quando são confrontos de mata-mata
+  const row = (i, cr, n, o, mine, z, id) => `<tr class="${mine ? 'me' : ''}" ${id ? `data-a="club" data-id="${id}"` : `data-a="dcomp" data-k="${k}"`}><td style="box-shadow:inset 3px 0 0 ${z ? 'var(--ok)' : 'transparent'}">${i + 1}</td><td class="l"><div class="cl">${cr}<span class="n">${nwe(n)}</span></div></td><td>${o.j}</td><td>${o.sg}</td><td><b>${o.p}</b></td></tr>`;
+  const ko = (a, b, w, sc, pen, mine) => `<tr class="${mine ? 'me' : ''}" data-a="dcomp" data-k="${k}"><td colspan="5"><div class="dko"><span class="${w === 1 ? 'w' : ''}"><i>${nwe(a[0])}</i>${a[1]}</span><b>${sc}${pen ? `<small title="pênaltis">(${pen[0]}-${pen[1]})</small>` : ''}</b><span class="${w === 2 ? 'w' : ''}">${b[1]}<i>${nwe(b[0])}</i></span></div></td></tr>`;
+  const S = s => s ? { j: s.j, p: s.p, sg: s.gp - s.gc } : { j: 0, p: 0, sg: 0 }, L = 'ABCDEFGHIJKLMNOP', gn = (i, n) => 'Grupo ' + (n > 16 ? i + 1 : L[i]);
+  const div = (d, t, z) => ({ t, r: standings(d).map((c, i) => row(i, crest(c, 22), c.name, S(c.s), c.id === G.me, i < z, c.id)), me: standings(d).findIndex(c => c.id === G.me) });
+  const tie = t => { const sc = t.w == null && !t.l1 ? 'x' : t.agg ? t.agg : t.w == null ? t.l1 : [t.hg, t.ag]; return ko([tn(t.h), cr(t.h, 22)], [tn(t.a), cr(t.a, 22)], t.w == null ? 0 : t.w === t.h ? 1 : 2, Array.isArray(sc) ? sc.join(' x ') : sc, t.pen, t.h === G.me || t.a === G.me); };
+  const fx = (h, a, t, nm, c, mine) => { const l1 = t.l1, l2 = t.l2, g = l1 && l2 ? [l1[0] + l2[0], l1[1] + l2[1]] : t.w != null && t.hg != null ? [t.hg, t.ag] : l1; return ko([nm(h), c(h, 22)], [nm(a), c(a, 22)], t.w == null ? 0 : t.w === h ? 1 : 2, g ? g.join(' x ') : 'x', t.pen, mine(h) || mine(a)); };
+  if (k === 'elim') { const E = G.elim; return E && E.r ? [{ t: 'Rodada ' + E.r + ' de 18', r: elimStand(E).map((n, i) => row(i, flag(n, 16), n, S(E.t[n]), n === 'Brasil', i < 6)) }] : []; }
+  if (k === 'wc' || k === 'ca' || k === 'oly') {
+    const O = k === 'oly' ? G.olyCur && G.olyCur.y === G.year ? G.olyCur : null : ntCur(k); if (!O || !O.groups || (O.stage === 'g' && !O.groups[0].t.some(x => x.j))) return [];
+    return O.groups.map((g, i) => ({ t: 'Grupo ' + L[i], r: g.t.slice().sort((a, b) => b.p - a.p || b.gd - a.gd || b.gp - a.gp).map((x, j) => row(j, flag(x.n, 16), x.n, { j: x.j, p: x.p, sg: x.gd }, x.n === 'Brasil', j < 2)) }));
+  }
+  if (k === 'fem') { const F = G.fem; if (!fkOn('fem') || !F.res.length) return []; const nm = i => FEMC[i][0];
+    if (F.ko) { const p = F.champ != null && F.khist.length ? F.khist[F.khist.length - 1] : F.ko; return [{ t: p.nm, k: 1, r: p.ties.map(t => fx(t.h, t.a, t, nm, femCr, femMine)) }]; }
+    return [{ t: 'Rodada ' + F.res.length, r: femStand(F).map((i, p) => row(p, femCr(i, 22), nm(i), S(F.st[i]), femMine(i), p < 8)) }]; }
+  if (k === 'kl') { const K = G.kl; if (!fkOn('kl')) return []; const nm = i => KLC[i][0], me_ = i => klCmd() === i;
+    if (K.phist.length) return K.phist.slice().reverse().map(p => ({ t: p.nm, k: 1, r: p.ms.map(m => fx(m.h, m.a, Object.assign({}, m, { w: m.w != null ? m.w : (m.pen ? m.pen[0] > m.pen[1] : m.hg > m.ag) ? m.h : m.a }), nm, klCr, me_)) }));
+    return K.res.length ? [{ t: 'Split ' + (K.sp + 1), r: klStand(K).map((i, p) => row(p, klCr(i, 22), nm(i), S(K.st[i]), me_(i), p < 7)) }] : []; }
+  if (FXK.includes(k)) { const X = fxS(k); if (!X) return [];
+    if (X.stage === 'g') return X.groups.map((g, i) => ({ t: 'Grupo ' + L[i], r: fxGS(X, i).map((x, p) => row(p, fxCr(x, 22), fxNm(x), S(X.st[x]), fxMine(x), p < 2)) }));
+    const h = X.hist[X.hist.length - 1], p = X.champ != null && h ? h : { nm: X.ko[X.stage], ties: X.ties }; return p.ties && p.ties.length ? [{ t: p.nm, k: 1, r: p.ties.map(t => fx(t.h, t.a, t, fxNm, fxCr, fxMine)) }] : []; }
+  const K = COMPS[k]; if (!K) return [];
+  const own = k === (DK[me().div] || me().lg);
+  if (K.t === 'L') { const n = (G.res[divOf(k)] || []).length; return n || own ? [div(divOf(k), n ? 'Rodada ' + n : 'Começa em breve', LGS.includes(k) ? SLOTS.ucl[k] : k === 'liga' && ruleAt('lib5', G.year + 1) ? 5 : 4)] : []; }
+  const C = k === 'copa' ? G.cup : getC(k), st = [];
+  if ((k === 'c' || k === 'd') && !C) {
+    const g = k === 'd' ? G.dgs || [] : G.lowf && G.lowf.c28 ? ['C1', 'C2'] : [3], mg = lkey(me()); if (!own && !(G.res[g[0]] || []).length) return [];
+    return g.slice().sort((a, b) => (b === mg) - (a === mg)).map(x => div(x, k === 'd' ? grpN(x) : x === 3 ? 'Rodada ' + (G.res[3] || []).length : 'Grupo ' + (x === 'C1' ? 'A' : 'B'), k === 'd' ? G.lowf ? 4 : 2 : g.length > 1 ? 4 : 8));
+  }
+  if (!C) return [];
+  if (C.stage === 'g') {
+    if (!C.groups) return [];
+    const ad = C.lp ? C.adv === 'est8' ? 4 : 8 : C.adv === 'sula' ? 1 : 2, any = C.teams && C.teams.includes(G.me);
+    if (!any && !Object.keys(C.st).some(i => C.st[i].j)) return [];
+    return C.groups.map((g, i) => ({ mine: g.includes(G.me), t: C.lp ? 'Fase de liga' : gn(i, C.groups.length), me: C.lp ? contGroup(C, i).indexOf(G.me) : -1, r: contGroup(C, i).map((id, p) => row(p, cr(id, 22), tn(id), S(C.st[id]), id === G.me, p < ad, id)) })).sort((a, b) => b.mine - a.mine);
+  }
+  const nm = x => String(x || 'Mata-mata').split(' • ')[0], H = C.hist || [], add = (t, l) => { if (l && l.length) st.push({ t: nm(t), k: 1, r: l.map(tie) }); };
+  if (!C.champ && C.ties && C.ties.length && (H.length || C.ties.some(t => t.w != null || t.l1) || (C.teams && C.teams.includes(G.me)) || k === 'copa')) add((k === 'copa' ? CUPN : C.ko)[C.stage], C.ties);
+  if (C.champ) H.slice(-3).reverse().forEach(h => add(h.name, h.ties)); else if (st.length && st[0].r.length < 4 && H.length) add(H[H.length - 1].name, H[H.length - 1].ties);
+  return st;
+}
+function dlPages(k) {   // divide o campeonato em páginas que cabem no quadro
+  const nr = dlRows(), out = []; let cur = null;
+  dlBlocks(k).forEach(b => {
+    if (b.r.length > nr) {
+      cur = null; if (b.me >= nr) { const a = Math.min(b.me - (nr >> 1), b.r.length - nr); out.push({ t: b.t, k: b.k, r: b.r.slice(a, a + nr) }); }
+      for (let i = 0; i < b.r.length; i += nr) { const a = Math.max(0, Math.min(i, b.r.length - nr)); out.push({ t: b.t, k: b.k, r: b.r.slice(a, a + nr) }); }
+    } else if (cur && cur.r.length + 1 + b.r.length <= nr) cur.r.push(`<tr class="gh"><td colspan="5">${nwe(b.t)}</td></tr>`, ...b.r);
+    else out.push(cur = { t: b.t, k: b.k, r: b.r.slice() });
+  });
+  return out;
+}
+function dlTable() {   // quadro da classificação com o campeonato da vez
+  const k = DL.tk, pg = dlPages(k), p = pg.length ? pg[(DL.pass[k] || 0) % pg.length] : { t: '', r: [] }, nr = dlRows();
+  const hd = p.k ? `<th colspan="5" class="l">${nwe(p.t)}</th>` : '<th>#</th><th class="l">' + nwe(p.t || 'Clube') + '</th><th>J</th><th>SG</th><th>P</th>';
+  const col = '<colgroup><col style="width:42px"><col><col style="width:34px"><col style="width:34px"><col style="width:44px"></colgroup>';
+  return `<div class="ph"><span class="dic">${cIcon(k)}</span><h2 data-a="dcomp" data-k="${k}" title="${nwe(cName(k))}">${nwe(cName(k).replace(/ \(Copa São Paulo Sub-20\)| \(Seleções\)/, ''))}</h2><span class="r"><button data-a="dtb" data-d="-1" aria-label="Campeonato anterior">‹</button><button data-a="dtb" data-d="1" aria-label="Próximo campeonato">›</button></span></div><table class="tbl dtb">${col}<tr>${hd}</tr>${p.r.join('')}${'<tr class="pad"><td colspan="5"></td></tr>'.repeat(Math.max(0, nr - p.r.length))}</table>`;
+}
+function dlNextTab(dir) {   // passa para o próximo campeonato que já tem jogos; a cada volta mostra outra parte da tabela
+  const l = dlKeys(), i0 = Math.max(0, l.indexOf(DL.tk)); DL.pass[DL.tk] = (DL.pass[DL.tk] || 0) + 1;
+  for (let n = 1; n <= l.length; n++) { const k = l[(i0 + dir * n + l.length * 2) % l.length]; let ok = 0; try { ok = dlPages(k).length; } catch (e) { } if (ok) { DL.tk = k; return; } }
+}
+function dlClub() {   // notícias do clube que passam no quadro do técnico
+  return (G.nw || []).filter(n => n.u && n.ty !== 'pre_u' && !['fem', 'fcb', 'flib', 'fmund', 'kl'].concat(YOUTH).includes(n.cp) && !/Feminin|Kings League|Sub-\d/.test(n.h) && nwAge(n.d) <= 30).slice(0, 6);
+}
+function dlClubTx() {
+  const t = me(), sl = sackLevel(), l = dlClub(), n = l[DL.ci % (l.length || 1)];
+  return `<div class="dcp" ${n ? `data-a="nws" data-id="${n.i}"` : 'data-a="tab" data-v="career"'}><b>${n ? nwe(n.h) : nwe(G.coach.name) + ' comanda o ' + nwe(t.name)}</b><small>${G.fired ? 'Sem clube no momento' : `Situação no cargo: <span class="${sl[1]}">${sl[0]}</span>`}</small></div>`;
+}
+const dlResN = () => gfcLand() ? 3 : 5;
+function dlRes() {   // os jogos do clube e, em seguida, a última rodada do campeonato dele
+  const R_ = G.res[lkey(me())] || [], n = R_.length;
+  return lastGames(12).concat((R_[n - 1] || []).filter(m => m.h !== G.me && m.a !== G.me).map(m => Object.assign({}, m, { rd: n })));
+}
+function dlResRow(m) {
+  const own = !m.rd, sub = own ? `${m.pen ? `Pên. ${m.pen[0]}-${m.pen[1]} • ` : ''}${fd(m.date).slice(0, 5)} • ${m.yth ? 'Base • ' : ''}${m.comp}` : `Rodada ${m.rd} • ${DN[dv(me())] || cName(me().lg)}`;
+  return `<div class="drr" ${own ? `data-a="${m.date.slice(0, 4) == G.year ? 'dcal' : 'club'}" data-v="${m.date}" data-id="${m.h === G.me ? m.a : m.h}"` : `data-a="dcomp" data-k="${DK[me().div] || me().lg}"`}><i class="cr ${own ? m.r : 'o'}">${own ? m.r : m.rd}</i><div class="mt">${cr(m.h, 28)}<b>${m.hg} x ${m.ag}</b>${cr(m.a, 28)}</div><div class="dt"><span>${own ? m.h === G.me ? tn(m.a) : tn(m.h) : tn(m.h) + ' x ' + tn(m.a)}</span><small>${sub}</small></div></div>`;
+}
+function dlSync() {   // jogo novo, outro clube ou outra carreira: volta ao começo (campeonato do clube, notícias e resultados mais novos)
+  const nw = G.nw && G.nw[0] ? G.nw[0].i : 0, k = [SKEY, G.me, G.date, G.ci, nw].join('|');
+  if (DL.key !== k) Object.assign(DL, { key: k, tk: DK[me().div] || me().lg || 'liga', pass: {}, ci: 0, hi: 0, ri: 0 });
+}
+function dlWait(k, ms) { DL.at[k] = Date.now() + (ms || DLT[k]); }
+function dlUp() {   // depois de redesenhar a tela: devolve o carrossel à manchete em que estava e reinicia os relógios
+  const h = $('#hnt'); if (h) h.scrollLeft = DL.hi * h.clientWidth;
+  Object.keys(DLT).forEach((k, i) => dlWait(k, DLT[k] + i * 700)); dlWait('fol', 4000);
+}
+function dlSwap(e, html) {   // troca o conteúdo com uma transição curta
+  if (noMotion() || !e.animate) { e.innerHTML = EI(html); return; }
+  e.innerHTML = EI(html); [...e.children].forEach(c => c.animate([{ opacity: 0, transform: 'translateX(18px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' }));
+}
+function dlTab(dir) { const e = document.querySelector('.dh-tb'); if (!e) return; dlNextTab(dir); dlSwap(e, dlTable()); dlWait('tab'); }
+function dlRoll() {   // resultados: a lista sobe um jogo
+  const w = document.querySelector('.drw'), l = dlRes(), n = dlResN(); if (!w || l.length <= n) return;
+  const d = w.firstElementChild, x = document.createElement('div'); x.innerHTML = EI(dlResRow(l[(DL.ri + n) % l.length])); DL.ri = (DL.ri + 1) % l.length;
+  const hh = w.offsetHeight, a = d.firstElementChild, rh = a.offsetHeight; w.style.height = hh + 'px'; d.appendChild(x.firstElementChild);
+  const end = () => { a.remove(); w.style.height = ''; };
+  if (noMotion() || !d.animate) return end();
+  d.animate([{ transform: 'none' }, { transform: `translateY(-${rh}px)` }], { duration: 600, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = end;
+}
+function dlFol() {
+  const b = $('#fol'); if (!b) return; const [a, z, v] = folStep(me()); if (!v) return;
+  const f = x => Math.round(x).toLocaleString('pt-BR'), c = b.nextElementSibling; c.className = 'fdt ' + (v > 0 ? 'up' : 'dn'); c.textContent = (v > 0 ? '▲ ' : '▼ ') + f(Math.abs(v));
+  if (noMotion()) { b.textContent = f(z); return; }
+  c.animate([{ opacity: 0, transform: `translateY(${v > 0 ? 8 : -8}px)` }, { opacity: 1, transform: 'none' }], { duration: 350 });
+  const t0 = performance.now(), go = t => { const p = Math.max(0, Math.min(1, (t - t0) / 700)); b.textContent = f(a + (z - a) * p); if (p < 1 && b.isConnected) requestAnimationFrame(go); }; requestAnimationFrame(go);
+}
+function dlTick() {
+  if (typeof G === 'undefined' || !G || G.mode || document.hidden || !document.querySelector('.dh') || document.querySelector('#modal .ov')) return;
+  const now = Date.now(), can = matchMedia('(hover:hover)').matches, on = (k, sel) => { if (now < (DL.at[k] || 0)) return 0; const e = document.querySelector(sel); if (!e || (can && e.matches(':hover')) || (e.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) return 0; dlWait(k); return e; };   // com o mouse ou o foco em cima, o quadro espera
+  let e;
+  if (on('tab', '.dh-tb')) dlTab(1);
+  if (e = on('club', '.dh-cl')) { const n = dlClub().length; if (n > 1) { DL.ci = (DL.ci + 1) % n; dlSwap(e.querySelector('.dcx'), dlClubTx()); } }
+  if (on('hero', '.dh-hd')) { const h = $('#hnt'), n = document.querySelectorAll('.hnd button').length; if (h && n > 1) h.scrollTo({ left: h.clientWidth * (Math.round(h.scrollLeft / (h.clientWidth || 1)) + 1), behavior: noMotion() ? 'auto' : 'smooth' }); }
+  if (on('res', '.dh-rs')) dlRoll();
+  if (now >= (DL.at.fol || 0)) { dlFol(); dlWait('fol', 5000 + Math.random() * 11000); }
+}
+setInterval(() => { try { dlTick(); } catch (e) { } }, 500);
 const DMAN = `<svg class="man" viewBox="0 0 300 360" aria-hidden="true"><path d="M150 34c30 0 47 22 46 52-1 34-20 62-46 62s-45-28-46-62c-1-30 16-52 46-52z" fill="#26303a"/><path d="M126 132h48v34l-24 22-24-22z" fill="#212b34"/><path d="M18 360c0-104 12-158 56-176l52-22 24 26 24-26 52 22c44 18 56 72 56 176z" fill="#0d1318"/><path d="M126 162l24 26 24-26 10 8-34 92-34-92z" fill="#dfe6ea"/><path d="M142 190h16l-4 14 8 48-12 18-12-18 8-48z" style="fill:var(--c1)"/><path d="M116 168l34 104-22-26-28 6 6-64zM184 168l-34 104 22-26 28 6-6-64z" fill="#161f26"/><path d="M196 86c1-30-16-52-46-52M74 184c-44 18-56 72-56 176M282 360c0-104-12-158-56-176" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.5"/></svg>`;
-function dashSlides(skip) {   // manchetes do carrossel: o destaque do dia e as mais fortes dos últimos dias
-  const all = (G.nw || []).filter(n => n.i !== skip), top = nwDestaque(all); if (!top) return [];
+function dashSlides(skip) {   // skip: matérias que já estão no quadro do técnico
+    // manchetes do carrossel: o destaque do dia e as mais fortes dos últimos dias
+  const all = (G.nw || []).filter(n => !skip.includes(n.i)), top = nwDestaque(all); if (!top) return [];
   const l = all.slice(0, 120).filter(n => n !== top && n.ty !== 'rod_res' && n.ty !== 'est_rod' && nwAge(n.d) <= 7).sort((a, b) => nwImp(b) * 10 - nwAge(b.d) * 1.6 - (nwImp(a) * 10 - nwAge(a.d) * 1.6) || b.i - a.i);
-  return [top].concat(l.slice(0, 4));
+  return [top].concat(l.slice(0, 7));
 }
 function tDash() {
-  const t = me(), games = nextGames(7), sl = sackLevel(), mine = (G.nw || []).find(n => n.u && n.ty !== 'pre_u' && !['fem', 'fcb', 'flib', 'fmund', 'kl'].concat(YOUTH).includes(n.cp) && !/Feminin|Kings League|Sub-\d/.test(n.h) && nwAge(n.d) <= 21), slides = dashSlides(mine && mine.i);
+  dlSync();
+  const t = me(), games = nextGames(7), sl = sackLevel(), own = dlClub().map(n => n.i); let slides = dashSlides(own); if (slides.length < 3) slides = dashSlides(own.slice(0, 1));
   const jn = (G.jobs || []).length + (G.selInv ? 1 : 0), ban = jn ? `<div class="msg ok" data-a="tab" data-v="jobs" style="cursor:pointer;margin:12px 16px 0">💼 Você tem ${jn} proposta(s) de emprego. Toque para ver.</div>` : '';
   // clube: técnico na sala de imprensa e a última notícia do time
-  const club = `<div class="dcv dh-cl" style="--c1:${t.c1};--c2:${t.c2}" ${mine ? `data-a="nws" data-id="${mine.i}"` : 'data-a="tab" data-v="career"'}><div class="dcs"><div class="wal">${crest(t, 46).repeat(30)}</div>${DMAN}</div><div class="dcp"><b>${mine ? nwe(mine.h) : nwe(G.coach.name) + ' comanda o ' + nwe(t.name)}</b><small>${G.fired ? 'Sem clube no momento' : `Situação no cargo: <span class="${sl[1]}">${sl[0]}</span>`}</small></div></div>`;
-  // classificação: os 10 primeiros ou as 10 posições em volta do seu clube (7 com o celular deitado)
-  const st = standings(lkey(t)), k0 = st.indexOf(t), nr = gfcLand() ? 7 : 10, from = k0 < nr ? 0 : Math.min(k0 - (nr >> 1), Math.max(0, st.length - nr)), z = t.lg ? SLOTS.ucl[t.lg] : t.div === 1 && ruleAt('lib5', G.year + 1) ? 5 : ZN[t.div] || 4;
-  const tab = panelNP('Classificação', '📋', `<table class="tbl dtb"><tr><th>#</th><th class="l">Clube</th><th>J</th><th>SG</th><th>P</th></tr>${st.slice(from, from + nr).map((c, i) => `<tr class="${c === t ? 'me' : ''}" data-a="club" data-id="${c.id}"><td style="box-shadow:inset 3px 0 0 ${from + i < z ? 'var(--ok)' : 'transparent'}">${from + i + 1}</td><td class="l"><div class="cl">${crest(c, 22)}<span class="n">${c.name}</span></div></td><td>${c.s.j}</td><td>${c.s.gp - c.s.gc}</td><td><b>${c.s.p}</b></td></tr>`).join('')}</table>`, `<span data-a="go" data-p="comp" style="cursor:pointer">${DN[dv(t)]}${t.div === 4 ? ' • ' + grpN(t.grp) : ''}</span>`).replace('class="panel"', 'class="panel dh-tb"');
-  const news = slides.length ? `<div class="dcv dh-hd"><div class="hnt" id="hnt">${slides.map(n => `<div class="hns" data-a="nws" data-id="${n.i}">${nwArt(n, true)}<div class="dcp"><b>${nwe(n.h)}</b><p>${nwe(n.b)}</p></div></div>`).join('')}</div>${slides.length > 1 ? `<div class="hnd">${slides.map((n, i) => `<button class="${i ? '' : 'on'}" data-a="hndot" data-i="${i}" aria-label="Manchete ${i + 1} de ${slides.length}"></button>`).join('')}</div>` : ''}</div>`
+  const club = `<div class="dcv dh-cl" style="--c1:${t.c1};--c2:${t.c2}"><div class="dcs"><div class="wal">${crest(t, 46).repeat(30)}</div>${DMAN}</div><div class="dcx">${dlClubTx()}</div></div>`;
+  const tab = `<div class="panel dh-tb">${dlTable()}</div>`, ns = slides.length, hi = DL.hi = DL.hi % (ns || 1);   // a manchete 1 se repete no fim para o carrossel dar a volta sem voltar para trás
+  const news = slides.length ? `<div class="dcv dh-hd"><div class="hnt" id="hnt">${(ns > 1 ? slides.concat(slides[0]) : slides).map((n, i) => `<div class="hns${i % ns === hi ? ' on' : ''}"${i === ns && ns > 1 ? ' aria-hidden="true"' : ''} data-a="nws" data-id="${n.i}">${nwArt(n, true)}<div class="dcp"><b>${nwe(n.h)}</b><p>${nwe(n.b)}</p></div></div>`).join('')}</div>${slides.length > 1 ? `<div class="hnd">${slides.map((n, i) => `<button class="${i === hi ? 'on' : ''}" data-a="hndot" data-i="${i}" aria-label="Manchete ${i + 1} de ${slides.length}"></button>`).join('')}</div>` : ''}</div>`
     : '<div class="dcv dh-hd"><div class="dcp"><b>A imprensa ainda não tem assunto</b><p>Jogue a primeira partida para as manchetes aparecerem aqui.</p></div></div>';
   const nx = `<div class="dh-nx">${games.map((m, i) => `<div class="dnx${i ? '' : ' on'}" ${i ? `data-a="dcal" data-v="${m.ev.date}"` : 'data-a="tab" data-v="match"'}>${i ? '' : '<em>Próximo</em>'}<div class="cp">${compLogo(m.k, m.comp) || '🏆'}</div><div class="mt">${cr(m.h, 50)}<b>${hourOf(m.ev)}</b>${cr(m.a, 50)}</div><div class="st1">${m.arena || T(m.h).arena}</div><small>${m.ev.date.slice(0, 4) == G.year ? fd(m.ev.date).slice(0, 5) : fd(m.ev.date)} • ${YOUTH.includes(m.k) ? 'Base • ' : ''}${m.comp}</small></div>`).join('') || '<div class="dnx" data-a="nav" data-p="cal"><div class="st1">Nenhum jogo marcado</div><small>Avance a temporada para definir os próximos</small></div>'}${games.length && games.length < 7 ? '<div class="dnx nt" style="--c:' + (games.length + 1) + '" data-a="nav" data-p="cal"><small>Os próximos jogos entram aqui quando saírem os confrontos das copas e o calendário da nova temporada.</small></div>' : ''}</div>`;
-  const last = lastGames(gfcLand() ? 3 : 5), res = panelNP('Resultados', '🕑', last.length ? `<div class="drs">${last.map(m => `<div class="drr" data-a="${m.date.slice(0, 4) == G.year ? 'dcal' : 'club'}" data-v="${m.date}" data-id="${m.h === G.me ? m.a : m.h}"><i class="cr ${m.r}">${m.r}</i><div class="mt">${cr(m.h, 28)}<b>${m.hg} x ${m.ag}</b>${cr(m.a, 28)}</div><div class="dt"><span>${m.h === G.me ? tn(m.a) : tn(m.h)}</span><small>${m.pen ? `Pên. ${m.pen[0]}-${m.pen[1]} • ` : ''}${fd(m.date).slice(0, 5)} • ${m.yth ? 'Base • ' : ''}${m.comp}</small></div></div>`).join('')}</div>` : '<div class="pb mu">Os resultados aparecem aqui depois da primeira partida.</div>', '<span data-a="dres" style="cursor:pointer">Ver no calendário</span>').replace('class="panel"', 'class="panel dh-rs"');
-  const as = `<div class="dh-as"><div class="rw" data-a="tab" data-v="stats">${crest(t, 38)}<div><small>Seguidores</small><b>${followers(t)}</b></div></div>${t.spon ? `<div class="rw" data-a="go" data-p="fin" data-f="spon"><span class="dsp">${nwe(t.spon.name)}</span><div><small>Patrocinador</small>${money(t.spon.val)}/ano</div></div>` : ''}<div class="bt"><button class="btn sm" data-a="go" data-p="squad" data-s="lineup">📋 Escalação</button><button class="btn sm" data-a="go" data-p="squad" data-s="market">🔁 Mercado</button></div></div>`;
+  const lr = dlRes(), rn = Math.min(lr.length, dlResN()), res = panelNP('Resultados', '🕑', rn ? `<div class="drw"><div class="drs">${Array.from({ length: rn }, (x, i) => dlResRow(lr[(DL.ri + i) % lr.length])).join('')}</div></div>` : '<div class="pb mu">Os resultados aparecem aqui depois da primeira partida.</div>', '<span data-a="dres" style="cursor:pointer">Ver no calendário</span>').replace('class="panel"', 'class="panel dh-rs"');
+  const as = `<div class="dh-as"><div class="rw" data-a="tab" data-v="stats">${crest(t, 38)}<div><small>Seguidores</small><div class="fol"><b id="fol">${folNow(t).toLocaleString('pt-BR')}</b><span class="fdt"></span></div></div></div>${t.spon ? `<div class="rw" data-a="go" data-p="fin" data-f="spon"><span class="dsp">${nwe(t.spon.name)}</span><div><small>Patrocinador</small>${money(t.spon.val)}/ano</div></div>` : ''}<div class="bt"><button class="btn sm" data-a="go" data-p="squad" data-s="lineup">📋 Escalação</button><button class="btn sm" data-a="go" data-p="squad" data-s="market">🔁 Mercado</button></div></div>`;
   const al = ban + (G.fired || sl[1] !== 'red' ? '' : sackPanel());
   return (al ? `<div class="dal">${al}</div>` : '') + `<div class="dh">${club}${tab}${news}${nx}<div class="dh-sd">${res}${as}</div></div>`;
 }
 document.addEventListener('scroll', e => {   // carrossel de manchetes: marca a bolinha da manchete visível
-  const h = e.target; if (!h || h.id !== 'hnt') return; const i = Math.round(h.scrollLeft / (h.clientWidth || 1));
-  document.querySelectorAll('.hnd button').forEach((b, k) => b.classList.toggle('on', k === i));
+  const h = e.target; if (!h || h.id !== 'hnt') return; const n = document.querySelectorAll('.hnd button').length || 1, x = h.scrollLeft / (h.clientWidth || 1), i = Math.round(x) % n;
+  if (n > 1 && x > n - .01) h.scrollTo({ left: 0, behavior: 'instant' });   // chegou à cópia da primeira manchete
+  dlWait('hero'); if (DL.hi === i) return; DL.hi = i;
+  document.querySelectorAll('.hnd button').forEach((b, k) => b.classList.toggle('on', k === i)); h.querySelectorAll('.hns').forEach((s, k) => s.classList.toggle('on', k % n === i));
 }, true);
 function tNext() {
   const nm = nextUserMatch(); let match = '';
@@ -9021,6 +9170,7 @@ function startFilter() {
 const A = {
   ovclose(d, e) { if (e.target.classList.contains('ov') && !pcKeepModal()) closeModal(); }, close() { closeModal(); },
   nav(d) { const u = ui(); if (u.tab === 'news') u.nwSnap = null; u.page = d.p; render(); }, go(d) { const u = ui(); u.page = d.p; if (d.s) u.sub.squad = d.s; if (d.f) u.sub.fin = d.f; render(); },
+  dtb(d) { dlTab(+d.d); }, dcomp(d) { const u = ui(); u.page = 'comp'; u.sub.ck = d.k; u.sub.creg = rgOf(d.k); render(); },
   hndot(d) { const h = $('#hnt'); if (h) h.scrollTo({ left: h.clientWidth * +d.i, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
   dres() { const u = ui(), m = lastGames(1)[0]; u.page = 'cal'; u.calV = ''; u.calD = null; u.calM = m && m.date.slice(0, 4) == G.year ? m.date.slice(0, 7) : null; render(); },
   dcal(d) { const u = ui(); u.page = 'cal'; u.calV = ''; u.calM = d.v.slice(0, 7); u.calD = d.v; render(); },
