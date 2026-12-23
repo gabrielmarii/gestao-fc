@@ -2779,7 +2779,8 @@ function userMatchOf(ev) {
   if (ev.type === 'copa') { if (G.cup.stage === ev.stage && !G.cup.champ) { const lg = ev.leg, tie = G.cup.ties.find(x => (x.h === me || x.a === me) && x.w == null && (lg === undefined || (lg === 0 ? !x.l1 : !!x.l1 && !x.l2))); if (tie) return lg === 1 ? { h: tie.a, a: tie.h, comp: 'Copa do Brasil', k: 'copa' } : { h: tie.h, a: tie.a, comp: 'Copa do Brasil', k: 'copa', arena: ev.stage === 3 ? venueStr((G.venues || {}).copa) : undefined }; } return null; }
   for (const k of (ev.type === 'cont' ? GK : [ev.k])) {
     if (YOUTH.includes(k) && yAuto()) continue;   // base no automático: simulada sem parar o calendário
-    const C = getC(k); if (!C || C.noUser || !C.teams.includes(me)) continue;
+    const C = getC(k); if (k === 'inter' && C && C.v2 && C.stage === ev.stage) interPrep(C);   // o campeão da Libertadores ou da Champions só entra aqui
+    if (!C || C.noUser || !C.teams.includes(me)) continue;
     const m = compMatch(C, ev); if (m) return Object.assign(m, { comp: CONTN[k], k }, k === 'lib' && ev.phase === 'k' && ev.stage === C.ko.length - 1 ? { arena: venueStr((G.venues || {}).lib) } : {});
   }
   return null;
@@ -3375,7 +3376,7 @@ function calTick(ev) {   // depois de cada evento: refaz as datas quando uma cop
 // eventos que não envolvem o técnico (competições de apoio) são simulados automaticamente
 function skipLead() {
   const out = { results: [] };
-  while (G.ci < G.cal.length && isSilent(G.cal[G.ci])) { const ev = G.cal[G.ci]; runEv(ev, out); G.date = addDays(ev.date, 1); G.ci++; if (G.nc) (G.offers || []).forEach(o => { o.exp++; }); calTick(ev); }
+  while (G.ci < G.cal.length && isSilent(G.cal[G.ci])) { const ev = G.cal[G.ci]; delete out.user; runEv(ev, out); G.date = addDays(ev.date, 1); G.ci++; if (G.nc) (G.offers || []).forEach(o => { o.exp++; }); calTick(ev); }
   const nx = G.cal[G.ci]; if (nx && nx.date < G.date) G.date = nx.date;   // ainda há jogo do clube no mesmo dia: a data não passa dele
 }
 function runEv0(ev, out) {
@@ -4003,7 +4004,7 @@ const PRESS = {
 function pressCheck(ev, m) {   // depois de um jogo grande o técnico é chamado para a coletiva
   const s = G.st = G.st || {}; s.n = (s.n || 0) + 1;
   const mt = T(G.me), opp = T(m.h === G.me ? m.a : m.h), gf = m.home ? m.hg : m.ag, gc = m.home ? m.ag : m.hg;
-  const ko = ev.type === 'copa' || ev.phase === 'k', fin = ko && evInfo(ev).st === 'Final';
+  const F = nwFase(ev, m), ko = F.ko, fin = ko && F.last && F.leg !== 0;   // a final em dois jogos só acaba na volta
   const riv = nwRiv(mt, opp), big = opp.rep >= mt.rep + 4, gol = Math.abs(gf - gc) >= 3;
   const kind = fin ? 'final' : riv ? 'classico' : ko ? 'mata' : gol ? 'goleada' : big ? 'grande' : null;
   if (!kind || (s.n - (s.pl == null ? -9 : s.pl) < 3 && kind !== 'final')) return;
@@ -4015,10 +4016,13 @@ function pressCheck(ev, m) {   // depois de um jogo grande o técnico é chamado
     mata: { V: 'Classificação no mata-mata contra o ' + on + '. Qual foi a chave do jogo?', E: 'Jogo duro no mata-mata. Como avalia?', D: 'Eliminação/derrota no mata-mata contra o ' + on + '. O que deu errado?' },
     goleada: { V: 'Goleada por ' + sc + '! O time chegou no ponto ideal?', E: 'Jogo maluco contra o ' + on + '. Como explicar?', D: 'Derrota por ' + sc + '. Como explicar um placar desses?' },
     grande: { V: 'Vitória sobre o ' + on + ', um dos grandes. Dá para sonhar?', E: 'Empate contra o ' + on + '. Ficou satisfeito?', D: 'Derrota para o ' + on + '. O time ainda não está pronto para os grandes jogos?' }
-  }[kind][r];
+  };
+  const vg = { V: 'Vaga garantida contra o ' + on + '. Qual foi a chave do confronto?', D: 'O time caiu diante do ' + on + '. O que deu errado?' }, ti = { V: Q.final.V, D: Q.final.D };
+  const q = F.leg === 0 && kind === 'mata' ? { V: 'Vitória no jogo de ida contra o ' + on + '. Dá para administrar a vantagem na volta?', E: 'Tudo igual com o ' + on + ' na ida. Como encarar o jogo de volta?', D: 'Derrota no jogo de ida para o ' + on + '. Dá para reverter na volta?' }[r]
+    : F.won != null && (kind === 'mata' || kind === 'final') ? (kind === 'final' ? ti : vg)[F.won ? 'V' : 'D'] : Q[kind][r];
   const opts = PRESS[r].map((o, i) => i);   // os quatro tons de resposta
   if (r === 'V' && !riv && kind !== 'final') opts.splice(3, 1);   // provocação só em clássico ou final
-  G.press = { q: Q, r, kind, opp: opp.id, sc, comp: m.comp, w: kind === 'final' || kind === 'classico' ? 1.4 : kind === 'mata' ? 1.2 : 1, opts, d: G.date };
+  G.press = { q, r, kind, opp: opp.id, sc, comp: m.comp, w: kind === 'final' || kind === 'classico' ? 1.4 : kind === 'mata' ? 1.2 : 1, opts, d: G.date };
 }
 function pressAnswer(i) {
   const p = G.press; if (!p) return null; const o = PRESS[p.r][i]; if (!o || !p.opts.includes(i)) return null;
@@ -4711,7 +4715,7 @@ function marketTick() {
 // {W.c} = campeão/campeã, {W.r} = rebaixado/a, {W.l} = eliminado/a, {W.q} = classificado/a, {W.n} = nome puro.
 const NWO = { apf: ['Apito Final', 'AF'], bq: ['Bola Quente', 'BQ'], jr: ['Jornal da Rodada', 'JR'], n10: ['Número Dez', '10'], rf: ['Resenha FC', 'RF'] };
 const NWKN = { liga: 'Brasileirão', copas: 'Copas', mercado: 'Mercado', mundo: 'Mundo', base: 'Base', premios: 'Prêmios', clube: 'Clube' };
-const FEMT = new Set(['Chapecoense', 'Ferroviária', 'Juventus', 'Roma', 'Lazio', 'Fiorentina', 'Atalanta', 'Udinese', 'Universidad Católica', 'Universidad de Chile', 'Alianza Lima', 'Real Sociedad']);
+const FEMT = new Set(['Chapecoense', 'Ponte Preta', 'Portuguesa', 'Inter de Limeira', 'Ferroviária', 'Juventus', 'Roma', 'Lazio', 'Fiorentina', 'Atalanta', 'Udinese', 'Universidad Católica', 'Universidad de Chile', 'Alianza Lima', 'Real Sociedad']);
 const tmv = t => { const f = FEMT.has(t.name), n = t.name; return { n, o: (f ? 'a ' : 'o ') + n, O: (f ? 'A ' : 'O ') + n, d: (f ? 'da ' : 'do ') + n, e: (f ? 'na ' : 'no ') + n, a: (f ? 'à ' : 'ao ') + n, p: (f ? 'pela ' : 'pelo ') + n, c: f ? 'campeã' : 'campeão', r: f ? 'rebaixada' : 'rebaixado', l: f ? 'eliminada' : 'eliminado', q: f ? 'classificada' : 'classificado', x: f ? 'a' : 'o', X: f ? 'A' : 'O' }; };
 const NWMASC = new Set(['liga', 'bpo', 'b', 'c', 'd', 'mund', 'sub20', 'sub17']);
 const cmv = k => { const n = CONTN[k] || k, m = NWMASC.has(k); return { n, o: (m ? 'o ' : 'a ') + n, p: (m ? 'pelo ' : 'pela ') + n, d: (m ? 'do ' : 'da ') + n, e: (m ? 'no ' : 'na ') + n, a: (m ? 'ao ' : 'à ') + n }; };
@@ -4749,11 +4753,11 @@ const NWTP = {
     ['rf', '{P} faz {nt} e vira assunto na resenha', 'Quando a bola chega, ele não perdoa: {nt} de {P} {C.p}. {W.O} agradece e o goleiro adversário também prefere esquecer.'],
     ['n10', '{P} faz {nt} e brilha {C.p}', 'Número do dia: {n} gols de {P} (placar final {sc}). O atacante segue em boa fase com a camisa {W.d}.']],
   classico_w: [
-    ['apf', '{rv}: {W.O} vence {L.o} por {sc}', 'No {rv} {C.p}, {W.o} levou a melhor sobre {L.o} e sai de campo com os três pontos e a moral lá em cima. {pl}'],
+    ['apf', '{rv}: {W.O} vence {L.o} por {sc}', 'No {rv} {C.p}, {W.o} levou a melhor sobre {L.o} e sai de campo com a moral lá em cima. {pl}'],
     ['rf', 'O {rv} tem dono: {W.o} {sc} {L.o}', 'Clássico é clássico, mas hoje a resenha foi toda {W.d}. {L.O} vai ter que ouvir a semana inteira. {pl}'],
     ['jr', '{W.O} decide o {rv} a seu favor', 'Mais intenso e mais objetivo, {W.o} derrotou {L.o} por {sc} {C.p}. {pl}']],
   classico_d: [
-    ['apf', 'O {rv} termina empatado em {sc}', '{A.O} e {B.o} dividiram os pontos no {rv} {C.p}. {pl}'],
+    ['apf', 'O {rv} termina empatado em {sc}', '{A.O} e {B.o} ficaram na igualdade no {rv} {C.p}. {pl}'],
     ['rf', '{rv}: ninguém ganha, todo mundo reclama', '{sc} entre {A.o} e {B.o} e discussão garantida nas arquibancadas e nos grupos de mensagem. {pl}']],
   lider: [
     ['apf', '{A.O} assume a liderança {C.d}', 'Com {pts} pontos após a {rd}ª rodada, {A.o} chega ao topo da tabela e ultrapassa {prev.o}.'],
@@ -4801,17 +4805,17 @@ const NWTP = {
     ['n10', 'Raio X {C.d}: {rd} rodadas e a disputa aberta', '{top3} formam o pelotão de cima. Artilheiro: {art}. Melhor defesa: {def}.']],
   // ---------- copas ----------
   ko_zebra: [
-    ['apf', '{W.O} elimina {L.o} {C.e}', 'Resultado forte {C.p}: {W.o} avançou diante {L.d} na fase de {st}.'],
-    ['rf', 'Zebra no mata-mata: {L.o} fica pelo caminho', 'Favorito, {L.o} caiu para {W.o} ({sc}) na fase de {st} {C.d}. A resenha não perdoa.']],
+    ['apf', '{W.O} elimina {L.o} {C.e}', 'Resultado forte {C.p}: {W.o} eliminou {L.o} {st}.'],
+    ['rf', 'Zebra no mata-mata: {L.o} fica pelo caminho', 'Favorito, {L.o} caiu para {W.o} ({sc}) {st} {C.d}. A resenha não perdoa.']],
   ko_pen: [
     ['apf', '{W.O} vence {L.o} nos pênaltis ({pen})', 'Depois do {sc} no tempo normal, {W.o} levou a melhor na disputa de pênaltis e avança {C.e}.'],
     ['rf', 'Pênaltis, nervos e drama: {W.o} passa de fase', '{L.O} saiu de cabeça baixa. O {sc} foi para as penalidades e {W.o} converteu mais ({pen}).']],
   grp_end: [
-    ['apf', 'Definidos os classificados {C.d}', 'A fase de grupos terminou. Avançam: {list}.'],
-    ['jr', 'Mata-mata {C.d} está definido', 'Oito classificados e confrontos prontos: {list}.']],
+    ['apf', 'Definidos os classificados {C.d}', '{fs} terminou. Avançam: {list}.'],
+    ['jr', 'Mata-mata {C.d} está definido', '{nq} clubes seguem na disputa: {list}.']],
   grp_gigante: [
-    ['apf', '{A.O} fica fora do mata-mata {C.d}', 'Eliminação precoce para o clube de maior camisa do grupo. O time terminou a fase na {pos}ª colocação.'],
-    ['rf', 'Fim de linha: {A.o} dá adeus {C.e}', 'Faltou consistência na fase de grupos e o sonho acabou mais cedo do que a torcida esperava.']],
+    ['apf', '{A.O} fica fora do mata-mata {C.d}', 'Eliminação precoce para um dos clubes de maior camisa da disputa. O time terminou {fe} na {pos}ª colocação.'],
+    ['rf', 'Fim de linha: {A.o} dá adeus {C.e}', 'Faltou consistência {fn} e o sonho acabou mais cedo do que a torcida esperava.']],
   final: [
     ['apf', '{W.O} é {W.c} {C.d}!', 'Na decisão, {W.o} venceu {L.o} por {sc}{penx} e levanta o troféu. {art}'],
     ['jr', '{W.O} conquista {C.o} ao vencer {L.o} por {sc}', 'Final {C.d} teve emoção e decisão apertada. {W.O} sai de campo com a taça. {art}'],
@@ -4910,7 +4914,7 @@ const NWTP = {
     ['apf', '{A.O} e {B.o} empatam em jogaço: {s}', 'Duas equipes ofensivas e muita bola na rede {C.p}. {pl} {ctx}'],
     ['jr', 'Jogo aberto termina empatado: {A.n} {s} {B.n}', 'Sem defesa, mas com muita emoção. A partida teve reviravoltas e ninguém saiu vencedor. {pl} {ctx}']],
   udraw_up: [
-    ['apf', '{A.O} arranca empate com {B.o}', 'Contra um adversário de peso {C.p}, o ponto fora de casa tem valor. Placar: {s}. {pl} {ctx}'],
+    ['apf', '{A.O} arranca empate com {B.o}', 'Contra um adversário de peso {C.p}, o empate tem valor. Placar: {s}. {pl} {ctx}'],
     ['jr', 'Ponto valioso: {A.o} segura {B.o}', 'Mesmo contra um adversário superior no papel, {A.o} saiu de campo com o {s}. {pl} {ctx}']],
   udraw: [
     ['apf', '{A.O} empata com {B.o} em {s}', 'Resultado que deixa um gosto de quero mais. {pl} {ctx}'],
@@ -4924,37 +4928,69 @@ const NWTP = {
     ['apf', 'Vexame: {A.o} perde para {B.o}', 'Derrota por {s} diante de um adversário que, no papel, estava abaixo. A diretoria acompanha de perto. {ctx}'],
     ['rf', 'Ninguém acredita: {A.o} cai diante {B.d}', 'Contra um rival de menor porte, {A.o} entregou o jogo. A resenha já escolheu o assunto da semana. {ctx}']],
   uloss_g: [
-    ['apf', '{A.O} é goleado {B.p}: {s}', 'Noite para esquecer {C.p}. A defesa não encontrou saída e a torcida se despediu com vaias. {ctx}'],
-    ['rf', 'Dia de baile: {B.o} goleia {A.o} por {s}', 'O {s} resume bem a noite {A.d}. Silêncio total no vestiário. {ctx}'],
+    ['apf', '{A.O} é goleado {B.p}: {s}', 'Jogo para esquecer {C.p}. A defesa não encontrou saída e a torcida se despediu com vaias. {ctx}'],
+    ['rf', 'Dia de baile: {B.o} goleia {A.o} por {s}', 'O {s} resume bem o jogo {A.d}. Silêncio total no vestiário. {ctx}'],
     ['jr', 'Derrota histórica? {A.O} leva {s} {B.d}', 'Sem organização e sem resposta, o time sofreu em campo e agora precisa reagir. {ctx}']],
   upen_w: [
-    ['apf', '{A.O} vence {B.o} nos pênaltis e avança', 'Após o {s} no tempo normal, a vitória nas penalidades ({pen}) coloca o time na próxima fase {C.d}.'],
+    ['apf', '{A.O} vence {B.o} nos pênaltis e avança', 'Após o {s} no tempo normal, a vitória nas penalidades ({pen}) coloca o time {dest}.'],
     ['rf', 'Nos pênaltis, {A.o} sofre, mas passa de fase', 'Coração na mão da torcida. {pen} nas cobranças.']],
   upen_l: [
     ['apf', '{A.O} cai nos pênaltis para {B.o}', 'Depois do {s}, o time perdeu na disputa de penalidades ({pen}) e está fora {C.d}.'],
     ['rf', 'Pênaltis cruéis: {A.o} dá adeus {C.e}', 'Depois do {s} no tempo normal, as cobranças não perdoaram ({pen}).']],
   uko_w: [
-    ['apf', '{A.O} elimina {B.o} e avança {C.e}', 'Vitória por {s} garante o time na próxima fase {C.d}. {pl}'],
+    ['apf', '{A.O} elimina {B.o} e avança {C.e}', 'Vitória por {s} em jogo único e vaga garantida {dest}. {pl}'],
     ['jr', 'Classificado: {A.o} passa {B.p}', 'O {s} foi suficiente para seguir {C.e}. {pl}'],
     ['rf', 'Fase vencida: {A.o} segue vivo {C.e}', 'Sem complicação, o time avançou e o torcedor já sonha com o título. {pl}']],
   uko_l: [
-    ['apf', '{A.O} está fora {C.d}', 'A derrota por {s} para {B.o} encerra a participação do time na fase de {st}.'],
+    ['apf', '{A.O} está fora {C.d}', 'A derrota por {s} para {B.o} encerra a participação do time {em}. {alt}'],
     ['rf', 'Eliminação dolorida: {A.o} dá adeus {C.e}', 'O torcedor esperava mais. {B.O} comemora o {s} e a classificação.']],
+  uida_w: [
+    ['apf', '{A.O} vence {B.o} por {s} e sai na frente {C.e}', 'Vitória no jogo de ida e vantagem para a volta. {pl} {im}'],
+    ['jr', '{A.O} larga em vantagem contra {B.o}', 'O {s} no primeiro jogo deixa o time mais perto do objetivo, mas ainda há 90 minutos pela frente. {pl} {im}'],
+    ['rf', 'Meio caminho andado: {A.o} faz {s} {B.e}', 'A torcida gostou, mas sabe que o confronto segue aberto. {pl} {im}']],
+  uida_d: [
+    ['apf', '{A.O} e {B.o} empatam em {s} no jogo de ida', 'Tudo aberto {C.e}: quem vencer a volta leva a melhor no confronto. {pl} {im}'],
+    ['jr', 'Tudo igual entre {A.o} e {B.o}', 'O {s} no primeiro jogo deixa a definição para a partida de volta. {pl} {im}']],
+  uida_l: [
+    ['apf', '{A.O} perde a ida para {B.o} e precisa reagir na volta', 'O placar de {s} no primeiro jogo deixa o time em desvantagem {C.e}. {im}'],
+    ['jr', 'Em desvantagem: {A.o} terá de buscar o resultado contra {B.o}', 'Depois do {s} na ida, o time do professor {co} precisa reverter o placar no segundo jogo. {im}']],
+  uvol_w: [
+    ['apf', '{A.O} elimina {B.o} e avança {C.e}', 'Depois do {s} no jogo de volta, o time passou {agx} e está {dest}. {pl}'],
+    ['jr', 'Classificado: {A.o} passa {B.p}', 'O confronto terminou {agx}. {im} {pl}'],
+    ['rf', 'Fase vencida: {A.o} segue vivo {C.e}', 'Foram dois jogos, mas a vaga veio: classificação {agx}. O próximo desafio é {dest}.']],
+  uvol_l: [
+    ['apf', '{A.O} está fora {C.d}', 'O {s} na volta não bastou: o confronto terminou {agx} e {B.o} ficou com a vaga. {alt}'],
+    ['rf', 'Eliminação dolorida: {A.o} dá adeus {C.e}', 'O confronto terminou {agx} e a vaga ficou com {B.o}. {alt}']],
+  uacs_w: [
+    ['apf', 'ACESSO! {A.O} vence o playoff contra {B.o}', 'O time passou {agx} e estará {dest}. {pl}'],
+    ['rf', 'Subiu! {A.O} conquista o acesso no playoff', 'Festa da torcida {A.d}: depois de dois jogos contra {B.o}, a vaga está garantida {dest}.']],
+  uacs_l: [
+    ['apf', 'Acesso adiado: {A.o} cai no playoff para {B.o}', 'O confronto terminou {agx} e a vaga ficou com o adversário.'],
+    ['jr', 'Ficou no quase: {B.o} sobe e {A.o} segue na divisão', 'Depois de dois jogos, o acesso escapou {agx}.']],
+  ugrp_w: [
+    ['apf', '{A.O} garante vaga no mata-mata {C.d}', 'Fim {dfs} com a classificação na mão: o time está {dest}. {ctx}'],
+    ['rf', 'Classificado! {A.O} está {dest}', 'O {s} contra {B.o} fechou a primeira parte da campanha e a torcida já pensa no mata-mata. {ctx}']],
+  ugrp_l: [
+    ['apf', '{A.O} fica fora do mata-mata {C.d}', 'A campanha terminou na última rodada {dfs}, com o {s} contra {B.o}. {ctx} {alt}'],
+    ['rf', 'Fim da linha: {A.o} dá adeus {C.e}', 'Os pontos somados não foram suficientes para avançar. {ctx} {alt}']],
+  ugrp_up: [
+    ['apf', 'ACESSO! {A.O} garante vaga na Série B', 'O time fez a sua parte no quadrangular e estará {dest}. {ctx}'],
+    ['rf', 'Subiu! Festa {A.d} com o acesso à Série B', 'A última rodada do quadrangular confirmou o que a torcida esperava. {ctx}']],
   ufr: [
     ['apf', 'Amistoso: {A.o} {s} {B.o}', 'O treinador {co} aproveitou {when} para testar jogadores e ajustar o time. {pl}'],
     ['jr', 'Laboratório: {A.o} usa amistoso contra {B.o} para testes', 'Resultado de {s}, mas o foco foi o entrosamento e a condição física do elenco. {pl}']],
   uclassic_w: [
-    ['apf', '{rv}: {A.o} vence {B.o} por {s}', 'Tarde de festa para o torcedor {A.d}. {pl} {ctx}'],
+    ['apf', '{rv}: {A.o} vence {B.o} por {s}', 'Dia de festa para o torcedor {A.d}. {pl} {ctx}'],
     ['rf', 'Clássico é nosso! {A.O} {s} {B.o}', 'O {rv} teve dono e a resenha está garantida por semanas. {pl} {ctx}']],
   uclassic_d: [
-    ['apf', 'O {rv} termina em {s}', '{A.O} e {B.o} dividem os pontos num clássico quente. {pl} {ctx}'],
+    ['apf', 'O {rv} termina em {s}', '{A.O} e {B.o} empatam num clássico quente. {pl} {ctx}'],
     ['rf', 'Clássico sem vencedor: {A.n} {s} {B.n}', 'Os torcedores saíram dizendo que o time deveria ter vencido. Como sempre. {ctx}']],
   uclassic_l: [
     ['apf', '{rv}: {A.o} perde para {B.o}', 'Derrota de {s} num clássico cobra caro do time. {ctx}'],
     ['rf', 'Resenha perdida: {B.o} vence o {rv}', 'Silêncio no lado {A.d} e festa no vizinho. O {s} vai demorar a ser esquecido. {ctx}']],
   uhat: [
-    ['apf', '{P} faz {nt} contra {B.o}', 'O jogador marcou {n} gols {C.p} no jogo que terminou {s} para {A.o}.'],
-    ['rf', '{P} faz {nt} e a torcida enlouquece', 'O atacante {A.d} resolveu a noite sozinho contra {B.o}. A resenha agradece.']],
+    ['apf', '{P} faz {nt} contra {B.o}', 'O jogador marcou {n} gols {C.p} no jogo que terminou {A.n} {s} {B.n}.'],
+    ['rf', '{P} faz {nt} e a torcida enlouquece', 'Atuação para guardar na memória contra {B.o}. A resenha agradece.']],
   uinj: [
     ['apf', '{P} se lesiona e desfalca {A.o}', 'O departamento médico confirmou: {P} ficará cerca de {w} semana(s) fora. O treinador {co} terá que ajustar o time.'],
     ['bq', 'Perda importante: {P} fora por {w} semanas', 'A lesão do jogador preocupa a comissão técnica. O clube avalia o reforço de última hora.']],
@@ -5020,7 +5056,7 @@ function nwT(type, v, avoid) {
   let c = L.filter((x, i) => i !== lt[type] && x[0] !== avoid); if (!c.length) c = L.slice();
   const x = R.pick(c); lt[type] = L.indexOf(x);
   let h = nwf(x[1], v), b = nwf(x[2], v); const xx = x[3] ? nwf(x[3], v) : '', K = NWKICK[type];
-  if (K && Math.random() < .5 && !/^[A-ZÀ-Ú0-9 ,?'"-]{5,}[!?:]/.test(h)) { const lk = lt['k' + type], kc = K.filter((k, i) => i !== lk), kk = R.pick(kc.length ? kc : K); lt['k' + type] = K.indexOf(kk); h = kk + ' ' + h; }
+  if (K && Math.random() < .5 && !/^[A-ZÀ-Ú0-9 ,?'"-]{5,}[!?:]/.test(h)) { const lk = lt['k' + type], w0 = h.split(/[ :!?]/)[0].toUpperCase(), kc = K.filter((k, i) => i !== lk && k.split(/[ !?]/)[0] !== w0), kk = kc.length ? R.pick(kc) : ''; if (kk) { lt['k' + type] = K.indexOf(kk); h = kk + ' ' + h; } }
   if (/[{}]|undefined|NaN|null/.test(h + b + xx)) NWERR.push('texto inválido em ' + type + ': ' + h + ' | ' + b);
   return { o: x[0], h, b, x: xx };
 }
@@ -5091,9 +5127,9 @@ function nwPosLine(t) {
   const pos = standings(t.div || t.lg).indexOf(t) + 1;
   return pos === 1 ? 'O time lidera o campeonato com ' + t.s.p + ' pontos.' : 'O time é o ' + pos + 'º colocado, com ' + t.s.p + ' pontos.';
 }
-const nwScorers = (res, id) => { const m = {}; res.ev.forEach(e => { if (e.t === 'g' && (id == null || e.team === id)) { const o = m[e.pid] = m[e.pid] || { n: 0, name: e.name, pid: e.pid, team: e.team }; o.n++; } }); return Object.values(m).sort((a, b) => b.n - a.n); };
+const nwScorers = (res, id) => { const m = {}; res.ev.forEach(e => { if (e.t === 'g' && (id == null || e.team === id)) { const o = m[e.pid] = m[e.pid] || { n: 0, name: e.name, pid: e.pid, team: e.team }; o.n++; } }); const l = Object.values(m), tot = l.reduce((x, o) => x + o.n, 0); l.forEach(o => { o.tot = tot; }); return l.sort((a, b) => b.n - a.n); };
 const nwNt = n => n === 3 ? 'um hat-trick' : n + ' gols';
-const nwPl = s => s ? (s.n >= 2 ? s.name + ' marcou ' + s.n + ' gols.' : s.name + ' marcou o gol.') : '';
+const nwPl = s => s ? (s.n >= 2 ? s.name + ' marcou ' + s.n + ' gols.' : s.name + (s.tot > 1 ? ' marcou um dos gols.' : ' marcou o gol.')) : '';
 
 // ---- cada partida simulada (chamada no fim de simMatch) ----
 function nwMatch0(res) {
@@ -5200,24 +5236,76 @@ function nwPanV(div, rd) {
   return { C: cmv(k), rd, top3: lstj(st.slice(0, 3).map(f)), bot3: lstj(st.slice(-3).map(f)), art: ts ? ts[0].name + ' (' + ts[1] + ')' : 'indefinido', def: df.name };
 }
 // ---- o seu clube ----
-function nwUser0(out, ev) {
+// Em que ponto da competição foi a partida: fase de pontos (grupos, fase de liga, quadrangular), jogo de ida, volta ou jogo único.
+// Só há classificado ou eliminado quando o confronto terminou (tie.w), e quem decide é o agregado, não o placar do dia.
+const nwEm = n => /^(Oitavas|Quartas|Semifinais|Finais)/.test(n) ? 'nas ' + n.toLowerCase() : /^(Dezesseis|16|Playoffs)/.test(n) ? 'nos ' + n.toLowerCase() : /^(Playoff|Play-off|Play-in|Quadrangular)/.test(n) ? 'no ' + n.toLowerCase() : /^Dérbi/.test(n) ? 'no ' + n : /^Copa/.test(n) ? 'na ' + n : 'na ' + n.toLowerCase();
+function nwFase(ev, m) {
+  const f = { g: false, ko: false, leg: null, last: false, won: null, em: '', dest: '', im: '', ctx: '' };
+  if (m.fr) return f;
+  const cup = ev.type === 'copa';
+  if (!cup && !ev.phase) { if (typeof m.round === 'number') f.em = 'na ' + m.round + 'ª rodada'; return f; }
+  const k = cup ? 'copa' : ev.type === 'x' ? ev.k : Object.keys(CONTN).find(x => CONTN[x] === m.comp), C = cup ? G.cup : getC(k), me = G.me, cm = cmv(k);
+  if (ev.phase === 'g') {   // cada jogo vale pontos; a vaga só sai na última rodada
+    const nm = k === 'c' ? 'quadrangular' : C.lp ? (C.pl || C.adv === 'est8' ? 'fase de classificação' : 'fase de liga') : 'fase de grupos', em = (k === 'c' ? 'no ' : 'na ') + nm, left = C.fix.length - ev.md - 1, s = C.st[me];
+    f.g = true; f.em = 'na ' + (ev.md + 1) + 'ª rodada ' + (k === 'c' ? 'do ' : 'da ') + nm;
+    const gi = C.groups.findIndex(g => g.includes(me)), pos = gi < 0 ? 0 : contGroup(C, gi).indexOf(me) + 1;
+    if (pos && s) f.ctx = 'O time está em ' + pos + 'º ' + (C.lp ? em : k === 'c' ? 'no quadrangular' : 'no grupo') + ', com ' + s.p + (s.p === 1 ? ' ponto' : ' pontos') + (left ? ', e ainda tem ' + left + (left === 1 ? ' jogo' : ' jogos') + ' pela frente nesta fase.' : '.');
+    const q = k === 'c' ? C.promo : C.q;
+    if (!left && C.stage !== 'g' && q) {
+      f.last = true; f.won = q.includes(me); f.ctx = 'O time terminou a fase em ' + pos + 'º' + (C.lp ? '' : ' no ' + (k === 'c' ? 'quadrangular' : 'grupo')) + (s ? ', com ' + s.p + (s.p === 1 ? ' ponto.' : ' pontos.') : '.');
+      f.up = f.won && k === 'c'; f.dest = f.up ? 'na Série B do ano que vem' : f.won ? nwEm(G.contOut[k] || C.ko[0]) + ' ' + cm.d : '';
+      if (!f.won && k === 'lib' && (C.lt || []).includes(me)) f.alt = 'O 3º lugar no grupo leva o time aos playoffs da Copa Sul-Americana.';
+      f.fs = nm; f.im = f.won ? 'O time garantiu vaga ' + f.dest + '.' : f.alt || 'O time não passou da ' + nm + '.'; if (!f.won && !f.alt && k === 'c') f.im = 'O time não passou do quadrangular.';
+    }
+    return f;
+  }
+  const two = !!C.two && !cup, st = ev.stage, ko = cup ? CUPN : C.ko, nm = String(ko[st] || '').replace(/^Jogo de (ida|volta)$/, 'Final').replace(/ \((ida|volta)\)$/, '');
+  f.ko = true; f.nm = nm; f.leg = two ? st : ev.leg == null ? null : ev.leg; f.last = !(k === 'bpo') && !C.qual && (two || st === ko.length - 1);
+  f.em = nwEm(nm) + (f.leg === 0 ? ', no jogo de ida' : f.leg === 1 ? ', no jogo de volta' : '');
+  if (f.leg === 0) { f.im = 'A vaga será decidida no jogo de volta.'; if (f.last) f.im = 'O título será decidido no jogo de volta.'; if (k === 'bpo') f.im = 'O acesso será decidido no jogo de volta.'; return f; }
+  let t = null, po = false; for (const h of (C.hist || []).slice(-2).reverse()) { t = h.ties.find(x => x.h === me || x.a === me); if (t) { po = h.name === 'Playoff de acesso'; break; } }
+  if (!t || !t.w) return f;
+  const hm = t.h === me, ag = t.agg || [t.hg, t.ag];
+  f.won = t.w === me; f.agg = hm ? ag[0] + 'x' + ag[1] : ag[1] + 'x' + ag[0]; f.pen = t.pen ? (hm ? t.pen[0] + 'x' + t.pen[1] : t.pen[1] + 'x' + t.pen[0]) : ''; f.aw = !!t.aw;
+  if (k === 'bpo' || po) { f.up = f.won; f.po = true; f.last = false; f.dest = k === 'bpo' ? 'na Série A do ano que vem' : 'na Série C do ano que vem'; f.im = f.won ? 'O time garantiu vaga ' + f.dest + '.' : 'O time não conseguiu o acesso.'; return f; }
+  if (f.last) { f.im = f.won ? 'O time é ' + tmv(T(me)).c + ' ' + cm.d + '.' : 'O time fica com o vice ' + cm.d + '.'; return f; }
+  const nx = ko[st + 1]; f.fin = f.won && nx === 'Final'; f.dest = nx ? nwEm(nx) + (C.qual ? ' da fase preliminar' : ' ' + cm.d) : 'na fase de grupos';
+  f.alt = !f.won && k === 'd' && C.po && C.po.some(x => x.h === me || x.a === me) ? 'O time ainda disputa o playoff de acesso à Série C.' : '';
+  f.im = f.won ? 'O time garantiu vaga ' + f.dest + '.' : f.alt || 'O resultado elimina o time da competição.';
+  return f;
+}
+// saves anteriores à v36: jogos de grupo, ida e volta publicados como classificação ou eliminação são reescritos pelo placar
+function nwOldFix() {
+  if (!G.nw || (G.nwc && G.nwc.fx36)) return; (G.nwc = G.nwc || { nt: 1 }).fx36 = 1;
+  const RX = /^(Grupos|Fase de liga|Quadrangular) •|• (ida|volta)$/, bad = new Set();
+  G.nw.forEach(n => {
+    const x = n.mx; if (!n.u || !x || !RX.test(x.rd || '')) return; bad.add(n.ev); delete x.im;
+    if (!/^(uko|upen)_[wl]$/.test(n.ty)) return;
+    const hm = x.h === G.me, me = T(x.h === G.me ? x.h : x.a), op = T(hm ? x.a : x.h); if (!me || !op) return; const a = hm ? x.hg : x.ag, b = hm ? x.ag : x.hg, C = cmv(n.cp || x.cp), s = a + 'x' + b;
+    const A = tmv(me), B = tmv(op); n.ty = a > b ? 'uwin' : a < b ? 'uloss' : 'udraw';
+    n.h = a > b ? A.O + ' vence ' + B.o + ' por ' + s : a < b ? A.O + ' perde para ' + B.o + ' por ' + s : A.O + ' e ' + B.o + ' empatam em ' + s;
+    n.b = 'Partida válida ' + C.p + '. ' + (/ida$/.test(x.rd) ? 'O confronto será decidido no jogo de volta.' : /volta$/.test(x.rd) ? 'Foi o jogo de volta do confronto.' : 'O jogo valeu pontos para a classificação da fase.'); delete n.x;
+  });
+  G.nw = G.nw.filter(n => n.ty !== 'ufin' || !bad.has(n.ev));
+}
+function nwUser0(out, ev, F) {
   const { res, m } = out.user, me = T(G.me), home = res.h === G.me, opp = T(home ? res.a : res.h), gf = home ? res.hg : res.ag, gc = home ? res.ag : res.hg, df = gf - gc;
   const isL = typeof m.round === 'number' && (m.comp.indexOf('Brasileirão') === 0 || m.comp === EUN[me.lg]), k = m.fr ? 'amistoso' : isL ? DK[dv(me)] : (Object.keys(CONTN).find(x => CONTN[x] === m.comp) || 'copa');
   const kd = k === 'amistoso' ? 'clube' : nwKind(k), sg = nwScorers(res, G.me), top = sg[0], gap = opp.rep - me.rep;
-  const str = typeof m.round === 'string' ? m.round : '', koSt = !isL && !m.fr && str && !/^Grupos|^Jogo de/.test(str);
-  const v = { A: tmv(me), B: tmv(opp), s: gf + 'x' + gc, C: k === 'amistoso' ? { n: '', p: '', d: '', e: '', a: '' } : cmv(k), co: G.coach.name, P: top ? top.name : '', n: top ? top.n : 0, nt: top ? nwNt(top.n) : '', pl: nwPl(top), ctx: isL ? nwPosLine(me) : '', rdl: typeof m.round === 'number' ? m.round + 'ª rodada' : str.toLowerCase(), st: str.toLowerCase(), pen: res.pen ? (home ? res.pen[0] + 'x' + res.pen[1] : res.pen[1] + 'x' + res.pen[0]) : '', when: ev.tag === 'fifa' ? 'a data FIFA' : 'a pré-temporada' };
+  const v = { A: tmv(me), B: tmv(opp), s: gf + 'x' + gc, C: k === 'amistoso' ? { n: '', p: '', d: '', e: '', a: '' } : cmv(k), co: G.coach.name, P: top ? top.name : '', n: top ? top.n : 0, nt: top ? nwNt(top.n) : '', pl: nwPl(top), ctx: isL ? nwPosLine(me) : F.ctx, em: F.em, dest: F.dest, im: F.im, alt: F.alt || '', agg: F.agg || '', agx: F.leg === 1 ? 'com ' + F.agg + ' no agregado' + (F.pen ? ' e ' + F.pen + ' nos pênaltis' : F.aw ? ', decidido nos gols fora de casa' : '') : '', pen: res.pen ? (home ? res.pen[0] + 'x' + res.pen[1] : res.pen[1] + 'x' + res.pen[0]) : '', when: ev.tag === 'fifa' ? 'a data FIFA' : 'a pré-temporada' };
   const rv = nwRiv(me, opp); if (rv) v.rv = rv;
   let ty;
   if (m.fr) ty = 'ufr';
-  else if (koSt && str === 'Final') ty = null;   // finais: nwFinal
-  else if (koSt && res.pen) ty = m.r === 'V' ? 'upen_w' : 'upen_l';
-  else if (koSt) ty = m.r === 'V' ? 'uko_w' : 'uko_l';
+  else if (F.leg === 0) ty = df > 0 ? 'uida_w' : df < 0 ? 'uida_l' : 'uida_d';   // nada decidido ainda
+  else if (F.ko && F.last) ty = null;   // finais: nwFinal
+  else if (F.ko && F.won != null) ty = (F.po ? 'uacs' : F.leg === 1 ? 'uvol' : res.pen ? 'upen' : 'uko') + (F.won ? '_w' : '_l');
   else if (rv) ty = df > 0 ? 'uclassic_w' : df < 0 ? 'uclassic_l' : 'uclassic_d';
   else if (df > 0) ty = df >= 4 ? 'uwin_g' : gap >= 12 ? 'uwin_z' : df === 1 ? 'uwin_ap' : 'uwin';
   else if (df === 0) ty = gf === 0 ? 'udraw_nil' : gf + gc >= 4 ? 'udraw_big' : gap >= 10 ? 'udraw_up' : 'udraw';
   else ty = df <= -3 ? 'uloss_g' : gap <= -10 ? 'uloss_vex' : 'uloss';
   const tm = [G.me, opp.id];
   if (ty) { const it = nwAdd(ty, v, m.fr ? 4 : 10, kd, tm, 1); if (it && !m.fr && Math.random() < .5) nwAdd(ty, v, 8, kd, tm, 1, it.o); }
+  if (F.g && F.last) nwAdd(F.up ? 'ugrp_up' : F.won ? 'ugrp_w' : 'ugrp_l', Object.assign({ fs: F.fs, dfs: (F.fs === 'quadrangular' ? 'do ' : 'da ') + F.fs }, v), 13, kd, tm, 1);   // última rodada: a vaga saiu
   if (top && top.n >= 3) nwAdd('uhat', v, 9, kd, [G.me], 1);
   const lim = me.squad.map(P).map(p => p.ovr).sort((a, b) => b - a)[10] || 0;
   res.ev.filter(e => e.t === 'i' && e.team === G.me).map(e => ({ e, p: P(e.pid) })).filter(x => x.p && x.p.ovr >= lim).sort((a, b) => b.p.ovr - a.p.ovr).slice(0, 1).forEach(x => nwAdd('uinj', { A: tmv(me), P: x.p.name, w: x.e.w, co: G.coach.name }, 7, 'clube', [G.me], 1));
@@ -5229,7 +5317,7 @@ function nwKO(k, ties, nm, last, two) {
   ties.forEach(t => {
     if (!t.w || t.h === G.me || t.a === G.me) return;
     const Wn = T(t.w), Ln = T(t.w === t.h ? t.a : t.h), wg = t.w === t.h ? t.hg : t.ag, lg = t.w === t.h ? t.ag : t.hg;
-    const v = { W: tmv(Wn), L: tmv(Ln), C, st: nm.toLowerCase(), sc: wg + 'x' + lg, pen: t.pen ? (t.w === t.h ? t.pen[0] + 'x' + t.pen[1] : t.pen[1] + 'x' + t.pen[0]) : '' };
+    const v = { W: tmv(Wn), L: tmv(Ln), C, st: nwEm(nm), sc: wg + 'x' + lg, pen: t.pen ? (t.w === t.h ? t.pen[0] + 'x' + t.pen[1] : t.pen[1] + 'x' + t.pen[0]) : '' };
     if (t.pen) nwAdd('ko_pen', v, 3.2 * w, kd, [Wn.id, Ln.id]); else if (Ln.rep - Wn.rep >= 10) nwAdd('ko_zebra', v, (3 + (Ln.rep - Wn.rep) / 15) * w, kd, [Wn.id, Ln.id]);
   });
 }
@@ -5242,10 +5330,10 @@ function nwFinal(k, ch, vi, t0) {
   nwAdd(YOUTH.includes(k) ? 'youth_final' : 'final', v, (YOUTH.includes(k) ? 3.5 : 8) * w, kd, [ch, vi], u);
 }
 function nwGroups(k, C) {
-  const cm = cmv(k), kd = nwKind(k), w = NWW[k] || .5;
-  nwAdd('grp_end', { C: cm, list: lstj(C.q.map(id => T(id).name)) }, 3.4 * w, kd, C.q.slice(0, 4), C.q.includes(G.me));
+  const cm = cmv(k), kd = nwKind(k), w = NWW[k] || .5, fn = C.lp ? (C.pl || C.adv === 'est8' ? 'fase de classificação' : 'fase de liga') : 'fase de grupos';
+  nwAdd('grp_end', { C: cm, fs: 'A ' + fn, nq: C.q.length, list: lstj(C.q.map(id => T(id).name)) }, 3.4 * w, kd, C.q.slice(0, 4), C.q.includes(G.me));
   const out = C.teams.filter(id => !C.q.includes(id) && id !== G.me).sort((a, b) => T(b).rep - T(a).rep)[0];
-  if (out && T(out).rep >= 58) { const gi = C.groups.findIndex(g => g.includes(out)); nwAdd('grp_gigante', { A: tmv(T(out)), C: cm, pos: gi >= 0 ? contGroup(C, gi).indexOf(out) + 1 : 3 }, 3.2 * w, kd, [out]); }
+  if (out && T(out).rep >= 58) { const gi = C.groups.findIndex(g => g.includes(out)); nwAdd('grp_gigante', { A: tmv(T(out)), C: cm, fe: 'a ' + fn, fn: 'na ' + fn, pos: gi >= 0 ? contGroup(C, gi).indexOf(out) + 1 : 3 }, 3.2 * w, kd, [out]); }
 }
 // ---- pré-temporada ----
 function nwPreview(skipMkt) {
@@ -5324,7 +5412,7 @@ const NWC = {   // categoria: [rótulo, cor, ícone]
 const NWCS = { pos: 'Pós-jogo', pre: 'Pré-jogo', mer: 'Mercado', tra: 'Contratações', bas: 'Bastidores', ent: 'Entrevistas', dec: 'Treinadores', tor: 'Torcida', nac: 'Nacionais', intl: 'Internacionais', cri: 'Crise', des: 'Destaques', est: 'Estatísticas', prem: 'Premiações', pol: 'Polêmicas', his: 'Históricas', hum: 'Humor' };
 const _tc = (c, l) => l.split(' ').forEach(t => { TC[t] = c; });
 const TC = {};
-_tc('pos', 'goleada jogaco zebra classico_w classico_d ko_zebra ko_pen uwin_ap uwin uwin_g uwin_z udraw_nil udraw_big udraw_up udraw uloss uloss_vex uloss_g upen_w upen_l uko_w uko_l ufr uclassic_w uclassic_d uclassic_l pj virada uvirada rod_res');
+_tc('pos', 'goleada jogaco zebra classico_w classico_d ko_zebra ko_pen uwin_ap uwin uwin_g uwin_z udraw_nil udraw_big udraw_up udraw uloss uloss_vex uloss_g upen_w upen_l uko_w uko_l uida_w uida_d uida_l uvol_w uvol_l uacs_w uacs_l ugrp_w ugrp_l ugrp_up ufr uclassic_w uclassic_d uclassic_l pj virada uvirada rod_res');
 _tc('des', 'hat uhat art_lider volta marca gk_show estreia craque_rod sel_rod conv');
 _tc('est', 'seq_w seq_u art_marca panorama turno s_nums est_rod est_temp lider');
 _tc('nac', 'z4 campeao_antec rebx c_quad d_grp low_acc low_rel s_champ s_rel s_acc reg_new ulead ug4 uz4 uz4out uacc udown grp_end grp_gigante s_lib final youth_final ufin');
@@ -5341,7 +5429,7 @@ _tc('dec', 'dec_w dec_d dec_l dec_pre dec_ai');
 _tc('tor', 'tor_w tor_d tor_l tor_ai');
 _tc('ent', 'ent_p');
 _tc('pos', 'ana_w ana_d ana_l');
-const TI = { final: 5, youth_final: 3, s_champ: 5, campeao_antec: 5, ufin: 5, sack: 4, ufired: 5, recorde: 5, uclassic_w: 4, uclassic_l: 4, uclassic_d: 3, uvirada: 4, virada: 3, uwin_g: 4, uloss_g: 4, goleada: 3, zebra: 3, classico_w: 3, classico_d: 3, hat: 3, uhat: 4,
+const TI = { final: 5, youth_final: 3, s_champ: 5, campeao_antec: 5, ufin: 5, sack: 4, ufired: 5, recorde: 5, uacs_w: 5, ugrp_up: 5, ugrp_w: 4, ugrp_l: 4, uvol_w: 4, uvol_l: 4, uclassic_w: 4, uclassic_l: 4, uclassic_d: 3, uvirada: 4, virada: 3, uwin_g: 4, uloss_g: 4, goleada: 3, zebra: 3, classico_w: 3, classico_d: 3, hat: 3, uhat: 4,
   ubuy: 4, usell: 4, transf: 3, export: 4, upress: 4, ulead: 4, uz4: 4, udown: 5, uacc: 5, uinj: 4, udraw_nil: 2, rumor: 2, neg_av: 3, neg_disp: 3, apres: 3, craque_rod: 3, sel_rod: 2, marca: 3, conv: 3, ko_zebra: 3, aw_ball: 4, aw_craque: 3, retire: 3, pj: 3, pre_u: 3, pre_cl: 2, futuro: 4, press_ai: 3, afast: 3, hire: 2, s_rel: 3, s_acc: 3, s_nums: 2, est_temp: 3, rod_res: 2, est_rod: 1 };
 const NWNOT = new Set(['ubuy', 'usell', 'ufired', 'uclassic_w', 'uclassic_l', 'uclassic_d', 'uinj', 'ulead', 'udown', 'uacc', 'recorde', 'final', 'ufin', 's_champ', 'campeao_antec', 'uvirada', 'sack']);   // eventos que geram notificação
 const NWHB = { uclassic_w: 8, uclassic_l: 8, uclassic_d: 6, classico_w: 7, classico_d: 5, goleada: 6, uwin_g: 6, uloss_g: 6, virada: 8, uvirada: 9, final: 11, youth_final: 4, ufin: 10, s_champ: 11, campeao_antec: 10, transf: 5, export: 6, ubuy: 7, usell: 6, sack: 7, ufired: 9, recorde: 10, zebra: 6, ko_zebra: 5, uz4: 4, ulead: 5, udown: 8, uacc: 8, hat: 4, uhat: 5, aw_ball: 7, marca: 5 };
@@ -5383,7 +5471,7 @@ const NTQ = [];
 Object.assign(NWO, { zm: ['Zona Mista', 'ZM'] });
 const NWKICK = {   // chamadas de impacto que podem abrir a manchete (varia o estilo: dramático, descontraído, jornalístico)
   uwin: ['VITÓRIA GIGANTE!', 'DEU ELES!', 'PODE COMEMORAR, TORCEDOR!'], uwin_ap: ['SOFREU, MAS LEVOU!', 'TRÊS PONTOS DE OURO!'], uwin_g: ['ATROPELO!', 'SHOW DE BOLA!', 'QUE ISSO, RAPAZ?!'], uwin_z: ['ZEBRA NA ÁREA!', 'DEU ELES!'],
-  uloss: ['NOITE PARA ESQUECER!', 'ALERTA LIGADO!', 'PRESSÃO AUMENTA!'], uloss_g: ['NOITE DE HORROR!', 'NÃO DEU NEM PRO CHEIRO!'], uloss_vex: ['VEXAME!', 'NÃO DEU NEM PRO CHEIRO!'],
+  uloss: ['JOGO PARA ESQUECER!', 'ALERTA LIGADO!', 'PRESSÃO AUMENTA!'], uloss_g: ['ATUAÇÃO DESASTROSA!', 'NÃO DEU NEM PRO CHEIRO!'], uloss_vex: ['VEXAME!', 'NÃO DEU NEM PRO CHEIRO!'],
   udraw: ['TUDO IGUAL!', 'EMPATE AMARGO!'], udraw_nil: ['TUDO IGUAL!'], udraw_big: ['JOGAÇO!'], udraw_up: ['PONTO VALIOSO!'],
   uclassic_w: ['O DONO DA CIDADE!', 'CLÁSSICO É CLÁSSICO!'], uclassic_l: ['CLÁSSICO É CLÁSSICO!', 'DOR DE CLÁSSICO!'], uclassic_d: ['CLÁSSICO É CLÁSSICO!'],
   goleada: ['ATROPELO!', 'GOLEADA HISTÓRICA!', 'SHOW DE BOLA!'], zebra: ['ZEBRA!', 'QUE ISSO, RAPAZ?!'], classico_w: ['CLÁSSICO É CLÁSSICO!', 'O DONO DA CIDADE!'], classico_d: ['CLÁSSICO É CLÁSSICO!'],
@@ -5391,13 +5479,13 @@ const NWKICK = {   // chamadas de impacto que podem abrir a manchete (varia o es
   upress: ['PRESSÃO TOTAL!'], futuro: ['FUTURO EM ABERTO!'], press_ai: ['PRESSÃO TOTAL!']
 };
 Object.assign(NWTP, {
-  pj: [['apf', 'FIM DE JOGO! {H.n} {hg} X {ag} {V.n}', '{A.O} {rs} {B.o} {C.p}, na {rl}. {pl} {mv} {ctx}', 'O resultado fecha mais um capítulo da temporada. {A.O} segue para o próximo compromisso com {fm}.']],
-  virada: [['apf', 'VIRADA ESPETACULAR! {W.O} reage e vence {L.o} por {sc}', 'Perdendo no placar {C.e}, {W.o} foi buscar o resultado e virou o jogo diante {L.d}. {pl}', 'Em desvantagem de {df} gol(s) em algum momento, o time mostrou força de reação e levou os três pontos.'],
+  pj: [['apf', 'FIM DE JOGO! {H.n} {hg} X {ag} {V.n}', '{A.O} {rs} {B.o} {px}{C.p}, {em}. {pl} {mv} {ctx}', 'O resultado fecha mais um capítulo da temporada. {A.O} segue para o próximo compromisso com {fm}.']],
+  virada: [['apf', 'VIRADA ESPETACULAR! {W.O} reage e vence {L.o} por {sc}', 'Perdendo no placar {C.e}, {W.o} foi buscar o resultado e virou o jogo diante {L.d}. {pl}', 'Em desvantagem de {df} gol(s) em algum momento, o time mostrou força de reação e saiu com a vitória.'],
     ['rf', 'Virou! {W.O} cai para cima {L.d} e sai com a vitória', 'Pensava que estava tudo resolvido, {L.n}? Não estava. {W.O} reagiu e fechou em {sc} {C.p}. {pl}']],
   uvirada: [['apf', 'VIRADA ESPETACULAR! {A.O} reage e vence {B.o} por {s}', 'Em desvantagem {C.e}, o time do professor {co} foi buscar o resultado e virou o jogo. {pl} {ctx}', 'A torcida {A.d} viveu uma montanha-russa de emoções antes do apito final.'],
     ['rf', 'PODE COMEMORAR, TORCEDOR! {A.O} vira o jogo contra {B.o}', 'Parecia perdido, mas a reação veio. {s} no placar e muita festa na arquibancada. {pl} {ctx}']],
   ana_w: [['zm', 'Análise: como {A.o} controlou o jogo contra {B.o}', '{A.O} teve {poss}% de posse e finalizou {sh} vezes ({on} no alvo) contra {shb} do adversário. {pl}', 'O encaixe do time do professor {co} fez diferença {C.e}: defesa organizada, saída de bola limpa e eficiência perto da área.']],
-  ana_d: [['zm', 'Análise: por que {A.o} não passou do empate com {B.o}', 'Com {poss}% de posse e {sh} finalizações ({on} no alvo), {A.o} esbarrou na organização rival e dividiu os pontos. {pl}', 'Faltou capricho no último passe e sobrou cautela. O professor {co} terá de mexer para aumentar a produção ofensiva.']],
+  ana_d: [['zm', 'Análise: por que {A.o} não passou do empate com {B.o}', 'Com {poss}% de posse e {sh} finalizações ({on} no alvo), {A.o} esbarrou na organização rival e ficou no empate. {pl}', 'Faltou capricho no último passe e sobrou cautela. O professor {co} terá de mexer para aumentar a produção ofensiva.']],
   ana_l: [['zm', 'Análise: onde {A.o} perdeu o jogo contra {B.o}', '{B.O} foi mais eficiente: {shb} finalizações, {gc} gol(s) e controle dos momentos decisivos. {A.O} finalizou {sh} vezes. {pl}', 'Os erros pontuais pesaram. O treinador {co} tem pela frente uma semana de correção de falhas.']],
   dec_w: [['bq', '{co}: "Premiado o esforço do grupo"', 'Depois de vencer {B.o}, o treinador {A.d} elogiou a entrega dos jogadores e pediu os pés no chão. "O time fez o que a gente treinou", disse {co}.'],
     ['rf', 'PODE COMEMORAR! {co} exalta atuação {A.d}', '"Foi um jogo de intensidade e personalidade", afirmou o técnico depois do {s} {C.p}. Para o próximo compromisso, o discurso é de humildade.']],
@@ -5433,7 +5521,7 @@ Object.assign(NWTP, {
   meme_hat: [['rf', '{P} faz {nt} e vira meme do dia', 'O atacante que resolveu o jogo sozinho já tem edição de vídeo, música e bandeira.']],
   pol_red: [['rf', 'Expulsão muda o jogo e gera debate em {A.n} x {B.n}', 'O cartão vermelho para {P} ({T.o}) mexeu com o clima {C.e}. O lance rendeu discussão sobre a decisão da arbitragem.'],
     ['apf', 'Polêmica {C.e}: {P} é expulso e jogo ferve', 'A expulsão de {P} foi o ponto de virada em {A.n} {sc} {B.n}. O debate continua na saída do estádio.']],
-  ent_p: [['zm', '{P} fala após {rs}: "O mais importante é o grupo"', 'Em entrevista depois do jogo, {P} destacou o trabalho coletivo {A.d}. "A gente sabe a responsabilidade, o torcedor merece", disse o {pos}. {pl}'],
+  ent_p: [['zm', '{P} fala após {rx}: "O mais importante é o grupo"', 'Em entrevista depois do jogo, {P} destacou o trabalho coletivo {A.d}. "A gente sabe a responsabilidade, o torcedor merece", disse o {pos}. {pl}'],
     ['rf', 'ENTREVISTA: {P} comenta {s} contra {B.o}', '"Foi um dia especial e quero agradecer aos companheiros", afirmou o {pos}. {pl}']],
   pre_u: [['zm', 'PRÉ-JOGO: {A.n} x {B.n} {C.e}, {rl}', '{A.O} enfrenta {B.o} {mando} em {dt}. {fm} {ps} {h2} {dq}', 'Para o professor {co}, o confronto é uma oportunidade de ajustar o time para a sequência. {ex}']],
   pre_cl: [['zm', 'Pré-jogo do {rv}: {A.n} x {B.n} agita a rodada', 'A {rd}ª rodada {C.d} tem {rv}: {A.o} recebe {B.o}. {A.O} é o {pa}º colocado e {B.o} aparece em {pb}º. A rivalidade promete esquentar o jogo.']],
@@ -5460,7 +5548,7 @@ Object.assign(NWTP, {
   ucounter: [['bq', 'Negociação avançada por {P}: {B.o} pede {ask}', 'O clube aceita conversar, mas quer {ask} pelo {pos}. A decisão agora é da diretoria {A.d}.']],
   uoffer_rej: [['bq', '{A.O} recusa proposta de {B.o} por {P}', 'A diretoria considerou a oferta de {fee} insuficiente e decidiu manter o {pos}.']],
   uapres: [['bq', 'Apresentado! {P} veste a camisa {A.d}', 'O {pos} de {age} anos foi apresentado ao elenco do {A.n} e já participa dos treinos.']],
-  ufin: [['apf', 'ESTAMOS NA FINAL! {A.O} elimina {B.o} {C.e}', 'Vitória por {s} garante o time na decisão {C.d}. A torcida já sonha com o título.']]
+  ufin: [['apf', 'ESTAMOS NA FINAL! {A.O} elimina {B.o} {C.e}', '{how} {gt} o time na decisão {C.d}. A torcida já sonha com o título.']]
 });
 // ---- coleta de dados de cada partida: melhor jogador, ficha, rodada ----
 let NWR = { m: [] };
@@ -5532,35 +5620,36 @@ function nwMatch(res) {
 }
 // ---- o seu clube: ficha, repercussão (análise, treinador, torcida, entrevista, memes, pressão) ----
 function nwUser(out, ev) {
-  const n0 = nwq.length; nwUser0(out, ev);
+  const n0 = nwq.length, F = nwFase(ev, out.user.m); nwUser0(out, ev, F);
   const { res, m } = out.user, me = T(G.me), home = res.h === G.me, opp = T(home ? res.a : res.h), gf = home ? res.hg : res.ag, gc = home ? res.ag : res.hg, df = gf - gc;
   const isL = typeof m.round === 'number' && (m.comp.indexOf('Brasileirão') === 0 || m.comp === EUN[me.lg]), k = m.fr ? 'amistoso' : isL ? DK[dv(me)] : (Object.keys(CONTN).find(x => CONTN[x] === m.comp) || 'copa');
   const kd = k === 'amistoso' ? 'clube' : nwKind(k), C = k === 'amistoso' ? { n: '', p: '', d: '', e: '', a: '' } : cmv(k), evk = nwEvKey(res), str = typeof m.round === 'string' ? m.round : '';
-  const koSt = !isL && !m.fr && str && !/^Grupos|^Jogo de/.test(str), mvr = nwMvp(res), mx = nwMx(res, k === 'amistoso' ? 'fr' : k, mvr); mx.u = 1; if (typeof m.round === 'number') mx.rd = m.round + 'ª rodada'; else if (str) mx.rd = str;
-  if (koSt && !/ida|volta/i.test(str) && str !== 'Final') mx.im = m.r === 'V' ? 'O resultado classifica o time para a próxima fase.' : 'O resultado elimina o time da competição.';
+  const koSt = F.ko, mvr = nwMvp(res), mx = nwMx(res, k === 'amistoso' ? 'fr' : k, mvr); mx.u = 1; if (typeof m.round === 'number') mx.rd = m.round + 'ª rodada'; else if (str) mx.rd = str;
+  if (F.im) mx.im = F.im;
   for (let i = n0; i < nwq.length; i++) { const it = nwq[i]; it.ev = evk; if (TC[it.ty] === 'pos') it.mx = mx; }
   const st = res.st || {}, mine = home ? [st.poss, st.shH, st.shA, st.onH] : [100 - st.poss, st.shA, st.shH, st.onA], sg = nwScorers(res, G.me), top = sg[0], mvp = mx.mv;
   const mlog = (G.mlog || []).filter(x => !x.fr); let prevL = 0; for (let i = 1; i < mlog.length; i++) { if (mlog[i].r === 'D') prevL++; else break; }
   let sl = 0; for (let i = 0; i < mlog.length; i++) { if (mlog[i].r === 'D') sl++; else break; }
   let nw = 0; for (let i = 0; i < mlog.length; i++) { if (mlog[i].r !== 'V') nw++; else break; }
   const rv = nwRiv(me, opp), big = Math.abs(df) >= 3, sig = rv ? 3 : koSt ? 2 : big ? 2 : 1, mvTeam = mvp && mvp[1] === G.me;
-  const v = { A: tmv(me), B: tmv(opp), H: tmv(T(res.h)), V: tmv(T(res.a)), hg: res.hg, ag: res.ag, C, s: gf + 'x' + gc, sc: gf + 'x' + gc, co: G.coach.name, poss: mine[0], sh: mine[1], shb: mine[2], on: mine[3], gc, pl: nwPl(top), P: mvTeam ? mvp[0] : top ? top.name : '', pos: mvTeam ? NPOS[P(mvp[3]).pos] : top ? NPOS[(P(top.pid) || {}).pos] || 'jogador' : 'jogador', n: sl, rl: mx.rd, rs: m.r === 'V' ? 'vence' : m.r === 'D' ? 'perde para' : 'empata com', fm: '', ctx: isL ? nwPosLine(me) : '', mv: mvp ? 'Melhor em campo: ' + mvp[0] + ' (' + mvp[2] + ').' : '' };
+  const v = { A: tmv(me), B: tmv(opp), H: tmv(T(res.h)), V: tmv(T(res.a)), hg: res.hg, ag: res.ag, C, s: gf + 'x' + gc, sc: gf + 'x' + gc, co: G.coach.name, poss: mine[0], sh: mine[1], shb: mine[2], on: mine[3], gc, pl: nwPl(top), P: mvTeam ? mvp[0] : top ? top.name : '', pos: mvTeam ? NPOS[P(mvp[3]).pos] : top ? NPOS[(P(top.pid) || {}).pos] || 'jogador' : 'jogador', n: sl, em: F.em || 'nesta rodada', rs: m.r === 'V' ? 'vence' : m.r === 'D' ? 'perde para' : 'empata com', fm: '', ctx: isL ? nwPosLine(me) : F.ctx || F.im, px: res.pen ? 'nos pênaltis (' + (home ? res.pen[0] + 'x' + res.pen[1] : res.pen[1] + 'x' + res.pen[0]) + ') ' : '', rx: m.r === 'V' ? 'a vitória' : m.r === 'D' ? 'a derrota' : 'o empate', mv: mvp ? 'Melhor em campo: ' + mvp[0] + ' (' + mvp[2] + ').' : '' };
   const fl = mlog.slice(0, 5).map(x => x.r).reverse().join('-'); v.fm = fl ? 'sequência recente de ' + fl : 'a sequência da temporada';
   if (k === 'amistoso') return;
   const add = (ty, vv, s, avoid) => { const it = nwAdd(ty, vv, s, kd, [G.me, opp.id], 1, avoid); if (it) it.ev = evk; return it; };
   if (!nwq.slice(n0).some(x => TC[x.ty] === 'pos')) { const it = add('pj', v, 10); if (it) it.mx = mx; }
   const sfx = df > 0 || (res.pen && m.r === 'V') ? 'w' : df < 0 || (res.pen && m.r === 'D') ? 'l' : 'd';
-  if (sig >= 2 || Math.random() < .55) add('dec_' + sfx, v, 7.5);
-  if (sfx !== 'd' ? (sig >= 2 || Math.random() < .65) : Math.random() < .3) add('tor_' + sfx, v, 6.5);
+  const mix = F.leg === 1 && F.won != null && sfx !== (F.won ? 'w' : 'l');   // venceu e caiu, ou perdeu e passou: declaração e torcida do placar não combinam com a vaga
+  if (!mix && (sig >= 2 || Math.random() < .55)) add('dec_' + sfx, v, 7.5);
+  if (mix) { } else if (sfx !== 'd' ? (sig >= 2 || Math.random() < .65) : Math.random() < .3) add('tor_' + sfx, v, 6.5);
   if (sig >= 2 || Math.random() < .35) add('ana_' + sfx, v, 6);
   if (v.P && ((top && top.n >= 2) || (sig >= 2 && sfx === 'w') || Math.random() < .2)) add('ent_p', v, 5.5);
-  if (df >= 4) add('meme_w', v, 4); else if (df <= -4) add('meme_l', v, 4); else if (gf === 0 && gc === 0 && Math.random() < .6) add('meme_0', v, 4);
+  if (mix) { } else if (df >= 4) add('meme_w', v, 4); else if (df <= -4) add('meme_l', v, 4); else if (gf === 0 && gc === 0 && Math.random() < .6) add('meme_0', v, 4);
   if (sfx === 'l' && sl >= 3 && (G.board.dir < 45 || sl >= 4)) add('futuro', v, 8.5);
   if (nw >= 3 && sfx !== 'w' && Math.random() < .5) add('cobra', Object.assign({}, v, { n: nw }), 7);
   if (sfx === 'w' && prevL >= 3) add('recup', v, 7.5);
   if (sfx === 'w' && G.nst.pr && G.nst.rs !== G.nst.pr) { G.nst.rs = G.nst.pr; add('respaldo', v, 7); }
   if (df > 0 && !res.pen) { let h = 0, a = 0, md = 0; res.ev.forEach(e => { if (e.t !== 'g') return; e.team === res.h ? h++ : a++; const d = home ? a - h : h - a; if (d > md) md = d; }); if (md >= 1) add('uvirada', v, 9.5); }
-  if (koSt && /semi/i.test(str) && m.r === 'V') add('ufin', v, 12);
+  if (F.fin) add('ufin', Object.assign({}, v, { how: F.leg === 1 ? 'O ' + F.agg + ' no agregado' + (F.pen ? ' e a vitória nos pênaltis (' + F.pen + ')' : '') : res.pen ? 'A vitória nos pênaltis' : 'A vitória por ' + v.s, gt: F.leg === 1 && F.pen ? 'garantem' : 'garante' }), 12);
   const rd = res.ev.find(e => e.t === 'r');
   if (rd && Math.abs(df) <= 1) add('pol_red', Object.assign({ P: rd.name, T: tmv(T(rd.team)), sc: res.hg + 'x' + res.ag }, v, { A: tmv(T(res.h)), B: tmv(T(res.a)) }), 4.5);
   for (let i = n0; i < nwq.length; i++) { const it = nwq[i]; if (!it.mx && it.ty !== 'ufin' && TC[it.ty] === 'pos') it.mx = mx; }
@@ -6567,7 +6656,7 @@ function histClean() {
   (G.teams || []).forEach(t => { if (t.tl) t.tl = t.tl.filter(x => x[0] >= Y0); });
   SUPER2.forEach(k => { if (G.euRec && G.euRec.r) delete G.euRec.r[k]; (G.champs || []).forEach(r => { const h = (H[k] || []).find(x => x.y === r.year); if (!h) delete r[k]; else if (r[k]) r[k] = h.champ; }); });
 }
-function load() { try { const s = localStorage.getItem(SKEY); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); return true; } catch (e) { return false; } }
+function load() { try { const s = localStorage.getItem(SKEY); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); try { nwOldFix(); } catch (e) { NWERR.push('matérias antigas: ' + e.message); } return true; } catch (e) { return false; } }
 </script>
 <script>
 'use strict';
