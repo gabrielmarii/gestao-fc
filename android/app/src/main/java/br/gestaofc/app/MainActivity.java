@@ -3,8 +3,14 @@ package br.gestaofc.app;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -36,11 +42,13 @@ public class MainActivity extends Activity {
     private static final int REQ_PICK = 41, REQ_CREATE = 42;
     private ValueCallback<Uri[]> pickCb;
     private String pendingExport;
+    private static final String PREF_ORI = "tela";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        applyOrientation(getPreferences(MODE_PRIVATE).getString(PREF_ORI, "auto"));
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .setDomain(HOST)
@@ -57,6 +65,9 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
+        // Respeita a largura pedida pela página: deitado, o jogo usa o layout de notebook reduzido.
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -94,12 +105,60 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "GFCAndroid");
 
         setContentView(web);
+        applyBars();
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(START);
     }
 
-    /** Chamado pelo jogo (window.GFCAndroid.saveFile) para exportar o save. */
+    /** Posição da tela escolhida em Config.: "auto" (segue o celular), "pe" ou "deitado". */
+    private void applyOrientation(String mode) {
+        setRequestedOrientation(
+                "pe".equals(mode) ? ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT
+                : "deitado".equals(mode) ? ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+                : ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
+    }
+
+    /** Celular deitado: esconde as barras do sistema (voltam ao deslizar da borda) para sobrar altura. */
+    @SuppressWarnings("deprecation")
+    private void applyBars() {
+        Configuration c = getResources().getConfiguration();
+        boolean hide = c.orientation == Configuration.ORIENTATION_LANDSCAPE && c.smallestScreenWidthDp < 600;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController ic = getWindow().getInsetsController();
+            if (ic == null) return;
+            ic.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            if (hide) ic.hide(WindowInsets.Type.systemBars());
+            else ic.show(WindowInsets.Type.systemBars());
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(hide
+                    ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    : View.SYSTEM_UI_FLAG_VISIBLE);
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        applyBars();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyBars();
+    }
+
+    /** Funções chamadas pelo jogo em window.GFCAndroid. */
     private class Bridge {
+        @JavascriptInterface
+        public void setOrientation(final String mode) {
+            runOnUiThread(() -> {
+                getPreferences(MODE_PRIVATE).edit().putString(PREF_ORI, mode).apply();
+                applyOrientation(mode);
+            });
+        }
+
+        /** Exporta o save. */
         @JavascriptInterface
         public void saveFile(final String name, final String content) {
             runOnUiThread(() -> {
