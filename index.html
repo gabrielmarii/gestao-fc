@@ -438,7 +438,10 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 .nav>div{position:relative}
 .dh{display:grid;gap:12px;padding:12px 16px 0;grid-template-columns:minmax(0,1fr)}
 .dh .panel{margin:0;border-radius:8px;background:color-mix(in srgb,var(--s1) 88%,transparent)}
-.dh-hd{order:1}.dh-nx{order:2}.dh-tb{order:3}.dh-cl{order:4}.dh-as{order:5}
+.dh-hd{order:1}.dh-nx{order:2}.dh-rs{order:3}.dh-tb{order:4}.dh-cl{order:5}.dh-as{order:6}
+.drs{display:grid;padding:0 0 6px}.drr{display:flex;align-items:center;gap:12px;padding:7px 16px;cursor:pointer;min-width:0}.drr:hover{background:var(--s2)}
+.drr .mt{display:flex;align-items:center;gap:8px;flex:0 0 auto}.drr .mt b{font:700 20px/1 var(--disp);min-width:44px;text-align:center;white-space:nowrap}
+.drr .dt{min-width:0;flex:1}.drr .dt span,.drr .dt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.drr .dt span{font-size:13px;font-weight:600}.drr .dt small{font-size:12px;color:var(--tx2)}
 .dcv{position:relative;overflow:hidden;border-radius:8px;background:var(--s2);cursor:pointer}
 .dcp{position:absolute;left:0;right:0;bottom:0;padding:14px 18px 16px;background:color-mix(in srgb,var(--bg) 84%,transparent);color:var(--tx)}
 .dcp b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:600 18px/1.22 var(--disp);text-wrap:balance}
@@ -472,16 +475,17 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 @media (max-width:899px){
   .dh-nx{grid-auto-columns:min(74%,290px);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;margin:0 -16px;padding:0 16px;scrollbar-width:none}.dh-nx::-webkit-scrollbar{display:none}.dnx{scroll-snap-align:start}
 }
-@media (min-width:600px) and (max-width:899px){.dh{grid-template-columns:repeat(2,minmax(0,1fr))}.dh-hd,.dh-nx{grid-column:1/-1}.dh-tb{grid-row:span 2}.dh-hd{height:320px}}
+@media (min-width:600px) and (max-width:899px){.dh{grid-template-columns:repeat(2,minmax(0,1fr))}.dh-hd,.dh-nx,.dh-rs{grid-column:1/-1}.dh-tb{grid-row:span 2}.dh-hd{height:320px}}
 @media (min-width:900px){
-  .dh{--h1:clamp(292px,calc(100vh - 476px),560px);grid-template-columns:repeat(20,minmax(0,1fr));padding-top:16px;gap:14px}
+  .dh{--h1:clamp(292px,calc(100vh - 574px),560px);grid-template-columns:repeat(20,minmax(0,1fr));padding-top:16px;gap:14px}
   .dh-cl{order:1;grid-column:span 5;height:var(--h1)}.dh-tb{order:2;grid-column:span 6;height:var(--h1)}.dh-hd{order:3;grid-column:span 9;height:var(--h1)}
-  .dh-nx{order:4;grid-column:span 15}.dh-as{order:5;grid-column:span 5}
+  .dh-nx{order:4;grid-column:span 15}.dh-as{order:5;grid-column:span 5}.dh-rs{order:6;grid-column:1/-1}
+  .drs{grid-template-columns:repeat(5,minmax(0,1fr))}.drr{gap:9px;padding:5px 8px 5px 14px}.drr .mt{gap:5px}
   .dh .dtb td{height:calc((var(--h1) - 82px)/10);line-height:1.3}.dh .dtb td svg{width:auto;height:min(24px,calc((var(--h1) - 100px)/10))}.dh .ph{padding:10px 16px 6px}
   .hns .nart .ns svg{width:min(128px,calc(var(--h1)*.27))}
   .hns .dcp b{font-size:25px}.hns .dcp p{font-size:14px}
 }
-@media (min-width:900px) and (max-width:1099px){.dh-cl{grid-column:span 9;order:3}.dh-tb{grid-column:span 8;order:1}.dh-hd{grid-column:span 12;order:2}.dh-nx{grid-column:1/-1}.dh-as{grid-column:span 11;order:3}.dh-nx{order:2}}
+@media (min-width:900px) and (max-width:1099px){.dh-cl{grid-column:span 9;order:3}.dh-tb{grid-column:span 8;order:1}.dh-hd{grid-column:span 12;order:2}.dh-nx{grid-column:1/-1}.dh-as{grid-column:span 11;order:3}.dh-nx{order:2}.dh-rs{order:2}.drr .dt{display:none}.drr{justify-content:center}}
 
 /* calendário mensal */
 .calph{padding:0 4px 10px 44px;font-size:12.5px}.calph>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px dashed var(--bd)}.calph b{font-weight:600}.calph span{text-align:right;color:var(--tx2)}.calph .pt{opacity:.5}.calph .nw b{color:var(--ac)}
@@ -1441,7 +1445,7 @@ function pickVenues() { G.venues = { y: G.year, copa: rotV(CUPV, 0), lib: rotV(L
 
 function startSeason(first) {
   try { pmNewYear(G.eu ? 1 : 0); } catch (e) { NWERR.push('prêmios: ' + e.message); }
-  const y = G.year, euS = euKeep(); if (G.nc && G.fx) G.fx.r = 41; G.nc = 1; G.f2 = 1; G.adjL = []; G.ci = 0; G.date = y + (G.f2 ? "-01-02" : "-01-16"); G.ledger = {}; G.ledM = {}; G.mlog = []; G.cupOut = null; G.summary = G.summary || null;
+  const y = G.year, euS = euKeep(); if (G.nc && G.fx) G.fx.r = 41; G.nc = 1; G.f2 = 1; G.adjL = []; G.ci = 0; G.date = y + (G.f2 ? "-01-02" : "-01-16"); G.ledger = {}; G.ledM = {}; keepRes(); G.mlog = []; G.cupOut = null; G.summary = G.summary || null;
   G.teams.forEach(t => { if (euS && t.lg) return; t.s = { p: 0, j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }; });   // na Europa a temporada atravessa o ano: a tabela continua
   { const tp = G.nst && G.nst.tp; G.nst = nwNst(); if (tp) G.nst.tp = tp; }
   Object.values(G.players).forEach(p => { p.g = 0; p.a = 0; p.as = 0; p.cs = 0; if (euS && p.club && (T(p.club) || {}).lg) return; p.gl = 0; p.al = 0; p.cl = 0; p.y = 0; p.inj = 0; p.susp = 0; });
@@ -1462,7 +1466,7 @@ function startSeason(first) {
   G.sponOffers = [{ name: 'Banco Nacional', val: +(b * .85).toFixed(1), bonus: 0 }, { name: 'Telecom Brasil', val: +b.toFixed(1), bonus: +(b * .15).toFixed(1) }, { name: 'Cervejaria Sol', val: +(b * .7).toFixed(1), bonus: +(b * .6).toFixed(1) }];
   me.spon = me.spon && !first ? { name: me.spon.name, val: +(sponBase(me) * (me.spon.val / (me.spon.base || sponBase(me)))).toFixed(1), bonus: me.spon.bonus, base: sponBase(me) } : Object.assign({}, G.sponOffers[1], { base: b });
   genYouth();
-  G.offers = []; G.mlog = [];
+  G.offers = []; keepRes(); G.mlog = [];
   if (!first) { for (let i = 0; i < 20; i++) { const p = mkPlayer(R.pick(POS), R.rnd(38, 68), R.rnd(23, 34), null); G.free.push(p.id); } if (G.free.length > 80) { const cut = G.free.slice(0, G.free.length - 80), kp = cut.filter(id => G.players[id] && G.players[id].cp); cut.forEach(id => { const p = G.players[id]; if (p && !p.club && !p.cp) delete G.players[id]; }); G.free = kp.concat(G.free.slice(-80)); } }
   aiTactics(); jobExpire(); if (!first) { try { scSeason(); } catch (e) { NWERR.push('olheiros: ' + e.message); } }
   nwPreview();
@@ -1891,6 +1895,7 @@ function attendance(me, opp, nz) {   // nz = 0: sem a variação do dia (previs�
   const fill = R.clamp(demand * el + R.f(-.03, .03) * (nz == null ? 1 : nz), .12, 1);
   return Math.round(me.cap * fill);
 }
+const keepRes = () => { if ((G.mlog || []).length) G.mlogP = G.mlog.slice(0, 5); };   // últimos jogos da temporada que acabou, para o painel não ficar vazio na virada
 function formList() { return (G.mlog || []).filter(m => !m.fr).slice(0, 5).map(m => m.r); }
 function formScore() { const f = (G.mlog || []).filter(m => !m.fr).slice(0, 5); if (!f.length) return 0; return f.reduce((s, m) => s + (m.r === 'V' ? 1 : m.r === 'D' ? -1 : 0), 0) / f.length; }
 
@@ -3371,6 +3376,7 @@ function calTick(ev) {   // depois de cada evento: refaz as datas quando uma cop
 function skipLead() {
   const out = { results: [] };
   while (G.ci < G.cal.length && isSilent(G.cal[G.ci])) { const ev = G.cal[G.ci]; runEv(ev, out); G.date = addDays(ev.date, 1); G.ci++; if (G.nc) (G.offers || []).forEach(o => { o.exp++; }); calTick(ev); }
+  const nx = G.cal[G.ci]; if (nx && nx.date < G.date) G.date = nx.date;   // ainda há jogo do clube no mesmo dia: a data não passa dele
 }
 function runEv0(ev, out) {
   const me = T(G.me);
@@ -7201,6 +7207,7 @@ function applyTheme(k) {
 const PC_MQ = window.matchMedia('(min-width:1100px)'), PC_FINE = window.matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)');
 const PC_WIDE_LIVE = window.matchMedia('(min-width:900px)');   // partida ao vivo com campo e lances lado a lado
 const pcWide = () => PC_MQ.matches, pcDrag = () => PC_FINE.matches ? ' draggable="true"' : '';
+const pcK = n => `<kbd>${n + 1}</kbd>`;
 // legenda de atalhos do rodapé (só em tela larga)
 const PCKH = `<div class="pck"><span class="kx"><kbd>Espaço</kbd> Continuar</span><span class="kx"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Abas</span>${document.fullscreenEnabled ? '<span data-a="pcfull"><kbd>F</kbd> Tela cheia</span>' : ''}<span data-a="pckeys"><kbd>?</kbd> Atalhos</span></div>`;
 // colunas ordenáveis: chave -> [rótulo, valor, ordem natural (1 = crescente)]
@@ -7213,7 +7220,11 @@ function sqCmp(k, d, S) {   // d = 1 inverte a ordem natural da coluna; empate d
 const sortTh = (act, k, l, cur, d, S, c) => `<th class="${c || ''}${cur === k ? ' so' : ''}" data-a="${act}" data-k="${k}" title="Ordenar por ${S[k][0].toLowerCase()}">${l}${cur === k ? (S[k][2] ? 1 : 0) ^ (d ? 1 : 0) ? ' ▴' : ' ▾' : ''}</th>`;
 // ---------- modal ----------
 function openModal(html, k) { const o = k && thOf(k); $('#modal').innerHTML = EI(`<div class="ov" data-a="ovclose"><div class="sheet${html.includes('id="mn"') ? ' live' : ''}" id="sheet"${o ? ` style="${o.css}"` : ''}>${html}</div></div>`); }
-function closeModal() { clearInterval(liveTimer); liveTimer = null; cpD = null; $('#modal').innerHTML = ''; const f = queue.shift(); if (f) setTimeout(f, 60); else render(); }
+function closeModal() { clearInterval(liveTimer); liveTimer = null; cpD = null; $('#modal').innerHTML = ''; render(); const f = queue.shift(); if (f) setTimeout(() => nextModal(f), 60); }
+function nextModal(f) {   // próxima janela da fila; se ela falhar ou não tiver o que mostrar, a fila segue em vez de travar a tela
+  try { f(); } catch (e) { NWERR.push('janela: ' + e.message); $('#modal').innerHTML = ''; }
+  if (!$('#modal').firstElementChild) closeModal();
+}
 const X = () => `<span class="x" data-a="close">✕</span>`;
 
 // ---------- header / layout ----------
@@ -7278,6 +7289,10 @@ function nextGames(n) {   // próximos jogos do clube; os da base só entram qua
   for (let i = G.ci; i < G.cal.length && out.length < n; i++) { const ev = G.cal[i], m = userMatchOf(ev); if (m && (i === G.ci || !YOUTH.includes(m.k))) out.push(Object.assign({}, m, { ev, idx: i })); }
   return out;
 }
+function lastGames(n) {   // últimos resultados do clube, do mais novo para o mais antigo (inclui a base e a temporada passada)
+  const yt = yAuto() ? [] : (G.ylog || []).map(x => Object.assign({}, x, { date: x.d, yth: 1 }));
+  return (G.mlog || []).concat(G.mlogP || [], yt).filter(m => m.date && (m.h === G.me || m.a === G.me)).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, n);
+}
 function followers(t) {   // seguidores nas redes: estimativa do jogo pela reputação, pelos títulos e pelo humor da torcida
   const v = Math.pow(10, 3.2 + t.rep * .048) * (.8 + G.board.fans / 250) * (1 + Math.min(.3, (t.tl || []).length * .004)) + t.s.p * 137;
   return Math.round(v).toLocaleString('pt-BR');
@@ -7299,8 +7314,9 @@ function tDash() {
   const news = slides.length ? `<div class="dcv dh-hd"><div class="hnt" id="hnt">${slides.map(n => `<div class="hns" data-a="nws" data-id="${n.i}">${nwArt(n, true)}<div class="dcp"><b>${nwe(n.h)}</b><p>${nwe(n.b)}</p></div></div>`).join('')}</div>${slides.length > 1 ? `<div class="hnd">${slides.map((n, i) => `<button class="${i ? '' : 'on'}" data-a="hndot" data-i="${i}" aria-label="Manchete ${i + 1} de ${slides.length}"></button>`).join('')}</div>` : ''}</div>`
     : '<div class="dcv dh-hd"><div class="dcp"><b>A imprensa ainda não tem assunto</b><p>Jogue a primeira partida para as manchetes aparecerem aqui.</p></div></div>';
   const nx = `<div class="dh-nx">${games.map((m, i) => `<div class="dnx${i ? '' : ' on'}" ${i ? `data-a="dcal" data-v="${m.ev.date}"` : 'data-a="tab" data-v="match"'}>${i ? '' : '<em>Próximo</em>'}<div class="cp">${compLogo(m.k, m.comp) || '🏆'}</div><div class="mt">${cr(m.h, 50)}<b>${hourOf(m.ev)}</b>${cr(m.a, 50)}</div><div class="st1">${m.arena || T(m.h).arena}</div><small>${fd(m.ev.date)} • ${YOUTH.includes(m.k) ? 'Base • ' : ''}${m.comp}</small></div>`).join('') || '<div class="dnx" data-a="nav" data-p="cal"><div class="st1">Nenhum jogo marcado</div><small>Avance a temporada para definir os próximos</small></div>'}</div>`;
+  const last = lastGames(5), res = panelNP('Últimos resultados', '🕑', last.length ? `<div class="drs">${last.map(m => `<div class="drr" data-a="${m.date.slice(0, 4) == G.year ? 'dcal' : 'club'}" data-v="${m.date}" data-id="${m.h === G.me ? m.a : m.h}"><i class="cr ${m.r}">${m.r}</i><div class="mt">${cr(m.h, 28)}<b>${m.hg} x ${m.ag}</b>${cr(m.a, 28)}</div><div class="dt"><span>${m.h === G.me ? tn(m.a) : tn(m.h)}</span><small>${m.pen ? `Pên. ${m.pen[0]}-${m.pen[1]} • ` : ''}${fd(m.date).slice(0, 5)} • ${m.yth ? 'Base • ' : ''}${m.comp}</small></div></div>`).join('')}</div>` : '<div class="pb mu">Os resultados aparecem aqui depois da primeira partida.</div>', '<span data-a="dres" style="cursor:pointer">Ver no calendário</span>').replace('class="panel"', 'class="panel dh-rs"');
   const as = `<div class="dh-as"><div class="rw" data-a="tab" data-v="stats">${crest(t, 38)}<div><small>Seguidores nas redes</small><b>${followers(t)}</b></div></div>${t.spon ? `<div class="rw" data-a="go" data-p="fin" data-f="spon"><span class="dsp">${nwe(t.spon.name)}</span><div><small>Patrocinador</small>${money(t.spon.val)}/ano</div></div>` : ''}<div class="bt"><button class="btn sm" data-a="go" data-p="squad" data-s="lineup">📋 Escalação</button><button class="btn sm" data-a="go" data-p="squad" data-s="market">🔁 Mercado</button></div></div>`;
-  return ban + (G.fired || sl[1] !== 'red' ? '' : sackPanel()) + `<div class="dh">${club}${tab}${news}${nx}${as}</div>`;
+  return ban + (G.fired || sl[1] !== 'red' ? '' : sackPanel()) + `<div class="dh">${club}${tab}${news}${nx}${as}${res}</div>`;
 }
 document.addEventListener('scroll', e => {   // carrossel de manchetes: marca a bolinha da manchete visível
   const h = e.target; if (!h || h.id !== 'hnt') return; const i = Math.round(h.scrollLeft / (h.clientWidth || 1));
@@ -8811,6 +8827,7 @@ const A = {
   ovclose(d, e) { if (e.target.classList.contains('ov') && !pcKeepModal()) closeModal(); }, close() { closeModal(); },
   nav(d) { const u = ui(); if (u.tab === 'news') u.nwSnap = null; u.page = d.p; render(); }, go(d) { const u = ui(); u.page = d.p; if (d.s) u.sub.squad = d.s; if (d.f) u.sub.fin = d.f; render(); },
   hndot(d) { const h = $('#hnt'); if (h) h.scrollTo({ left: h.clientWidth * +d.i, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
+  dres() { const u = ui(), m = lastGames(1)[0]; u.page = 'cal'; u.calV = ''; u.calD = null; u.calM = m && m.date.slice(0, 4) == G.year ? m.date.slice(0, 7) : null; render(); },
   dcal(d) { const u = ui(); u.page = 'cal'; u.calV = ''; u.calM = d.v.slice(0, 7); u.calD = d.v; render(); },
   tab(d) { const u = ui(); if (u.tab === 'news' && d.v !== 'news') u.nwSnap = null; u.tab = d.v; render(); }, nws(d) { nwsModal(+d.id); }, pftl() { const u = ui(); u.pftl = !u.pftl; render(); }, sub(d) { ui().sub[d.k] = d.v; render(); if (d.k === 'ck') { const e = document.querySelector('.cgrid + .panel'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); } },
   player(d) { playerModal(+d.id); }, club(d) { clubModal(+d.id); },
