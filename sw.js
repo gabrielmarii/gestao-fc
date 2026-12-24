@@ -1,12 +1,12 @@
 /* Gestão FC — service worker (modo offline). A versão é preenchida no build. */
 'use strict';
-const VERSION = 'cards-libertadores-sula-2026-12-24-v65';
+const VERSION = 'taca-copa-do-brasil-2026-12-24-v66';
 const CACHE = 'gestaofc-app-' + VERSION;
 const FONTS = 'gestaofc-fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const CRESTS = 'gfc-escudos-v1';   // o mesmo cache do jogo (OF_CACHE)
-const CORE = ['./', './index.html', './manifest.webmanifest', './pwa.js', './temporada.js', './campeonato.js', './avulso.js', './ligas-dados.js', './ligas.js', './decisao.js', './arte.js',
+const CORE = ['./', './index.html', './manifest.webmanifest', './pwa.js', './temporada.js', './campeonato.js', './avulso.js', './ligas-dados.js', './ligas.js', './decisao.js', './arte.js', './taca-copa.png',
   './favicon.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 async function cacheFonts() {

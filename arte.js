@@ -1,6 +1,6 @@
 /* Gestão FC: arte própria de cada competição nos cartões de mata-mata.
    Fundo, cores e taça por competição; cartaz do próximo jogo, confrontos definidos, chaveamento com a taça no meio e cartaz da final.
-   Tudo é desenhado aqui (vetor e canvas), sem fotos nem arquivos de imagem. */
+   Tudo é desenhado aqui (vetor e canvas), menos as taças reais de AR_FOTO, que são PNG transparente. */
 'use strict';
 // ===================== taças: caminhos numa caixa de 100 x 150, usados no HTML (svg) e no estádio (canvas) =====================
 // cada peça: [pintura, caminho, espessura do traço]. S prata, G dourado, K base escura, D sombra, W brilho
@@ -13,11 +13,18 @@ const AR_CUP = {
 };
 const AR_G = { S: ['#747b85', '#f6f8fb', '#8f97a3', '#e3e7ed', '#646b76'], G: ['#8a5a0c', '#ffe9a3', '#b9831a', '#f7cf62', '#7d520c'], K: ['#0c0e12', '#3c424c', '#15181d', '#2a2f37', '#08090b'] };
 let arN = 0;
+// Taças reais: [arquivo, largura / altura, tamanho em relação à desenhada]. Seguem a opção Escudos e logos oficiais; sem o arquivo, vale a desenhada.
+AR_CUP.cbr = AR_CUP.copa;
+const AR_FOTO = { cbr: ['taca-copa.png', 420 / 440, .82] }, _arI = {};
+const arFoto = ty => { const f = AR_FOTO[ty]; if (!f || !ofOn()) return null; let i = _arI[ty]; if (!i) { i = _arI[ty] = new Image(); i.onload = () => arFinalDraw(); i.src = f[0]; } return i.complete && !i.naturalWidth ? null : i; };
+const arImg = (ty, h, cls) => arFoto(ty) ? `<img class="${cls}" src="${AR_FOTO[ty][0]}" width="${Math.round(h * AR_FOTO[ty][1])}" height="${Math.round(h)}" alt="">` : '';
 function arCupSvg(ty, h, cls) {
+  const im = arImg(ty, h * (AR_FOTO[ty] || [0, 0, 1])[2], 'arcup ' + (cls || '')); if (im) return im;
   const id = 'arg' + (++arN) + '-', L = AR_CUP[ty] || AR_CUP.cup, f = p => p === 'D' ? 'rgba(20,24,32,.45)' : p === 'W' ? 'rgba(255,255,255,.85)' : `url(#${id}${p})`;
   return `<svg class="arcup ${cls || ''}" width="${Math.round(h * 100 / 150)}" height="${h}" viewBox="0 0 100 150" aria-hidden="true"><defs>${Object.keys(AR_G).map(k => `<linearGradient id="${id}${k}" gradientUnits="userSpaceOnUse" x1="20" x2="80" y1="0" y2="0">${AR_G[k].map((c, i) => `<stop offset="${i / 4}" stop-color="${c}"/>`).join('')}</linearGradient>`).join('')}</defs>${L.map(([p, d, w]) => w ? `<path d="${d}" fill="none" stroke="${f(p)}" stroke-width="${w}" stroke-linecap="round"/>` : `<path d="${d}" fill="${f(p)}"/>`).join('')}</svg>`;
 }
 function arCupCv(c, x, y, h, ty) {   // x = centro, y = chão
+  const im = arFoto(ty); if (im && im.complete) { const q = h * AR_FOTO[ty][2], w = q * AR_FOTO[ty][1]; c.drawImage(im, x - w / 2, y - q, w, q); return; }
   const s = h / 150, g = {}; c.save(); c.translate(x - 50 * s, y - 150 * s); c.scale(s, s);
   Object.keys(AR_G).forEach(k => { const q = g[k] = c.createLinearGradient(20, 0, 80, 0); AR_G[k].forEach((v, i) => q.addColorStop(i / 4, v)); }); g.D = 'rgba(20,24,32,.45)'; g.W = 'rgba(255,255,255,.85)'; c.lineCap = 'round';
   (AR_CUP[ty] || AR_CUP.cup).forEach(([p, d, w]) => { const P2 = new Path2D(d); if (w) { c.strokeStyle = g[p]; c.lineWidth = w; c.stroke(P2); } else { c.fillStyle = g[p]; c.fill(P2); } }); c.restore();
@@ -25,7 +32,7 @@ function arCupCv(c, x, y, h, ty) {   // x = centro, y = chão
 
 // ===================== cores e fundo por competição =====================
 const AR_CK = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', ucl: 'ears', uyl: 'ears' };
-const arCupOf = k => AR_CK[k] || 'cup';
+const arCupOf = k => k === 'copa' ? 'cbr' : AR_CK[k] || 'cup';
 const _arO = {};
 const arStar = (x, y, r, a) => 'M' + Array.from({ length: 10 }, (_, i) => { const q = -Math.PI / 2 + (a || 0) + i * Math.PI / 5, z = i % 2 ? r * .42 : r; return (x + Math.cos(q) * z).toFixed(1) + ' ' + (y + Math.sin(q) * z).toFixed(1); }).join('L') + 'z';
 function arOf(k) {   // { cup, bg (valor de background), css (variáveis) }
@@ -52,7 +59,7 @@ function arOf(k) {   // { cup, bg (valor de background), css (variáveis) }
     v = ['#fff', '#dbe4ec', go, `linear-gradient(180deg,#fff,${ac})`, bg];
   }
   const u = "url('data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><defs>${d}</defs>${s}</svg>`).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + "')";
-  return (_arO[k] = { cup: fam || 'cup', fam: fam || 'x', bg: u + ' center/cover no-repeat', css: `--ar1:${v[0]};--ar2:${v[1]};--ara:${v[2]};--art:${v[3]};--ark:${v[4]};` });
+  return (_arO[k] = { cup: arCupOf(k), fam: fam || 'x', bg: u + ' center/cover no-repeat', css: `--ar1:${v[0]};--ar2:${v[1]};--ara:${v[2]};--art:${v[3]};--ark:${v[4]};` });
 }
 const arBox = (k, cls, h, sty) => { const a = arOf(k); return `<div class="ar ar-${a.fam} ${cls || ''}" style="${a.css}background:${a.bg};${sty || ''}">${h}</div>`; };
 const arHead = (k, nm, t, sub) => `<div class="arh"><i>${compLogo(k, nm) || ''}</i><h2>${nwe(t)}</h2>${sub ? `<p>${nwe(sub)}</p>` : ''}</div>`;
@@ -132,7 +139,7 @@ function arFinalDraw() {
   const ids = [+cv.dataset.h, +cv.dataset.a], K = pchKits(T(ids[0]), T(ids[1])), rnd = lvRng(ids[0] * 31 + ids[1]), sp = Math.min(W, 460);
   const g = c.createRadialGradient(W / 2, H * .52, 0, W / 2, H * .52, H * .5); g.addColorStop(0, 'rgba(255,226,150,.55)'); g.addColorStop(1, 'rgba(255,226,150,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   [[.36, .74, 0, 10], [.235, .84, 0, 7], [.115, 1, .1, 9]].forEach(([dx, z, up, n], i) => [0, 1].forEach(s => { const h = H * .98 * z; dzMan(c, W / 2 + (s ? 1 : -1) * sp * [.4, .29, .17][i], H * (1.02 + [.02, .1, .22][i]), h, { a: K[s][0], b: K[s][1], sk: DZSK[Math.floor(rnd() * 5)], hr: DZHR[Math.floor(rnd() * 4)], n: s ? n + 1 : n, up: i === 0 && ((s + ids[0]) % 2) ? .85 : 0 }); }));
-  arCupCv(c, W / 2, H * .93, H * .8, cv.dataset.c);
+  arCupCv(c, W / 2, H * .93, H * (AR_FOTO[cv.dataset.c] ? .66 : .8), cv.dataset.c);
 }
 Object.assign(A, { arver(d) { arTiesModal(d.k, 0); } });
 // cartão pequeno da faixa do Painel: o mesmo fundo do cartaz
