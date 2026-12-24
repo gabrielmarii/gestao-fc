@@ -1552,10 +1552,7 @@ function seedH2H(me) { me.h2h = {}; G.teams.forEach(o => { if (o.id !== me.id) m
 const QUAL0 = { lib: ['Flamengo', 'Palmeiras', 'Cruzeiro', 'Fluminense', 'Corinthians'], libP: ['São Paulo', 'Atlético-MG'], sula: ['Botafogo', 'Grêmio', 'Athletico-PR', 'Bahia', 'Santos', 'Vasco'] };   // vagas da 1ª temporada
 const INJ_PRE = [0, 50, 200, 500, 1000], INJ_MAX = 5000;   // injeção de capital na criação do jogo (R$ milhões)
 const injClean = v => { v = Math.round(+v); return isFinite(v) ? Math.max(0, Math.min(INJ_MAX, v)) : 0; };
-function newGame(meId, coach, diff, cpTpl, inj) {
-  try { if (G && G.cs && !G.on) pfSync(); } catch (e) { }   // guarda a carreira anterior nas estatísticas gerais
-  G = { v: 16, ab: { on: 1, rot: 1, fm: 0 }, f2: 1, jr: { n: 0, on: 1, ed: null, nu: 0, last: 0 }, nw: [], nwId: 0, nwSeen: 0, nst: null, aw: [], hof: [], year: 2027, nid: 1, players: {}, teams: [], hist: {}, sc: {}, cx: {}, coach: { name: coach || 'Júnior', rep: 40, hist: [] }, diff: diff == null ? 1 : diff, news: [], offers: [], seasonHist: [], free: [], ledger: {}, ui: {} };
-  if (ONB) G.on = ONB;
+function mkClubs() {   // todos os clubes com os elencos do início do jogo (carreira nova e criador de campeonato)
   CLUBS.forEach((c, i) => {
     const t = { id: i + 1, name: c[0], short: c[1], uf: c[2], c1: c[3], c2: c[4], rep: c[5], div: c[6], pat: c[7], form: '4-4-2', pop: R.clamp(c[5] * .85 + R.rnd(-4, 4), 15, 98), money: startMoney(c[5]), cap: Math.round((11000 + c[5] * 380) / 500) * 500, price: 50, titlesSeed: 0, lineup: null, youthLvl: 1 };
     if (ARENAS[c[0]]) { t.arena = ARENAS[c[0]][0]; t.cap = ARENAS[c[0]][1]; } else t.arena = 'Estádio ' + c[0];
@@ -1563,6 +1560,12 @@ function newGame(meId, coach, diff, cpTpl, inj) {
   });
   FOREIGN.forEach((c, i) => { const t = { id: 41 + i, name: c[0], short: c[1], uf: c[2], c1: c[3], c2: c[4], rep: c[5], div: 0, foreign: true, pat: c[6], form: '4-4-2', pop: c[5] * .85, money: Math.round(c[5] * c[5] / 60 + 10), cap: Math.round((11000 + c[5] * 380) / 500) * 500, price: 50, lineup: null, youthLvl: 1, arena: 'Estadio ' + c[0] }; G.teams.push(t); });
   initV11(); G.teams.forEach(fillTeam); addExt(); addLow(); addNew(false);
+}
+function newGame(meId, coach, diff, cpTpl, inj) {
+  try { if (G && G.cs && !G.on) pfSync(); } catch (e) { }   // guarda a carreira anterior nas estatísticas gerais
+  G = { v: 16, ab: { on: 1, rot: 1, fm: 0 }, f2: 1, jr: { n: 0, on: 1, ed: null, nu: 0, last: 0 }, nw: [], nwId: 0, nwSeen: 0, nst: null, aw: [], hof: [], year: 2027, nid: 1, players: {}, teams: [], hist: {}, sc: {}, cx: {}, coach: { name: coach || 'Júnior', rep: 40, hist: [] }, diff: diff == null ? 1 : diff, news: [], offers: [], seasonHist: [], free: [], ledger: {}, ui: {} };
+  if (ONB) G.on = ONB;
+  mkClubs();
   G.me = meId; const me = T(meId);
   me.money = Math.max(me.money, 40); if (me.lg) me.money = Math.max(me.money, startMoney(me.rep));
   inj = injClean(inj); if (inj > 0) { me.money += inj; G.inj = inj; }   // injeção de capital escolhida na criação do jogo
@@ -7123,7 +7126,7 @@ function lzUnpack(z) {
 const packSave = g => 'Z' + lzPack(lzEsc(JSON.stringify(g)));
 const unpackSave = s => JSON.parse(s.charAt(0) === 'Z' ? lzUnpack(s.slice(1)) : s);   // saves antigos (JSON puro) continuam carregando
 let saveT = null;
-const svKey = () => G && G.on ? ONKEY : G && G.mode ? MDK[G.mode] : SKEY;   // carreiras próprias (feminino e Kings League) têm save separado
+const svKey = () => G && G.on ? ONKEY : G && G.mode ? (G.mode === 'cc' ? ccKey(G.cc.id) : MDK[G.mode]) : SKEY;   // carreiras próprias (feminino e Kings League) têm save separado
 function save(now) {   // agrupa gravações seguidas (a compressão leva uma fração de segundo); save(true) grava na hora
   if (LVP && LVP.st === 'probe') return true;   // ensaio do dia: nada é gravado
   if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } localStorage.setItem(svKey(), packSave(G)); return true; } } catch (e) { svFail(e); } return false; }
@@ -7223,7 +7226,7 @@ const ICON = { liga: LGO.liga, copa: LGO.copa, b: LGO.b, est: LGO.est, lib: LGO.
 Object.keys(COMPS).forEach(k => { if (!ICON[k]) ICON[k] = COMPS[k].ic; });
 const NICON = { result: '⚽', injury: '🏥', market: '💼', title: '🏆', club: '🏟️' };
 const GLAB = { A: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], M: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], D: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], G: ['Reflexos', 'Passe', 'Agilidade', 'Posicionamento', 'Físico', 'Saída de bola'] };
-let queue = [], lastPage = null, liveTimer = null;
+let queue = [], lastPage = null, liveTimer = null, CCU = null;   // CCU: tela do criador de campeonato (campeonato.js)
 
 function ui() { const u = G.ui = G.ui || {}; u.page = u.page || 'home'; u.tab = (u.tab && u.tab !== 'press') ? u.tab : 'next'; u.sub = u.sub || { squad: 'list', fin: 'gas', comp: 'table' }; u.mk = u.mk || { g: 'all', age: 40, ovr: 50, sort: 'ovr', src: 'all' }; u.champ = u.champ || 'liga'; return u; }
 const me = () => T(G.me);
@@ -7879,7 +7882,9 @@ function actBar() {
   return `<div class="act">${nm && nm.idx === G.ci ? crest(T(nm.h === G.me ? nm.a : nm.h), 30) : ''}<div class="t"><b>${t1}</b><span class="mu">${t2}</span></div>${yq}<button class="btn gold" data-a="play">${bt}</button>${PCKH}</div>`;
 }
 function render() {
+  if (CCU) { ccScreen(); return; }   // criador de campeonato (campeonato.js)
   if (!G) { applyTheme(null); startScreen(); return; }
+  if (G.mode === 'cc') { ccRender(); return; }
   if (G.mode) { mdRender(); return; }
   abSync();
   const u = ui(); let body = '';
@@ -8977,7 +8982,7 @@ function pComp() {
   const u = ui(), sb = u.sub; let ck = sb.ck && (SPECIAL.includes(sb.ck) || COMPS[sb.ck]) ? sb.ck : DK[dv(me())];
   const creg = sb.creg || rgOf(ck); if (rgOf(ck) !== creg) ck = compList(creg)[0];
   sb.ck = ck; sb.creg = creg;
-  return subs(REGS, creg, 'creg') + `<div class="cgrid">${compList(creg).map(k => compCard(k, k === ck)).join('')}</div>` + compView(ck);
+  return ccEntry() + subs(REGS, creg, 'creg') + `<div class="cgrid">${compList(creg).map(k => compCard(k, k === ck)).join('')}</div>` + compView(ck);
 }
 const clubKind = t => t.ext ? (t.lg ? COMPS[t.lg].n : t.l2 ? L2N[t.l2] + ' (2ª divisão)' : t.ext === 'EUX' ? 'Clube europeu convidado' : t.ext === 'NE' || t.ext === 'VD' ? 'Clube regional convidado (' + t.uf + ')' : 'Clube convidado (Mundial)') : t.foreign ? 'Clube sul-americano' : DN[t.div] || 'Série B';
 
@@ -9980,7 +9985,7 @@ function startScreen() {
   <div class="feat"><span>🏆 ${ncomp} competições</span><span>🌎 Brasil • Europa • Mundo</span><span>💰 Mercado e finanças</span></div></div>
   ${typeof onCard === 'function' ? onCard() : ''}${slotCards()}
   <button class="btn sm ghost" data-a="importsave" style="width:100%;margin-bottom:10px">📂 Restaurar backup no Save ${SLOT}</button>
-  ${mdCards()}
+  ${mdCards()}${typeof ccCard === 'function' ? ccCard() : ''}
   <div class="stit">Seu perfil<i></i></div><div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" id="coach" value="${pick.coach.replace(/"/g, '&quot;')}" maxlength="24" data-c="pcoach" autocomplete="off">
   <div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${pick.diff == i ? 'on' : ''}" data-a="pdiff" data-v="${i}"><b>${d[0]}</b><small>${d[1]}</small></div>`).join('')}</div>
   <div class="lab">Seu jogador (opcional)</div>${cpT ? `<div class="cont cpc" data-a="cpnew">${pp(cpT.pos)}<div class="g"><b>${cpT.name}</b><div class="mu" style="font-size:12px">${POSN[cpT.pos]} • ${cpT.age} anos • entra no ${sel.t.name}</div></div><div style="text-align:right">${ov(cpT.ovr)}<div class="mu" style="font-size:11px">pot. ${cpT.pot}</div></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm ghost" data-a="cpnew" style="flex:1">Editar</button><button class="btn sm ghost" data-a="cprem" style="flex:1">Remover</button></div>` : `<div class="cont cpc" data-a="cpnew"><div class="g"><b>⭐ Criar meu jogador</b><div class="mu" style="font-size:12px">Nome, posição, idade, overall, potencial e atributos, tudo livre. Ele entra no clube que você escolher.</div></div><span class="gold" style="font-size:22px">›</span></div>`}
@@ -11597,10 +11602,10 @@ function pcKeyModal(k, m) {
 }
 function pcKeyPage(k, e) {
   const app = APP(), hit = s => { const b = app.querySelector(s); if (b && !b.disabled) b.click(); return !!b; };
-  if (k === '/') { const i = app.querySelector('#mkq,#nwq,#pq'); if (i) { i.focus(); i.select(); } return !!i; }
-  if (!G) return false;
+  if (k === '/') { const i = app.querySelector('#mkq,#nwq,#pq,#ccq'); if (i) { i.focus(); i.select(); } return !!i; }
+  if (!G || CCU) return false;
   if (k === ' ' || k === 'Enter') return hit('.act .btn.gold');
-  if (k === 's') return hit('.act [data-a=playq],.act [data-a=mdsim]');
+  if (k === 's') return hit('.act [data-a=playq],.act [data-a=mdsim],.act [data-a=ccsim]');
   if (/^[1-9]$/.test(k)) { const b = app.querySelectorAll('.nav>[data-p]')[+k - 1]; if (b) b.click(); return !!b; }
   if (k === 'l' && !G.mode) { A.go({ p: 'squad', s: 'lineup' }); return true; }
   if (k === 'm' && !G.mode) { A.go({ p: 'squad', s: 'market' }); return true; }
@@ -11777,6 +11782,7 @@ function pmQueue(max) {   // chamado depois de avançar: no máximo duas cerimô
 const pmSetPanel = () => panel('Cerimônias de premiação', '🏅', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Ao fim de cada campeonato, a entrega dos prêmios: craque, artilheiro, melhor goleiro, revelação, melhor técnico e a seleção. No fim do ano, a gala da Bola de Ouro. Os prêmios valem mesmo com as cerimônias desligadas.</div><button class="btn sm ${pmS().on ? 'gold' : 'ghost'}" data-a="pmset">${['Desligado', 'Só as minhas', 'Minhas + destaques'][pmS().on]}</button></div>`);
 A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 : 2; save(); render(); };
 </script>
+<script src="campeonato.js"></script>
 <script src="temporada.js"></script>
 <script src="pwa.js" defer></script>
 </body></html>
