@@ -158,7 +158,7 @@ function dzSeq(p) {   // cobranças que terminam no placar p, para quem só assi
 // o: { ord: [nomes, nomes], seq (só assistir), done([mandante, visitante]) }
 function dzPens(d, o) {
   const K = { sc: [0, 0], k: [[], []], f: o.seq ? o.seq.f : R.rnd(0, 1) }, my = d.my, auto = !!o.seq, X = { ph: 'wait', t: 0, dive: 1, side: 1, res: '', s: K.f }; let tm = null, over = false, cur = null, el;
-  const dots = s => { const x = K.k[s], z = Math.max(5, Math.ceil(Math.max(K.k[0].length, K.k[1].length) / 5) * 5) - 5; return `<div class="dzr"><span>${d.T[s].cr(26)}<b>${nwe(d.T[s].s || d.T[s].n)}</b></span><span class="ddpk">${Array.from({ length: 5 }, (_, i) => { const v = x[z + i]; return `<i class="${v == null ? '' : v ? 'g' : 'e'}"></i>`; }).join('')}</span><strong>${K.sc[s]}</strong></div>`; };
+  const dots = s => { return `<div class="dzr"><span>${d.T[s].cr(26)}<b>${nwe(d.T[s].s || d.T[s].n)}</b></span>${ddDots(K.k, s)}<strong>${K.sc[s]}</strong></div>`; };
   const win = w => (w === my ? nwe(d.T[w].n) + (d.k === 'fin' ? ' é campeão' : d.p3 ? ' fica em 3º lugar' : ' está classificado') : nwe(d.T[w].n) + (d.k === 'fin' ? ' leva a taça' : d.p3 ? ' fica em 3º lugar' : ' fica com a vaga'));
   const stake = s => { const t = v => { const Z = { sc: K.sc.slice(), k: K.k.map(x => x.slice()) }; Z.k[s].push(v); Z.sc[s] += v; return ddPkEnd(Z); }; return t(1) && K.sc[s] + 1 > K.sc[1 - s] ? (s === my ? 'Se fizer, acabou: a vitória é sua.' : 'Se fizerem, acabou para o seu time.') : t(0) && K.sc[s] < K.sc[1 - s] ? (s === my ? 'Se errar, acabou para o seu time.' : 'Se errarem, a vitória é sua.') : ''; };
   el = dzLayer('dzpk', d, { mode: 'pk' }, `<div class="dzq"><h2>Pênaltis</h2><div id="dzd"></div></div><div class="dzf"><p class="dzk" id="dzm" aria-live="polite"></p><div id="dzo"></div></div>`, (t, g) => paint(t, g));
@@ -167,10 +167,10 @@ function dzPens(d, o) {
   const wait = (ms, f) => { clearTimeout(tm); tm = setTimeout(() => { if (el.isConnected) f(); else DZO = null; }, ms); };
   const sim = () => `<button class="btn ghost sm" data-a="dzend">${auto ? 'Pular a disputa' : 'Simular o resto'}</button>`;
   const fin = () => { if (over) return; over = true; clearTimeout(tm); DZO = null; DZS.heart(false); el.shut(); o.done(K.sc.slice()); };
-  const prob = (s, x, y) => s === my ? (x === y ? .4 : .9) : (x === y ? .42 : .92);
+  const prob = (x, y) => x === y ? 0 : .95;   // goleiro no canto da bola sempre defende
   const next = () => {
     dt(); if (ddPkEnd(K)) { const w = K.sc[0] > K.sc[1] ? 0 : 1; X.ph = 'end'; X.s = w; ctl(''); say(`<b>${win(w)}!</b>`); DZS.heart(false); if (w === my) DZS.roar(1.2); else DZS.hush(); wait(2300, fin); return; }
-    const s = K.k[0].length === K.k[1].length ? K.f : 1 - K.f, mine = s === my, l = o.ord[s] || [], nm = l.length ? l[K.k[s].length % l.length] : '', side = R.rnd(0, 2), tru = Math.random() < .3 ? side : R.rnd(0, 2), st = stake(s);
+    const s = K.k[0].length === K.k[1].length ? K.f : 1 - K.f, mine = s === my, l = o.ord[s] || [], nm = l.length ? l[K.k[s].length % l.length] : '', side = R.rnd(0, 2), tru = Math.random() < .15 ? side : R.rnd(0, 2), st = stake(s);
     cur = { s, mine, nm, side }; Object.assign(X, { ph: 'aim', t: el.t, s, res: '', dive: 1, side: 1, lean: mine ? tru : 1, n: K.k[s].length });
     const who = nwe(nm) || (mine ? 'Seu cobrador' : 'O cobrador de ' + nwe(d.T[s].s || d.T[s].n)); DZS.heart(!!st || K.k[s].length >= 3);
     say(`${auto ? `<b>${who}</b> (${nwe(d.T[s].s || d.T[s].n)}) vai para a bola.` : mine ? `<b>${who}</b> vai bater. O goleiro parece ${['pender para a esquerda', 'querer ficar no meio', 'pender para a direita'][tru]}.` : `<b>${who}</b> olhou ${['para a esquerda', 'para o meio', 'para a direita'][tru]}. Para onde vai o seu goleiro?`}${st ? `<span class="dzw">${st}</span>` : ''}`);
@@ -180,7 +180,7 @@ function dzPens(d, o) {
   };
   const put = ok => { K.k[cur.s].push(ok ? 1 : 0); if (ok) K.sc[cur.s]++; };
   const kick = (x, y) => {   // x canto da bola, y lado do goleiro
-    const s = cur.s; let ok; if (auto) { ok = !!o.seq.k[s][K.k[s].length]; x = R.rnd(0, 2); y = ok ? (x + R.rnd(1, 2)) % 3 : Math.random() < .7 ? x : (x + 1) % 3; } else ok = Math.random() < prob(s, x, y);
+    const s = cur.s; let ok; if (auto) { ok = !!o.seq.k[s][K.k[s].length]; x = R.rnd(0, 2); y = ok ? (x + R.rnd(1, 2)) % 3 : Math.random() < .7 ? x : (x + 1) % 3; } else ok = Math.random() < prob(x, y);
     const res = ok ? 'g' : x === y ? 'sv' : 'wd'; Object.assign(X, { ph: 'run', t: el.t, side: x, dive: y, res }); ctl(auto ? sim() : '<div class="dzc hid"></div>'); say(cur.mine ? 'Correu para a bola...' : 'Partiu o cobrador...'); DZS.hold();
     wait(auto ? 750 : 1050, () => { X.ph = 'fly'; X.t = el.t; DZS.kick(); wait(430, () => { put(ok); X.ph = 'out'; X.t = el.t; dt(); const good = ok === cur.mine; if (good) DZS.roar(.9); else DZS.hush(); el.classList.remove('dzok', 'dzno'); void el.offsetWidth; el.classList.add(good ? 'dzok' : 'dzno');
       say(`<b>${ok ? 'Gol!' : res === 'sv' ? 'Defendeu!' : 'Para fora!'}</b> ${nwe(cur.nm) || 'O cobrador'} bateu ${DZS3[x]}, goleiro ${y === 1 ? 'no meio' : DZS3[y]}.`); wait(auto ? 1000 : 1500, next); }); });
@@ -188,7 +188,7 @@ function dzPens(d, o) {
   const ans = i => { if (over || !cur || X.ph !== 'aim' || auto) return; if (cur.mine) kick(i, cur.side); else kick(cur.side, i); };
   const end = () => {   // simula o que falta
     if (over) return; if (auto) { K.sc = o.seq.sc.slice(); fin(); return; } if (X.ph === 'run' || X.ph === 'fly') put(X.res === 'g');
-    while (!ddPkEnd(K)) { const s = K.k[0].length === K.k[1].length ? K.f : 1 - K.f, v = Math.random() < prob(s, R.rnd(0, 2), R.rnd(0, 2)) ? 1 : 0; K.k[s].push(v); K.sc[s] += v; } fin();
+    while (!ddPkEnd(K)) { const s = K.k[0].length === K.k[1].length ? K.f : 1 - K.f, v = Math.random() < .74 ? 1 : 0; K.k[s].push(v); K.sc[s] += v; } fin();
   };
   const paint = (t, { c, W, H, hy }) => {
     const gw = Math.min(W * .86, H * .72, 620), gh = gw * .36, gx = W / 2 - gw / 2, gy = hy + H * .035, up = gy - gh, dl = t - X.t, spot = H * .635, px = i => W / 2 + (i - 1) * gw * .34, net = X.ph === 'out' && X.res === 'g' ? Math.max(0, 1 - dl * 1.5) : 0;
