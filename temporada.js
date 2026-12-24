@@ -104,7 +104,7 @@ async function onLoop() {
   if (more || ONS.again) { onKick(); if (more) return; }
   try { onDrain(); } catch (e) { NWERR.push('sala: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
   if (e0 !== ONS.err || a0 !== onAway()) onDraw();
-  if (!dead && G === g) onKick(ONS.again || o.out.length && !ONS.err ? 0 : document.hidden ? 20000 : o.duel && !ONS.err ? 800 : ONS.err ? 6000 : o.over ? o.px ? 2500 : 8000 : o.done[o.slot] ? 2500 : 5000);
+  if (!dead && G === g) onKick(ONS.again || o.out.length && !ONS.err ? 0 : document.hidden ? 20000 : o.duel && !ONS.err ? 800 : ONS.err ? 6000 : o.over ? o.px ? 2500 : 8000 : o.done[o.slot] ? 1200 : 4000);
 }
 // ---------- troca de sala ----------
 // O servidor guarda até 6000 jogadas por sala. Para a disputa não ter fim, quando a sala enche os dois combinam outra por dentro da fila:
@@ -133,7 +133,7 @@ function onDrain() {
   if (ch) { save(); onInf(); }
   if (!o.over && !o.done[o.slot] && !onMine()) { onReady(null); ch = true; }   // dia sem jogo do seu clube: não faz o amigo esperar
   if (ch) onDraw();
-  if (o.duel && !DV) ddOpen();
+  if (o.duel && (!DV || DV.D !== o.duel || !ddEl())) ddOpen();   // a tela pode ter ficado presa no confronto anterior
 }
 function onDraw() { const a = document.activeElement; if (!G || !G.on || LVS || (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName) && a.closest('#app'))) return; render(); }
 const onMine = () => { const ev = G.cal[G.ci]; return ev ? userMatchOf(ev) : null; };
@@ -153,7 +153,7 @@ function onApply(r) {
   if (r.t === 'fim' || r.t === 'auto') {
     const w = r.t === 'auto' ? 1 - r.l : r.l; if (d.rd !== o.rd || o.done[w] || o.over) return;
     if (r.t === 'fim' && !mine) { if (d.cv !== onCv()) o.cvx = 1; else delete o.cvx; if (d.h && d.h !== o.h) { NWERR.push('mundo diferente na rodada ' + o.rd); o.df = (o.df || 0) + 1; if (o.slot === 1) onAsk(); } }
-    o.done[w] = r.t === 'auto' ? { auto: 1 } : { pl: d.pl || null, card: d.card }; if (d.card) { o.lc = o.lc || [null, null]; o.lc[w] = d.card; } if (r.t === 'auto' && w === o.slot) o.miss = 1;
+    o.done[w] = r.t === 'auto' ? { auto: 1 } : { pl: d.pl || null, card: d.card, cv: d.cv }; if (d.card) { o.lc = o.lc || [null, null]; o.lc[w] = d.card; } if (r.t === 'auto' && w === o.slot) o.miss = 1;
     if (o.done[0] && o.done[1]) onBoth(); return;
   }
   if (r.t === 'lv') { o.ops.push(r.s); ddStep(r); return; }
@@ -178,11 +178,12 @@ function onPrep(ev, um) { try { abRecover(ev); if (um && abOn()) abApply(ev, um)
 function onWith(dn, f) {   // roda f com a escalação e a tática que cada um tinha no "terminei"; mudança feita depois fica para o próximo jogo
   const o = G.on, my = dn[o.slot], ot = dn[1 - o.slot], t = me(), now = {}, lc = o.lc || [], oc = ot.card || lc[1 - o.slot], mc = my.card || lc[o.slot];
   if (oc) { const x = T(onOt()); ONTK.concat('money', 'pop', 'price').forEach(k => { x[k] = oc[k]; }); oc.pl.forEach(([id, c, w, f, l]) => { const p = P(id); if (p && p.club === x.id) { p.contract = c; p.wage = w; p.fg = f; p.listed = !!l; } }); }
-  if (mc) { ONTK.forEach(k => { now[k] = t[k]; t[k] = mc[k]; }); if (my.auto) mc.pl.forEach(z => { const p = P(z[0]); if (p && p.club === t.id) p.fg = z[3]; }); }
+  if (mc) { ONTK.forEach(k => { now[k] = t[k]; t[k] = mc[k]; }); mc.pl.forEach(z => { const p = P(z[0]); if (p && p.club === t.id) p.fg = z[3]; }); }   // o cansaço vale o do envio: ao reabrir o jogo, a fila é refeita sem passar pela tela
   try { return f(); } finally { if (mc) ONTK.forEach(k => { t[k] = now[k]; }); }
 }
 function onBoth() {   // os dois terminaram: confronto direto é jogado ao vivo; nos outros dias a rodada vira
-  const o = G.on, um = onMine(); if (um && (um.h === onOt() || um.a === onOt()) && !o.cvx) { let ok = false; try { ok = ddNew(um); } catch (e) { NWERR.push('confronto: ' + e.message); } if (ok) return; } onTurn();
+  const o = G.on, um = onMine(), [a, b] = o.done, dv = a.cv && b.cv && a.cv !== b.cv;   // versões diferentes: decide pelo que está na fila, para os dois aparelhos fazerem a mesma coisa
+  if (um && (um.h === onOt() || um.a === onOt()) && !dv) { let ok = false; try { ok = ddNew(um); } catch (e) { NWERR.push('confronto: ' + e.message); } if (ok) return; } onTurn();
 }
 function onTurn(dl) {   // o dia vale para os dois; dl: placar do confronto direto que acabou de ser jogado
   const o = G.on, ev0 = G.cal[G.ci], dn = o.done, my = dn[o.slot], um = userMatchOf(ev0), live = !!(um && (my.pl || (dl && DV))); let out = null;

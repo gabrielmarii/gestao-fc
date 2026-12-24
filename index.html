@@ -7166,11 +7166,13 @@ function lzUnpack(z) {
 const packSave = g => 'Z' + lzPack(lzEsc(JSON.stringify(g)));
 const unpackSave = s => JSON.parse(s.charAt(0) === 'Z' ? lzUnpack(s.slice(1)) : s);   // saves antigos (JSON puro) continuam carregando
 let saveT = null;
+// Comprimir leva de 2 a 3 segundos num celular e trava a tela. O save online é gravado a toda hora e fica só no IndexedDB, que tem espaço: vai sem comprimir.
+const svPack = g => g.on && typeof SVDB !== 'undefined' && SVDB.db ? JSON.stringify(g) : packSave(g);
 const svKey = () => G && G.av ? AVLS + G.av.k : G && G.on ? ONKEY : G && G.mode ? (G.mode === 'cc' ? ccKey(G.cc.id) : MDK[G.mode]) : SKEY;   // carreiras próprias (feminino e Kings League) têm save separado
 function save(now) {   // agrupa gravações seguidas (a compressão leva uma fração de segundo); save(true) grava na hora
   if (LVP && LVP.st === 'probe') return true;   // ensaio do dia: nada é gravado
-  if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } svWrite(svKey(), packSave(G), G); return true; } } catch (e) { svFail(e); } return false; }
-  if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } } if (G) svWrite(svKey(), packSave(G), G); } catch (e) { svFail(e); } }, 2500);
+  if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } svWrite(svKey(), svPack(G), G); return true; } } catch (e) { svFail(e); } return false; }
+  if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } } if (G) svWrite(svKey(), svPack(G), G); } catch (e) { svFail(e); } }, G && G.on && G.on.duel ? 15000 : 2500);   // no confronto ao vivo a fila da sala já guarda cada lance
 }
 // Só valem campeões do próprio save: tira de saves antigos os campeões reais que vinham de fábrica (Copinha, Brasileirão e
 // Libertadores femininos) e as supercopas europeias decididas antes do início da carreira.
@@ -10104,8 +10106,9 @@ function svInfoG(g, raw) {   // resumo do save direto do jogo aberto (sem descom
 function svWrite(k, raw, g) {
   if (g && g.av) { avWrite(raw, g); return; }   // campeonato avulso: banco próprio (avulso.js)
   if (k === ONKEY && SVDB.db) {   // a temporada online cresce a cada ano: também vai para o IndexedDB
-    SVDB.raw.on = raw; svIdb('readwrite', st => st.put({ n: 'on', raw }, 'on')).catch(e => { let l = null; try { l = localStorage.getItem(k); } catch (x) { } if (SVDB.raw.on === raw && l !== raw) svFail(e); });
-    try { localStorage.setItem(k, raw); } catch (e) { try { localStorage.removeItem(k); } catch (x) { } } return;
+    SVDB.raw.on = raw; svIdb('readwrite', st => st.put({ n: 'on', raw }, 'on')).then(() => { try { localStorage.removeItem(k); } catch (e) { } })   // a cópia antiga do localStorage só sai depois de gravar aqui
+      .catch(e => { if (SVDB.raw.on !== raw) return; try { localStorage.setItem(k, raw.charAt(0) === 'Z' ? raw : 'Z' + lzPack(lzEsc(raw))); } catch (x) { svFail(x); } });
+    return;
   }
   const n = svSlotOf(k);
   if (!n || !SVDB.db) { localStorage.setItem(k, raw); return; }   // outros modos, ou aparelho sem IndexedDB: como antes
