@@ -80,7 +80,7 @@ function onStart(L, room) {   // os dois entraram: cada aparelho cria o mesmo mu
   openModal(`${X()}<h3>👥 Começou a temporada!</h3><div class="msg ok">Você comanda o <b>${me().name}</b>. ${onNk()} comanda o <b>${T(onOt()).name}</b>. ${onMonTx(cx)}</div><div class="mu" style="font-size:14px">• O mercado é um só: quem contratar primeiro leva.<br>• A rodada vira quando os dois terminam o jogo do dia.<br>• Para levar um jogador do seu amigo, mande uma proposta: ele aceita ou recusa.<br>• No confronto direto os dois jogam a mesma partida ao vivo: cada um comanda o seu time.</div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="close">Bora!</button>`);
 }
 function onInf() { try { localStorage.setItem(ONINF, JSON.stringify({ c: me().name, o: G.on.nicks[1 - G.on.slot], oc: T(onOt()).name, code: G.on.code, d: G.date, over: G.on.over || 0 })); } catch (e) { } }
-const onInfo = () => { try { return localStorage.getItem(ONKEY) ? JSON.parse(localStorage.getItem(ONINF)) || {} : null; } catch (e) { return null; } };
+const onInfo = () => { try { return localStorage.getItem(ONKEY) || SVDB.raw.on ? JSON.parse(localStorage.getItem(ONINF)) || {} : null; } catch (e) { return null; } };
 const onLob = () => { try { return JSON.parse(localStorage.getItem(ONLOB)); } catch (e) { return null; } };
 function onResume() {
   if (G) save(true); clearTimeout(saveT); saveT = null; const k = SKEY; let ok = false; SKEY = ONKEY; try { ok = load(); } finally { SKEY = k; }
@@ -93,22 +93,42 @@ const onRnd = () => ONR().toString(36).slice(2, 10) + ONR().toString(36).slice(2
 function onSend(t, d, k) { k = k || onRnd(); G.on.out.push({ t, k, d }); save(); onKick(); return k; }
 function onKick(ms) { clearTimeout(ONS.t); ONS.t = setTimeout(onLoop, ms || 0); }
 async function onLoop() {
-  if (!G || !G.on) return; if (ONS.busy) { ONS.again = 1; return; } ONS.again = 0; const g = G, o = G.on; ONS.busy = 1; let more = false, dead = false; const e0 = ONS.err, a0 = onAway();
+  if (!G || !G.on) return; if (ONS.busy) { ONS.again = 1; return; } ONS.again = 0; const g = G, o = G.on, tok = o.tok, off = () => G !== g || o.tok !== tok; ONS.busy = 1; let more = false, dead = false; const e0 = ONS.err, a0 = onAway();
   try {
-    if (o.over && !ONS.px) { const r = await onRpc('ts_ler', { p_token: o.tok, p_desde: Math.max(0, o.seq - 40) }); if (G !== g) return; ONS.px = 1; r.jogadas.forEach(x => { if (x.t === 'prox' && x.s <= o.seq) onPx(x); }); }   // pedido que chegou quando este aparelho tinha uma versão sem próxima temporada
-    while (o.out.length) { const x = o.out[0]; await onRpc('ts_enviar', { p_token: o.tok, p_tipo: x.t, p_chave: x.k, p_dados: x.d }); if (G !== g) return; o.out.shift(); save(); }
-    const from = ONS.q.length ? ONS.q[ONS.q.length - 1].s : o.seq, r = await onRpc('ts_ler', { p_token: o.tok, p_desde: from }); if (G !== g) return;
-    ONS.room = r.sala; ONS.err = 0; ONS.q.push(...r.jogadas); more = r.jogadas.length >= 40; ONS.fresh = 1;
-  } catch (e) { if (G !== g) return; ONS.err = 1; if (e.message === 'token_invalido') { dead = true; ONS.err = 2; } else if (e.sv && o.out.length) { NWERR.push('sala: ' + e.message); const x = o.out.shift(); onDone(x.k, { st: 'err', msg: onMsg(e) }); } }
-  finally { ONS.busy = 0; }
+    if (o.over && !ONS.px) { const r = await onRpc('ts_ler', { p_token: tok, p_desde: Math.max(0, onSq() - 40) }); if (off()) return; ONS.px = 1; onIn(r).forEach(x => { if (x.t === 'prox' && x.s <= o.seq) onPx(x); }); if (o.vira) { delete o.vira; onTroca(); save(true); if (off()) return; } }   // pedido que chegou quando este aparelho tinha uma versão sem próxima temporada
+    while (o.out.length) { const x = o.out[0]; await onRpc('ts_enviar', { p_token: tok, p_tipo: x.t, p_chave: x.k, p_dados: x.d }); if (off()) return; o.out.shift(); save(); }
+    const from = (ONS.q.length ? ONS.q[ONS.q.length - 1].s : o.seq) - (o.sb || 0), r = await onRpc('ts_ler', { p_token: tok, p_desde: from }); if (off()) return;
+    ONS.room = r.sala; ONS.err = 0; ONS.q.push(...onIn(r)); await onNova(off); if (off()) return; more = r.jogadas.length >= 40; ONS.fresh = 1;
+  } catch (e) { if (off()) return; ONS.err = 1; if (e.message === 'token_invalido') { dead = true; ONS.err = 2; } else if (e.sv && o.out.length) { NWERR.push('sala: ' + e.message); const x = o.out.shift(); onDone(x.k, { st: 'err', msg: onMsg(e) }); } }
+  finally { ONS.busy = 0; if (G === g && o.tok !== tok) onKick(); }
   if (more || ONS.again) { onKick(); if (more) return; }
   try { onDrain(); } catch (e) { NWERR.push('sala: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
   if (e0 !== ONS.err || a0 !== onAway()) onDraw();
   if (!dead && G === g) onKick(ONS.again || o.out.length && !ONS.err ? 0 : document.hidden ? 20000 : o.duel && !ONS.err ? 800 : ONS.err ? 6000 : o.over ? o.px ? 2500 : 8000 : o.done[o.slot] ? 2500 : 5000);
 }
+// ---------- troca de sala ----------
+// O servidor guarda até 6000 jogadas por sala. Para a disputa não ter fim, quando a sala enche os dois combinam outra por dentro da fila:
+// o lugar 0 cria ('sala' com o código), o lugar 1 entra e confirma ('salaok'). A mudança acontece na virada do ano, no mesmo ponto da
+// fila para os dois. o.nx = sala combinada {c: código, tok, ok}; o.sb = jogadas das salas anteriores (o.seq continua contando dali);
+// o.lg = lugar deste aparelho na sala do servidor, quando é diferente do lugar no duelo (quem segue sozinho cria a sala como lugar 0).
+const ONTROCA = 2500, onSq = () => G.on.seq - (G.on.sb || 0);
+const onIn = r => { const o = G.on, b = o.sb || 0; return r.jogadas.map(x => Object.assign(x, { s: x.s + b, l: o.lg == null ? x.l : x.l === o.lg ? o.slot : 1 - o.slot })); };
+const onBase = i => onClubs.find(c => c.id === G.on.ids[i]).n;
+async function onNova(off) {   // combina a próxima sala, só perto do fim da temporada (sala parada por 60 dias é apagada)
+  const o = G.on, x = o.nx, go = o.gone && o.gone[1 - o.slot]; if (x && x.tok) { const k = x.c + (o.over ? 1 : 0); if (o.slot === 0 && !x.ok && ONS.nxs !== k) { ONS.nxs = k; onSend('sala', { c: x.c }); } return; }   // repete o convite: o amigo pode ter recebido numa versão antiga
+  if (!(x || onSq() > ONTROCA && ONS.err !== 2 && (o.over || +G.date.slice(5, 7) >= 11))) return;
+  try {
+    if (!x && (o.slot === 0 || go)) { const r = await onRpc('ts_criar', { p_nick: o.nicks[o.slot], p_clube: onBase(o.slot) }); if (off()) return; o.nx = { c: r.sala.codigo, tok: r.token }; if (go) { o.nx.ok = 1; o.nx.lg = 0; save(true); if (ONS.em && ONS.em.isConnected) onEndModal(); } else { ONS.nxs = o.nx.c + (o.over ? 1 : 0); onSend('sala', { c: o.nx.c }); save(true); } }
+    else if (x && o.slot === 1 && !x.tok) { const r = await onRpc('ts_entrar', { p_codigo: x.c, p_nick: o.nicks[1], p_clube: onBase(1) }); if (off()) return; x.tok = r.token; onSend('salaok', { c: x.c }); save(true); }
+  } catch (e) { if (!off() && x && (e.message === 'sala_cheia' || e.message === 'sala_nao_existe')) { o.nx = null; onSend('salano', { c: x.c }); } }   // a entrada se perdeu no caminho: pede outra sala
+}
+function onTroca() {   // na virada do ano: passa para a sala combinada
+  const o = G.on, x = o.nx; if (!x || !x.ok || !x.tok) return; o.tok = x.tok; o.code = x.c; o.sb = o.seq; if (x.lg != null) o.lg = x.lg; else delete o.lg; o.nx = null;
+  o.out = o.out.filter(z => !['pede', 'mundo', 'prox', 'fim', 'auto', 'sala', 'salaok', 'salano'].includes(z.t)); ONS.q = []; ONS.again = 1; if (o.ask) { o.ask = 0; onAsk(); }
+}
 function onDrain() {
   if (LVS) return; let ch = false; const o = G.on;
-  while (ONS.q.length && !LVS) { const r = ONS.q.shift(); if (r.s <= o.seq) continue; try { onApply(r); } catch (e) { NWERR.push('jogada ' + r.t + ': ' + e.message + ' ' + (e.stack || '').split('\n')[1]); } o.seq = r.s; ch = true; }
+  while (ONS.q.length && !LVS) { const r = ONS.q.shift(); if (r.s <= o.seq) continue; try { onApply(r); } catch (e) { NWERR.push('jogada ' + r.t + ': ' + e.message + ' ' + (e.stack || '').split('\n')[1]); } o.seq = r.s; if (o.vira) { delete o.vira; onTroca(); save(true); } ch = true; }
   if (!ONS.fresh) return;
   if (ch) { save(); onInf(); }
   if (!o.over && !o.done[o.slot] && !onMine()) { onReady(null); ch = true; }   // dia sem jogo do seu clube: não faz o amigo esperar
@@ -138,9 +158,12 @@ function onApply(r) {
   }
   if (r.t === 'lv') { o.ops.push(r.s); ddStep(r); return; }
   if (r.t === 'prox') { onPx(r); return; }
+  if (r.t === 'sala') { if (o.slot === 1 && !mine) { if (!o.nx || o.nx.c !== d.c) o.nx = { c: d.c }; else if (o.nx.tok && !o.nx.ok) onSend('salaok', { c: d.c }); } return; }
+  if (r.t === 'salaok') { if (o.nx && o.nx.c === d.c) o.nx.ok = 1; if (ONS.em && ONS.em.isConnected) onEndModal(); return; }
+  if (r.t === 'salano') { if (o.nx && o.nx.c === d.c) o.nx = null; return; }
   if (r.t === 'pede') { if (o.slot === 0) onSend('mundo', { at: r.s, rd: o.rd, w: onWorld(), dl: o.duel || null }); return; }
   if (r.t === 'mundo') { if (o.slot === 1 && d.w) { o.ask = 0; if (d.rd !== o.rd || o.ops.some(s => s > d.at && !(o.lvs || []).some(z => z.s === s))) onAsk(); else { onSet(d.w); if (o.duel && d.dl) { const l = o.lvs; o.duel = d.dl; o.lvs = []; if (DV) ddShut(); l.filter(z => z.s > d.at).forEach(ddStep); } } } return; }
-  if (r.t === 'sair') { o.gone = o.gone || [0, 0]; o.gone[r.l] = 1; if (!mine) { onToast('👋 ' + onNk() + ' saiu da temporada. Você pode seguir sozinho.'); if (o.over) { if (o.px && o.px[o.slot]) { o.px[r.l] = { auto: 1 }; onYear(); } } else if (o.duel) keyed('ddx' + o.rd, () => ddAuto(o.duel, ddSide(o.duel, r.l), 2)); else if (!o.done[r.l]) { o.done[r.l] = { auto: 1 }; if (o.done[o.slot]) onBoth(); } } }
+  if (r.t === 'sair') { o.gone = o.gone || [0, 0]; o.gone[r.l] = 1; if (o.nx && !o.nx.ok) o.nx = null; if (!mine) { onToast('👋 ' + onNk() + ' saiu da temporada. Você pode seguir sozinho.'); if (o.over) { if (o.px && o.px[o.slot]) { o.px[r.l] = { auto: 1 }; onYear(); } } else if (o.duel) keyed('ddx' + o.rd, () => ddAuto(o.duel, ddSide(o.duel, r.l), 2)); else if (!o.done[r.l]) { o.done[r.l] = { auto: 1 }; if (o.done[o.slot]) onBoth(); } } }
 }
 
 // ---------- rodada ----------
@@ -187,11 +210,11 @@ function onEnd() {   // fim da temporada: o ano só vira quando os dois pedirem 
   const o = G.on; o.over = 1; [[1, 'liga'], [2, 'b']].forEach(([d, k]) => { const c = standings(d)[0]; if (c && !(c.tl = c.tl || []).some(x => x[0] === G.year && x[1] === k)) c.tl.push([G.year, k]); });
 }
 const onWon = () => (G.on.hist || []).reduce((w, h) => { const d = h.p[0] - h.p[1]; if (d) w[d > 0 ? 0 : 1]++; return w; }, [0, 0]);   // temporadas vencidas por lugar
-const ONMAXS = 5000;   // a sala guarda até 6000 jogadas: perto disso não dá para começar outra temporada
+const ONMAXS = 5000;   // sem a troca de sala combinada, perto de 6000 jogadas não dá para começar outra temporada
 function onEndModal() {
   const o = G.on, a = onPts(G.me), b = onPts(onOt()), w = a > b ? 1 : a < b ? -1 : 0, y = G.year + 1, sent = o.px && o.px[o.slot] || o.out.some(x => x.t === 'prox'), ot = o.px && o.px[1 - o.slot], gone = o.gone && o.gone[1 - o.slot];
   const ct = me().squad.map(P).filter(p => p && !p.loan && p.contract <= 1 && p.age < 36);
-  const nx = ONS.err === 2 ? '' : o.seq > ONMAXS ? '<div class="msg">Esta sala chegou ao limite de jogadas. Para continuar o duelo, criem uma sala nova.</div>'
+  const nx = ONS.err === 2 ? '' : onSq() > ONMAXS && !(o.nx && o.nx.ok) ? `<div class="msg">Preparando a próxima temporada… ${gone ? 'Só um instante.' : `Para continuar, ${onNk()} precisa abrir o jogo com internet e na versão mais nova.`}</div>`
     : sent ? `<div class="msg ok">Você já pediu a temporada ${y}. ${gone ? 'Virando o ano…' : `Esperando ${onNk()}.`}</div>${!gone && onAway() ? `<button class="btn gold" style="width:100%" data-a="onnexta">⏩ Seguir sem esperar</button><div class="sp"></div>` : ''}`
     : `${ot ? `<div class="msg ok">${onNk()} já quer jogar ${y}. Só falta você!</div>` : ''}${ct.length ? `<div class="msg err">${ct.length === 1 ? '1 jogador seu fica' : ct.length + ' jogadores seus ficam'} sem contrato na virada. <button class="btn ghost sm" style="width:100%;margin-top:8px" data-a="onct">✍️ Ver e renovar</button></div>` : ''}<button class="btn gold" style="width:100%" data-a="onnext">▶ Jogar a temporada ${y}</button><div class="mu" style="font-size:12px;margin:6px 0 10px;text-align:center">Mesmos clubes, elencos, dinheiro e histórico. Começa quando os dois tocarem aqui.</div>`;
   openModal(`${X()}<h3 class="gold">🏁 Fim da temporada ${G.year}</h3><div class="msg ${w > 0 ? 'ok' : w < 0 ? 'err' : ''}" style="font-size:17px;text-align:center"><b>${w > 0 ? '🏆 Você venceu o duelo!' : w < 0 ? onNk() + ' venceu o duelo' : 'Duelo empatado!'}</b></div>${onTable()}<div class="sp"></div>${nx}<button class="btn ghost" style="width:100%" data-a="close">Ver a temporada</button>`); ONS.em = $('#modal').firstChild;
@@ -202,13 +225,13 @@ function onPx(r) {   // alguém pediu a próxima temporada (d.a: pediu também p
   o.px[w] = d.a ? { auto: 1 } : { card: d.card }; if (!d.a && w !== o.slot) { if (d.cv !== onCv()) o.cvx = 1; else delete o.cvx; }
   if (o.gone) o.gone.forEach((g, i) => { if (g && !o.px[i]) o.px[i] = { auto: 1 }; });
   if (o.px[0] && o.px[1]) { onYear(); return; }
-  if (w !== o.slot) onToast('📅 ' + onNk() + ' quer jogar a temporada ' + (G.year + 1)); if (ONS.em && ONS.em.isConnected) onEndModal();
+  if (w !== o.slot) { ONS.nxs = 0; onToast('📅 ' + onNk() + ' quer jogar a temporada ' + (G.year + 1)); } if (ONS.em && ONS.em.isConnected) onEndModal();
 }
 function onYear() {   // vira o ano: mesma conta nos dois aparelhos, com os contratos que cada um mandou
   const o = G.on, y = G.year; o.hist = (o.hist || []).concat({ y, p: o.ids.map(onPts), v: o.ids.map(id => o.sc[id].v), tl: o.ids.map(onTl), ps: o.ids.map(id => onPos(id) + ' ' + 'ABCD'[T(id).div - 1]) });
   o.ids.forEach((id, i) => { const c = o.px[i].card || (o.lc || [])[i]; if (!c) return; if (id !== G.me) ['money', 'pop', 'price'].concat(ONTK).forEach(k => { T(id)[k] = c[k]; }); c.pl.forEach(([q, ct, wg]) => { const p = P(q); if (p && p.club === id) { p.contract = ct; p.wage = wg; } }); });
   keyed('ano' + y, endSeason);
-  o.over = 0; o.px = null; o.sent = null; o.props = []; o.ops = []; o.du = []; o.lm = {}; o.lvs = []; G.offers = []; G.sack = 0; G.jobNew = false; ONS.px = 0;
+  o.vira = 1; o.over = 0; o.px = null; o.sent = null; o.props = []; o.ops = []; o.du = []; o.lm = {}; o.lvs = []; G.offers = []; G.sack = 0; G.jobNew = false; ONS.px = 0;
   o.ids.forEach(id => { o.sc[id] = { j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }; }); o.done = (o.gone || [0, 0]).map(g => g ? { auto: 1 } : null); o.lc = o.ids.map(onCard1); o.h = onSum().h;
   G.drawSeen = G.year; lastPage = null; save(true); onInf(); $('#modal').innerHTML = ''; queue = [onYearModal]; render(); nextModal(summaryModal);
 }
@@ -588,15 +611,22 @@ const onNo = () => alert2('Isso fica desligado na temporada online, para os dois
 function onCard() {
   if (!TSB.url) return ''; const s = onInfo(), l = onLob(), x = v => nwe(String(v == null ? '' : v)); let b;
   if (l) b = `<div class="cont" data-a="onlobby"><div style="font-size:28px;width:36px;text-align:center">⏳</div><div class="g"><b>Sala ${x(l.codigo)}</b><div class="mu" style="font-size:12px">Esperando seu amigo entrar</div></div><span class="gold" style="font-size:22px">›</span></div>`;
-  else b = (s ? `<div class="cont" data-a="onresume" style="margin-bottom:8px"><div style="font-size:28px;width:36px;text-align:center">👥</div><div class="g"><b>${x(s.c)} x ${x(s.oc)}</b><div class="mu" style="font-size:12px">${s.over ? 'Encerrada' : 'Continuar'} • contra ${x(s.o)}</div></div><span class="btn gold sm">▶ Jogar</span></div>` : '')
+  else b = (s ? `<div class="cont" data-a="onresume" style="margin-bottom:8px">${onTm(s.c) && onTm(s.oc) ? `<div style="display:flex;gap:4px">${onCr(s.c, 30)}${onCr(s.oc, 30)}</div>` : '<div style="font-size:28px;width:36px;text-align:center">👥</div>'}<div class="g"><b>${x(s.c)} x ${x(s.oc)}</b><div class="mu" style="font-size:12px">${s.over ? 'Encerrada' : 'Continuar'} • contra ${x(s.o)}</div></div><span class="btn gold sm">▶ Jogar</span></div>` : '')
     + `<div class="grid2"><button class="btn ${s ? 'ghost' : 'gold'}" data-a="onnew">Criar sala</button><button class="btn ghost" data-a="onjoin">Entrar com código</button></div>`;
   return `<div class="stit">Temporada online com amigo<i></i></div>${b}<div class="mu" style="font-size:12px;margin:6px 0 10px">Os dois no mesmo campeonato, uma temporada depois da outra, e com um mercado só: se um levar o jogador, o outro não leva.</div>`;
 }
-const onSel = () => `<select class="sel" id="onc" style="max-width:100%;width:100%">${[1, 2, 3, 4].map(d => `<optgroup label="Série ${'ABCD'[d - 1]}">${onClubs.filter(c => c.d === d).map(c => `<option ${c.id === pick.id ? 'selected' : ''}>${c.n}</option>`).join('')}</optgroup>`).join('')}</select>`;
+// escolha do clube, com escudo: o clube escolhido fica em #onc (nome) e a lista mostra uma série por vez
+const onTm = n => { const c = CLUBS.find(x => x[0] === n), l = c || LOW.find(x => x[0] === n); return l ? { name: l[0], short: l[1], c1: l[3], c2: l[4], pat: l[c ? 7 : 6], uf: l[2] } : null; }, onCr = (n, z) => { const t = onTm(n); return t ? crest(t, z) : ''; };
+const OCP = { d: 1, q: '', busy: '' };   // série aberta, busca e clube do amigo
+function onRows() { const q = norm(OCP.q), v = $('#onc').value, l = onClubs.filter(c => q ? norm(c.n + ' ' + onTm(c.n).uf).includes(q) : c.d === OCP.d);
+  return l.map(c => { const no = c.n === OCP.busy; return `<div class="oncl ${c.n === v ? 'on' : ''} ${no ? 'no' : ''}" data-a="onpick" data-id="${c.id}" role="button" aria-pressed="${c.n === v}">${onCr(c.n, 30)}<div><b>${c.n}</b><small>${no ? 'É do seu amigo' : `Série ${'ABCD'[c.d - 1]} • ${onTm(c.n).uf}`}</small></div></div>`; }).join('') || '<div class="mu" style="padding:14px;grid-column:1/-1;text-align:center">Nenhum clube encontrado.</div>'; }
+const onSelIn = () => { const n = $('#onc').value, c = onClubs.find(x => x.n === n); return `${onCr(n, 44)}<div class="g"><b style="font-size:18px">${n}</b><div class="mu" style="font-size:12px">Série ${'ABCD'[c.d - 1]} • ${onTm(n).uf}</div></div>`; };
+function onPk(keep) { const e = $('#onl'); if (!e) return; const y = e.scrollTop; $('#onsel').innerHTML = EI(onSelIn()); e.innerHTML = EI(onRows()); e.scrollTop = keep ? y : 0; document.querySelectorAll('#onser .chip').forEach(c => c.classList.toggle('on', !OCP.q && +c.dataset.v === OCP.d)); }
+const onSel = () => { const c = onClubs.find(x => x.id === pick.id) || onClubs[0]; OCP.d = c.d; OCP.q = ''; OCP.busy = ''; return `<input type="hidden" id="onc" value="${c.n}"><div class="onsel" id="onsel"></div><div class="subs" id="onser" style="padding:8px 0 6px">${[1, 2, 3, 4].map(d => `<div class="chip" data-a="onser" data-v="${d}">Série ${'ABCD'[d - 1]}</div>`).join('')}</div><input type="text" id="onq" placeholder="Buscar clube ou estado" autocomplete="off"><div class="onl" id="onl"></div>`; };
 function onForm(code) {
   const j = code != null, s = onInfo();
   openModal(`${X()}<h3>${j ? 'Entrar na sala do amigo' : 'Criar sala'}</h3>${s && !s.over ? '<div class="msg err">Você já tem uma temporada online em andamento. Ao começar outra, ela será substituída.</div>' : ''}${j ? `<div class="lab">Código da sala</div><input type="text" id="onk" maxlength="6" autocapitalize="characters" autocomplete="off" value="${nwe(code)}" style="text-transform:uppercase;letter-spacing:4px;font-size:20px">` : ''}
-  <div class="lab">Seu nome</div><input type="text" id="onn" maxlength="16" autocomplete="off" value="${nwe(pick.coach || '')}"><div class="lab">Seu clube</div>${onSel()}${j ? '<div id="oni"></div>' : `<div class="lab">Com quantos milhões os dois começam?</div><div class="subs" id="onmc" style="padding:0 0 6px;flex-wrap:wrap">${ONMON.map(v => `<div class="chip ${v ? '' : 'on'}" data-a="onmon" data-v="${v}">${v === 1000 ? 'R$1 bi' : v ? money(v) : 'Normal do clube'}</div>`).join('')}</div><input type="number" id="onmv" inputmode="numeric" min="1" max="${INJ_MAX}" placeholder="Outro valor, em R$ milhões (máx. ${INJ_MAX})" autocomplete="off">`}<div class="sp"></div><div id="onm"></div><button class="btn gold" style="width:100%" id="ongo" data-a="${j ? 'onjoingo' : 'onnewgo'}">${j ? 'Entrar e começar' : 'Criar sala'}</button><div class="mu" style="font-size:12px;margin-top:8px">${j ? 'O dinheiro inicial é o que seu amigo escolheu ao criar a sala.' : 'O valor é o mesmo para os dois, e seu amigo vê antes de entrar.'} Dificuldade normal.</div>`);
+  <div class="lab">Seu nome</div><input type="text" id="onn" maxlength="16" autocomplete="off" value="${nwe(pick.coach || '')}"><div class="lab">Seu clube</div>${onSel()}${j ? '<div id="oni"></div>' : `<div class="lab">Com quantos milhões os dois começam?</div><div class="subs" id="onmc" style="padding:0 0 6px;flex-wrap:wrap">${ONMON.map(v => `<div class="chip ${v ? '' : 'on'}" data-a="onmon" data-v="${v}">${v === 1000 ? 'R$1 bi' : v ? money(v) : 'Normal do clube'}</div>`).join('')}</div><input type="number" id="onmv" inputmode="numeric" min="1" max="${INJ_MAX}" placeholder="Outro valor, em R$ milhões (máx. ${INJ_MAX})" autocomplete="off">`}<div class="sp"></div><div id="onm"></div><button class="btn gold" style="width:100%" id="ongo" data-a="${j ? 'onjoingo' : 'onnewgo'}">${j ? 'Entrar e começar' : 'Criar sala'}</button><div class="mu" style="font-size:12px;margin-top:8px">${j ? 'O dinheiro inicial é o que seu amigo escolheu ao criar a sala.' : 'O valor é o mesmo para os dois, e seu amigo vê antes de entrar.'} Dificuldade normal.</div>`); onPk(); const e = $('#onl .on'); if (e) $('#onl').scrollTop = Math.max(0, e.offsetTop - $('#onl').offsetTop - 60);
 }
 async function onGo(fn, body, then) {
   const b = $('#ongo'), m = $('#onm'), say = t => { if ($('#onm')) $('#onm').innerHTML = `<div class="msg err">${t}</div>`; }, nk = $('#onn').value.replace(/[<>&"'`\\]/g, '').trim(); if (!nk) { say('Digite o seu nome.'); return; }
@@ -612,6 +642,7 @@ Object.assign(A, {
   onnew() { onForm(); }, onjoin() { onForm(''); }, onlobby() { onLobby(); }, onresume() { onResume(); }, onend() { onEndModal(); }, onct() { onCtList(); },
   onnext() { const o = G.on; if (!o.over || o.px && o.px[o.slot] || o.out.some(x => x.t === 'prox')) return; onSend('prox', { y: G.year, cv: onCv(), card: onCard1() }, 'x' + G.year); onEndModal(); render(); },
   onnexta() { const o = G.on; if (o.over && !(o.px && o.px[1 - o.slot])) onSend('prox', { y: G.year, a: 1 }, 'xa' + G.year); },
+  onser(d) { OCP.d = +d.v; OCP.q = $('#onq').value = ''; onPk(); }, onpick(d) { const c = onClubs.find(x => x.id === +d.id); if (c.n === OCP.busy) return; $('#onc').value = c.n; onPk(true); },
   onres() { if (ONS.out) resultsModal(ONS.out); },
   onmon(d) { document.querySelectorAll('#onmc .chip').forEach(c => c.classList.toggle('on', c.dataset.v === d.v)); $('#onmv').value = ''; },
   onnewgo() { const on = document.querySelector('#onmc .on'), cx = injClean($('#onmv').value) || (on ? +on.dataset.v : 0); onGo('ts_criar', { cx }, r => { localStorage.setItem(ONLOB, JSON.stringify({ token: r.token, lugar: r.lugar, codigo: r.sala.codigo, cx: onCaixa(r.sala) })); render(); onLobby(); }); },
@@ -619,12 +650,12 @@ Object.assign(A, {
   oncopy() { nwCopy(ONS.inv); }, oncancel() { clearTimeout(ONS.lob); try { localStorage.removeItem(ONLOB); } catch (e) { } closeModal(); },
   onauto() { const o = G.on; onSend('auto', { rd: o.rd }, 'a' + o.rd); render(); },
   onquit() { openModal(`${X()}<h3>Sair de vez?</h3><div class="mu">A temporada some deste aparelho e ${onNk()} segue sozinho. Para só dar uma pausa, use <b>Voltar à tela inicial</b>.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="onquitgo">Sair de vez</button>`); },
-  async onquitgo() { const o = G.on; clearTimeout(saveT); saveT = null; G = null; queue = []; try { localStorage.removeItem(ONKEY); localStorage.removeItem(ONINF); } catch (e) { } $('#modal').innerHTML = ''; render(); try { await onRpc('ts_enviar', { p_token: o.tok, p_tipo: 'sair', p_chave: 'sair', p_dados: {} }); } catch (e) { } }
+  async onquitgo() { const o = G.on; clearTimeout(saveT); saveT = null; G = null; queue = []; try { localStorage.removeItem(ONKEY); localStorage.removeItem(ONINF); } catch (e) { } delete SVDB.raw.on; svIdb('readwrite', st => st.delete('on')).catch(() => { }); $('#modal').innerHTML = ''; render(); for (const t of [o.tok, o.nx && o.nx.tok]) if (t) try { await onRpc('ts_enviar', { p_token: t, p_tipo: 'sair', p_chave: 'sair', p_dados: {} }); } catch (e) { } }
 });
-{ const s = document.createElement('style'); s.textContent = '#ddst{font-size:12px;text-align:center;min-height:18px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ddst.on{color:var(--go);font-weight:700}.ddpk{display:inline-flex;gap:3px;margin:0 7px;vertical-align:middle}.ddpk i{width:9px;height:9px;border-radius:50%;border:1px solid var(--tx3)}.ddpk .g{background:var(--ok);border-color:var(--ok)}.ddpk .e{background:var(--da);border-color:var(--da)}.lvag[hidden]{display:none}#ddpk:not([hidden])~#ddst:not(.on){display:none}#onts{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);z-index:9999;width:max-content;max-width:min(92vw,460px);background:#10231a;color:#fff;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 8px 24px #0009;transition:transform .25s;pointer-events:none}#onts.on{transform:translate(-50%,0)}.onst{display:inline-block;font-size:12px;cursor:pointer;margin-top:2px;opacity:.9;white-space:nowrap}#app .onduel td,#modal .onduel td{padding:5px 4px;width:30%;text-align:center!important}#app .onduel td:nth-child(2),#modal .onduel td:nth-child(2){width:40%}.onsp{width:22px;height:22px;border-radius:50%;border:3px solid #fff3;border-top-color:var(--gold);animation:onsp 1s linear infinite;flex:none;margin:0 10px}@keyframes onsp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.onsp{animation:none}#onts{transition:none}}'; document.head.appendChild(s); }
+{ const s = document.createElement('style'); s.textContent = '.onsel{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--go);border-radius:12px}.onl{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:232px;overflow-y:auto;margin-top:8px;overscroll-behavior:contain}.oncl{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid #ffffff1f;border-radius:10px;cursor:pointer;min-width:0}.oncl>div{min-width:0}.oncl b,.oncl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oncl b{font-size:14px}.oncl small{font-size:11px;opacity:.7}.oncl.on{border-color:var(--go);background:#ffffff14}.oncl.no{opacity:.45;cursor:default}#ddst{font-size:12px;text-align:center;min-height:18px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ddst.on{color:var(--go);font-weight:700}.ddpk{display:inline-flex;gap:3px;margin:0 7px;vertical-align:middle}.ddpk i{width:9px;height:9px;border-radius:50%;border:1px solid var(--tx3)}.ddpk .g{background:var(--ok);border-color:var(--ok)}.ddpk .e{background:var(--da);border-color:var(--da)}.lvag[hidden]{display:none}#ddpk:not([hidden])~#ddst:not(.on){display:none}#onts{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);z-index:9999;width:max-content;max-width:min(92vw,460px);background:#10231a;color:#fff;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 8px 24px #0009;transition:transform .25s;pointer-events:none}#onts.on{transform:translate(-50%,0)}.onst{display:inline-block;font-size:12px;cursor:pointer;margin-top:2px;opacity:.9;white-space:nowrap}#app .onduel td,#modal .onduel td{padding:5px 4px;width:30%;text-align:center!important}#app .onduel td:nth-child(2),#modal .onduel td:nth-child(2){width:40%}.onsp{width:22px;height:22px;border-radius:50%;border:3px solid #fff3;border-top-color:var(--gold);animation:onsp 1s linear infinite;flex:none;margin:0 10px}@keyframes onsp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.onsp{animation:none}#onts{transition:none}}'; document.head.appendChild(s); }
 // ao digitar o código, mostra a sala (quem criou, clube e dinheiro inicial) antes de entrar
-async function onPeek() { const k = $('#onk'), e = $('#oni'); if (!k || !e) return; const c = k.value.trim().toUpperCase(); e.innerHTML = ''; if (c.length !== 6) return;
-  try { const r = await onRpc('ts_ver', { p_codigo: c }); if (!$('#oni') || $('#onk').value.trim().toUpperCase() !== c) return; const j = r && r.jogadores[0]; $('#oni').innerHTML = EI(j ? `<div class="msg ok" style="margin-top:10px">Sala de <b>${nwe(j.nick)}</b>, que vai de <b>${nwe(j.clube.split('|')[0])}</b>. 💰 ${onMonTx(onCaixa(r))}</div>` : `<div class="msg err" style="margin-top:10px">${ONERR.sala_nao_existe}</div>`); } catch (x) { } }
-document.addEventListener('input', e => { if (e.target.id === 'onk') onPeek(); else if (e.target.id === 'onmv') document.querySelectorAll('#onmc .chip').forEach(c => c.classList.toggle('on', !e.target.value && c.dataset.v === '0')); });
+async function onPeek() { const k = $('#onk'), e = $('#oni'); if (!k || !e) return; const c = k.value.trim().toUpperCase(); e.innerHTML = ''; if (c.length !== 6) { if (OCP.busy) { OCP.busy = ''; onPk(true); } return; }
+  try { const r = await onRpc('ts_ver', { p_codigo: c }); if (!$('#oni') || $('#onk').value.trim().toUpperCase() !== c) return; const j = r && r.jogadores[0]; OCP.busy = j ? j.clube.split('|')[0] : ''; if (OCP.busy === $('#onc').value) $('#onc').value = onClubs.find(x => x.n !== OCP.busy).n; onPk(true); $('#oni').innerHTML = EI(j ? `<div class="msg ok" style="margin-top:10px;display:flex;align-items:center;gap:10px">${onCr(j.clube.split('|')[0], 40)}<div>Sala de <b>${nwe(j.nick)}</b>, que vai de <b>${nwe(j.clube.split('|')[0])}</b>. 💰 ${onMonTx(onCaixa(r))}</div></div>` : `<div class="msg err" style="margin-top:10px">${ONERR.sala_nao_existe}</div>`); } catch (x) { } }
+document.addEventListener('input', e => { if (e.target.id === 'onk') onPeek(); else if (e.target.id === 'onq') { OCP.q = e.target.value.trim(); onPk(); } else if (e.target.id === 'onmv') document.querySelectorAll('#onmc .chip').forEach(c => c.classList.toggle('on', !e.target.value && c.dataset.v === '0')); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && G && G.on) onKick(); });
 if (!G) { render(); if (onLob()) onLobT(); const m = /[?&]sala=([A-Za-z0-9]{6})\b/.exec(location.search); if (m) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (!onLob()) { onForm(m[1].toUpperCase()); onPeek(); } } }

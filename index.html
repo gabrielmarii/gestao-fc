@@ -7167,7 +7167,7 @@ function histClean() {
   (G.teams || []).forEach(t => { if (t.tl) t.tl = t.tl.filter(x => x[0] >= Y0); });
   SUPER2.forEach(k => { if (G.euRec && G.euRec.r) delete G.euRec.r[k]; (G.champs || []).forEach(r => { const h = (H[k] || []).find(x => x.y === r.year); if (!h) delete r[k]; else if (r[k]) r[k] = h.champ; }); });
 }
-function load() { try { const s = localStorage.getItem(SKEY) || (SKEY === svSlotKey(SLOT) && typeof SVDB !== 'undefined' ? SVDB.raw[SLOT] : null); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); try { nwOldFix(); } catch (e) { NWERR.push('matérias antigas: ' + e.message); } return true; } catch (e) { return false; } }
+function load() { try { const s = localStorage.getItem(SKEY) || (typeof SVDB === 'undefined' ? null : SKEY === ONKEY ? SVDB.raw.on : SKEY === svSlotKey(SLOT) ? SVDB.raw[SLOT] : null); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); try { nwOldFix(); } catch (e) { NWERR.push('matérias antigas: ' + e.message); } return true; } catch (e) { return false; } }
 </script>
 <script>
 'use strict';
@@ -10033,7 +10033,7 @@ function svInfoOf(raw) {
 async function svBoot() {
   try {
     SVDB.db = await new Promise((ok, no) => { const q = indexedDB.open('gestaofc-saves', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
-    ((await svIdb('readonly', st => st.getAll())) || []).forEach(x => { if (x && x.n >= 1 && x.n <= NSLOT && typeof x.raw === 'string') { SVDB.raw[x.n] = x.raw; SVDB.info[x.n] = x.info || svInfoOf(x.raw); } });
+    ((await svIdb('readonly', st => st.getAll())) || []).forEach(x => { if (x && x.n === 'on' && typeof x.raw === 'string') SVDB.raw.on = SVDB.raw.on || x.raw; if (x && x.n >= 1 && x.n <= NSLOT && typeof x.raw === 'string') { SVDB.raw[x.n] = x.raw; SVDB.info[x.n] = x.info || svInfoOf(x.raw); } });
   } catch (e) { SVDB.db = null; }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { }   // pede ao aparelho para não apagar os saves sozinho
   SVDB.ready = true; await svTidy();
@@ -10061,6 +10061,10 @@ function svInfoG(g, raw) {   // resumo do save direto do jogo aberto (sem descom
 // localStorage; a cópia no localStorage é só para abrir rápido. Se o save não couber mais no localStorage, a cópia de lá é apagada
 // (para nunca ficar uma versão velha valendo) e o jogo segue só com o IndexedDB.
 function svWrite(k, raw, g) {
+  if (k === ONKEY && SVDB.db) {   // a temporada online cresce a cada ano: também vai para o IndexedDB
+    SVDB.raw.on = raw; svIdb('readwrite', st => st.put({ n: 'on', raw }, 'on')).catch(e => { let l = null; try { l = localStorage.getItem(k); } catch (x) { } if (SVDB.raw.on === raw && l !== raw) svFail(e); });
+    try { localStorage.setItem(k, raw); } catch (e) { try { localStorage.removeItem(k); } catch (x) { } } return;
+  }
   const n = svSlotOf(k);
   if (!n || !SVDB.db) { localStorage.setItem(k, raw); return; }   // outros modos, ou aparelho sem IndexedDB: como antes
   const info = g ? svInfoG(g, raw) : svInfoOf(raw); SVDB.raw[n] = raw; SVDB.info[n] = info; delete svCache[n];
