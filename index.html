@@ -11521,7 +11521,7 @@ function toastAb() { try { queue.push(() => alert2('Escalação automática desl
 // ---------- COMPUTADOR: teclado, arrastar e soltar, tela cheia ----------
 const PC_TH = { J: 'Jogos', V: 'Vitórias', E: 'Empates', D: 'Derrotas', P: 'Pontos', PTS: 'Pontos', SG: 'Saldo de gols', GP: 'Gols pró', GC: 'Gols contra', POS: 'Posição', ID: 'Idade', OVR: 'Overall', POT: 'Potencial', CTR: 'Contrato (anos)', 'G/A': 'Gols e assistências', '#': 'Colocação', 'V-E-D': 'Vitórias, empates e derrotas', 'APROV.': 'Aproveitamento' };
 // partida rolando no computador: clique fora da janela não fecha o jogo sem querer
-const pcKeepModal = () => !!LVS || PC_FINE.matches && !!document.querySelector('#ctl [data-a=skip]');
+const pcKeepModal = () => !!LVS || !!(G && G.on && G.on.duel) || PC_FINE.matches && !!document.querySelector('#ctl [data-a=skip]');
 function pcFull() {
   const d = document;
   try { const p = d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => nwFlash('O navegador não liberou a tela cheia.')); } catch (e) { nwFlash('O navegador não liberou a tela cheia.'); }
