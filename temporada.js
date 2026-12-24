@@ -379,7 +379,7 @@ function ddPkSolve(D) {
   ddPkNext(D);
 }
 const ddPkTx = (D, k) => { const n = k.map(x => x.reduce((a, b) => a + b, 0)), d = s => { const x = k[s], z = Math.max(5, k[0].length, k[1].length); return `<span class="ddpk">${Array.from({ length: Math.min(z, 5) }, (_, i) => { const v = x[z - Math.min(z, 5) + i]; return `<i class="${v == null ? '' : v ? 'g' : 'e'}"></i>`; }).join('')}</span>`; }; return `${d(0)}<b>Pênaltis ${n[0]} x ${n[1]}</b>${d(1)}`; };
-function ddPkUp(k) { const e = $('#ddpk'); if (e) { e.hidden = false; e.innerHTML = ddPkTx(DV.D, k); } const g = $('#lvag'), d = $('#lvdw'); if (g) g.hidden = !DV.over; if (d) d.hidden = true; }
+function ddPkUp(k) { const e = $('#ddpk'); if (e) { e.hidden = false; e.innerHTML = ddPkTx(DV.D, k); } const g = $('#lvag'), d = $('#lvdw'), z = $('#dzst'); if (z) z.hidden = !DV.over; if (g) g.hidden = !DV.over; if (d) d.hidden = true; }
 function ddEnd(D) {   // apito final: o placar entra no dia de verdade
   const o = G.on, st = D.st, ev = D.ev.map(e => { const x = Object.assign({}, e); delete x.s; delete x.pn; return x; });
   ddF({ end: 1 }); o.duel = null; o.lvs = []; D.log.unshift(`<div><b>90'</b>🏁 Fim de jogo</div>`);
@@ -390,11 +390,13 @@ const ddEl = () => !!DV && !!DV.el && DV.el.isConnected, ddFast = () => DV.F.fil
 function ddShut() { if (!DV) return; clearInterval(DV.t); if (DV.pc) DV.pc.stop(); DV = null; LVU = null; }
 function ddOpen() {
   const D = G.on.duel, H = T(D.ids[0]), A_ = T(D.ids[1]), my = D.ids.indexOf(G.me); ddShut(); clearInterval(liveTimer); liveTimer = null;
-  openModal(`<div class="lvh">${D.fi ? `<div class="fbn">${D.fi}</div>` : ''}<div class="mu lvcp">${D.comp}${D.rdn ? ' • ' + D.rdn : ''} • ${D.ar || ''}</div>
+  const dz = dzMake({ T: [H, A_].map(dzClub), my, rd: D.rdn, comp: D.comp, ko: D.ko, one: !D.ko && !!D.cup, fin: D.fi || '', venue: D.ar, pub: D.pub, ck: kOfName(D.comp), ns: 'c', nx: dzNext() });
+  openModal(`<div class="lvh">${dz ? dzBan(dz) : ''}<div class="mu lvcp">${D.comp}${D.rdn && !dz ? ' • ' + D.rdn : ''} • ${D.ar || ''}</div>
   <div class="scoreb"><div>${crest(H, 46)}<div class="tn num">${H.name}</div></div><div><div class="sc"><span id="sh">${D.sc[0]}</span> - <span id="sa">${D.sc[1]}</span></div><div class="gold" id="mn" style="font-weight:700">${D.min}'</div></div><div>${crest(A_, 46)}<div class="tn num">${A_.name}</div></div></div>
-  ${koBar(D.ko, D.sc, [H.name, A_.name])}<div class="lvag" id="ddpk" hidden></div>${ambLine(D.wx, D.pub)}<div id="lvdw"><div class="lvd"><small>${H.short}</small><span id="lvdb"><i style="width:${D.dom || 50}%"></i></span><small>${A_.short}</small></div></div><div id="ddst" class="mu"></div></div>${pchWrap()}<div class="lvp" id="lvp"></div><div id="ctl"></div>`, kOfName(D.comp));
-  DV = { D, my, F: [], sc: D.sc.slice(), min: D.min, log: D.log.slice(), tab: 'jogo', out_: -1, el: $('#mn'), nx: Date.now() + 1500, t0: Date.now(), ht: D.ph === 'ht' ? Date.now() : 0, hold: false, au: 0, tk: {}, act: D.ev.map(e => [e.m, e.s, e.t]) };
-  const mk = () => { DV.pco = { H, A: A_, n: 11, form: D.fm, poss: D.ps || 50, amb: [], wx: D.wx, pub: D.pub }; DV.pc = pchMake(DV.pco); if (DV.pc && DV.min) DV.pc.sync(DV.min, DV.min > 45); };
+  ${koBar(D.ko, D.sc, [H.name, A_.name])}${dz ? dzBar(dz) : ''}<div class="lvag" id="ddpk" hidden></div>${ambLine(D.wx, D.pub)}<div id="lvdw"><div class="lvd"><small>${H.short}</small><span id="lvdb"><i style="width:${D.dom || 50}%"></i></span><small>${A_.short}</small></div></div><div id="ddst" class="mu"></div></div>${pchWrap()}<div class="lvp" id="lvp"></div><div id="ctl"></div>`, kOfName(D.comp));
+  if (dz) { dzSkin(dz); dzUp(dz, D.sc); }
+  DV = { dz, D, my, F: [], sc: D.sc.slice(), min: D.min, log: D.log.slice(), tab: 'jogo', out_: -1, el: $('#mn'), nx: Date.now() + 1500, t0: Date.now(), ht: D.ph === 'ht' ? Date.now() : 0, hold: false, au: 0, tk: {}, act: D.ev.map(e => [e.m, e.s, e.t]) };
+  const mk = () => { DV.pco = { H, A: A_, n: 11, form: D.fm, poss: D.ps || 50, amb: [], wx: D.wx, pub: D.pub, dz }; DV.pc = pchMake(DV.pco); if (DV.pc && DV.min) DV.pc.sync(DV.min, DV.min > 45); };
   LVU = {
     tab(v) { DV.tab = v; DV.out_ = -1; ddPan(); }, ment(v) { if (D.ment[my] !== v) ddCmd({ a: 'm', v }); }, sty(v) { ddCmd({ a: 's', v }); }, call(i) { if (!D.cd[my]) ddCmd({ a: 'c', i }); }, talk(i) { ddCmd({ a: 'tk', i }); },
     out(i) { if (D.ph === 'end' || (!D.subs[my] && i >= 0)) return; DV.out_ = i; ddPan(); }, in(id) { const i = DV.out_; if (i < 0) return; DV.out_ = -1; ddCmd({ a: 'sub', i, id }); }, ans(i) { ddAns(i); },
@@ -465,7 +467,7 @@ function ddClock(D, o, now) {   // relógio, prazos e quedas: qualquer aparelho 
 function ddShow(f, fast) {   // um quadro do filme
   const D = DV.D, pc = fast ? null : DV.pc, free = V => () => { if (DV === V && V.hold) { V.hold = false; V.nx = Date.now() + 300; } }, V = DV, tm = s => T(D.ids[s]).short;
   const one = h => { let k = 0; return () => { if (!k++) h(); }; }, sync = () => { V.sc = D.sc.slice(); ['#sh', '#sa'].forEach((q, i) => { const e = $(q); if (e) e.textContent = V.sc[i]; }); koUp(D.ko, V.sc, D.ids.map(i => T(i).name)); };   // one: o campo pode avisar o mesmo gol duas vezes
-  const score = (s, n) => { V.sc[s] += n; if (n > 0) V.act.push([V.min, s, 'g']); else { const i = V.act.map(a => a[1] === s && a[2] === 'g').lastIndexOf(true); if (i >= 0) V.act.splice(i, 1); } const e = $(s ? '#sa' : '#sh'); if (e) e.textContent = V.sc[s]; koUp(D.ko, V.sc, D.ids.map(i => T(i).name)); }, put = (m, h) => { if (DV === V) ddPut(`<div><b>${m}'</b>${h}</div>`); };
+  const score = (s, n) => { V.sc[s] += n; if (n > 0) V.act.push([V.min, s, 'g']); else { const i = V.act.map(a => a[1] === s && a[2] === 'g').lastIndexOf(true); if (i >= 0) V.act.splice(i, 1); } const e = $(s ? '#sa' : '#sh'); if (e) e.textContent = V.sc[s]; koUp(D.ko, V.sc, D.ids.map(i => T(i).name)); if (V.dz) dzUp(V.dz, V.sc, n > 0 ? s : null); }, put = (m, h) => { if (DV === V) ddPut(`<div><b>${m}'</b>${h}</div>`); };
   if (f.m) { V.min = f.m; V.el.textContent = f.m + "'"; if (!V.F.some(x => x.e || x.so)) sync(); V.nx = Date.now() + (V.F.filter(x => x.m).length > 4 ? 250 : 620); if (V.pco) V.pco.poss = D.ps || 50; if (pc) pc.min(f.m); const b = $('#lvdb'); if (b) b.firstElementChild.style.width = (D.dom || 50) + '%'; if (f.m === 1) ambTalk(D.wx, D.pub, tm(0)).forEach(h => put(1, h)); if (!V.ask && f.m % 3 === 0) ddPan(); return; }
   if (f.l) { ddPut(f.l); return; } if (f.am) { V.act.push([V.min, f.am.s, f.am.k]); if (pc) pc.add(f.am); return; }
   if (f.ask) { if (!D.ask || D.ask.id !== f.ask) return; V.ask = f.ask; V.at = Date.now(); V.h = ''; if (V.tab === 'time') V.tab = 'jogo'; const mine = D.ask.s === V.my; if (pc) pc.wait(D.ask.s, D.ask.ty, (mine ? '🎯 ' : '⚠️ ') + LV_Q[mine ? D.ask.ty : DLQ[D.ask.ty]].n); ddPan(); return; }
@@ -474,7 +476,7 @@ function ddShow(f, fast) {   // um quadro do filme
   if (f.so) { V.ask = 0; V.h = ''; ddPan(); const g = f.so === 'g'; if (!g) V.act.push([V.min, f.s, f.so]); const hit = one(() => { if (g) { score(f.s, 1); put(f.e.m, `⚽ <b>GOL!</b> ${nwe(f.e.name)} (${tm(f.s)})${f.e.pn ? ' de pênalti' : ''}`); } }); if (pc) { V.hold = true; pc.solve(f.s, f.ty, f.so, g ? f.e.name : f.nm, hit, free(V)); } else { hit(); V.nx = Date.now() + 900; } return; }
   if (f.ht) { V.ht = Date.now(); V.tab = 'jogo'; V.h = ''; if (pc) pc.still(1); ddPan(); return; }
   if (f.h2) { V.ht = 0; V.h = ''; if (pc) { pc.still(0); pc.half(); } ddPan(); return; }
-  if (f.end) { V.over = 1; if (D.pk) ddPkUp(D.pk.k); V.ask = 0; V.tab = 'num'; V.h = ''; if (V.pc) V.pc.end(); V.el.textContent = 'Fim'; sync(); const d = $('#lvdw'); if (d) d.hidden = true; const e = $('#ddst'); if (e) e.hidden = true; ddPut(`<div><b>90'</b>🏁 Fim de jogo</div>`); ddPan(); clearInterval(V.t); return; }
+  if (f.end) { V.over = 1; if (D.pk) ddPkUp(D.pk.k); V.ask = 0; V.tab = 'num'; V.h = ''; if (V.pc) V.pc.end(); V.el.textContent = 'Fim'; sync(); const d = $('#lvdw'); if (d) d.hidden = true; const e = $('#ddst'); if (e) e.hidden = true; ddPut(`<div><b>90'</b>🏁 Fim de jogo</div>`); ddPan(); clearInterval(V.t); if (V.dz) dzEnd(V.dz, V.sc, D.pen); return; }
   const e = f.e, who = nwe(e.name || '') + ' (' + tm(e.s) + ')', base = sf => { score(e.s, 1); put(e.m, `⚽ <b>GOL!</b> ${who}${sf || ''}`); };
   if (e.vk) { const cb = varCbs(e, { tm: tm(e.s), add: n => score(e.s, n), log: h => put(e.m, h), base }).map(one); if (pc) { V.hold = true; pc.vr(e.vk, e.s, e.name || '', cb, free(V)); } else cb.forEach(x => x()); return; }
   if (e.t === 'g') { if (pc) { V.hold = true; pc.goal(e.s, e.name, one(() => base()), free(V)); } else base(); return; }
