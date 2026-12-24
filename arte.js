@@ -15,8 +15,9 @@ AR_CUP.mund = [['G', 'M50 6a46 46 0 1 1 0 92 46 46 0 1 1 0-92z', 9], ['G', 'M24 
 const AR_G = { S: ['#747b85', '#f6f8fb', '#8f97a3', '#e3e7ed', '#646b76'], G: ['#8a5a0c', '#ffe9a3', '#b9831a', '#f7cf62', '#7d520c'], K: ['#0c0e12', '#3c424c', '#15181d', '#2a2f37', '#08090b'] };
 let arN = 0;
 // Taças reais: [arquivo, largura / altura, tamanho em relação à desenhada]. Seguem a opção Escudos e logos oficiais; sem o arquivo, vale a desenhada.
-AR_CUP.cbr = AR_CUP.copa;
-const AR_FOTO = { cbr: ['taca-copa.png', 420 / 440, .82], mund: ['taca-mundial.png', 376 / 440, .94] }, _arI = {};
+AR_CUP.cbr = AR_CUP.copa; AR_CUP.rec = AR_CUP.sula; AR_CUP.sup = AR_CUP.cup;
+AR_CUP.bra = [['S', 'M8 8q42 10 84-6Q70 48 68 74q1 30 8 44H24q7-14 8-44Q30 48 8 8z'], ['G', 'M50 38l20 38-20 34-20-34z'], ['G', 'M50 58a15 15 0 1 1 0 30 15 15 0 1 1 0-30z'], ['D', 'M36 73h28M50 58v30', 1.1], ['W', 'M22 16q12 26 14 48', 2.6], ['S', 'M23 120h54l13 30H10z']];
+const AR_FOTO = { cbr: ['taca-copa.png', 420 / 440, .82], mund: ['taca-mundial.png', 376 / 440, .94], bra: ['taca-brasileirao.png', 282 / 440, .94], rec: ['taca-recopa.png', 309 / 440, .98], sup: ['taca-supercopa.png', 288 / 440, .94] }, _arI = {};
 const arFoto = ty => { const f = AR_FOTO[ty]; if (!f || !ofOn()) return null; let i = _arI[ty]; if (!i) { i = _arI[ty] = new Image(); i.onload = () => arFinalDraw(); i.src = f[0]; } return i.complete && !i.naturalWidth ? null : i; };
 const arImg = (ty, h, cls) => arFoto(ty) ? `<img class="${cls}" src="${AR_FOTO[ty][0]}" width="${Math.round(h * AR_FOTO[ty][1])}" height="${Math.round(h)}" alt="">` : '';
 function arCupSvg(ty, h, cls) {
@@ -32,8 +33,10 @@ function arCupCv(c, x, y, h, ty) {   // x = centro, y = chão
 }
 
 // ===================== cores e fundo por competição =====================
-const AR_CK = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', mund: 'mund', ucl: 'ears', uyl: 'ears' };
-const arCupOf = k => k === 'copa' ? 'cbr' : AR_CK[k] || 'cup';
+const AR_CK = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', mund: 'mund', ucl: 'ears', uyl: 'ears', copaz: 'copaz', sup: 'sup', rec: 'rec', inter: 'inter' };
+// ligas: [fundo, brilho, faixa lateral, destaque]. As que não estão aqui usam as cores do próprio tema (TH).
+const AR_LG = { liga: ['#070a42', '#1b1fc4', '#3f16f5', '#c4ff0e'], b: ['#03203f', '#0b57a8', '#0f74e0', '#7eeaff'], c: ['#0b1238', '#1c3f9c', '#2559d8', '#ffd23f'], d: ['#04260f', '#0c6b36', '#13994d', '#ffe14a'], ENG: ['#1d0634', '#4c1089', '#7a22e0', '#1cf5a4'], ESP: ['#2b0508', '#8a1019', '#d62a28', '#ffd23f'], ITA: ['#03173a', '#0b3f9c', '#0f62e6', '#45e597'], GER: ['#1a0304', '#7a0a10', '#cf141e', '#ffffff'], FRA: ['#050d33', '#12309c', '#1f4df0', '#ff9a9f'] };
+const arCupOf = k => k === 'copa' || k === 'copaz' ? 'cbr' : k === 'liga' ? 'bra' : k === 'inter' ? 'cup' : AR_CK[k] || 'cup';
 const _arO = {};
 const arStar = (x, y, r, a) => 'M' + Array.from({ length: 10 }, (_, i) => { const q = -Math.PI / 2 + (a || 0) + i * Math.PI / 5, z = i % 2 ? r * .42 : r; return (x + Math.cos(q) * z).toFixed(1) + ' ' + (y + Math.sin(q) * z).toFixed(1); }).join('L') + 'z';
 function arOf(k) {   // { cup, bg (valor de background), css (variáveis) }
@@ -58,6 +61,29 @@ function arOf(k) {   // { cup, bg (valor de background), css (variáveis) }
     d = '<linearGradient id="b" x1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8b1f"/><stop offset="1" stop-color="#ff6a10"/></linearGradient>';
     s = `<path fill="url(#b)" d="M0 0h400v500H0z"/><path d="M400 210c-60 6-96 60-88 120s34 74 26 118-20 44-22 52h84z" fill="#ffd91a"/><path d="M0 360c54 4 86 52 82 92-2 20-8 36-14 48H0z" fill="#0fae4b"/><path d="M0 0h120C108 34 70 58 0 56z" fill="#ffd91a"/><path d="M400 0v84c-34-4-58-34-56-84z" fill="#0b2a6b"/><path d="M-20 300C120 220 260 260 420 120" stroke="#fff" stroke-opacity=".16" stroke-width="42" fill="none"/>${dots}`;
     v = ['#0a1f57', '#0f2a6e', '#0a1f57', 'linear-gradient(#0a1f57,#0a1f57)', '#ffffff'];
+  } else if (fam === 'copaz') {   // azul com formas amarela e verde e linhas finas (listas, chave e galeria da Copa do Brasil)
+    const lin = Array.from({ length: 12 }, (_, i) => `<path d="M${270 + i * 13} 520Q${330 + i * 9} ${430 + i * 5} 420 ${380 + i * 9}"/>`).join('');
+    d = '<radialGradient id="b" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#1c52b0"/><stop offset=".6" stop-color="#0c2a74"/><stop offset="1" stop-color="#071a4e"/></radialGradient>';
+    s = `<path fill="url(#b)" d="M0 0h400v500H0z"/><path d="M400 0v58q-34 2-58-14T322 0z" fill="#f7c531"/><path d="M0 0h70Q60 34 34 44T0 48z" fill="#13a14d"/><path d="M0 500v-52q40-8 66 14t30 38z" fill="#f7c531"/><path d="M400 500h-88q8-34 34-52t54-14z" fill="#13a14d"/><g fill="none" stroke="#d6f25a" stroke-opacity=".45" stroke-width=".8">${lin}</g>` + dust(40, '#9cc4ff');
+    v = ['#fff', '#cfe0ff', '#ffd23a', 'linear-gradient(#fff,#fff)', '#061640'];
+  } else if (fam === 'sup') {   // preto e dourado com gomos de bola
+    const hex = (x, y, z) => { const P0 = Array.from({ length: 6 }, (_, i) => [x + Math.cos(i * Math.PI / 3 + .3) * z, y + Math.sin(i * Math.PI / 3 + .3) * z]); return `<path d="M${P0.map(q => q.map(n => n.toFixed(0)).join(' ')).join('L')}z"/>`; }, ball = (x, y, z) => hex(x, y, z) + Array.from({ length: 6 }, (_, i) => hex(x + Math.cos(i * Math.PI / 3 + .82) * z * 1.82, y + Math.sin(i * Math.PI / 3 + .82) * z * 1.82, z)).join('');
+    d = '<radialGradient id="b" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="#4a3913"/><stop offset=".5" stop-color="#1b1408"/><stop offset="1" stop-color="#070502"/></radialGradient><linearGradient id="a" x1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7ac"/><stop offset="1" stop-color="#8a6526"/></linearGradient>';
+    s = `<path fill="url(#b)" d="M0 0h400v500H0z"/><g fill="#0c0904" fill-opacity=".8" stroke="url(#a)" stroke-width="2.4" stroke-linejoin="round"><g opacity=".85">${ball(26, 478, 34)}</g><g opacity=".6">${ball(392, 22, 26)}</g></g>` + dust(60, '#ffd98a');
+    v = ['#fff', '#e8d9b2', '#e3be6a', 'linear-gradient(180deg,#fff0c4,#dcb258 60%,#a87a2a)', '#0a0703'];
+  } else if (fam === 'rec') {   // azul com riscos de luz
+    const ray = Array.from({ length: 16 }, (_, i) => `<path d="M${-60 + R1() * 40} ${(R1() * 500).toFixed(0)}Q200 ${(R1() * 500).toFixed(0)} 460 ${(R1() * 460 - 40).toFixed(0)}" stroke-width="${(.6 + R1() * 3).toFixed(1)}" opacity="${(.12 + R1() * .3).toFixed(2)}"/>`).join('');
+    d = '<radialGradient id="b" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#2f9bf5"/><stop offset=".45" stop-color="#0d55c4"/><stop offset="1" stop-color="#05226e"/></radialGradient>';
+    s = `<path fill="url(#b)" d="M0 0h400v500H0z"/><g fill="none" stroke="#8fd3ff">${ray}</g>` + dust(30, '#e4f4ff');
+    v = ['#fff', '#d8ecff', '#a9e0ff', 'linear-gradient(180deg,#fff 40%,#bfe4ff)', '#04205f'];
+  } else if (fam === 'inter') {   // noite marrom e dourada com o horizonte do planeta
+    d = '<linearGradient id="b" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0c0806"/><stop offset="1" stop-color="#2c180c"/></linearGradient><radialGradient id="c" cx=".5" cy="0" r=".6"><stop offset="0" stop-color="#8a4f20"/><stop offset="1" stop-color="#140b06"/></radialGradient>';
+    s = '<path fill="url(#b)" d="M0 0h400v500H0z"/><circle cx="200" cy="860" r="470" fill="url(#c)" stroke="#f0b468" stroke-width="2"/>' + dust(90, '#f3c78f');
+    v = ['#fff', '#ecd6bf', '#e7a866', 'linear-gradient(180deg,#ffe2bd,#d98f4a 65%,#9a5a26)', '#0b0604'];
+  } else if (AR_LG[k] || (COMPS[k] || {}).t === 'L') {   // ligas: losangos em tom sobre tom, repetidos, com brilho por cima
+    const q = AR_LG[k] || [_hex(_hsl(c[t ? t.b : 1])[0], .6, .1), c[1] || c[0], c[0], t ? thOf(k).ac : '#2dd36f'], el = [44, 33, 22, 11].map((z, i) => `<path d="M50 ${50 - z}L${50 + z} 50 50 ${50 + z} ${50 - z} 50z" fill="${i % 2 ? q[0] : q[1]}" opacity="${i % 2 ? .9 : .34}"/>`).join('');
+    const u1 = "url('data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="${q[0]}" d="M0 0h100v100H0z"/>${el}</svg>`).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + "')";
+    return (_arO[k] = { cup: arCupOf(k), fam: 'br', bg: `radial-gradient(110% 70% at 50% 30%,${q[1]}d9,${q[1]}55 60%,transparent),${u1} center top/92px`, css: `--ar1:#fff;--ar2:${_hex(_hsl(q[1])[0], .8, .88)};--ara:${q[3]};--art:linear-gradient(#fff,#fff);--ark:${q[0]};--arb:${q[2]};` });
   } else {   // demais: faixas com as cores da própria competição sobre fundo escuro
     const dk = _hsl(c[t ? t.b : 1]), bg = _hex(dk[0], Math.min(.7, dk[1]), .09), b2 = _hex(dk[0], Math.min(.75, dk[1]), .2), T0 = t && thOf(k), ac = T0 ? T0.ac : '#2dd36f', go = T0 ? T0.go : '#f2c230';
     d = `<radialGradient id="b" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="${b2}"/><stop offset="1" stop-color="${bg}"/></radialGradient>`;
@@ -68,11 +94,11 @@ function arOf(k) {   // { cup, bg (valor de background), css (variáveis) }
   return (_arO[k] = { cup: arCupOf(k), fam: fam || 'x', bg: u + ' center/cover no-repeat', css: `--ar1:${v[0]};--ar2:${v[1]};--ara:${v[2]};--art:${v[3]};--ark:${v[4]};` });
 }
 const arBox = (k, cls, h, sty) => { const a = arOf(k); return `<div class="ar ar-${a.fam} ${cls || ''}" style="${a.css}background:${a.bg};${sty || ''}">${h}</div>`; };
-const arHead = (k, nm, t, sub) => `<div class="arh"><i>${compLogo(k, nm) || ''}</i><h2>${nwe(t)}</h2>${sub ? `<p>${nwe(sub)}</p>` : ''}</div>`;
+const arHead = (k, nm, t, sub) => `<div class="arh">${k === 'sup' ? '' : `<i>${compLogo(k, nm) || ''}</i>`}<h2>${nwe(t)}</h2>${sub ? `<p>${nwe(sub)}</p>` : ''}</div>`;
 
 // ===================== cartaz do próximo jogo =====================
-// Libertadores, Sul-Americana, Copa do Brasil e Mundial de Clubes usam a própria arte em todas as fases; as outras copas, só no mata-mata.
-const arOn = (J, ev, k) => !!ev && (ev.type === 'copa' || ev.type === 'x') && (['lib', 'sula', 'copa', 'mund'].includes(AR_CK[k]) || (!!J && J.k !== 'big' && ev.phase !== 'g'));
+// Ligas, Libertadores, Sul-Americana, Copa do Brasil, Mundial, Supercopa, Recopa e Intercontinental usam a própria arte em todas as fases; as outras copas, só no mata-mata.
+const arOn = (J, ev, k) => !!ev && ev.type === 'liga' && !!arOf(k) && !!COMPS[k] || !!ev && (ev.type === 'copa' || ev.type === 'x') && (['lib', 'sula', 'copa', 'mund', 'sup', 'rec', 'inter'].includes(AR_CK[k]) || (!!J && J.k !== 'big' && ev.phase !== 'g'));
 function arGrp(k) {   // situação do seu time na fase de grupos
   const C = getC(k), s = C && C.st && C.st[G.me], i = C && C.groups ? C.groups.findIndex(g => g.includes(G.me)) : -1; if (!s || i < 0) return '';
   const n = 'Grupo ' + String.fromCharCode(65 + i); return s.j ? `${n}: seu time está em ${contGroup(C, i).indexOf(G.me) + 1}º, com ${s.p} ponto${s.p === 1 ? '' : 's'}.` : `${n}: é a estreia do seu time.`;
@@ -88,11 +114,11 @@ function arCard(J, nm, ev, info) {   // devolve '' se a competição ou a fase n
   const H = T(nm.h), Aw = T(nm.a), fin = !!J && J.k === 'fin', grp = ev.phase === 'g', ph = grp ? 'Fase de grupos' : evInfo(ev).st, tag = J && (J.k === 'riv' || J.k === 'big'), leg = /\(ida\)/.test(ph) ? 'Jogo de ida' : /\(volta\)/.test(ph) ? 'Jogo de volta' : grp && ev.md != null ? 'Rodada ' + (ev.md + 1) : '', loc = nm.arena || H.arena, c = nm.arena ? '' : (locOf(H) || {}).c || '';
   const st = grp ? (J && J.k === 'big' && J.s) || arGrp(nm.k) : !J ? '' : J.k === 'riv' ? J.s.replace(/^[^.]*\. /, '') : J.s, l = koIdaTx(ev, nm), a = arOf(nm.k);
   const gC = grp && arGrps(nm.k), gi = gC ? gC.groups.findIndex(g => g.includes(G.me)) : -1, gr = gi >= 0 && a.fam === 'mund';   // no Mundial, o cartaz é o do grupo
-  const D = arData(nm.k), sd = (t, id) => `<div class="art">${crest(t, 86)}<b>${nwe(t.name)}</b></div>`;
-  return `<div class="panel arp">${arBox(nm.k, fin ? 'arfin' : '', `${arHead(nm.k, nm.comp, fin ? 'Final' : gr ? 'Grupo ' + String.fromCharCode(65 + gi) : ph.replace(/ \(.*\)$/, ''), [nm.comp + ' ' + G.year, leg].filter(Boolean).join(' • '))}
+  const lg = ev.type === 'liga', lp = lg && !/^[A-D]\d/.test(lkey(H)) ? standings(lkey(H)) : null, D = lg ? null : arData(nm.k), sd = t => { const v = atVia(nm.k, t.id) || (lp && lp.some(x => x.s.j) ? `${lp.indexOf(t) + 1}º • ${t.s.p} ponto${t.s.p === 1 ? '' : 's'}` : ''); return `<div class="art">${crest(t, 86)}<b>${nwe(t.name)}</b>${v ? `<small>${v}</small>` : ''}</div>`; };
+  return `<div class="panel arp">${arBox(nm.k, fin ? 'arfin' : '', `${arHead(nm.k, nm.comp, nm.k === 'sup' ? 'Supercopa Rei' : nm.k === 'rec' ? 'Recopa' : fin ? 'Grande final' : gr ? 'Grupo ' + String.fromCharCode(65 + gi) : ph.replace(/ \(.*\)$/, ''), [nm.comp + ' ' + G.year, leg].filter(Boolean).join(' • '))}
     <div class="arm">${sd(H)}<div class="arc">${arCupSvg(a.cup, 128)}</div>${sd(Aw)}</div>${tag ? `<div class="arv">${jkIco(J.k, 16)}${nwe(J.t)}</div>` : ''}
     <div class="ard"><b>${gsDate(ev.date)} • ${hourOf(ev)}</b><span>${nwe(loc)}${c ? ' • ' + nwe(c) : nm.arena ? ' • campo neutro' : ''}</span>${l ? `<span>${nwe(l)}</span>` : ''}</div>${gr ? arGrpRow(gC, gi) : ''}${st ? `<p class="ars">${nwe(st)}</p>` : ''}`)}
-    <div class="pb">${info}${D && D.ties.length > 1 ? `<button class="btn ghost sm" style="width:100%;margin-top:10px" data-a="arver" data-k="${nm.k}">Ver todos os confrontos</button>` : gC ? `<button class="btn ghost sm" style="width:100%;margin-top:10px" data-a="arver" data-k="${nm.k}" data-g="1">Ver todos os grupos</button>` : ''}</div></div>`;
+    <div class="pb">${info}${D && D.ties.length > 1 ? `<button class="btn ghost sm" style="width:100%;margin-top:10px" data-a="arver" data-k="${nm.k}">Ver todos os confrontos</button>` : gC ? `<button class="btn ghost sm" style="width:100%;margin-top:10px" data-a="arver" data-k="${nm.k}" data-g="1">Ver todos os grupos</button>` : ''}${COMPS[nm.k] ? `<button class="btn ghost sm" style="width:100%;margin-top:10px" data-a="artes" data-k="${nm.k}">Ver as artes ${lg ? 'da rodada' : 'da competição'}</button>` : ''}</div></div>`;
 }
 
 // o mesmo cartaz para as ligas e copas de "Jogar um campeonato" (ligas.js). m: próximo jogo, com kn = { t: fase, leg, fin, hi, ag, l: ida }
@@ -143,17 +169,26 @@ function arCheck(quiet) {
 function arStars(id, yth) { if (yth) return []; try { const t = T(id), lu = id === G.me ? getLineup(t) : autoLineup(t, t.form); return lu.map(P).filter(p => p && p.pos !== 'GL').sort((a, b) => b.ovr + (SW[b.pos] || 0) * 4 - a.ovr - (SW[a.pos] || 0) * 4).slice(0, 4); } catch (e) { return []; } }
 function arFinal(f, um, cn, when, where) {
   const S = [um.h, um.a].map(id => arStars(id, f.yth)), H = T(um.h), Aw = T(um.a), nm = p => nwe(p.name);
-  return arBox(f.k, 'arfp', `${arHead(f.k, cn, 'Final', cn + ' ' + G.year + (f.yth || !um || !um.leg ? '' : ' • ' + um.leg))}<canvas id="arfc" data-h="${um.h}" data-a="${um.a}" data-c="${arOf(f.k).cup}"></canvas>
+  return arBox(f.k, 'arfp', `${arHead(f.k, cn, 'Grande final', cn + ' ' + G.year + (f.yth || !um || !um.leg ? '' : ' • ' + um.leg))}<canvas id="arfc" data-h="${um.h}" data-a="${um.a}" data-c="${arOf(f.k).cup}"></canvas>
     <div class="arfn"><div>${S[0].slice(0, 3).map(nm).join('<br>')}</div><div>${S[1].slice(0, 3).map(nm).join('<br>')}</div></div>
     <div class="arm">${`<div class="art">${crest(H, 58)}<b>${nwe(H.name)}</b></div><em>x</em><div class="art">${crest(Aw, 58)}<b>${nwe(Aw.name)}</b></div>`}</div><div class="ard"><b>${when}</b><span>${nwe(where)}</span></div>`);
+}
+function arStad(c, W, H, ty, rnd) {   // estádio ao fundo: céu, cobertura, refletores e torcida
+  const sun = ty === 'cbr', g = c.createLinearGradient(0, 0, 0, H), Y = H * .34; if (sun) { g.addColorStop(0, 'rgba(38,92,190,.95)'); g.addColorStop(.3, 'rgba(255,190,90,.95)'); g.addColorStop(.55, 'rgba(120,52,40,.9)'); } else { g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.3, 'rgba(255,214,140,.16)'); g.addColorStop(.55, 'rgba(0,0,0,.35)'); } g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.save(); c.globalCompositeOperation = 'source-over'; c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(12,10,18,.62)'; c.beginPath(); c.moveTo(0, Y * .55); c.quadraticCurveTo(W / 2, Y * 1.5, W, Y * .55); c.lineTo(W, H); c.lineTo(0, H); c.fill();   // arquibancada em curva
+  c.strokeStyle = 'rgba(255,240,205,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, Y * .55); c.quadraticCurveTo(W / 2, Y * 1.5, W, Y * .55); c.stroke();
+  for (let i = 0; i < 520; i++) { const x = rnd() * W, q = x / W, y0 = Y * .55 + 4 * q * (1 - q) * Y * .475, y = y0 + 6 + rnd() * H * .4; c.fillStyle = ['#ffd9a0', '#fff', '#c9d6ff', '#ffb36b'][i % 4]; c.globalAlpha = .12 + rnd() * .4; c.fillRect(x, y, 1.6, 1.6); }
+  c.globalAlpha = 1; [.06, .2, .8, .94].forEach(q => { const x = W * q, y = Y * .55 + 4 * q * (1 - q) * Y * .475, l = c.createRadialGradient(x, y, 0, x, y, 34); l.addColorStop(0, 'rgba(255,250,225,.95)'); l.addColorStop(.18, 'rgba(255,240,190,.4)'); l.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = l; c.fillRect(x - 34, y - 34, 68, 68); }); c.restore();
 }
 function arFinalDraw() {
   const cv = document.getElementById('arfc'); if (!cv) return; const W = cv.clientWidth, H = cv.clientHeight, D = Math.min(2, window.devicePixelRatio || 1), c = cv.getContext('2d'); if (!W || !c) return; cv.width = W * D; cv.height = H * D; c.scale(D, D);
   const ids = [+cv.dataset.h, +cv.dataset.a], K = pchKits(T(ids[0]), T(ids[1])), rnd = lvRng(ids[0] * 31 + ids[1]), sp = Math.min(W, 460);
+  arStad(c, W, H, cv.dataset.c, rnd);
   const g = c.createRadialGradient(W / 2, H * .52, 0, W / 2, H * .52, H * .5); g.addColorStop(0, 'rgba(255,226,150,.55)'); g.addColorStop(1, 'rgba(255,226,150,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   [[.36, .74, 0, 10], [.235, .84, 0, 7], [.115, 1, .1, 9]].forEach(([dx, z, up, n], i) => [0, 1].forEach(s => { const h = H * .98 * z; dzMan(c, W / 2 + (s ? 1 : -1) * sp * [.4, .29, .17][i], H * (1.02 + [.02, .1, .22][i]), h, { a: K[s][0], b: K[s][1], sk: DZSK[Math.floor(rnd() * 5)], hr: DZHR[Math.floor(rnd() * 4)], n: s ? n + 1 : n, up: i === 0 && ((s + ids[0]) % 2) ? .85 : 0 }); }));
   arCupCv(c, W / 2, H * .93, H * (AR_FOTO[cv.dataset.c] ? .66 : .8), cv.dataset.c);
 }
-Object.assign(A, { arver(d) { if (d.g) arGrpModal(d.k); else arTiesModal(d.k, 0); } });
+Object.assign(A, { artes(d) { const u = ui(); u.page = 'comp'; u.sub.ck = d.k; u.sub.creg = rgOf(d.k); u.sub.csub = 'art'; u.sub.at = null; render(); const e = document.getElementById('atw'); if (e) e.scrollIntoView({ block: 'start', behavior: 'instant' }); }, arver(d) { if (d.g) arGrpModal(d.k); else arTiesModal(d.k, 0); } });
 // cartão pequeno da faixa do Painel: o mesmo fundo do cartaz
-function arS(J, m) { if (!arOn(J, m.ev, m.k)) return ''; const a = arOf(m.k); return a.css + 'background:' + (a.fam === 'lib' ? a.bg.replace('center/cover', 'center/113% auto') : a.bg) + ';'; }   // fitas mais finas: o cartão é estreito
+function arS(J, m) { if (!arOn(J, m.ev, m.k)) return ''; const a = arOf(m.k); return a.css + 'background:' + (a.fam === 'br' ? a.bg.replace('92px', '56px') : a.fam === 'lib' ? a.bg.replace('center/cover', 'center/113% auto') : a.bg) + ';'; }   // fitas mais finas: o cartão é estreito
