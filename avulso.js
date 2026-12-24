@@ -64,7 +64,7 @@ function avAs(who) {   // passa o cargo para o fantasma ('gh') ou para o seu clu
   v.own = o; v.on = who; G.me = who === 'gh' ? v.gh : v.my;
   if (who === 'me') {
     const t = me(); (v.sn || []).forEach(([id, i, s, y]) => { const p = P(id); if (p && p.club === t.id) { p.inj = i; p.susp = s; p.y = y; } });
-    t.h2h = t.h2h || {}; G.teams.forEach(x => { if (x.id !== t.id && !t.h2h[x.id]) t.h2h[x.id] = { w: 0, d: 0, l: 0, rec: [] }; });
+    avSpon(t);
   }
 }
 function avClear() { FINQ.length = XQ.length = NTQ.length = nwq.length = 0; if (G.pm) G.pm.q = []; delete G.achQ; delete G.press; delete G.jd; if (G.jr) G.jr.nu = 0; G.summary = null; G.jobNew = false; }
@@ -78,6 +78,10 @@ function avTicks(ev, sus, mine) {   // depois de cada evento: suspensões e les�
   Object.values(G.players).forEach(p => { if (p.inj > 0 && (p.club === skip ? mine : days)) p.inj--; });
 }
 const avSus = () => Object.values(G.players).filter(p => p.susp > 0);
+function avSpon(t) {   // o motor lê o patrocínio e o histórico de confrontos do clube comandado (o seu ou o fantasma)
+  if (!t.spon) t.spon = { name: '', val: 0, bonus: 0, base: 1 };   // aqui não há dinheiro
+  t.h2h = t.h2h || {}; G.teams.forEach(x => { if (x.id !== t.id && !t.h2h[x.id]) t.h2h[x.id] = { w: 0, d: 0, l: 0, rec: [] }; });
+}
 function avBgEv() {   // um evento do mundo, sem notícias nem partidas ao vivo
   const v = G.av;
   if (G.ci >= G.cal.length) { v.gh = v.on === 'gh' ? avGhostGo() : v.gh; endSeason(); avClear(); avLean(); return; }
@@ -85,7 +89,7 @@ function avBgEv() {   // um evento do mundo, sem notícias nem partidas ao vivo
   if (!['fr', 'fk', 'nt', 'oly'].includes(ev.type)) { NWQ.on = false; NWQ.k = null; PMR = {}; JUR.d = null; JUR.um = null; if (ev.type === 'eut') v.tu = (v.tu || 0) + 1; runEv0(ev, out); PMR = {}; avTicks(ev, sus, false); }
   G.date = addDays(ev.date, 1); G.ci++; calTick(ev); avClear();
 }
-function avGhostGo() { const id = avGhost(); if (id !== G.me) { G.me = id; G.youth = []; delete G.yt; delete G.ylu; } return id; }   // antes da virada do ano: o fantasma volta a ser o clube mais fraco
+function avGhostGo() { const id = avGhost(); avSpon(T(id)); if (id !== G.me) { G.me = id; G.youth = []; delete G.yt; delete G.ylu; } return id; }   // antes da virada do ano: o fantasma volta a ser o clube mais fraco
 const avReady = () => { const v = G.av; return !!v.done || (G.ci < G.cal.length && avIs(G.cal[G.ci]) && (!!avMine() || (!v.auto && !AV_C.alive()))); };   // rodadas sem jogo seu passam sozinhas enquanto você estiver vivo
 const avMine = () => { const ev = G.cal[G.ci]; return ev && avIs(ev) ? userMatchOf(ev) : null; };
 function avLeft() {   // ainda há jogo desta edição no calendário?
@@ -115,10 +119,10 @@ function avTeamsC() {   // quem pode ser escolhido: todos os participantes desta
   return [...new Set(ids)].map(T).filter(Boolean).map(t => ({ id: t.id, n: t.name, s: avStr(t), u: t.foreign || t.ext ? clubKind(t) : t.uf }));
 }
 function avTakeC(id) {   // assume um clube para esta edição
-  const v = G.av; avAs('gh'); v.my = +id; v.sn = null; if (v.gh === v.my) { v.gh = avGhost(); G.me = v.gh; }
+  const v = G.av; avAs('gh'); v.my = +id; v.sn = null; if (v.gh === v.my) { v.gh = avGhost(); G.me = v.gh; avSpon(me()); }
   v.own = { mlog: [], mlogP: [], ylog: [], morale: 60, contOut: {}, cupOut: null, board: { dir: 80, fans: 80 }, offers: [], youth: [] };
   const t = T(v.my); t.squad.forEach(i => { const p = P(i); p.inj = p.susp = p.y = 0; }); avAs('me'); genYouth(); G.ycfg = { auto: 0 };
-  if (!t.spon) t.spon = { name: '', val: 0, bonus: 0, base: 1 };   // o motor lê o patrocínio do clube comandado; aqui não há dinheiro
+  avSpon(t);
   if (!t.lineup) t.lineup = autoLineup(t, t.form);
   avKeys().forEach(k => { const C = k === 'copa' ? G.cup : getC(k); if (!C || !C.teams || !C.teams.includes(v.my)) return; const st = C.stage === 'g' ? 'Fase de grupos' : k === 'copa' ? cupNm(C.stage) : (C.ko || [])[C.stage] || ''; if (k === 'copa') G.cupOut = st; else G.contOut[k] = st; });
 }
