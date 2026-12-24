@@ -1,18 +1,20 @@
 // ===================== JOGAR UM CAMPEONATO: cada competição separada da carreira, com save próprio =====================
-// Você escolhe uma competição e um participante e joga só ela. Três famílias, que usam o mesmo motor da carreira:
+// Você escolhe uma competição e um participante e joga só ela. Quatro famílias, que usam o mesmo motor da carreira:
 //   'c' clubes (G.mode = 'av'): o mundo inteiro roda ao fundo, com calendário, sorteios e vagas de verdade, mas só os jogos da competição param para você;
 //   'f' femininas (G.mode = 'fem' com G.av): Brasileirão Feminino e as três copas;
+//   'l' ligas e copas que não existem na carreira (G.mode = 'cc' com G.lx): regras em ligas.js, clubes em ligas-dados.js;
 //   's' seleções (G.mode = 'sel'): Copa do Mundo, Copa América, Eliminatórias, Olimpíadas e Copa Feminina, com qualquer seleção.
 // Estado em G.av: { k: competição, f: família, my: seu time, ed: edições, done: resumo da edição que acabou, ... }.
 // Saves: um por competição, no IndexedDB 'gestaofc-avulso'; os resumos da lista ficam no localStorage (AVX).
 const AVX = 'gestaofc5_avx', AVLS = 'gestaofc5_av_', AVDBN = 'gestaofc-avulso';
-const AVG = [['BR', 'Brasil', ['liga', 'b', 'c', 'd', 'copa', 'ne', 'verde', 'ss', 'sup']], ['UF', 'Estaduais', UFK], ['SA', 'América do Sul', ['lib', 'sula', 'rec']], ['EU', 'Europa', LGS.concat(['ucl', 'uel', 'uecl', 'usup', 'facup', 'eflc', 'csh', 'cdr', 'sesp', 'cit', 'sita', 'dfb', 'dfls', 'cdf', 'tdc'])], ['WD', 'Mundo', ['mund', 'inter']],
-  ['SE', 'Seleções', ['wc', 'ca', 'elim', 'oly', 'wwc']], ['FE', 'Feminino', ['fem', 'fcb', 'flib', 'fmund', 'wwc']], ['BS', 'Base', ['cop', 'sub20', 'sub17', 'copa20', 'uyl']], ['KL', 'Kings League', ['kl']]];
+const AVG = [['BR', 'Brasil', ['liga', 'b', 'c', 'd', 'copa', 'ne', 'verde', 'ss', 'sup']], ['UF', 'Estaduais', UFK], ['SA', 'América do Sul', ['lib', 'sula', 'rec']], ['EU', 'Europa', LGS.concat(['ucl', 'uel', 'uecl', 'usup', 'facup', 'eflc', 'csh', 'cdr', 'sesp', 'cit', 'sita', 'dfb', 'dfls', 'cdf', 'tdc'])], ['E2', 'Europa: 2ª divisão', ['zENG', 'zESP', 'zITA', 'zGER', 'zFRA']], ['WD', 'Mundo', ['mund', 'inter']], ['AS', 'Ásia', ['acle', 'acl2']], ['AF', 'África', ['cafcl', 'cafcc']], ['CN', 'Concacaf', ['ccc', 'cac']], ['OC', 'Oceania', ['ofcp', 'ofcl']],
+  ['SE', 'Seleções', ['wc', 'ca', 'elim', 'oly', 'wwc']], ['FE', 'Feminino', ['fem', 'wbr', 'fcb', 'flib', 'fmund', 'wwc', 'wucl', 'wENG', 'wESP', 'wGER', 'wFRA', 'wITA']], ['BS', 'Base', ['cop', 'sub20', 'sub17', 'copa20', 'uyl']], ['KL', 'Kings League', ['kl']]];
 const AVY = { sup: 2028, rec: 2028, mund: 2029, wc: 2030, ca: 2028, oly: 2028, fmund: 2028 };   // primeira edição, quando não é 2027
 const AVPR = { lib: ['libp'], sula: ['sulap'], b: ['bpo'] };   // fases que o motor guarda como competição à parte
 const AVLG = Object.assign({ liga: 1, b: 2, c: 3, d: 4 }, Object.fromEntries(LGS.map(l => [l, l])));
 const AVSEL = ['wc', 'ca', 'elim', 'oly', 'wwc'], AVFEM = ['fem', 'fcb', 'flib', 'fmund'];
-const avFam = k => AVSEL.includes(k) ? 's' : AVFEM.includes(k) ? 'f' : 'c';
+const avFam = k => AVSEL.includes(k) ? 's' : AVFEM.includes(k) ? 'f' : typeof LXC !== 'undefined' && LXC[k] ? 'l' : 'c';
+const avClub = f => f === 'c' || f === 'l';   // famílias em que o time é um clube de G.teams
 const avNm = k => cName(k), avPlural = n => n === 1 ? '1 edição' : n + ' edições';
 let avT = null, avBack = false, avIx = null;   // relógio do mundo ao fundo; true quando a lista foi aberta por dentro da carreira
 
@@ -28,7 +30,7 @@ const avLsKey = k => AVLS + k;
 function avWrite(raw, g) {   // chamada por svWrite: grava o campeonato e atualiza a linha dele na lista
   if (AVU && AVU.v !== 'hub') return;   // edição ainda sendo preparada: o save anterior continua valendo
   const v = g.av, k = v.k, win = v.ed.filter(e => e.win).length;
-  avListPut([{ k, my: avRef(v.f, v.my), y: avYr(), st: v.done ? (v.done.cn ? (v.f === 'c' ? 'Campeão: ' : 'Título: ') + v.done.cn : 'Encerrado') : avStage(), n: v.ed.length, win, t: Date.now() }].concat(avList().filter(x => x.k !== k)));
+  avListPut([{ k, my: avRef(v.f, v.my), y: avYr(), st: v.done ? (v.done.cn ? (avClub(v.f) ? 'Campeão: ' : 'Título: ') + v.done.cn : 'Encerrado') : avStage(), n: v.ed.length, win, t: Date.now() }].concat(avList().filter(x => x.k !== k)));
   avIdb('readwrite', s => s.put(raw, k)).then(() => { try { localStorage.removeItem(avLsKey(k)); } catch (e) { } }).catch(() => { try { localStorage.setItem(avLsKey(k), raw); } catch (e) { svFail(e); } });
 }
 function avRead(k) {
@@ -38,11 +40,11 @@ function avRead(k) {
 function avErase(k) { avListPut(avList().filter(x => x.k !== k)); try { localStorage.removeItem(avLsKey(k)); } catch (e) { } return avIdb('readwrite', s => s.delete(k)).catch(() => { }); }
 
 // ---------- identidade dos times nas três famílias ----------
-const avRef = (f, i) => f === 'c' ? ccMini(T(i)) : f === 'f' ? { n: fxNm(i), i } : { n: i };   // o que a lista precisa para desenhar o time sem abrir o save
-const avRefCr = (k, r, s) => avFam(k) === 'c' ? crest(r, s) : avFam(k) === 'f' ? fxCr(r.i, s) : flag(r.n, s);
-const avCr = (i, s) => G.av.f === 'c' ? crest(T(i), s) : G.av.f === 'f' ? fxCr(i, s) : flag(i, s);
-const avTn = i => nwe(G.av.f === 'c' ? T(i).name : G.av.f === 'f' ? fxNm(i) : i);
-const avYr = () => { const v = G.av; return v.f === 'c' ? String(syr(v.k)) : v.k === 'elim' ? G.elim ? '' + G.elim.W : '' + G.year : String(G.year); };
+const avRef = (f, i) => avClub(f) ? ccMini(T(i)) : f === 'f' ? { n: fxNm(i), i } : { n: i };   // o que a lista precisa para desenhar o time sem abrir o save
+const avRefCr = (k, r, s) => avClub(avFam(k)) ? crest(r, s) : avFam(k) === 'f' ? fxCr(r.i, s) : flag(r.n, s);
+const avCr = (i, s) => avClub(G.av.f) ? crest(T(i), s) : G.av.f === 'f' ? fxCr(i, s) : flag(i, s);
+const avTn = i => nwe(avClub(G.av.f) ? T(i).name : G.av.f === 'f' ? fxNm(i) : i);
+const avYr = () => { const v = G.av; return v.f === 'c' ? String(syr(v.k)) : v.f === 'l' ? G.year + (LXC[v.k].eu ? '/' + String(G.year + 1).slice(2) : '') : v.k === 'elim' ? G.elim ? '' + G.elim.W : '' + G.year : String(G.year); };
 
 // ---------- família 'c': clubes, com o mundo inteiro rodando ao fundo ----------
 // Enquanto o mundo roda, o cargo (G.me) fica com um clube fantasma, o mais fraco possível. Assim o seu clube é tratado como qualquer outro
@@ -327,8 +329,8 @@ async function avOpenNew(k, keep) {   // k: campeonato novo; keep: próxima edi�
   clearTimeout(avT); avT = null; const U = AVU = { v: 'load', k, d: keep ? G.date : '', keep }; lastPage = null; $('#modal').innerHTML = ''; queue = []; render(); await avWait(); await avWait();
   try {
     const f = avFam(k); let ok = true;
-    if (keep) { const v = G.av; v.done = null; v.auto = 0; if (f === 'c') { v.t0 = v.tu || 0; ok = await avWorld(avStartNow); if (ok) avLean(); } else (f === 'f' ? avNextF : avNextS)(); }
-    else if (f === 'c') ok = await avPrepC(k); else (f === 'f' ? avPrepF : avPrepS)(k);
+    if (keep) { const v = G.av; v.done = null; v.auto = 0; if (f === 'c') { v.t0 = v.tu || 0; ok = await avWorld(avStartNow); if (ok) avLean(); } else ({ f: avNextF, s: avNextS, l: lxNext })[f](); }
+    else if (f === 'c') ok = await avPrepC(k); else ({ f: avPrepF, s: avPrepS, l: lxPrep })[f](k);
     if (!ok || AVU !== U) return;
     G.av.y0 = G.year; AVU = { v: 'pick', k, keep, q: '' };
   } catch (e) { NWERR.push('campeonato avulso: ' + (e.stack || e.message)); if (AVU !== U) return; AVU = { v: 'hub', g: 'BR', err: 1 }; G = null; }
@@ -349,19 +351,20 @@ AV_C.slice = () => {
   const ev = G.cal[G.ci]; if (ev && avIs(ev)) { avRunC(); avClear(); avCheck(); return; }
   avAs('gh'); try { avBgEv(); } finally { avAs('me'); }
 };
-const avF = () => G.av.f === 'c' ? AV_C : G.av.f === 'f' ? AV_F : AV_S;
+const avF = () => G.av.f === 'c' ? AV_C : G.av.f === 'f' ? AV_F : G.av.f === 'l' ? AV_L : AV_S;
 
 // ---------- jogar ----------
 function avCheck() {   // a edição acabou? guarda o resumo na lista de edições
   const v = G.av; if (v.done) return; const c = v.f === 'c' ? avChamp() : avF().champ(); if (!c) return;
   const [ch, vi] = c, L = v.mt || [], cnt = r => L.filter(m => m.r === r).length, sc = avF().top ? avF().top() : avTopC();
   const e = { y: avYr(), ch, vi, cn: ch || ch === 0 ? avTn0(ch) : '', vn: vi || vi === 0 ? avTn0(vi) : '', my: v.my, mn: avTn0(v.my), win: ch != null && ch === v.my, fase: avF().fase(), v: cnt('V'), e: cnt('E'), d: cnt('D'), art: sc };
-  if (e.win) e.fase = v.f === 'c' ? 'Campeão' : v.k === 'elim' ? e.fase : 'Campeã'; else if (v.f === 'c' && vi === v.my) e.fase = 'Vice-campeão'; v.ed.unshift(e); if (v.ed.length > 60) v.ed.length = 60; v.done = Object.assign({ pop: 1 }, e);
+  if (e.win && v.f === 'l') e.fase = 'Campeão' + (/subiu/.test(e.fase) ? ' • subiu de divisão' : ''); else if (e.win) e.fase = v.f === 'c' ? 'Campeão' : v.k === 'elim' ? e.fase : 'Campeã'; else if (v.f === 'c' && vi === v.my) e.fase = 'Vice-campeão'; v.ed.unshift(e); if (v.ed.length > 60) v.ed.length = 60; v.done = Object.assign({ pop: 1 }, e);
 }
-const avTn0 = i => G.av.f === 'c' ? (T(i) ? T(i).name : '') : G.av.f === 'f' ? fxNm(i) : i;
+const avTn0 = i => avClub(G.av.f) ? (T(i) ? T(i).name : '') : G.av.f === 'f' ? fxNm(i) : i;
 function avTopC() { try { const l = avYth() ? null : topScorers(avKey(), 1)[0]; return l ? [l[0].name, T(l[0].club) ? T(l[0].club).name : '', l[1]] : null; } catch (e) { return null; } }
 function avGo(quick) {
   const v = G.av; if (!v || v.done || v.auto || !avF().rdy()) return;
+  if (v.f === 'l') { lxGo(quick); return; }
   if (v.f !== 'c') { avGoX(quick); return; }
   const m = avMine(); if (m && !quick && finGate()) return;
   if (m && !quick && lvStart(avRunC, r => { avAfter(r); return { user: r.user, results: r.results, xs: [] }; })) return;
@@ -403,30 +406,31 @@ function avPickScr() {
   const v = G.av, f = v.f; AVU.l = AVU.l || avF().teams().sort((a, b) => b.s - a.s); const cur = AVU.keep && AVU.l.find(x => x.id === v.my), out = AVU.keep && !cur;
   return `<div class="start"><button class="btn ghost sm" data-a="avcancel">‹ ${AVU.keep ? 'Sair' : 'Cancelar'}</button><div style="text-align:center;margin-top:10px">${avIcoB(AVU.k, 64)}</div><h1 style="font-size:28px;margin-top:8px">${avNm(AVU.k)} ${avYr()}</h1><div class="sub">${f === 's' ? 'Qual seleção você comanda?' : 'Qual time você comanda?'}</div>
   ${cur ? `<button class="btn gold" style="width:100%" data-a="avpick" data-id="${nwe(String(cur.id)).replace(/"/g, '&quot;')}">▶ Continuar com ${nwe(cur.n)}</button><div class="stit">Ou troque de time<i></i></div>` : ''}
-  ${out ? `<div class="msg">${avTn(v.my)} não se classificou para esta edição. Escolha outro participante.</div>` : ''}
+  ${out ? `<div class="msg">${(avF().outTx && avF().outTx()) || avTn(v.my) + ' não se classificou para esta edição. Escolha outro participante.'}</div>` : ''}
   ${AVU.l.length > 12 ? `<div class="srch" style="margin-bottom:8px"><input type="text" id="avq" placeholder="Buscar entre ${AVU.l.length} participantes" value="${nwe(AVU.q || '')}" autocomplete="off" aria-label="Buscar time"></div>` : ''}<div class="ccl" id="avl">${avPickList()}</div>
   ${v.k === 'inter' ? '<div class="mu" style="font-size:12px;margin-top:8px">O campeão da Libertadores só é conhecido durante o ano e por isso não aparece na lista.</div>' : ''}</div>`;
 }
 const avStage = () => { const v = G.av; return v.done ? 'Encerrado' : avF().rdy() ? avF().lb() : 'Em andamento'; };
 const avThm = () => { const k = G.av.f === 'c' ? avKey() : G.av.k; return thOf(k) ? k : null; };
-const avSide = (i, lb) => `<div${G.av.f === 'c' ? ` data-a="club" data-id="${i}" style="cursor:pointer"` : ''}>${avCr(i, 64)}<div class="tn">${avTn(i).toUpperCase()}</div>${lb ? `<div class="mu" style="font-size:12px">${lb}</div>` : ''}</div>`;
+const avSide = (i, lb) => `<div${avClub(G.av.f) ? ` data-a="${G.av.f === 'l' ? 'lxclub' : 'club'}" data-id="${i}" style="cursor:pointer"` : ''}>${avCr(i, 64)}<div class="tn">${avTn(i).toUpperCase()}</div>${lb ? `<div class="mu" style="font-size:12px">${lb}</div>` : ''}</div>`;
 const avMRow = m => `<tr><td><i class="${m.r}" style="font-style:normal;font-weight:700">${m.r}</i></td><td class="l" style="text-align:right">${avTn(m.h)}</td><td>${avCr(m.h, 20)}</td><td class="num" style="width:66px"><b>${m.hg} - ${m.ag}</b>${m.pen ? `<div class="mu" style="font-size:10px">pên. ${m.pen[0]}-${m.pen[1]}</div>` : ''}</td><td>${avCr(m.a, 20)}</td><td class="l">${avTn(m.a)}</td></tr>`;
 function avHome() {
   const v = G.av, F = avF(), rdy = F.rdy(), m = !v.done && rdy ? F.mine() : null; let a;
   if (v.done) a = panel('Edição encerrada', '🏆', avDoneBody(v.done) + `<div class="sp"></div><button class="btn gold" style="width:100%" data-a="avnext">▶ Próxima edição</button>`);
   else if (!rdy) a = panel('O resto do futebol está jogando', '⏳', `<div class="mu">Já volto com a próxima rodada: ${fd(G.date)}.</div><div class="avl"><i></i></div>`);
   else if (m) {
-    const s = i => v.f === 'c' ? 'Força ' + Math.round(avStr(T(i))) : v.f === 'f' ? 'Força ' + Math.round(fxStr(i)) : 'Força ' + Math.round(avSelS(i));
-    const wx = v.f === 'c' ? wxAt(m.m.arena ? vLoc(m.m.arena) : locOf(T(m.h)), m.d) : null, body = `<div class="match">${avSide(m.h, s(m.h))}<div>${avIcoB(v.k, 40)}<div class="gold" style="font-weight:700;font-size:12px;margin-top:4px">${m.lb.toUpperCase()}</div><div class="mu" style="font-size:12px">${fd(m.d)}</div></div>${avSide(m.a, s(m.a))}</div>${m.ko || m.ar || wx ? `<div class="info">${m.ko ? `<div>🔁 ${m.ko}</div>` : ''}${m.ar ? `<div>🏟️ ${nwe(m.ar)}</div>` : ''}${wx ? `<div>${ambWxTx(wx)}</div>` : ''}</div>` : ''}`;
+    const s = i => avClub(v.f) ? 'Força ' + Math.round(v.f === 'l' ? teamOvr(T(i)) : avStr(T(i))) : v.f === 'f' ? 'Força ' + Math.round(fxStr(i)) : 'Força ' + Math.round(avSelS(i));
+    const wx = avClub(v.f) ? wxAt(m.m.arena ? vLoc(m.m.arena) : locOf(T(m.h)), m.d) : null, body = `<div class="match">${avSide(m.h, s(m.h))}<div>${avIcoB(v.k, 40)}<div class="gold" style="font-weight:700;font-size:12px;margin-top:4px">${m.lb.toUpperCase()}</div><div class="mu" style="font-size:12px">${fd(m.d)}</div></div>${avSide(m.a, s(m.a))}</div>${m.ko || m.ar || wx ? `<div class="info">${m.ko ? `<div>🔁 ${m.ko}</div>` : ''}${m.ar ? `<div>🏟️ ${nwe(m.ar)}</div>` : ''}${wx ? `<div>${ambWxTx(wx)}</div>` : ''}</div>` : ''}`;
     a = panel('Próximo jogo', '⚽', body);
   } else { const al = F.alive(); a = panel(al ? 'Rodada sem jogo do seu time' : 'Seu time está fora', '⏳', `<div class="mu">${al ? 'Simule a rodada ou vá direto ao seu próximo jogo.' : 'A competição continua. Vá até o fim para ver quem fica com a taça.'} Agora: <b>${F.lb()}</b>.</div>`); }
   const nx = v.done ? [] : F.next().slice(m ? 1 : 0), mt = (v.mt || []).slice(0, 6);
-  const tab = v.f === 'c' ? avMini() : v.f === 'f' ? (v.k === 'fem' ? femTable() : '') : '';
+  const tab = avClub(v.f) ? avMini() : v.f === 'f' ? (v.k === 'fem' ? femTable() : '') : '';
   return `<div class="g2"><div class="gc">${a}${nx.length ? panelNP('Depois disso', '📅', `<table class="tbl">${nx.map(x => `<tr><td class="mu" style="font-size:12px">${fd(x.d)}</td><td class="l">${avTn(x.h)} x ${avTn(x.a)}</td><td class="mu" style="font-size:12px">${x.lb}</td></tr>`).join('')}</table>`) : ''}</div><div class="gc">${tab}${mt.length ? panelNP('Seus últimos jogos', '🕑', `<table class="tbl">${mt.map(avMRow).join('')}</table>`) : ''}</div></div>`;
 }
 function avMini() {   // tabela curta do Início: a liga ou o seu grupo
-  const v = G.av, t = me(), pan = (tt, l, row) => { const i = Math.max(0, l.indexOf(v.my)), n = l.length, a = n <= 8 ? 0 : i < 6 ? 0 : Math.min(i - 5, n - 8); return panelNP(tt, '📋', `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>SG</th></tr>${l.slice(a, a + 8).map((id, j) => { const s = row(id); return `<tr class="${id === v.my ? 'me' : ''}" data-a="club" data-id="${id}"><td>${a + j + 1}</td><td class="l"><div class="cl">${avCr(id, 20)}<span class="n">${avTn(id)}</span></div></td><td><b>${s.p}</b></td><td>${s.j}</td><td>${s.gp - s.gc}</td></tr>`; }).join('')}</table>`); };
+  const v = G.av, t = me(), pan = (tt, l, row) => { const i = Math.max(0, l.indexOf(v.my)), n = l.length, a = n <= 8 ? 0 : i < 6 ? 0 : Math.min(i - 5, n - 8); return panelNP(tt, '📋', `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>SG</th></tr>${l.slice(a, a + 8).map((id, j) => { const s = row(id); return `<tr class="${id === v.my ? 'me' : ''}" data-a="${v.f === 'l' ? 'lxclub' : 'club'}" data-id="${id}"><td>${a + j + 1}</td><td class="l"><div class="cl">${avCr(id, 20)}<span class="n">${avTn(id)}</span></div></td><td><b>${s.p}</b></td><td>${s.j}</td><td>${s.gp - s.gc}</td></tr>`; }).join('')}</table>`); };
   try {
+    if (v.f === 'l') return lxMini(pan);
     if (AVLG[v.k]) return pan('Classificação', standings(lkey(t)).map(x => x.id), id => T(id).s);
     const C = avC(); if (!C || C.stage !== 'g' || !C.groups) return ''; const g = C.groups.findIndex(x => x.includes(v.my)); if (g < 0) return '';
     const z = { p: 0, j: 0, gp: 0, gc: 0 }, st = C.st || {}, o = C.groups[g].slice().sort((a, b) => { const x = st[a] || z, y = st[b] || z; return y.p - x.p || (y.gp - y.gc) - (x.gp - x.gc) || y.gp - x.gp; });
@@ -446,7 +450,7 @@ function avHist() {
 }
 function avSet() {
   const v = G.av, D = ['Fácil', 'Normal', 'Difícil'];
-  return panel('Seu perfil', '👤', `<div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" value="${nwe(G.coach.name).replace(/"/g, '&quot;')}" maxlength="24" data-c="mdname" autocomplete="off">${v.f === 'c' ? `<div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${G.diff === i ? 'on' : ''}" data-a="avdiff" data-v="${i}" role="button"><b>${d}</b></div>`).join('')}</div>` : `<div class="lab">Postura do time</div>${xPsSel(v.f === 'f' ? 'fem' : 'sel')}`}`) + lvSetPanel() + ambPanel()
+  return panel('Seu perfil', '👤', `<div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" value="${nwe(G.coach.name).replace(/"/g, '&quot;')}" maxlength="24" data-c="mdname" autocomplete="off">${avClub(v.f) ? `<div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${G.diff === i ? 'on' : ''}" data-a="avdiff" data-v="${i}" role="button"><b>${d}</b></div>`).join('')}</div>` : `<div class="lab">Postura do time</div>${xPsSel(v.f === 'f' ? 'fem' : 'sel')}`}`) + lvSetPanel() + ambPanel()
     + panel('Este campeonato', '⚙️', `<div class="mu" style="font-size:13px;margin-bottom:10px">Ele salva sozinho neste aparelho, separado da carreira e dos outros campeonatos.</div><div class="grid2"><button class="btn" data-a="avexit">🏠 Sair</button><button class="btn red" data-a="avdel" data-k="${v.k}">🗑️ Apagar</button></div>`);
 }
 function avAct() {
