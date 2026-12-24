@@ -36,6 +36,26 @@ jobs:
           sed -i 's#<script src="pwa.js" defer></script>##' "$W/index.html"
           ! grep -q 'pwa.js' "$W/index.html"
 
+      - name: Escudos já baixados em compilações anteriores
+        uses: actions/cache@v4
+        with:
+          path: .escudos
+          key: escudos-${{ github.run_id }}
+          restore-keys: escudos-
+
+      # As imagens vão dentro do APK (funciona sem internet) e nunca para o repositório.
+      # Se a busca falhar, o APK sai mesmo assim e o jogo baixa o que faltar no aparelho.
+      - name: Escudos dentro do app
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          W=android/app/src/main/assets/www
+          node ferramentas/baixar-escudos.mjs .escudos 10
+          mkdir -p "$W/esc"
+          cp .escudos/* "$W/esc/"
+          sed -i '0,/<\/head>/s##<script src="esc/lista.js"></script></head>#' "$W/index.html"
+          grep -q 'esc/lista.js' "$W/index.html"
+
       - name: Preparar a assinatura
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}

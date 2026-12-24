@@ -7420,6 +7420,14 @@ const OFC = {
   'Maricá': 'c1/19/Maricá_Futebol_Clube_logo.png', 'Operário-MS': 'c3/30/Operario_FC_MS.svg', 'Fluminense-PI': 'c8/8a/FluminenseECpiaui.png', 'Barcelona de Ilhéus': 'p6/6d/Barcelona-BA.png',
   'Palmas': 'p8/83/PalmasFutebolRegatas.png', 'Santana': 'c9/99/Santana_EC.png', 'São José': 'c8/85/São_José_Esporte_Clube.svg',
   'Maringá': 'cb/b0/Escudo_do_Maringá_FC_2026.png', 'FURIA F.C.': 'ea/ad/FURIA_Esports_logo.svg', 'Fluxo FC': 'cc/cd/Escudofluxow7m.png',
+  // clubes que entraram com a Copa do Brasil de 128 (Decisão: sem imagem nas fontes)
+  'Paraná': 3453, 'Gurupi': 15556, 'Rondoniense': 18425, 'URT': 18399, 'Santa Cruz-AC': 'p5/5a/Santa_Cruz-AC.png', 'Santos-AP': 'c9/9b/Santos_Futebol_Clube_(Macapá)_logo.png',
+  'São José-AP': 'p2/2e/SERSãoJosé.png', 'Oratório': 'cd/d2/OratórioAmapá.png', 'Manauara': 'c9/95/Manauara_EC-AM_(BRA)_logo.png', 'Porto-BA': 'pc/cc/Porto_SC_(Bahia)_escudo.png',
+  'Jequié': 'ce/e7/JequiéFutebol.png', 'Icasa': 'c8/87/Escudo_da_Associação_Desportiva_Recreativa_Cultural_Icasa.svg', 'Sobradinho': 'pb/b5/SobradinhoEC.png',
+  'Serra': 'c1/18/Escudo_do_Serra_-_2017_PNG.png', 'Agro': 'p1/1e/AgroEC_escudo.png', 'Anapolina': 'cf/f2/AA_Anapolina-06.svg', 'Sport Sinop': 'p0/0d/Escudo_do_Sport_Sinop.png',
+  'Bataguassu': 'p2/24/Bataguassu-MS.png', 'Naviraiense': 'p1/18/CE_Naviraiense_escudo.png', 'Cametá': 'p3/3b/CametaSC.png', 'Capitão Poço': 'p0/02/Escudo_CPEC.png',
+  'São Joseense': 'c5/5d/São_Joseense_2021_logo.png', 'Atlético-PI': 'p9/9a/Escudo_Atlético_Piauiense.png', 'Piauí': 'p3/35/PiauiEC.png', 'Ji-Paraná': 'P5/54/Ji-ParanáFutebolClube.png',
+  'Guaporé': 'Pb/b1/Guaporé_FC.png', 'Baré': 'c8/8c/BaréEC_logo.png', 'União São João': 'P8/83/União_São_João.png', 'União-TO': 'p9/93/União_Atlético_Clube_(Tocantins).png',
   // competições (c:chave; estadual por UF) e bandeiras das seleções (b:nome)
   'c:liga': 'L85', 'c:b': 'L2299', 'c:copa': 'l528', 'c:lib': 'L58', 'c:libp': 'L58', 'c:sula': 'l1208', 'c:sulap': 'l1208', 'c:rec': 'L2335', 'c:ucl': 'L2', 'c:uel': 'L2310',
   'c:uecl': 'L20296', 'c:usup': 'L1272', 'c:ENG': 'L23', 'c:ESP': 'L15', 'c:ITA': 'L12', 'c:GER': 'L10', 'c:FRA': 'L9', 'c:facup': 'L40', 'c:eflc': 'L41', 'c:cdr': 'L80', 'c:sesp': 'l431',
@@ -7442,14 +7450,14 @@ const OFC = {
   'b:África do Sul': 'Fza', 'b:Haiti': 'Fht', 'b:El Salvador': 'Fsv', 'b:Escócia': 'Fgb-sct', 'b:Finlândia': 'Ffi', 'b:Polônia': 'Fpl', 'b:Vietnã': 'Fvn', 'b:Zâmbia': 'Fzm'
 };
 // ajuste por imagem: g = contorno claro; n = negativo (o que é escuro vira branco); k = recorta o fundo liso em volta (j = com mais tolerância, para JPEG); K = apaga a cor do fundo na imagem toda
-const OFX = { 'Maringá': 'n', 'Azuriz': 'k', 'Operário-VG': 'k', 'Minas Brasília': 'k', 'c:liga': 'g', 'c:copa': 'g', 'c:ca': 'g', 'c:uyl': 'g', 'c:sita': 'g', 'c:est-PR': 'g',
+const OFX = { 'Maringá': 'n', 'Piauí': 'g', 'Azuriz': 'k', 'Operário-VG': 'k', 'Minas Brasília': 'k', 'c:liga': 'g', 'c:copa': 'g', 'c:ca': 'g', 'c:uyl': 'g', 'c:sita': 'g', 'c:est-PR': 'g',
   'c:c': 'g', 'c:d': 'n', 'c:sula': 'n', 'c:sulap': 'n', 'c:inter': 'n', 'c:dfls': 'n', 'c:tdc': 'n', 'c:est-AL': 'n', 'c:sub20': 'jg', 'c:flib': 'Kn', 'c:fem': 'k', 'c:copa20': 'Kn', 'c:est-PB': 'k' };
 const ofKey = k => /^c:u[A-Z]{2}$/.test(k) ? 'c:est-' + k.slice(3) : k === 'c:est' ? 'c:est-' + (G && G.me && me() ? me().uf : '') : k;   // o estadual usa o logo do estado do clube
 // data-of = imagem a caminho (mostra a silhueta); data-ox = falhou por enquanto (mostra o desenho do jogo até a nova tentativa dar certo)
 const ofTag = n => n && !_ofu[n] ? ` data-o${_ofu[n] === null ? 'x' : 'f'}="${n.replace(/"/g, '&quot;')}"` : '';
 const ofCls = () => document.documentElement.classList.toggle('ofon', ofOn() && !!window.IntersectionObserver && !!window.MutationObserver);
 const ofWk = k => /^[pce][0-9a-f]\//i.test(k);
-const _ofu = {}, _oft = {};   // _ofu: nome -> endereço local da imagem (null = falhou); _oft: tentativas por clube
+const _ofu = {}, _oft = {}, _ofr = new Set();   // _ofr: baixando agora; _ofu: nome -> endereço local da imagem (null = falhou); _oft: tentativas por clube
 const _ofq = { e: { q: [], n: 0, max: 6 }, w: { q: [], n: 0, max: 1 } };   // filas: ESPN até 6 por vez; Wikimedia uma por vez (ela limita pedidos em rajada)
 function ofUrl(k) {
   if (typeof k === 'number' || /^[dg]\d+$/.test(k)) return `https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500${k[0] === 'd' ? '-dark' : ''}/${String(k).replace(/\D/g, '')}.png&w=200&h=200`;
@@ -7485,25 +7493,37 @@ async function ofPng(b, n) {   // devolve um PNG transparente: recorta o fundo l
   g.putImageData(d, 0, 0); const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(cv, -x0, -y0);
   return await new Promise(ok => o.toBlob(r => ok(r || b), 'image/png'));
 }
-async function ofFetch(url) {
-  let c = null; try { c = await caches.open(OF_CACHE); const h = await c.match(url); if (h) return await h.blob(); } catch (e) { }
+const ofPack = n => (window.GFC_ESC || {})[OFC[n]];   // no APK as imagens vão dentro do app (pasta esc, montada por ferramentas/baixar-escudos.mjs)
+const ofMax = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('demorou')), ms))]);
+async function ofFetch(n) {
+  const pk = ofPack(n), url = pk ? 'esc/' + pk : ofUrl(OFC[n]);
+  let c = null; if (!pk) try { c = await ofMax(caches.open(OF_CACHE), 4000); const h = await ofMax(c.match(url), 4000); if (h) return await h.blob(); } catch (e) { }
   const r = await fetch(url, { mode: 'cors', credentials: 'omit', signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
   if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) throw Object.assign(new Error('escudo ' + r.status), { st: r.status });
-  if (c) try { await c.put(url, r.clone()); } catch (e) { }
-  return await r.blob();
+  const b = await r.blob(); if (c) c.put(url, new Response(b, { headers: { 'content-type': b.type } })).catch(() => { });
+  return b;
 }
-function ofAdd(n, vis) { const l = _ofq[ofWk(OFC[n]) ? 'w' : 'e']; if (!l.q.includes(n)) l.q[vis ? 'unshift' : 'push'](n); ofNext(l); }   // vis: está na tela, passa na frente
+function ofAdd(n, vis) {   // vis: está na tela, passa na frente de quem já esperava
+  if (_ofr.has(n)) return; const l = _ofq[ofWk(OFC[n]) ? 'w' : 'e'], i = l.q.indexOf(n);
+  if (i >= 0) { if (!vis) return; l.q.splice(i, 1); }
+  l.q[vis ? 'unshift' : 'push'](n); ofNext(l);
+}
 function ofNext(l) {
   while (l.n < l.max && l.q.length) {
-    const n = l.q.shift(); if (_ofu[n]) continue; l.n++;
-    ofFetch(ofUrl(OFC[n])).then(b => ofPng(b, n).catch(() => b)).then(b => { if (!_ofu[n]) _ofu[n] = URL.createObjectURL(b); ofSwap(n); }).catch(e => {
+    const n = l.q.shift(); if (_ofu[n]) continue; l.n++; _ofr.add(n);
+    ofFetch(n).then(b => ofPng(b, n).catch(() => b)).then(b => { if (!_ofu[n]) _ofu[n] = URL.createObjectURL(b); ofSwap(n); }).catch(e => {
       const t = _oft[n] = (_oft[n] || 0) + 1, st = e && e.st, busy = st === 429 || st >= 500;
       if (!busy || t > 2) { _ofu[n] = null; ofSwap(n); }   // sem internet, ou servidor ocupado demais: volta o desenho do jogo
       if (st && !busy) _oft[n] = 99;   // a imagem não existe: não adianta insistir
       else if (t < 6 && navigator.onLine !== false) setTimeout(() => ofAdd(n), [5, 15, 60, 120, 300][t - 1] * 1000);
-    }).then(() => { l.n--; ofNext(l); });
+    }).then(() => { l.n--; _ofr.delete(n); ofNext(l); });
   }
 }
+function ofAll() {   // em segundo plano: busca o que falta de tudo, para o jogo abrir sem internet depois
+  if (!ofOn() || navigator.onLine === false || (navigator.connection && navigator.connection.saveData)) return;
+  for (const n in OFC) if (_ofu[n] === undefined) ofAdd(n);
+}
+const ofCount = () => { const l = Object.keys(OFC); return [l.filter(n => _ofu[n]).length, l.length]; };
 function ofSwap(n) {   // acerta o que já está na tela: imagem oficial se chegou, desenho do jogo se falhou (sem n: confere tudo)
   if (!ofOn()) return;
   document.querySelectorAll('svg[data-of],svg[data-ox]').forEach(e => {
@@ -7514,6 +7534,7 @@ function ofSwap(n) {   // acerta o que já está na tela: imagem oficial se cheg
 }
 async function ofWarm() {   // ao abrir o jogo: carrega de uma vez o que já está guardado no aparelho
   try {
+    await Promise.all(Object.keys(OFC).filter(n => !_ofu[n] && ofPack(n)).map(async n => { const b = await ofFetch(n), p = await ofPng(b, n).catch(() => b); if (!_ofu[n]) _ofu[n] = URL.createObjectURL(p); }).map(p => p.catch(() => { }))); ofSwap();   // dentro do app, mas com ajuste de cor ou fundo
     const c = await caches.open(OF_CACHE), has = new Set((await c.keys()).map(r => r.url)), l = Object.keys(OFC).filter(n => !_ofu[n] && has.has(new URL(ofUrl(OFC[n])).href));
     for (let i = 0; i < l.length; i += 60) {
       await Promise.all(l.slice(i, i + 60).map(async n => { const h = await c.match(ofUrl(OFC[n])); if (!h) return; let b = await h.blob(); b = await ofPng(b, n).catch(() => b); if (!_ofu[n]) _ofu[n] = URL.createObjectURL(b); }));
@@ -7521,16 +7542,17 @@ async function ofWarm() {   // ao abrir o jogo: carrega de uma vez o que já est
     }
   } catch (e) { }
 }
+if (OF_LIB) for (const n in OFC) { const f = ofPack(n); if (f && !/[jkKn]/.test(OFX[n] || '')) _ofu[n] = 'esc/' + f; }   // já vem no app: aparece na hora, sem internet
 ofCls();
-if (OF_LIB && window.IntersectionObserver && window.MutationObserver) {   // só baixa o que aparece na tela
-  const _ofw = new Set(); let tm = 0;
+if (OF_LIB && window.IntersectionObserver && window.MutationObserver) {   // o que aparece na tela vem primeiro
+  let tm = 0;
   const io = new IntersectionObserver(es => {
-    es.forEach(x => { if (!x.isIntersecting) return; io.unobserve(x.target); const n = ofKey(x.target.dataset.of || ''); if (!OFC[n]) return; if (_ofu[n]) ofSwap(n); else if (_ofu[n] === undefined && !_ofw.has(n)) { _ofw.add(n); ofAdd(n, 1); } });
+    es.forEach(x => { if (!x.isIntersecting) return; io.unobserve(x.target); const n = ofKey(x.target.dataset.of || ''); if (!OFC[n]) return; if (_ofu[n]) ofSwap(n); else if (_ofu[n] === undefined) { ofAdd(n, 1); setTimeout(() => { if (_ofu[n] === undefined) { _ofu[n] = null; ofSwap(n); } }, 8000); } });   // 8 s sem chegar: sai a silhueta e entra o desenho do jogo, até a imagem vir
   }, { rootMargin: '200px' });
   const scan = () => { tm = 0; if (ofOn()) document.querySelectorAll('svg[data-of]').forEach(e => io.observe(e)); };
   new MutationObserver(() => { ofSwap(); if (!tm) tm = setTimeout(scan, 60); }).observe(document.documentElement, { childList: true, subtree: true });
-  addEventListener('online', () => { for (const n in _ofu) if (_ofu[n] === null && _oft[n] !== 99) { _oft[n] = 0; ofAdd(n); } });   // a internet voltou: tenta de novo
-  if (ofOn()) ofWarm();
+  addEventListener('online', () => { for (const n in _ofu) if (_ofu[n] === null && _oft[n] !== 99) { _oft[n] = 0; ofAdd(n); } ofAll(); });   // a internet voltou: tenta de novo
+  if (ofOn()) ofWarm(); setTimeout(ofAll, 6000);
 }
 // ===== Bandeiras das seleções (SVG simplificado, 30x20) =====
 const _fr = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
@@ -9057,7 +9079,7 @@ function pSet() {
     + panel('Campo animado', '🏟️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Campo visto de cima durante as partidas ao vivo: os jogadores se movem, a bola rola e os lances (gols, chances, escanteios, faltas, cartões e a pausa para hidratação) aparecem no gramado. O resultado não muda. Também dá para ligar ou desligar durante o jogo, no botão 🏟️.</div><button class="btn sm ${pchOn() ? 'gold' : 'ghost'}" data-a="pchset">${pchOn() ? 'Ligado' : 'Desligado'}</button></div>`)
     + oriPanel()
     + ambPanel()
-    + (OF_LIB ? panel('Escudos e logos oficiais', '🛡️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Mostra os escudos reais dos clubes, os logos dos campeonatos e as bandeiras das seleções. As imagens vêm da internet na primeira vez que aparecem e ficam guardadas neste aparelho, para funcionar offline depois. Sem internet, ou se faltar a imagem, aparece o desenho minimalista do jogo. Desligado, o jogo usa só os minimalistas.</div><button class="btn sm ${ofOn() ? 'gold' : 'ghost'}" data-a="ofset">${ofOn() ? 'Ligado' : 'Desligado'}</button></div>`) : '')
+    + (OF_LIB ? panel('Escudos e logos oficiais', '🛡️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Mostra os escudos reais dos clubes, os logos dos campeonatos e as bandeiras das seleções. Funcionam sem internet: ${(([a, b]) => a < b ? `${a} de ${b} imagens já estão neste aparelho e o resto baixa sozinho quando há internet` : 'todas as imagens já estão neste aparelho')(ofCount())}. Se faltar alguma, aparece o desenho minimalista do jogo. Desligado, o jogo usa só os minimalistas.</div><button class="btn sm ${ofOn() ? 'gold' : 'ghost'}" data-a="ofset">${ofOn() ? 'Ligado' : 'Desligado'}</button></div>`) : '')
     + xtSetPanel()
     + panel('Demissão por resultados', '🪑', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">A diretoria cobra resultados: com a confiança abaixo de 22% vem um ultimato (4 pontos em 3 jogos) e a demissão chega se ele não for cumprido, se a confiança cair abaixo de 8% ou depois de 5 derrotas seguidas com a confiança abaixo de 40%. Demitido, você recebe propostas e pode se oferecer a outros clubes.</div><button class="btn sm ${sackOn() ? 'gold' : 'ghost'}" data-a="sackset">${sackOn() ? 'Ligado' : 'Desligado'}</button></div>`)
     + panel('Jornal da Rodada', '📰', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Capa de jornal com as notícias, os resultados e a tabela, no dia seguinte a cada rodada do campeonato. ${G.jr && G.jr.ed ? 'A última edição também fica em Início › Notícias.' : ''}</div><button class="btn sm ${!G.jr || G.jr.on ? 'gold' : 'ghost'}" data-a="jrset">${!G.jr || G.jr.on ? 'Ligado' : 'Desligado'}</button></div>`)
@@ -9944,7 +9966,7 @@ const A = {
   newgame() { if (!G || G.fired) { G = null; $('#modal').innerHTML = ''; render(); return; } openModal(`${X()}<h3>Novo jogo no Save ${SLOT}?</h3><div class="mu">O progresso desta carreira será perdido. Se quiser guardá-la, volte e use <b>Trocar de save</b> para começar a nova carreira no outro save.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="newgo">Sim, recomeçar</button>`); },
   newgo() { clearTimeout(saveT); saveT = null; try { if (G) pfSync(); } catch (e) { } slotWrite(SLOT, null); G = null; $('#modal').innerHTML = ''; queue = []; render(); },
   ambset(d) { (G.amb = G.amb || {})[d.k] = ambOn(d.k) ? 0 : 1; save(); render(); },
-  speed() { window.__speed(); }, skip() { window.__skip(); }, pchtog() { if (window.__pchTog) window.__pchTog(); }, pchset() { pchSet(!pchOn()); render(); }, oriset(d) { try { localStorage.setItem(ORIKEY, d.v); } catch (e) { } render(); oriApply(true).then(ok => { if (!ok) alert2('Não deu para travar a tela aqui. Gire o celular com a rotação automática ligada.'); }); }, ofset() { ofSet(!ofOn()); ofCls(); render(); }, lvtab(d) { lvUI('tab', d.v); }, lvment(d) { lvUI('ment', +d.v); }, lvcall(d) { lvUI('call', +d.i); }, lvtalk(d) { lvUI('talk', +d.i); }, lvout(d) { lvUI('out', +d.i); }, lvin(d) { lvUI('in', +d.id); }, lvans(d) { lvUI('ans', +d.i); }, lvgo() { lvUI('go'); },
+  speed() { window.__speed(); }, skip() { window.__skip(); }, pchtog() { if (window.__pchTog) window.__pchTog(); }, pchset() { pchSet(!pchOn()); render(); }, oriset(d) { try { localStorage.setItem(ORIKEY, d.v); } catch (e) { } render(); oriApply(true).then(ok => { if (!ok) alert2('Não deu para travar a tela aqui. Gire o celular com a rotação automática ligada.'); }); }, ofset() { ofSet(!ofOn()); ofCls(); render(); ofAll(); }, lvtab(d) { lvUI('tab', d.v); }, lvment(d) { lvUI('ment', +d.v); }, lvcall(d) { lvUI('call', +d.i); }, lvtalk(d) { lvUI('talk', +d.i); }, lvout(d) { lvUI('out', +d.i); }, lvin(d) { lvUI('in', +d.id); }, lvans(d) { lvUI('ans', +d.i); }, lvgo() { lvUI('go'); },
   lvnext() { if (!LVS) { closeModal(); return; } LVS.i++; liveCoach(LVS.L[LVS.i]); }, lvset() { lvSet(!lvOn()); render(); },
   hydraGo() { if (window.__hydraGo) window.__hydraGo(); },
   preg(d) { A.pdiv({ v: d.v === 'eu' ? 'ENG' : '1' }); },
