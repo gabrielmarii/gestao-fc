@@ -426,7 +426,10 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 /* ----- computador: ações na lateral, telas largas, atalhos ----- */
 .nav kbd,.rowb kbd,.act .pck{display:none}
 @media (max-width:899px){.pcx{display:none!important}}
-.lnp{display:flex;flex-direction:column}.lnp>.c1,.lnp>.c2{display:contents}.lnp .lo1{order:1}.lnp .lo2{order:2}.lnp .lo3{order:3}.lnp .lo4{order:4}
+.abp{display:flex;align-items:center;gap:10px;padding:5px 0}.abp>span{flex:1;min-width:0;font-size:13.5px}.abp .sel{flex:0 0 auto;max-width:56%}
+.abj{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}.abj:first-child{border-top:0}.abj .d{flex:0 0 40px;font-size:12.5px;color:var(--tx3)}.abj .g{flex:1;min-width:0}.abj small{color:var(--tx3)}
+.sqn{padding:8px 0;border-top:1px solid var(--bd)}.sqn:first-child{border-top:0}
+.lnp{display:flex;flex-direction:column}.lnp>.c1,.lnp>.c2{display:contents}.lnp .lo1{order:0}.lnp .lo5{order:1}.lnp .lo2{order:2}.lnp .lo3{order:3}.lnp .lo4{order:4}
 .tbl th[data-a]{cursor:pointer}.tbl th[data-a]:hover,.tbl th.so{color:var(--ac)}
 kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(--bd2);border-bottom-width:2px;border-radius:6px;background:var(--s2);color:var(--tx2);text-align:center;white-space:nowrap}
 .kbl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-top:1px solid var(--bd);font-size:13px}.kbl span:last-child{display:flex;gap:4px;flex:0 0 auto}
@@ -475,6 +478,7 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 html.land .lvq .mu{display:none}
 @media (max-height:700px) and (max-width:899px),(max-height:500px){.sheet.live:has(>.lvp.ask)>#ctl{display:none}}
 @media (min-width:1100px){
+  .sqw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:0 8px}.sqw>div{min-width:0}.sqw .panel{margin-left:8px;margin-right:8px}
   .lnp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.lnp>.c1,.lnp>.c2{display:block;min-width:0}.lnp .panel{margin-left:8px;margin-right:8px}.lnp{padding:0 8px}
   .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:0 8px}.g2>.panel{margin-left:8px;margin-right:8px}.g2>.panel:only-child,.g2>:not(.panel):not(.gc){grid-column:1/-1}.g2>.gc{min-width:0}.g2>.gc>.panel{margin-left:8px;margin-right:8px}.g2.tb{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 }
@@ -5103,7 +5107,8 @@ function nextUserMatch(pro) {   // pro = true: ignora as partidas da base
 function advance() {
   const ev = G.cal[G.ci]; const me = T(G.me); const out = { ev, user: null, results: [] };
   const sus0 = Object.values(G.players).filter(p => p.susp > 0).map(p => p.id);
-  let abLu = null; try { const um = userMatchOf(ev); if (um && !YOUTH.includes(um.k)) { if (abOn()) abApply(ev, um); abLu = getLineup(me); } } catch (e) { NWERR.push('escalação automática: ' + e.message); }
+  let abLu = null; try { abRecover(ev); } catch (e) { NWERR.push('desgaste: ' + e.message); }
+  try { const um = userMatchOf(ev); if (um && !YOUTH.includes(um.k)) { if (abOn()) abApply(ev, um); abLu = getLineup(me); } } catch (e) { NWERR.push('escalação automática: ' + e.message); }
   runEv(ev, out);
   try { abFatigue(ev, out, abLu); } catch (e) { NWERR.push('desgaste: ' + e.message); }
   // pós-evento
@@ -5124,6 +5129,7 @@ function advance() {
   skipLead();   // competições de apoio que não envolvem o seu clube são simuladas sozinhas
   if (G.ci >= G.cal.length) endSeason();
   try { nwAfter(); } catch (e) { NWERR.push('depois do evento: ' + e.message); }
+  try { sqAlert(); } catch (e) { NWERR.push('assistente de elenco: ' + e.message); }
   save();
   return out;
 }
@@ -8932,19 +8938,20 @@ function pSquad() {
     b = panelNP('Meu Elenco (' + pl.length + ')', '👥', `<div style="padding:8px 10px;display:flex;justify-content:space-between;align-items:center"><span class="mu">Folha: <b class="gold">${money(payroll(t))}</b>/ano</span><select class="sel" data-c="sort">${Object.keys(SQS).map(k => `<option value="${k}" ${srt === k ? 'selected' : ''}>${SQS[k][0]}</option>`).join('')}</select></div>
     <table class="tbl"><tr>${th('pos', 'Pos', 'l')}${th('name', 'Nome', 'l')}${th('age', 'Id')}${th('ovr', 'Ovr')}${th('pot', 'Pot')}${th('g', 'Gols', 'pcx')}${th('as', 'Assist.', 'pcx')}${th('val', 'Valor', 'pcx')}${th('wage', 'Salário')}${th('ctr', 'Ctr')}</tr>${pl.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.cp ? '⭐ ' : ''}${p.name}<div>${stBadge(p)}</div></td><td>${p.age}</td><td>${ov(p.ovr)}</td><td class="mu">${p.pot}</td><td class="pcx">${p.g || 0}</td><td class="pcx">${p.as || 0}</td><td class="pcx" style="font-size:12px">${money(plVal(p))}</td><td style="font-size:12px">${money(p.wage)}</td><td class="${p.contract <= 1 ? 'red' : ''}">${p.contract}a</td></tr>`).join('')}</table>`);
   } else if (sb === 'lineup') b = pLineup();
+  else if (sb === 'ai') b = pAssist();
   else if (sb === 'market') b = pMarket();
   else if (sb === 'offers') b = pOffers();
   else if (sb === 'cp') b = pCp();
   else if (sb === 'scout') b = scoutPanel();
   else b = pYouth();
-  return subs([['list', 'Elenco'], ['lineup', 'Escalação'], ['market', 'Mercado'], ['offers', 'Propostas' + (G.offers.length ? ' (' + G.offers.length + ')' : '')], ['youth', 'Base'], ['scout', 'Olheiros'], ['cp', 'Meu jogador']], sb, 'squad') + b;
+  return subs([['list', 'Elenco'], ['lineup', 'Escalação'], ['ai', '🧠 Assistente'], ['market', 'Mercado'], ['offers', 'Propostas' + (G.offers.length ? ' (' + G.offers.length + ')' : '')], ['youth', 'Base'], ['scout', 'Olheiros'], ['cp', 'Meu jogador']], sb, 'squad') + b;
 }
 function pLineup() {
   const t = me(), slots = FORMS[t.form]; const lu = getLineup(t); const st = strengthOf(t, lu);
   const rows = lu.map((id, i) => { const p = P(id), e = p.ovr * fit(p.pos, slots[i]); return `<div class="rowb" data-a="slot" data-i="${i}" data-dp="${id}"${pcDrag()}><div style="width:34px;font-weight:700" class="gold">${slots[i]}</div><div class="g"><b>${p.name}</b> <small>${p.pos} • ${p.age} anos</small><div>${stBadge(p)}</div></div>${ov(e)}</div>`; }).join('');
   const bench = t.squad.map(P).filter(p => !lu.includes(p.id)).sort((a, b) => b.ovr - a.ovr);
   return `<div class="lnp"><div class="c1"><div class="lo3">` + panel('Escalação', '📋', `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><select class="sel" data-c="form" style="flex:1">${Object.keys(FORMS).map(f => `<option ${f === t.form ? 'selected' : ''}>${f}</option>`).join('')}</select><button class="btn sm" data-a="auto">Automático</button></div><div class="grid3" style="margin-bottom:6px"><div class="tile"><b>${Math.round(st.ovr)}</b><span>Overall</span></div><div class="tile"><b>${Math.round(st.atk)}</b><span>Ataque</span></div><div class="tile"><b>${Math.round(st.def)}</b><span>Defesa</span></div></div><div class="mu" style="font-size:12px">Toque numa posição para trocar o jogador.${pcDrag() ? ' No computador, também dá para arrastar um jogador até a posição.' : ''}</div>${rows}`)
-    + '</div></div><div class="c2"><div class="lo4">' + panelNP('Banco de reservas', '🪑', `<table class="tbl">${bench.map((p, n) => `<tr data-a="player" data-id="${p.id}" data-dp="${p.id}"${pcDrag()}${n > 6 ? ' class="pcx"' : ''}><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}</td><td>${p.age}</td><td>${ov(p.ovr)}</td><td>${stBadge(p)}</td></tr>`).join('')}</table>`) + '</div><div class="lo1">' + abPanel(true) + '</div><div class="lo2">' + tacPanel() + '</div></div></div>';
+    + '</div>' + (abOn() ? '<div class="lo5">' + abPlanBox() + '</div>' : '') + '</div><div class="c2"><div class="lo4">' + panelNP('Banco de reservas', '🪑', `<table class="tbl">${bench.map((p, n) => `<tr data-a="player" data-id="${p.id}" data-dp="${p.id}"${pcDrag()}${n > 6 ? ' class="pcx"' : ''}><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}</td><td>${p.age}</td><td>${ov(p.ovr)}</td><td>${stBadge(p)}</td></tr>`).join('')}</table>`) + '</div><div class="lo1">' + abPanel(true) + '</div><div class="lo2">' + tacPanel() + '</div></div></div>';
 }
 function marketList() {
   const f = ui().mk, q = norm(f.q || '').trim(); const base = [];
@@ -9134,7 +9141,7 @@ function playerModal(id) {
   if (mine && p.loan) act = `<div class="msg">Emprestado por ${T(p.loan.from).name}: volta ao clube de origem no fim da temporada.</div>`;
   else if (mine) act = `<div class="grid2">${p.contract <= 3 ? `<button class="btn sm" data-a="renewui" data-id="${p.id}">✍️ Renovar</button>` : ''}<button class="btn sm ghost" data-a="list" data-id="${p.id}">${p.listed ? 'Tirar da lista' : '🏷️ Listar p/ venda'}</button>${p.loan ? '' : `<button class="btn sm ghost" data-a="loanout" data-id="${p.id}">↗ Emprestar</button>`}<button class="btn sm red" data-a="release" data-id="${p.id}">Dispensar</button></div>`;
   else if (outMkt(t)) act = '<div class="msg">Jogador de clube convidado ou estrangeiro: apenas visualização (fora do mercado).</div>';
-  else { const ask = p.club ? plVal(p) * 1.15 : 0; act = `<div class="lab">Proposta (R$ milhões) ${p.club ? '• pedida ~' + money(ask) : '• jogador livre'}</div><div class="grid2"><input type="number" step="0.1" id="off" value="${p.club ? (Math.round(ask * 10) / 10) : 0}" ${p.club ? '' : 'disabled'}><select class="sel" id="yrs" style="max-width:100%"><option value="1">1 ano</option><option value="2">2 anos</option><option value="3" selected>3 anos</option><option value="4">4 anos</option></select></div><div class="sp"></div><div class="grid2"><button class="btn" data-a="buy" data-id="${p.id}">💼 Contratar</button>${p.club ? `<button class="btn ghost" data-a="loanin" data-id="${p.id}">🔁 Empréstimo (${money(plVal(p) * .1)})</button>` : ''}</div><div id="msg"></div>`; }
+  else { const ask = p.club ? plVal(p) * 1.15 : 0; act = `<div class="lab">Proposta (R$ milhões) ${p.club ? '• pedida ~' + money(ask) : '• jogador livre'}</div><div class="grid2"><input type="number" step="0.1" id="off" value="${p.club ? (Math.ceil(ask * 10) / 10) : 0}" ${p.club ? '' : 'disabled'}><select class="sel" id="yrs" style="max-width:100%"><option value="1">1 ano</option><option value="2">2 anos</option><option value="3" selected>3 anos</option><option value="4">4 anos</option></select></div><div class="sp"></div><div class="grid2"><button class="btn" data-a="buy" data-id="${p.id}">💼 Contratar</button>${p.club ? `<button class="btn ghost" data-a="loanin" data-id="${p.id}">🔁 Empréstimo (${money(plVal(p) * .1)})</button>` : ''}</div><div id="msg"></div>`; }
   openModal(`${X()}<div class="cl">${t ? crest(t, 46) : '<div style="font-size:34px">🆓</div>'}<div><h3>${p.name}</h3><div class="mu">${POSN[p.pos]} • ${p.age} anos • ${t ? t.name : 'Sem clube'}${p.cp ? ' • ⭐ Seu jogador' : ''}</div></div></div>
   <div class="grid3" style="margin:12px 0"><div class="tile"><b>${ov(p.ovr)}</b><span>Overall</span></div><div class="tile"><b class="gold">${p.pot}</b><span>Potencial</span></div><div class="tile"><b>${money(plVal(p))}</b><span>Valor</span></div><div class="tile"><b>${money(p.wage)}</b><span>Salário/ano</span></div><div class="tile"><b>${p.club ? p.contract + 'a' : '—'}</b><span>Contrato</span></div><div class="tile"><b>${p.inj ? '🏥 ' + p.inj + 's' : p.susp ? '🟥' : '✅'}</b><span>Situação</span></div></div>
   <div class="grid3" style="margin-bottom:8px"><div class="tile"><b>${p.a}</b><span>Jogos (temp.)</span></div><div class="tile"><b>${p.g}</b><span>Gols (temp.)</span></div><div class="tile"><b>${p.cg}</b><span>Gols (carreira)</span></div></div>
@@ -9984,7 +9991,7 @@ const A = {
   ysetslot(d) { const kk = ui().sub.ysq === 'sub17' ? 'sub17' : 'sub20', lu = yLu(kk).slice(), i = +d.i, j = lu.indexOf(d.id), old = lu[i]; if (j >= 0) lu[j] = old; lu[i] = d.id; (G.ylu = G.ylu || {})[kk] = lu; closeModal(); render(); },
   ylauto() { const kk = ui().sub.ysq === 'sub17' ? 'sub17' : 'sub20'; if (G.ylu) delete G.ylu[kk]; render(); },
   setslot(d) { if (abOn()) { abCfg().on = 0; toastAb(); } const t = me(), i = +d.i, id = +d.id; const lu = getLineup(t).slice(); const j = lu.indexOf(id); const old = lu[i]; if (j >= 0) lu[j] = old; lu[i] = id; t.lineup = lu; closeModal(); },
-  auto() { const t = me(); t.lineup = autoLineup(t, t.form); render(); },
+  auto() { const t = me(), nm = nextUserMatch(true), r = nm && abPick(nm.ev, nm); if (r && !r.lu.includes(null)) { t.form = r.form; t.lineup = r.lu; } else t.lineup = autoLineup(t, t.form); render(); },
   buy(d) { const off = +($('#off').value || 0), yrs = +$('#yrs').value; const r = tryBuy(+d.id, off, yrs, false); showMsg(r); },
   loanin(d) { showMsg(tryBuy(+d.id, 0, 1, true)); },
   renewui(d) { const p = P(+d.id); const w = Math.max(p.wage, wageOf(p) * 1.1) * (p.ovr > teamOvr(me()) + 8 ? 1.25 : 1); openModal(`${X()}<h3>Renovar contrato</h3><div class="mu">${p.name} pede <b class="gold">${money(w)}/ano</b>.</div><div class="lab">Duração</div><select class="sel" id="ry" style="max-width:100%;width:100%">${[1, 2, 3, 4, 5].filter(y => p.age + y <= 38).map(y => `<option>${y}</option>`).join('')}</select><div class="sp"></div><button class="btn" style="width:100%" data-a="renewgo" data-id="${p.id}">Confirmar renovação</button>`); },
@@ -10889,9 +10896,14 @@ function abLeague(ev) {   // pontos corridos: importância pela situação na ta
   if (top > reach && safe > reach) return .3;    // nada mais em jogo
   return .62;
 }
-function abImp(ev, m, deep) {   // importância do jogo: 0 (amistoso) a 1 (final)
+// Prioridade de cada campeonato (G.ab.pr): sem escolha = o auxiliar decide pela importância; numa final a escolha de poupar não vale.
+const ABP = [['', 'Automática'], ['max', 'Força máxima'], ['rod', 'Rodízio'], ['res', 'Reservas e jovens']];
+const abFinal = ev => { const s = String(evInfo(ev).st || '').toLowerCase(); return ev.type !== 'fr' && /final/.test(s) && !/semi|quartas|oitavas|avos/.test(s); };
+function abMode(ev, m) { const v = (abCfg().pr || {})[m.k] || ''; return v && v !== 'max' && abFinal(ev) ? '' : v; }
+function abImp(ev, m, deep) {   // importância do jogo: 0 (amistoso) a 1 (final); deep = true ou um objeto que recebe o jogo para o qual se poupa
   if (!ev || !m) return .5;
-  if (ev.type === 'fr' || m.k === 'fr') return .1;
+  const md = abMode(ev, m); if (md === 'res') return .1;
+  if (ev.type === 'fr' || m.k === 'fr') return md === 'max' ? .9 : .1;
   let v; const s = String(evInfo(ev).st || '').toLowerCase();
   if (ev.type === 'liga' || (LGS.includes(m.k) && ev.type !== 'cont')) { try { v = abLeague(ev); } catch (e) { v = .6; } }
   else if (/semi/.test(s)) v = .9; else if (/quartas/.test(s)) v = .8; else if (/oitavas|16-avos|play-?off|repescagem|segunda fase/.test(s)) v = .7;
@@ -10902,11 +10914,12 @@ function abImp(ev, m, deep) {   // importância do jogo: 0 (amistoso) a 1 (final
     const t = me(), o = T(m.h === G.me ? m.a : m.h);
     if (o) { const d = teamOvr(o) - teamOvr(t); if (nwRiv(t, o)) v += .1; if (d > 3) v += .05; else if (d < -8 && v < .85) v -= .1; }
   } catch (e) { }
+  if (md === 'max') return Math.max(v, .9); if (md === 'rod') v = Math.min(v, .5);
   if (deep) {   // o próximo jogo, em até 4 dias, é bem mais importante? poupa para ele
-    for (let i = G.ci + 1, c = 0; i < G.cal.length && c < 8; i++, c++) {
+    for (let i = G.cal.indexOf(ev) + 1, c = 0; i < G.cal.length && c < 8; i++, c++) {
       const e2 = G.cal[i]; if (abDays(ev.date, e2.date) > 4) break;
       const m2 = userMatchOf(e2); if (!m2 || YOUTH.includes(m2.k)) continue;
-      if (abImp(e2, m2, false) - v >= .2) v -= .15; break;
+      if (abImp(e2, m2, false) - v >= .2) { v -= .15; if (typeof deep === 'object') deep.nx = m2.comp; } break;
     }
   }
   return Math.max(.05, Math.min(1, v));
@@ -10917,18 +10930,44 @@ function abBestForm(t) {
   Object.keys(FORMS).forEach(f => { const s = strengthOf({ form: f }, autoLineup(t, f)), v = s.ovr * .6 + (s.atk + s.def + s.mid) / 3 * .4; if (v > bv + .05) { bv = v; best = f; } });
   return best;
 }
-function abPick(ev, m) {   // devolve { lu, form, imp, rest }
-  const t = me(), a = abCfg(), imp = abImp(ev, m, true), form = a.fm ? abBestForm(t) : (t.form || '4-4-2'), slots = FORMS[form];
-  const thr = a.rot === 0 ? 95 : a.rot === 1 ? 45 + imp * 45 : 30 + imp * 50, young = a.rot === 2 && imp < .4;
-  let av = t.squad.map(P).filter(p => p && !p.inj && !p.susp && !(typeof bidWait === 'function' && bidWait(p))); if (av.length < 11) av = t.squad.map(P).filter(Boolean);
-  const pickXI = rest => {
-    const pairs = []; av.forEach(p => slots.forEach((s, i) => pairs.push([p.ovr * fgMul(p) * fit(p.pos, s) * (rest && (p.fg || 0) >= thr ? .6 : 1) * (rest && young && p.age <= 21 ? 1.05 : 1), p.id, i])));
-    pairs.sort((x, y) => y[0] - x[0]); const uP = new Set(), uS = new Set(), res = new Array(11).fill(null);
-    for (const [, id, i] of pairs) { if (uP.has(id) || uS.has(i)) continue; uP.add(id); uS.add(i); res[i] = id; if (uS.size === 11) break; }
-    return res;
-  };
-  const top = pickXI(false), lu = pickXI(true), rest = top.filter(id => id != null && !lu.includes(id));
-  return { lu, form, imp, rest };
+// Distribui os jogadores nas vagas: começa pela maior nota e depois troca enquanto a soma do time melhorar. val(p, vaga) = nota.
+function abSolve(av, slots, val) {
+  const n = slots.length, W = av.map(p => slots.map(s => val(p, s))), res = new Array(n).fill(-1), used = new Set(), pairs = [];
+  av.forEach((p, a) => slots.forEach((s, i) => pairs.push([W[a][i], a, i]))); pairs.sort((x, y) => y[0] - x[0]);
+  for (const [, a, i] of pairs) { if (used.has(a) || res[i] >= 0) continue; used.add(a); res[i] = a; if (used.size === n) break; }
+  if (res.includes(-1)) return res.map(a => a < 0 ? null : av[a].id);
+  for (let go = true, k = 0; go && k < 8; k++) {
+    go = false;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      if (i === j) continue;
+      if (W[res[j]][i] + W[res[i]][j] > W[res[i]][i] + W[res[j]][j] + 1e-6) { const x = res[i]; res[i] = res[j]; res[j] = x; go = true; }
+      for (let b = 0; b < av.length; b++) if (!used.has(b) && W[b][j] + W[res[j]][i] > W[res[i]][i] + W[res[j]][j] + 1e-6) { used.delete(res[i]); used.add(b); res[i] = res[j]; res[j] = b; go = true; }   // o reserva entra em j e quem estava em j cobre i
+    }
+  }
+  return res.map(a => av[a].id);
+}
+const abRest = (p, d) => Math.max(0, Math.round((p.fg || 0) - d * 6 * (p.age >= 32 ? .8 : p.age <= 23 ? 1.15 : 1)));   // desgaste depois de d dias de descanso
+const abGap = ev => G.abD ? Math.max(0, abDays(G.abD, ev.date)) : 0;
+function abPick(ev, m) {   // escolhe o time já contando o descanso até o dia do jogo
+  const d = abGap(ev), keep = d ? me().squad.map(P).filter(p => p && p.fg).map(p => [p, p.fg]) : [];
+  keep.forEach(([p]) => { p.fg = abRest(p, d); });
+  try { return abPick0(ev, m); } finally { keep.forEach(([p, f]) => { p.fg = f; }); }
+}
+function abPick0(ev, m) {   // devolve { lu, form, imp, rest, md, nx, pend }
+  const t = me(), a = abCfg(), md = abMode(ev, m), inf = {}, imp = abImp(ev, m, inf), form = a.fm ? abBestForm(t) : (t.form || '4-4-2'), slots = FORMS[form];
+  const thr = md === 'max' ? 90 : md === 'rod' ? 45 : a.rot === 0 ? 95 : a.rot === 1 ? 45 + imp * 45 : 30 + imp * 50, young = md === 'res' || (a.rot === 2 && imp < .4);
+  let av = t.squad.map(P).filter(p => p && !p.inj && !p.susp && !(p.bidd && p.bidd >= ev.date)); if (av.length < 11) av = t.squad.map(P).filter(Boolean);
+  const top = abSolve(av, slots, (p, s) => p.ovr * fgMul(p) * fit(p.pos, s)), T1 = new Set(top), pend = new Set();
+  if (md !== 'max' && (a.rot || md) && ev.type !== 'fr') {   // pendurado (2 amarelos): fora se o próximo jogo oficial vale bem mais
+    for (let i = G.cal.indexOf(ev) + 1; i < G.cal.length; i++) {
+      const e2 = G.cal[i], m2 = e2.type === 'fr' ? null : userMatchOf(e2); if (!m2 || YOUTH.includes(m2.k)) continue;
+      if (abImp(e2, m2, false) - imp >= .25) av.forEach(p => { if (p.y === 2) pend.add(p.id); }); break;
+    }
+  }
+  const out = p => (p.fg || 0) >= thr || pend.has(p.id) || (md === 'res' && T1.has(p.id));
+  const lu = abSolve(av, slots, (p, s) => p.ovr * fgMul(p) * fit(p.pos, s) * (out(p) ? .6 : 1) * (young && p.age <= 21 ? 1.05 : 1));
+  const rest = top.filter(id => id != null && !lu.includes(id));
+  return { lu, form, imp, rest, md, nx: inf.nx, pend: rest.filter(id => pend.has(id)) };
 }
 function abApply(ev, m, prev) {   // aplica a escalação automática ao seu clube para o jogo (ev, m); prev = só prévia (não registra)
   const t = me(), r = abPick(ev, m); if (r.lu.some(x => x == null)) return null;
@@ -10939,9 +10978,11 @@ function abApply(ev, m, prev) {   // aplica a escalação automática ao seu clu
 function abSync() {   // mantém a escalação da tela igual à que será usada no próximo jogo
   if (!abOn() || G.fired) return; try { const nm = nextUserMatch(true); if (nm) abApply(nm.ev, nm, true); } catch (e) { NWERR.push('escalação automática: ' + e.message); }
 }
-function abFatigue(ev, out, lu) {   // depois do evento: recuperação pelos dias desde o último evento e carga de quem começou jogando
-  const t = me(); if (!t) return; const d = G.abD ? Math.max(0, abDays(G.abD, ev.date)) : 0; G.abD = ev.date;
-  if (d) t.squad.forEach(id => { const p = P(id); if (p && p.fg) p.fg = Math.max(0, Math.round(p.fg - d * 6 * (p.age >= 32 ? .8 : p.age <= 23 ? 1.15 : 1))); });
+function abRecover(ev) {   // antes do jogo: recuperação pelos dias desde o último evento
+  const d = abGap(ev); G.abD = ev.date; if (d) me().squad.forEach(id => { const p = P(id); if (p && p.fg) p.fg = abRest(p, d); });
+}
+function abFatigue(ev, out, lu) {   // depois do evento: carga de quem jogou
+  const t = me(); if (!t) return;
   const sb = (out.user && out.user.res.sb || []).filter(x => x.team === G.me), mins = {}; if (lu) lu.forEach(id => { mins[id] = 90; });
   sb.forEach(x => { if (x.out != null) mins[x.out] = x.m - (mins[x.out] === 90 || mins[x.out] == null ? 0 : 90 - mins[x.out]); mins[x.in] = 90 - x.m; });   // quem saiu ou entrou no meio cansa menos
   if (out.user && lu && !out.user.m.yth) Object.keys(mins).forEach(id => { const p = P(+id); if (p && p.club === G.me) p.fg = Math.min(100, Math.round((p.fg || 0) + ((ev.type === 'fr' ? 12 : 26) + (wxP(out.user.res.wx).fat || 0)) * Math.max(0, mins[id]) / 90)); });
@@ -10950,6 +10991,7 @@ const fgBadge = p => p && G && !G.mode && p.club === G.me && (p.fg || 0) >= 45 ?
 function abPanel(full) {
   const a = abCfg(), L = a.last, nm = nextUserMatch(true);
   let nx = ''; if (a.on && nm) { try { const r = abPick(nm.ev, nm); nx = `<div class="msg ${r.imp >= .7 ? 'ok' : ''}" style="margin-top:8px">Próximo jogo (${nm.comp}): importância <b>${abLab(r.imp)}</b>${r.rest.length ? ' • poupados: ' + r.rest.map(id => P(id).name).join(', ') : ' • time principal'}</div>`; } catch (e) { } }
+  if (full && a.on) nx += abPrio();
   const seg = `<div class="seg" style="grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">${ABR.map((x, i) => `<div class="${a.rot === i ? 'on' : ''}" data-a="abrot" data-v="${i}"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div>`;
   return panel('Escalação automática', '🤖', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">${a.on ? 'Ligada: antes de cada jogo o time é montado sozinho, conforme o campeonato, a fase, a tabela, o adversário e o cansaço do elenco. Você não precisa mexer em nada.' : 'Desligada: a escalação que você montar é usada em todos os jogos (lesionados e suspensos são trocados sozinhos).'}</div><button class="btn sm ${a.on ? '' : 'ghost'}" data-a="abtog">${a.on ? 'Ligada' : 'Desligada'}</button></div>
   ${a.on ? seg + `<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><div class="mu" style="font-size:13px;flex:1">Formação: ${a.fm ? 'o auxiliar escolhe a que rende mais com o elenco disponível' : 'usa a formação que você escolheu (' + (me().form || '4-4-2') + ')'}.</div><button class="btn sm ghost" data-a="abfm">${a.fm ? 'Escolher a melhor' : 'Manter a minha'}</button></div>` + nx : ''}
@@ -10960,6 +11002,115 @@ Object.assign(A, {
   abrot(d) { abCfg().rot = +d.v; save(); render(); },
   abfm() { const a = abCfg(); a.fm = a.fm ? 0 : 1; save(); render(); }
 });
+C.abpr = (v, el) => { const a = abCfg(); a.pr = a.pr || {}; if (v) a.pr[el.dataset.k] = v; else delete a.pr[el.dataset.k]; save(); render(); };
+function abComps() {   // campeonatos que o clube ainda disputa na temporada
+  const t = me(), on = k => { try { const c = k === 'copa' ? G.cup : (G.cont || {})[k] || (G.cx || {})[k]; return !!(c && c.teams && c.teams.includes(G.me) && c.champ == null && !c.noUser); } catch (e) { return false; } };
+  const lg = DK[dv(t)], L = [lg].concat([...new Set(['copa'].concat(KEYS, Object.keys(G.cx || {}), Object.keys(G.cont || {})))].filter(k => !Object.values(DK).includes(k) && !YOUTH.includes(k) && COMPS[k] && on(k)));
+  if (G.cal.some((e, i) => i >= G.ci && e.type === 'fr' && !e.nou)) L.push('fr');
+  return L.filter(Boolean);
+}
+const abCn = k => k === 'fr' ? 'Amistosos' : cName(k);
+function abPrio() {
+  const pr = abCfg().pr || {};
+  return `<div class="lab">Prioridade por campeonato</div>${abComps().map(k => `<div class="abp"><span>${abCn(k)}</span><select class="sel" data-c="abpr" data-k="${k}" aria-label="Prioridade: ${abCn(k)}">${ABP.map(([v, n]) => `<option value="${v}" ${(pr[k] || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`).join('')}<div class="mu" style="font-size:12px">Automática: o auxiliar decide pela fase, tabela e adversário. Numa final, o time principal joga mesmo com Rodízio ou Reservas.</div>`;
+}
+function abPlan(n) {   // próximos jogos já marcados, simulando cansaço, lesões e suspensões até cada um; não altera o save
+  const t = me(), ps = t.squad.map(P).filter(Boolean), keep = ps.map(p => [p, p.fg, p.inj, p.susp]), out = [];
+  const d0 = G.abD; let ne = 0, no = 0;
+  try {
+    for (let i = G.ci; i < G.cal.length && out.length < n; i++) {
+      const ev = G.cal[i], m = userMatchOf(ev);
+      if (m && !YOUTH.includes(m.k)) {
+        const d = abGap(ev); G.abD = ev.date;
+        keep.forEach(([p, , inj, sus]) => { p.fg = abRest(p, d); p.inj = Math.max(0, (inj || 0) - ne); p.susp = Math.max(0, (sus || 0) - no); });
+        const r = abPick(ev, m); r.ev = ev; r.m = m; r.ovr = strengthOf({ form: r.form }, r.lu).ovr; out.push(r);
+        r.lu.forEach(id => { const p = P(id); if (p) p.fg = Math.min(100, (p.fg || 0) + (ev.type === 'fr' ? 12 : 26)); });
+      }
+      if (!isSilent(ev)) { ne++; if (ev.type !== 'fr') no++; }
+    }
+  } finally { G.abD = d0; if (d0 === undefined) delete G.abD; keep.forEach(([p, f, inj, sus]) => { p.fg = f; p.inj = inj; p.susp = sus; if (f === undefined) delete p.fg; }); }
+  return out;
+}
+function abWhy(r) {
+  const w = [abFinal(r.ev) ? 'final: força total' : r.md === 'max' ? 'força máxima, escolha sua' : r.md === 'rod' ? 'rodízio, escolha sua' : r.md === 'res' ? 'reservas, escolha sua' : 'importância ' + abLab(r.imp).toLowerCase()];
+  if (r.nx) w.push('poupa para o jogo seguinte (' + r.nx + ')'); if (r.pend.length && r.md !== 'res') w.push('pendurado fora: ' + r.pend.map(id => P(id).name).join(', '));
+  return w.join(' • ');
+}
+function abPlanBox() {
+  let L = []; try { L = abPlan(5); } catch (e) { NWERR.push('plano de jogos: ' + e.message); } if (!L.length) return '';
+  return panel('Plano dos próximos jogos', '🗓️', `${L.map(r => { const o = T(r.m.h === G.me ? r.m.a : r.m.h), k = r.rest.length; return `<div class="abj"><div class="d">${fd(r.ev.date).slice(0, 5)}</div><div class="g"><b>${r.m.h === G.me ? 'x' : 'em'} ${o ? o.name : 'A definir'}</b> <small>${r.m.comp}</small><div><small>${abWhy(r)}</small></div>${k ? `<div><small>Poupados: ${r.rest.slice(0, 4).map(id => P(id).name).join(', ')}${k > 4 ? ' e mais ' + (k - 4) : ''}</small></div>` : ''}</div>${ov(r.ovr)}</div>`; }).join('')}<div class="mu" style="font-size:12px">Previsão com o elenco de hoje. É refeita depois de cada jogo.</div>`);
+}
+
+// ===================== ASSISTENTE DE ELENCO =====================
+// Analisa o elenco dentro do próprio jogo (sem internet): monta o time titular e o reserva na formação atual, compara cada setor
+// com os clubes da mesma divisão e aponta carências, reforços que cabem no caixa, renovações e jogadores sem espaço.
+const SQG = { G: 'Goleiro', D: 'Defesa', M: 'Meio', A: 'Ataque' };
+let SQC = null;
+function sqLeague() {   // média de cada setor nos outros clubes da divisão (guardada em memória até o próximo evento)
+  const t = me(), key = [G.me, G.year, G.ci, dv(t)].join(); if (SQC && SQC.key === key && SQC.g === G) return SQC.L;
+  const L = G.teams.filter(x => x.id !== G.me && dv(x) === dv(t) && x.squad.length >= 11 && (!t.ext === !x.ext)).map(x => sqSec(FORMS[x.form] || FORMS['4-4-2'], autoLineup(x, x.form)));
+  SQC = { key, g: G, L }; return L;
+}
+function sqSec(slots, lu) {
+  const g = { G: [], D: [], M: [], A: [] }; lu.forEach((id, i) => { const p = P(id); if (p) g[POSG[slots[i]]].push(p.ovr * fit(p.pos, slots[i])); });
+  Object.keys(g).forEach(k => { g[k] = g[k].length ? g[k].reduce((a, b) => a + b, 0) / g[k].length : 0; }); return g;
+}
+function sqScan() {
+  const t = me(), form = t.form || '4-4-2', slots = FORMS[form], ps = t.squad.map(P).filter(Boolean), val = (p, s) => p.ovr * fit(p.pos, s);
+  const A1 = abSolve(ps, slots, val), sA = new Set(A1), B1 = abSolve(ps.filter(p => !sA.has(p.id)), slots, val);
+  const mine = sqSec(slots, A1), L = sqLeague(), sec = {};
+  Object.keys(SQG).forEach(k => { const v = L.map(x => x[k]).filter(Boolean).sort((a, b) => b - a), pos = v.filter(x => x > mine[k]).length + 1, up = v.slice(0, Math.max(1, Math.ceil(v.length / 3))), av = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : mine[k]; sec[k] = { v: mine[k], pos, n: v.length + 1, avg: av(v), top: av(up) }; });
+  const rk = Object.values(sec).reduce((a, x) => a + x.pos / x.n, 0) / 4 <= .5;   // clube da metade de cima mira o nível dos melhores
+  const needs = [...new Set(slots)].map(pos => {
+    const ix = slots.map((s, i) => s === pos ? i : -1).filter(i => i >= 0), g = POSG[pos], tgt = rk ? sec[g].top : sec[g].avg, e = id => { const p = P(id); return p ? val(p, pos) : 0; };
+    const a = ix.map(i => A1[i]).sort((x, y) => e(x) - e(y)), b = ix.map(i => B1[i]).sort((x, y) => e(x) - e(y)), w = P(a[0]), bw = P(b[0]), ea = e(a[0]), eb = e(b[0]), why = [];
+    let s1 = 0, s2 = 0;
+    if (tgt - ea > 1.5) { s1 += (tgt - ea) * 2; why.push(w ? `${w.name} (${Math.round(ea)}) está abaixo do nível ${rk ? 'dos melhores da divisão' : 'médio da divisão'} (${Math.round(tgt)})` : 'falta titular'); }
+    const nat = ps.filter(p => fit(p.pos, pos) >= .9).length;
+    if (nat <= ix.length) { s2 += 8; why.push('não há reserva da posição'); }
+    else if (ea - eb > (pos === 'GL' ? 12 : 8)) { s2 += (ea - eb - (pos === 'GL' ? 12 : 8)) + 3; why.push(`reserva muito abaixo do titular${bw ? ': ' + bw.name + ' (' + Math.round(eb) + ')' : ''}`); }
+    a.map(P).filter(Boolean).forEach(p => {
+      if (p.inj >= 4) { s2 += 6; why.push(`${p.name} está lesionado (${p.inj} semanas)`); }
+      if (p.loan) { s2 += 3; why.push(`${p.name} está só emprestado`); } else if (p.contract <= 1) { s2 += 2; why.push(`contrato de ${p.name} acaba este ano`); }
+      if (p.age >= 34) { s2 += 4; why.push(`${p.name} tem ${p.age} anos e precisa de sucessor`); }
+    });
+    return { pos, s: s1 + s2, st: s1 >= s2, why, ea, eb };
+  }).filter(x => x.s >= 3.5).sort((x, y) => y.s - x.s).slice(0, 5);
+  const inXI = new Set(A1.concat(B1)), gl = ps.filter(p => p.pos === 'GL').length;
+  const renew = ps.filter(p => p.contract <= 1 && !p.loan && p.age < 36 && inXI.has(p.id)).sort((x, y) => sA.has(y.id) - sA.has(x.id) || y.ovr - x.ovr).slice(0, 6);
+  const extra = ps.length > 22 ? ps.filter(p => !inXI.has(p.id) && !p.cp && !p.loan && !(p.age <= 22 && p.pot >= p.ovr + 6) && !(p.pos === 'GL' && gl <= 2)).sort((x, y) => y.wage - x.wage).slice(0, 5) : [];
+  return { form, sec, needs, renew, extra, A1, B1, ps, sA };
+}
+function sqPool() { const L = []; G.teams.forEach(t => { if (t.id !== G.me && !outMkt(t)) t.squad.forEach(id => L.push(P(id))); }); G.free.forEach(id => L.push(P(id))); return L.filter(p => p && !p.loan && !(p.inj >= 4)); }
+function sqTargets(n, pool, used) {   // até 3 reforços para a carência n: melhora real, dentro do caixa e possível de contratar
+  const t = me(), cash = t.money, max = t.rep >= 65 ? 99 : teamOvr(t) + 14, shut = !!jurCanBuy({ club: 1 }, false), go = base => pool.filter(p => !used.has(p.id) && fit(p.pos, n.pos) >= .9 && p.ovr <= max && p.ovr * fit(p.pos, n.pos) >= base + 1).map(p => {
+    const v = plVal(p), ask = p.club ? v * 1.15 : 0, how = !p.club ? 'livre' : ask <= cash ? 'compra' : v * .1 <= cash ? 'emp' : ''; if (!how) return null;
+    const cost = how === 'emp' ? v * .1 : ask, gain = p.ovr * fit(p.pos, n.pos) - base;
+    return { p, how, cost, gain, s: Math.min(gain, 12) * 2 + (p.age <= 24 && how !== 'emp' ? (p.pot - p.ovr) * .3 : 0) - Math.max(0, p.age - 30) * 1.5 - cost / Math.max(cash, .1) * 8 - (how === 'emp' ? 3 : 0) + (shut && !p.club ? 8 : 0) };
+  }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 3);
+  let r = go(n.st ? n.ea : n.eb); if (!r.length && n.st) r = go(n.eb); r.forEach(x => used.add(x.p.id)); return r;
+}
+const sqLv = s => s >= 14 ? ['Urgente', 'b-i'] : s >= 7 ? ['Importante', 'b-c'] : ['Bom ter', 'b-c'];
+function pAssist() {
+  const S = sqScan(), t = me(), used = new Set(), pool = sqPool(), cl = jurCanBuy({ club: 1 }, false), fr = jurCanBuy({ club: null }, false);
+  const tl = Object.keys(SQG).map(k => `<div class="tile"><b class="${S.sec[k].pos <= S.sec[k].n / 3 ? 'neon' : S.sec[k].pos > S.sec[k].n * 2 / 3 ? 'red' : ''}">${S.sec[k].pos}º</b><span>${SQG[k]} (${Math.round(S.sec[k].v)})</span></div>`).join('');
+  const ws = Object.keys(SQG).sort((a, b) => S.sec[b].pos / S.sec[b].n - S.sec[a].pos / S.sec[a].n), tired = S.ps.filter(p => (p.fg || 0) >= 45).length, out = S.ps.filter(p => p.inj || p.susp).length;
+  const sum = `${S.needs.length ? 'O que o elenco mais precisa: <b class="gold">' + S.needs.slice(0, 3).map(n => POSN[n.pos].toLowerCase()).join(', ') + '</b>.' : 'O elenco está completo: nenhuma carência importante.'} Setor mais fraco na comparação com a divisão: <b>${SQG[ws[0]].toLowerCase()}</b>. Mais forte: <b>${SQG[ws[3]].toLowerCase()}</b>.`;
+  const head = panel('Assistente de elenco', '🧠', `<div class="grid4" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${tl}</div><div class="mu" style="font-size:12px;margin:6px 0">Posição de cada setor titular entre os clubes da sua divisão (${S.form}).</div><div style="font-size:14px">${sum}</div><div class="mu" style="font-size:12px;margin-top:6px">${S.ps.length} jogadores • ${out} fora por lesão ou suspensão • ${tired} cansados • caixa ${money(t.money)}</div>`);
+  const jan = cl ? `<div class="msg">${cl.msg}${fr ? '' : ' Por isso os jogadores livres aparecem primeiro.'}</div>` : '';
+  const need = S.needs.map(n => {
+    const lv = sqLv(n.s), ys = (G.youth || []).filter(y => fit(y.pos, n.pos) >= .9 && y.ovr >= n.eb - 4).sort((a, b) => b.ovr - a.ovr).slice(0, 1), L = sqTargets(n, pool, used);
+    return `<div class="sqn"><div><b>${POSN[n.pos]}</b> <span class="badge ${lv[1]}">${lv[0]}</span></div><div class="mu" style="font-size:12.5px">${n.why.join('; ')}.</div>${ys.map(y => `<div class="rowb" style="cursor:default"><div class="g"><b>${y.name}</b> <small>${y.pos} • ${y.age} anos • potencial ${y.pot}</small><div><small>Da sua base, sem custo de transferência</small></div></div>${ov(y.ovr)}<button class="btn sm" data-a="promote" data-id="${y.id}">Promover</button></div>`).join('')}${L.map(x => `<div class="rowb" data-a="player" data-id="${x.p.id}"><div class="g"><b>${x.p.name}</b> <small>${x.p.pos} • ${x.p.age} anos • ${x.p.club ? T(x.p.club).name : 'Livre'}</small><div><small>${x.how === 'livre' ? 'Grátis' : x.how === 'emp' ? 'Empréstimo por ' + money(x.cost) : 'Compra por ' + money(x.cost)} • salário ${money(x.p.wage)}/ano</small></div></div>${ov(x.p.ovr)}</div>`).join('') || (ys.length ? '' : '<div class="mu" style="font-size:12.5px;padding:6px 0">Ninguém no mercado melhora esta posição com o caixa atual. Vender um jogador sem espaço ajuda.</div>')}</div>`;
+  }).join('');
+  return `<div class="sqw"><div>${head}${panel('Reforços sugeridos', '🎯', jan + (S.ps.length >= 32 ? '<div class="msg err">Elenco cheio (32). Venda ou dispense alguém antes de contratar.</div>' : '') + (need || '<div class="mu">Nenhuma posição precisa de reforço agora.</div>') + (need ? '<div class="mu" style="font-size:12px;margin-top:6px">Toque no jogador para ver o perfil e fazer a proposta.</div>' : ''))}</div><div>`
+    + panel('Renovar contrato', '✍️', S.renew.map(p => `<div class="rowb" data-a="player" data-id="${p.id}"><div class="g"><b>${p.name}</b> <small>${p.pos} • ${p.age} anos • ${S.sA.has(p.id) ? 'titular' : 'reserva'}</small></div>${ov(p.ovr)}<button class="btn sm" data-a="renewui" data-id="${p.id}">Renovar</button></div>`).join('') || '<div class="mu">Nenhum titular ou reserva importante com contrato no fim.</div>')
+    + panel('Sem espaço no elenco', '🏷️', S.extra.map(p => `<div class="rowb" data-a="player" data-id="${p.id}"><div class="g"><b>${p.name}</b> <small>${p.pos} • ${p.age} anos • vale ${money(plVal(p))}</small><div><small>Salário ${money(p.wage)}/ano${p.listed ? ' • já está à venda' : ''}</small></div></div>${ov(p.ovr)}</div>`).join('') || '<div class="mu">Todos têm função no elenco.</div>') + '</div></div>';
+}
+function sqAlert() {   // no começo da temporada e em cada janela, o auxiliar avisa nas notícias do clube o que falta
+  if (!G || G.mode || G.fired) return; const w = jd().jan ? janNow(G.date, me()) : ['ano']; if (!w) return;
+  const a = abCfg(), k = G.me + '-' + G.year + '-' + w[0]; if (a.al === k) return; a.al = k;
+  const n = sqScan().needs.slice(0, 3); if (n.length) pushNews('Assistente de elenco: o time precisa de ' + n.map(x => NPOS[x.pos]).filter((x, i, l) => l.indexOf(x) === i).join(', ') + '. Veja os reforços sugeridos em Elenco › Assistente.', 'club');
+}
 
 // ===================== CARREIRAS PRÓPRIAS: Brasileirão Feminino e Kings League Brasil =====================
 // Cada modo é uma carreira separada, com save próprio, aberta pela tela inicial. A carreira principal continua simulando as duas
