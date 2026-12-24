@@ -217,12 +217,27 @@ function ccBracket() {
 const ccRow = r => `<tr class="${ccMine(r) ? 'me' : ''}"><td class="l" style="text-align:right">${ccNm(r.h)}</td><td>${ccCr(r.h, 20)}</td><td class="num" style="width:74px">${r.hg == null ? 'x' : `<b style="font-size:17px">${r.hg} - ${r.ag}</b>${r.pen ? `<div class="mu" style="font-size:10px">pên. ${r.pen[0]}-${r.pen[1]}</div>` : r.ko ? `<div class="mu" style="font-size:10px">agr. ${koAg(r).join('-')}${r.ko.p ? ' • pên. ' + r.ko.p.join('-') : ''}</div>` : ''}`}</td><td>${ccCr(r.a, 20)}</td><td class="l">${ccNm(r.a)}</td></tr>`;
 const ccRowsT = l => `<table class="tbl">${l.map(ccRow).join('')}</table>`;
 const ccTopT = (k, n, lb) => { const l = ccTop(k, n); return l.length ? `<table class="tbl"><tr><th>#</th><th class="l">Jogador</th><th class="l">Clube</th><th>${lb}</th></tr>${l.map((p, i) => `<tr class="${p.club === G.me ? 'me' : ''}"><td>${i + 1}</td><td class="l n">${nwe(p.name)}</td><td class="l"><div class="cl">${ccCr(p.club, 18)}<span class="n">${nwe(T(p.club).short)}</span></div></td><td><b>${p[k]}</b></td></tr>`).join('')}</table>` : '<div class="pb mu">Ninguém na lista ainda.</div>'; };
+function ccJk(d, m) {   // final, clássico, mata-mata ou jogo importante: usa os mesmos cartões da carreira
+  const c = G.cc, rv = rivNm(T(m.h).name, T(m.a).name), l = m.t && d.leg ? m.t.l1 : null;
+  if (d.s) {
+    const s = l ? jkDif(m.a === G.me ? l[0] - l[1] : l[1] - l[0]) : d.s.lg === 2 ? 'Jogo de ida. A decisão fica para a volta.' : 'Jogo único: quem vencer passa.';
+    if (d.s.n === 'Final') return { k: 'fin', t: 'Final: ' + c.name, s: 'Jogo único: quem vencer leva a taça.' + (rv ? ` É dia de ${rv}.` : '') };
+    if (/3º/.test(d.s.n)) return { k: 'big', t: 'Decisão do 3º lugar', s: 'Jogo único: quem vencer fica em 3º.' };
+    return rv ? { k: 'riv', t: rv, s: d.s.n + '. ' + s } : { k: 'ko', t: d.s.n, s };
+  }
+  if (rv) return { k: 'riv', t: rv, s: '' };
+  if (c.rd !== c.fx.length - 1 || !c.gs[m.g]) return null;
+  const rk = ccRank(c.gs[m.g]), i = rk.indexOf(G.me), p = c.tb[G.me].p, tb = [m.h, m.a].map(id => [rk.indexOf(id) + 1, c.tb[id].p]);
+  if (c.fmt === 'liga') return (i ? c.tb[rk[0]].p - p : p - c.tb[rk[1]].p) <= 3 ? { k: 'big', t: 'Vale o título', s: 'A taça sai nesta rodada.', tb } : null;
+  return { k: 'big', t: 'Última rodada da fase', s: `Seu time está em ${i + 1}º no grupo.`, tb };
+}
 function ccHome() {
   const c = G.cc, d = ccToday(), m = ccNextMine(); let a;
   if (c.champ) a = panel('Campeonato encerrado', '🏆', `<div style="text-align:center">${ccTro(c.tro, 110)}<div style="margin:8px 0 4px">${ccCr(c.champ, 54)}</div><b style="font:700 22px var(--disp)" class="gold">${ccNm(c.champ)}</b><div class="mu">Campeão da ${c.ed}ª edição • vice: ${ccNm(c.vice)}${c.trd ? ' • 3º lugar: ' + ccNm(c.trd) : ''}</div></div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="ccagain">🔁 Jogar outra edição</button>`);
   else if (m) { const ng = ccNeu(d.s), ko = m.t && d.leg ? m.t.l1 : null, tm = id => `<div data-a="ccclub" data-id="${id}" style="cursor:pointer">${ccCr(id, 64)}<div class="tn">${ccNm(id).toUpperCase()}</div><div class="mu" style="font-size:12px">Força ${Math.round(T(id).f)}</div></div>`;
     const v = ng ? vLoc(venueStr(CCV[c.ven])) : locOf(T(m.h)), wx = wxAt(v, G.date);
-    a = panel('Próximo jogo', '⚽', `<div class="match">${tm(m.h)}<div>${ccTro(c.tro, 46)}<div class="gold" style="font-weight:700;font-size:12px;margin-top:4px">${d.lb.toUpperCase()}</div></div>${tm(m.a)}</div><div class="info">${ko ? `<div>🔁 Na ida: ${ccNm(m.a)} ${ko[0]} x ${ko[1]} ${ccNm(m.h)}</div>` : ''}<div>🏟️ ${ng ? venueStr(CCV[c.ven]) + ' • campo neutro' : nwe(T(m.h).arena || 'Casa do mandante')}</div>${wx ? `<div>${ambWxTx(wx)}</div>` : ''}</div>`); }
+    const J = ccJk(d, m), body = `<div class="match">${tm(m.h)}<div>${ccTro(c.tro, 46)}<div class="gold" style="font-weight:700;font-size:12px;margin-top:4px">${d.lb.toUpperCase()}</div></div>${tm(m.a)}</div><!--jkt--><div class="info">${ko ? `<div>🔁 Na ida: ${ccNm(m.a)} ${ko[0]} x ${ko[1]} ${ccNm(m.h)}</div>` : ''}<div>🏟️ ${ng ? venueStr(CCV[c.ven]) + ' • campo neutro' : nwe(T(m.h).arena || 'Casa do mandante')}</div>${wx ? `<div>${ambWxTx(wx)}</div>` : ''}</div>`;
+    a = J ? jkPanel(J, body, '', jkSty(T(m.h).c1, T(m.a).c1)) : panel('Próximo jogo', '⚽', body); }
   else a = panel(G.me ? ccIn() ? 'Rodada sem jogo do seu time' : 'Seu time está fora' : 'Você está assistindo', G.me ? '⏳' : '📺', `<div class="mu">${G.me && !ccIn() ? 'O campeonato continua. Simule as próximas rodadas para ver quem fica com a taça.' : 'Simule a rodada para seguir em frente.'} Agora: <b>${d.lb}</b>.</div>`);
   const gi = c.gs ? Math.max(0, c.gs.findIndex(g => g.includes(G.me))) : -1, last = c.rs[c.rs.length - 1];
   const nx = d ? ccPanN('Jogos da rodada', '📅', ccRowsT(d.ms), d.lb) : '';

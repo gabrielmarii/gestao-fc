@@ -538,6 +538,24 @@ html.land .lvq .mu{display:none}
 }
 @keyframes dwal{from{transform:rotate(-5deg) scale(1.08) translate(-12px,-6px)}to{transform:rotate(-5deg) scale(1.08) translate(12px,8px)}}
 .dh-nx{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;gap:6px;min-width:0}
+/* ----- jogos especiais (final, clássico, mata-mata, jogo importante) ----- */
+.jk{--jk:#f2c230}.jk-riv{--jk:#ff8a3d}.jk-ko{--jk:#ff5d6c}.jk-big{--jk:#5cb8ff}
+.jk .jki{color:var(--jk);flex:none}
+.panel.jk{position:relative;border-color:color-mix(in srgb,var(--jk) 55%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--jk) 16%,var(--s1)),var(--s1) 62%)}
+.jkh{display:flex;align-items:flex-start;gap:12px;padding:16px 16px 14px}.jkh>div{flex:1;min-width:0}.jkh h2{font:700 26px/1.05 var(--disp);color:var(--jk);text-wrap:balance}.jkh p{margin:5px 0 0;font-size:14px;line-height:1.35;color:var(--tx)}
+.panel.jk .match svg.ftro{display:block;margin:8px auto 0}
+.jkt{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:12px}.jkt span{padding:8px;text-align:center;background:color-mix(in srgb,var(--jk) 14%,transparent);font-size:13px}.jkt span:first-child{border-radius:8px 0 0 8px}.jkt span:last-child{border-radius:0 8px 8px 0}.jkt b{font:700 20px/1 var(--disp);color:var(--jk);margin-right:4px}
+/* clássico: o cartão é dividido pelas cores dos dois clubes */
+.panel.jk-riv{background:linear-gradient(180deg,transparent 28%,var(--s1) 62%),linear-gradient(104deg,color-mix(in srgb,var(--ja) 46%,var(--s1)) 49.7%,color-mix(in srgb,var(--jb) 46%,var(--s1)) 50%)}
+.panel.jk-riv .jkh{background:var(--s1)}
+.panel.jk-riv .match{padding-top:12px}
+/* mata-mata: as linhas da chave saem dos dois escudos e se encontram no meio */
+.jk-ko .match{position:relative}.panel.jk-ko .match:before{content:"";position:absolute;left:25%;right:25%;bottom:-9px;height:9px;border:solid var(--jk);border-width:0 2px 2px}.panel.jk-ko .match{margin-bottom:22px}.panel.jk-ko .match:after{content:"";position:absolute;left:50%;bottom:-17px;height:8px;border-left:2px solid var(--jk)}
+/* cartões pequenos da faixa do Painel: mesma altura dos comuns */
+.dnx.jk{background:linear-gradient(180deg,color-mix(in srgb,var(--jk) 30%,var(--s2)),color-mix(in srgb,var(--s2) 92%,transparent) 70%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--jk) 60%,transparent)}
+.dnx.jk-riv{background:linear-gradient(180deg,transparent 30%,var(--s2) 74%),linear-gradient(104deg,color-mix(in srgb,var(--ja) 50%,var(--s2)) 49.5%,color-mix(in srgb,var(--jb) 50%,var(--s2)) 50%)}
+.dnx.jk.on{box-shadow:inset 0 0 0 2px var(--jk)}.dnx.jk:hover{filter:brightness(1.12)}
+.dnx.jk .jki{position:absolute;right:9px;top:9px}.dnx.jk div.st1{color:var(--jk);font-weight:700}
 /* faixa de jogos: resultados à esquerda, próximos à direita; --w = largura de um cartão */
 .gst{--g:10px;--w:calc((100% - 6*var(--g))/7);display:flex;gap:var(--g);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none}.gst::-webkit-scrollbar{display:none}
 .gst>.dnx{flex:0 0 var(--w);scroll-snap-align:start}.gst>.dnx.nt{flex-basis:calc(var(--n)*var(--w) + (var(--n) - 1)*var(--g))}
@@ -595,7 +613,7 @@ html.land .lvq .mu{display:none}
   .dh-as{display:grid;grid-template-columns:1fr minmax(0,auto);align-items:center;gap:8px;padding:8px 12px 10px}.dh-as .bt{grid-column:1/-1}.dh-as .rw{gap:8px;min-width:0}.dh-as .dsp{max-width:112px}.dh-as .dsp+div{display:none}.dh-as .rw svg{width:28px;height:31px}.dh-as .rw b{font-size:20px}.dh-as .btn{min-height:32px}.dsp{padding:4px 10px;font-size:14px}
   .dnx{padding:6px 8px 8px}.dnx .cp{height:26px;font-size:23px}.dnx .mt{margin:2px 0 4px}.dnx .mt svg{width:34px;height:37px}.dnx .mt b{font-size:20px}.dnx div.st1{font-size:12.5px;line-height:1.3}.dnx small{font-size:11.5px;line-height:1.3}
 }
-@media (min-width:900px) and (max-width:1179px){#app.game>.hd .board{flex:0 0 310px}#app.game>.hd .top{flex:1}#app.game>.hd .coach{flex-wrap:nowrap;white-space:nowrap}#app.game>.hd .idt{column-gap:10px}.tabs{column-gap:15px}.tab{font-size:15px}.dh{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr)}.dh-cl,.dnx em{display:none}.dnx i.cr{left:4px;top:4px;width:18px;height:18px;font-size:10px}.dnx .mt svg{width:30px;height:33px}.dnx .mt b{font-size:17px}.dh-nx{grid-template-columns:24px minmax(0,1fr) 24px}.gst{--g:6px}.dnx{padding-left:5px;padding-right:5px}}
+@media (min-width:900px) and (max-width:1179px){#app.game>.hd .board{flex:0 0 310px}#app.game>.hd .top{flex:1}#app.game>.hd .coach{flex-wrap:nowrap;white-space:nowrap}#app.game>.hd .idt{column-gap:10px}.tabs{column-gap:15px}.tab{font-size:15px}.dh{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr)}.dh-cl,.dnx em{display:none}.dnx i.cr{left:4px;top:4px;width:18px;height:18px;font-size:10px}.dnx .jki{width:14px;height:14px;right:5px!important;top:5px!important}.dnx .mt svg{width:30px;height:33px}.dnx .mt b{font-size:17px}.dh-nx{grid-template-columns:24px minmax(0,1fr) 24px}.gst{--g:6px}.dnx{padding-left:5px;padding-right:5px}}
 @media (min-width:900px) and (max-height:660px){.dh{grid-template-rows:minmax(200px,1fr) auto}}
 
 /* celular deitado: mesmo layout do notebook, em telas de 500 a 580 px de altura (ver o script da viewport no topo) */
@@ -5211,10 +5229,12 @@ const NWQ = { on: false, k: null, d: '' }, nwq = [], NWERR = [];
 const NWW = { liga: 1, b: .65, copa: 1.1, lib: 1.25, sula: 1, ne: .6, verde: .5, sup: 1.1, rec: 1, mund: 1.2, inter: 1.1, ucl: .8, uel: .55, uecl: .45, ENG: .6, ESP: .6, ITA: .5, GER: .5, FRA: .5, sub20: .45, sub17: .35, copa20: .45, cop: .6, uyl: .4, c: .4, d: .3 };
 const nwKind = k => k === 'liga' || k === 'b' || k === 'c' || k === 'd' ? 'liga' : YOUTH.includes(k) ? 'base' : (LGS.includes(k) || ['ucl', 'uel', 'uecl'].includes(k) || (COMPS[k] && COMPS[k].r === 'EU')) ? 'mundo' : 'copas';
 const UFN = { RJ: 'carioca', SP: 'paulista', MG: 'mineiro', RS: 'gaúcho', PR: 'paranaense', BA: 'baiano', CE: 'cearense', GO: 'goiano', PE: 'pernambucano', SC: 'catarinense', AL: 'alagoano', PA: 'paraense', MT: 'mato-grossense' };
-const RIVS = [['Flamengo', 'Fluminense', 'Fla-Flu'], ['Flamengo', 'Vasco', 'Clássico dos Milhões'], ['Flamengo', 'Botafogo', 'Clássico da Rivalidade'], ['Fluminense', 'Botafogo', 'Clássico Vovô'], ['Corinthians', 'Palmeiras', 'Derby Paulista'], ['Corinthians', 'São Paulo', 'Majestoso'], ['Palmeiras', 'São Paulo', 'San-São'], ['Corinthians', 'Santos', 'Clássico Alvinegro'], ['Palmeiras', 'Santos', 'Clássico da Saudade'], ['Atlético-MG', 'Cruzeiro', 'Clássico Mineiro'], ['Grêmio', 'Internacional', 'Gre-Nal'], ['Bahia', 'Vitória', 'Ba-Vi'], ['Athletico-PR', 'Coritiba', 'Atletiba'], ['Fortaleza', 'Ceará', 'Clássico-Rei'], ['Sport', 'Náutico', 'Clássico dos Clássicos'], ['Sport', 'Santa Cruz', 'Clássico das Multidões'], ['Náutico', 'Santa Cruz', 'Clássico dos Aflitos'], ['Goiás', 'Atlético-GO', 'Clássico Goiano'], ['Goiás', 'Vila Nova', 'Clássico Goiano'], ['Remo', 'Paysandu', 'Re-Pa'], ['CRB', 'CSA', 'Clássico das Multidões'],
-  ['Boca Juniors', 'River Plate', 'Superclássico argentino'], ['Peñarol', 'Nacional (URU)', 'Clássico uruguaio'], ['Colo-Colo', 'Universidad de Chile', 'Superclássico chileno'], ['Olimpia', 'Cerro Porteño', 'Clássico paraguaio'], ['Real Madrid', 'Barcelona', 'Clássico espanhol'], ['Real Madrid', 'Atlético de Madrid', 'Derby de Madri'], ['Manchester City', 'Manchester United', 'Derby de Manchester'], ['Arsenal', 'Tottenham', 'Derby do Norte de Londres'], ['Liverpool', 'Everton', 'Derby de Merseyside'], ['Inter de Milão', 'Milan', 'Derby de Milão'], ['Roma', 'Lazio', 'Derby de Roma'], ['Bayern de Munique', 'Borussia Dortmund', 'Clássico alemão'], ['Celtic', 'Rangers', 'Old Firm'], ['Benfica', 'Porto', 'Clássico português'], ['Benfica', 'Sporting CP', 'Derby de Lisboa']];
+const RIVS = [['Flamengo', 'Fluminense', 'Fla-Flu'], ['Flamengo', 'Vasco', 'Clássico dos Milhões'], ['Flamengo', 'Botafogo', 'Clássico da Rivalidade'], ['Fluminense', 'Botafogo', 'Clássico Vovô'], ['Corinthians', 'Palmeiras', 'Derby Paulista'], ['Corinthians', 'São Paulo', 'Majestoso'], ['Palmeiras', 'São Paulo', 'Choque-Rei'], ['São Paulo', 'Santos', 'San-São'], ['Fluminense', 'Vasco', 'Clássico dos Gigantes'], ['Vasco', 'Botafogo', 'Clássico da Amizade'], ['Corinthians', 'Santos', 'Clássico Alvinegro'], ['Palmeiras', 'Santos', 'Clássico da Saudade'], ['Atlético-MG', 'Cruzeiro', 'Clássico Mineiro'], ['Grêmio', 'Internacional', 'Gre-Nal'], ['Bahia', 'Vitória', 'Ba-Vi'], ['Athletico-PR', 'Coritiba', 'Atletiba'], ['Fortaleza', 'Ceará', 'Clássico-Rei'], ['Sport', 'Náutico', 'Clássico dos Clássicos'], ['Sport', 'Santa Cruz', 'Clássico das Multidões'], ['Náutico', 'Santa Cruz', 'Clássico dos Aflitos'], ['Goiás', 'Atlético-GO', 'Clássico Goiano'], ['Goiás', 'Vila Nova', 'Clássico Goiano'], ['Remo', 'Paysandu', 'Re-Pa'], ['CRB', 'CSA', 'Clássico das Multidões'], ['Atlético-MG', 'América-MG', 'Clássico das Multidões'], ['Avaí', 'Figueirense', 'Clássico de Florianópolis'], ['Guarani', 'Ponte Preta', 'Dérbi Campineiro'], ['ABC', 'América-RN', 'Clássico Rei'], ['Juventude', 'Caxias', 'Ca-Ju'], ['Coritiba', 'Paraná', 'Paratiba'], ['Sampaio Corrêa', 'Moto Club', 'Superclássico maranhense'], ['Treze', 'Campinense', 'Clássico dos Maiorais'], ['Brasil de Pelotas', 'Pelotas', 'Bra-Pel'], ['Confiança', 'Sergipe', 'Derby Sergipano'],
+  ['Boca Juniors', 'River Plate', 'Superclássico argentino'], ['Peñarol', 'Nacional (URU)', 'Clássico uruguaio'], ['Colo-Colo', 'Universidad de Chile', 'Superclássico chileno'], ['Olimpia', 'Cerro Porteño', 'Clássico paraguaio'], ['Real Madrid', 'Barcelona', 'Clássico espanhol'], ['Real Madrid', 'Atlético de Madrid', 'Derby de Madri'], ['Manchester City', 'Manchester United', 'Derby de Manchester'], ['Arsenal', 'Tottenham', 'Derby do Norte de Londres'], ['Liverpool', 'Everton', 'Derby de Merseyside'], ['Inter de Milão', 'Milan', 'Derby de Milão'], ['Roma', 'Lazio', 'Derby de Roma'], ['Bayern de Munique', 'Borussia Dortmund', 'Clássico alemão'], ['Celtic', 'Rangers', 'Old Firm'], ['Benfica', 'Porto', 'Clássico português'], ['Benfica', 'Sporting CP', 'Derby de Lisboa'],
+  ['Independiente', 'Racing', 'Clássico de Avellaneda'], ['San Lorenzo', 'Huracán', 'Clássico portenho'], ['PSG', 'Marselha', 'Clássico francês'], ['Ajax', 'Feyenoord', 'Clássico holandês'], ['Juventus', 'Inter de Milão', 'Derby da Itália'], ['Juventus', 'Torino', 'Derby de Turim'], ['Genoa', 'Sampdoria', 'Derby de Gênova'], ['Schalke 04', 'Borussia Dortmund', 'Derby do Ruhr'], ['Sevilla', 'Real Betis', 'Derby de Sevilha'], ['Athletic Bilbao', 'Real Sociedad', 'Derby Basco'], ['Newcastle', 'Sunderland', 'Derby de Tyne-Wear'], ['Liverpool', 'Manchester United', 'Clássico do Noroeste'], ['Galatasaray', 'Fenerbahçe', 'Derby de Istambul'], ['Lyon', 'Saint-Étienne', 'Derby do Ródano']];
+const rivNm = (a, b) => (RIVS.find(x => (x[0] === a && x[1] === b) || (x[0] === b && x[1] === a)) || [])[2] || null;
 function nwRiv(a, b) {
-  const r = RIVS.find(x => (x[0] === a.name && x[1] === b.name) || (x[0] === b.name && x[1] === a.name)); if (r) return r[2];
+  const r = rivNm(a.name, b.name); if (r) return r;
   if (a.uf === b.uf && !a.ext && !b.ext && !a.foreign && !b.foreign && UFN[a.uf] && Math.min(a.rep, b.rep) >= 50) return 'Duelo ' + UFN[a.uf];
   return null;
 }
@@ -8085,11 +8105,78 @@ function gsFase(m) {   // rodada do campeonato ou fase do mata-mata, no mesmo fo
   const t = !ev ? (typeof m.round === 'number' ? 'Rodada ' + m.round : String(m.round || '')) : ev.type === 'x' && ev.phase === 'g' && ev.md != null ? (ev.k === 'c' ? 'Quadrangular' : C && C.lp ? 'Fase de liga' : 'Grupos') + ' • Jogo ' + (ev.md + 1) : evInfo(ev).st;
   return t.replace(/^Jogo de (ida|volta) • (.*)$/, '$2 ($1)').replace(/ • (ida|volta)$/, ' ($1)').replace(/ de Final\b/i, '').replace(' (remarcada)', '').replace(/^Fase de liga • /, '').replace(/\bJogo (\d+)$/, 'Rodada $1');
 }
+// ---------- jogos especiais: final, clássico, mata-mata e jogo importante ----------
+// k = tipo (fin, riv, ko, big), t = título do cartão grande, s = o que está em jogo, tag = texto curto da faixa do Painel, tb = [posição e pontos do mandante, do visitante]
+const JKI = {
+  fin: '<path d="M7 3h10v3h4c0 4-2 6-5 6.5A5 5 0 0 1 13 15v3h3v3H8v-3h3v-3a5 5 0 0 1-3-2.5C5 12 3 10 3 6h4zm0 5H5.2c.2 1.2.9 2 1.9 2.3zm10 0v2.3c1-.3 1.7-1.1 1.9-2.3z"/>',
+  riv: '<path d="M13 2c1 4 6 6 6 12a7 7 0 0 1-14 0c0-3 1.5-5 3-6 0 2 .8 3 2 3.5C9.5 8 10.5 4.5 13 2z"/>',
+  ko: '<path d="M3 4h7v7h4v2h-4v7H3v-2h5V6H3zM16 9l5 3-5 3z"/>',
+  big: '<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/>' };
+const JKN = { fin: 'Final', riv: 'Clássico', ko: 'Mata-mata', big: 'Jogo importante' };
+const jkIco = (k, s) => `<svg class="jki" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="${JKN[k]}">${JKI[k]}</svg>`;
+const jkDif = d => d > 1 ? `Seu time passa até com derrota por ${d - 1} gol${d > 2 ? 's' : ''} de diferença.` : d === 1 ? 'Seu time joga pelo empate.' : d === 0 ? 'Tudo igual na ida: quem vencer passa.' : `Seu time precisa vencer por ${1 - d} gols de diferença para passar direto.`;   // d = vantagem do seu time na ida
+function jkLeg(ev, m) {   // situação do mata-mata do ponto de vista do seu time
+  const l = koIda(ev, m); if (!l) return ev.leg === 0 || (ev.type !== 'copa' && (getC(m.k) || {}).two) ? 'Jogo de ida. A decisão fica para a volta.' : 'Jogo único: quem vencer passa.';
+  return jkDif(m.h === G.me ? l[0] - l[1] : l[1] - l[0]);
+}
+function jkLiga(ev, m) {   // pontos corridos: só com a tabela já formada e com o jogo perto (a situação ainda pode mudar)
+  const t = me(), key = lkey(t), fx = G.fix[key] || [], tot = fx.length, left = tot - ev.round;
+  if (ev.type !== 'liga' || !tot || t.s.j < tot * .35 || ev.round - t.s.j > 2) return null;
+  const st = standings(key), n = st.length, o = T(m.h === G.me ? m.a : m.h), a = st.indexOf(t), b = st.indexOf(o); if (a < 0 || b < 0 || n < 6) return null;
+  const Z = oddsZones(DK[dv(t)], n), hasT = Z[0][0] === 'Título', dn = Z.find(z => z[0] === 'Queda'), pt = t.s.p, po = o.s.p, near = Math.abs(pt - po) <= 3, top = st[0].s.p - pt, tb = [m.h, m.a].map(id => { const x = T(id); return [st.indexOf(x) + 1, x.s.p]; });
+  const r = (tag, s) => ({ k: 'big', t: tag, s, tag, tb }), rod = left === 1 ? 'É a última rodada.' : left <= 5 ? `Faltam ${left} rodadas.` : 'Vitória vale por dois: soma para você e tira do rival.';
+  if (hasT && left === 1 && (a === 0 ? pt - st[1].s.p <= 3 : top <= 3)) return r('Vale o título', 'A taça sai nesta rodada.');
+  if (hasT && near && Math.min(a, b) === 0 && Math.max(a, b) < 4) return r('Vale a liderança', rod);
+  for (const z of Z) {   // os dois brigam pela última vaga da mesma zona
+    if (z === dn || z[0] === 'Título') continue; const c = z[2], in1 = i => i >= c - 2 && i <= c + 3;
+    const open = c + 1 < n && (a <= c ? pt - st[c + 1].s.p : st[c].s.p - pt) <= left * 3;
+    if (near && open && in1(a) && in1(b)) return r({ Libertadores: 'Vaga na Libertadores', Champions: 'Vaga na Champions', Acesso: 'Vale o acesso', 'Acesso direto': 'Vale o acesso', Playoff: 'Vaga no playoff', Quadrangular: 'Vaga no quadrangular', 'Mata-mata': 'Vaga no mata-mata' }[z[0]] || z[0], 'Confronto direto. ' + rod);
+  }
+  if (dn) {
+    const in2 = i => i >= dn[1] - 3, lim = a >= dn[1] ? st[dn[1] - 1].s.p - pt : pt - st[dn[1]].s.p;
+    if (near && lim <= left * 3 && in2(a) && in2(b)) return r('Luta contra a queda', 'Confronto direto. ' + rod);
+    if (left <= 5 && lim <= 3) return r('Luta contra a queda', a >= dn[1] ? 'Seu time está na zona de rebaixamento. ' + rod : 'Seu time está perto da zona de rebaixamento. ' + rod);
+  }
+  if (hasT && left <= 5 && top <= 3 && (a || pt - st[1].s.p <= Math.min(6, left * 3))) return r('Briga pelo título', a === 0 ? 'Seu time lidera. ' + rod : top ? `A liderança está a ${top} ponto${top > 1 ? 's' : ''}. ` + rod : 'Seu time está empatado na ponta. ' + rod);
+  return null;
+}
+function jkOf(ev, m) {
+  if (!ev || !m || ev.type === 'fr') return null;
+  const o = T(m.h === G.me ? m.a : m.h), rv = rivNm(T(m.h).name, T(m.a).name), cup = ev.type === 'copa', C = cup ? G.cup : ev.type === 'liga' ? null : getC(m.k), ko = cup || (ev.type !== 'liga' && ev.phase !== 'g' && C && C.ko), day = rv ? ` É dia de ${rv}.` : '';
+  if (ko) {
+    const L = cup ? cupN() : C.ko, two = !cup && C.two, last = m.k !== 'bpo' && !C.qual && (two || ev.stage === L.length - 1), nx = L[ev.stage + 1];
+    if (last) return { k: 'fin', t: 'Final ' + finC(m.k).d.replace(/ \(.*\)$/, ''), s: (koIda(ev, m) || ev.leg === 0 || two ? jkLeg(ev, m).replace('para passar direto', 'para ser campeão no tempo normal').replace('Seu time passa', 'Seu time é campeão').replace('quem vencer passa', 'quem vencer leva a taça').replace('joga pelo empate', 'é campeão com um empate') : 'Jogo único: quem vencer leva a taça.') + day, tag: 'Vale a taça' };
+    const phn = evInfo(ev).st.replace(/ \((ida|volta)\)$/, ''), st = m.k === 'bpo' ? 'Vale o acesso à Série A.' : nx && !C.qual ? 'Próxima fase: ' + nx + '.' : '';
+    return rv ? { k: 'riv', t: rv, s: phn + '. ' + jkLeg(ev, m), tag: rv } : { k: 'ko', t: m.k === 'bpo' ? 'Playoff de acesso' : phn, s: [jkLeg(ev, m), st].filter(Boolean).join(' '), tag: 'Mata-mata' };
+  }
+  const lg = jkLiga(ev, m);
+  if (rv) return { k: 'riv', t: rv, s: lg ? lg.t + '. ' + lg.s : '', tag: rv, tb: lg && lg.tb };
+  if (G.on && hum(o.id)) return { k: 'big', t: 'Confronto direto da sala', s: 'Você contra o seu amigo.', tag: 'Você x amigo' };
+  if (lg) return lg;
+  if (ev.phase === 'g' && C && C.fix && C.groups && ev.md === C.fix.length - 1) {
+    const gi = C.groups.findIndex(g => g.includes(G.me)), me1 = C.st && C.st[G.me], now = me1 && me1.j >= ev.md;
+    if (gi >= 0 && now) { const l = contGroup(C, gi), q = Math.min(l.length - 1, C.lp ? l.length >= 30 ? 23 : 7 : 1); if (C.st[l[q]].p - me1.p > 3) return null; }   // já sem chance
+    return { k: 'big', t: 'Última rodada da fase', s: gi >= 0 && now ? `Seu time está em ${contGroup(C, gi).indexOf(G.me) + 1}º${C.lp ? '' : ' no grupo'}, com ${me1.p} ponto${me1.p === 1 ? '' : 's'}.` : 'A classificação sai nesta rodada.', tag: 'Última rodada' };
+  }
+  return null;
+}
+const jkSafe = (ev, m) => { try { return jkOf(ev, m); } catch (e) { NWERR.push('jogo especial: ' + e.message); return null; } };
+const jkSty = (a, b) => `--ja:${a};--jb:${b}`;
+// topo do cartão grande; body = escudos, informações etc. (o mesmo do cartão comum)
+function jkPanel(J, body, right, sty) {
+  const tb = J.tb ? `<div class="jkt">${J.tb.map(x => `<span><b>${x[0]}º</b> ${x[1]} pontos</span>`).join('')}</div>` : '';
+  const art = J.k === 'fin' ? finTrophy(58) : '';
+  return `<div class="panel jk jk-${J.k}" style="${sty || ''}"><div class="jkh">${jkIco(J.k, 26)}<div><h2>${nwe(J.t)}</h2>${J.s ? `<p>${nwe(J.s)}</p>` : ''}</div>${right ? `<span class="r">${right}</span>` : ''}</div><div class="pb">${body.replace('<!--jk-->', art).replace('<!--jkt-->', tb)}</div></div>`;
+}
+function jkH2H(o) {   // retrospecto do clássico no save
+  const h = me().h2h[o.id]; if (!h || !(h.w + h.d + h.l)) return '';
+  const p = (n, s) => n + ' ' + s + (n === 1 ? '' : 's'); return `<div>📊 <span>Retrospecto: <b>${p(h.w, 'vitória')}</b>, ${p(h.d, 'empate')} e ${p(h.l, 'derrota')}</span></div>`;
+}
 function gsStrip() {
   const past = lastGames(GS_PAST).reverse(), games = nextGames(GS_NEXT), k = 7 - games.length;
   const card = (cl, act, top, m, mid, l1, l2) => `<div class="dnx${cl}" ${act}>${top}<div class="cp">${compLogo(m.k, m.comp) || '🏆'}</div><div class="mt">${cr(m.h, 50)}<b>${mid}</b>${cr(m.a, 50)}</div><div class="fs">${gsFase(m)}</div><div class="st1">${l1}</div><small>${l2}</small></div>`;
   const pa = past.map(m => card(' pa', `data-a="${m.date.slice(0, 4) == G.year ? 'dcal' : 'club'}" data-v="${m.date}" data-id="${m.h === G.me ? m.a : m.h}"`, `<i class="cr ${m.r}">${m.r}</i>`, m, m.hg + ' x ' + m.ag, m.ko ? koRs(m) : m.pen ? `Pênaltis ${m.pen[0]} x ${m.pen[1]}` : { V: 'Vitória', E: 'Empate', D: 'Derrota' }[m.r], `${gsDate(m.date)} • ${m.yth ? 'Base • ' : ''}${m.comp}`));
-  const nx = games.map((m, i) => card(i ? '' : ' on', i ? `data-a="dcal" data-v="${m.ev.date}"` : 'data-a="tab" data-v="match"', i ? '' : '<em>Próximo</em>', m, hourOf(m.ev), koIdaTx(m.ev, m) || m.arena || T(m.h).arena, `${gsDate(m.ev.date)} • ${YOUTH.includes(m.k) ? 'Base • ' : ''}${m.comp}`));
+  const nx = games.map((m, i) => { const J = jkSafe(m.ev, m); return card((i ? '' : ' on') + (J ? ' jk jk-' + J.k : ''), (i ? `data-a="dcal" data-v="${m.ev.date}"` : 'data-a="tab" data-v="match"') + (J ? ` style="${jkSty(T(m.h).c1, T(m.a).c1)}" title="${nwe(JKN[J.k] + ': ' + J.t)}"` : ''), (i ? '' : '<em>Próximo</em>') + (J ? jkIco(J.k, 18) : ''), m, hourOf(m.ev), koIdaTx(m.ev, m) || (J && J.tag) || m.arena || T(m.h).arena, `${gsDate(m.ev.date)} • ${YOUTH.includes(m.k) ? 'Base • ' : ''}${m.comp}`); });
   const nt = k > 0 ? `<div class="dnx nt" style="--n:${k}" data-a="nav" data-p="cal"><small>${games.length ? 'Os próximos jogos entram aqui quando saírem os confrontos das copas e o calendário da nova temporada.' : 'Nenhum jogo marcado. Avance a temporada para definir os próximos.'}</small></div>` : '';
   return `<button class="gsb l" data-a="gst" data-d="-1" aria-label="Ver resultados anteriores" ${past.length ? '' : 'disabled'}>‹<span>Resultados</span></button><div class="gst" id="gst" data-p="${past.length}">${pa.join('')}${nx.join('')}${nt}</div><button class="gsb r" data-a="gst" data-d="1" aria-label="Ver próximos jogos"><span>Próximos</span>›</button>`;
 }
@@ -8124,9 +8211,10 @@ document.addEventListener('scroll', e => {   // carrossel de manchetes: marca a 
 function tNext() {
   const nm = nextUserMatch(); let match = '';
   if (nm) {
-    const ev = nm.ev; const hour = hourOf(ev); const ht = T(nm.h);
-    match = panel('Próximo Jogo', '⚽', `<div class="match"><div>${cr(nm.h, 64)}<div class="tn">${tn(nm.h).toUpperCase()}</div></div><div>${cupLogo(40, nm.k, nm.comp)}<div class="gold" style="font-weight:700;font-size:12px">${nm.comp.replace('Brasileirão ', 'BRASILEIRÃO<br>').toUpperCase()}</div></div><div>${cr(nm.a, 64)}<div class="tn">${tn(nm.a).toUpperCase()}</div></div></div>
-    <div class="info">${koIda(nm.ev, nm) ? `<div>🔁 <span>Jogo de volta • <b>${koIdaTx(nm.ev, nm)}</b></span></div>` : ''}<div>📅 <span>${fd(ev.date)} • ${hour}</span></div><div>🏟️ <span>${nm.arena ? nm.arena + ' • local neutro' : ht.arena}</span></div><div style="align-items:flex-start"><span>📺</span><span class="bcw">${bcChips(bcOf(nm.k, ev, nm.h, nm.a))}</span></div>${ambInfo(ambPrev(nm))}</div><div class="mu" style="font-size:11px;margin-top:6px">📺 TV aberta • 📡 TV paga • 📱 streaming • ▶️ YouTube</div>`, evInfo(nm.ev).st);
+    const ev = nm.ev; const hour = hourOf(ev); const ht = T(nm.h), J = jkSafe(ev, nm);
+    const body = `<div class="match"><div>${cr(nm.h, 64)}<div class="tn">${tn(nm.h).toUpperCase()}</div></div><div>${cupLogo(40, nm.k, nm.comp)}<div class="gold" style="font-weight:700;font-size:12px">${nm.comp.replace('Brasileirão ', 'BRASILEIRÃO<br>').toUpperCase()}</div><!--jk--></div><div>${cr(nm.a, 64)}<div class="tn">${tn(nm.a).toUpperCase()}</div></div></div><!--jkt-->
+    <div class="info">${J && J.k === 'riv' ? jkH2H(T(nm.h === G.me ? nm.a : nm.h)) : ''}${koIda(nm.ev, nm) ? `<div>🔁 <span>Jogo de volta • <b>${koIdaTx(nm.ev, nm)}</b></span></div>` : ''}<div>📅 <span>${fd(ev.date)} • ${hour}</span></div><div>🏟️ <span>${nm.arena ? nm.arena + ' • local neutro' : ht.arena}</span></div><div style="align-items:flex-start"><span>📺</span><span class="bcw">${bcChips(bcOf(nm.k, ev, nm.h, nm.a))}</span></div>${ambInfo(ambPrev(nm))}</div><div class="mu" style="font-size:11px;margin-top:6px">📺 TV aberta • 📡 TV paga • 📱 streaming • ▶️ YouTube</div>`;
+    match = J ? jkPanel(J, body, '', jkSty(ht.c1, T(nm.a).c1)) : panel('Próximo Jogo', '⚽', body, evInfo(ev).st);
   } else match = panel('Próximo Jogo', '⚽', '<div class="mu">Sem jogos pendentes. Avance a temporada.</div>');
   const sq = me().squad.map(P).sort((a, b) => b.ovr - a.ovr).slice(0, 10);
   const el = `<table class="tbl"><tr><th class="l">Pos</th><th class="l">Nome</th><th>Idade</th><th>Overall</th><th>Valor</th></tr>${sq.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}</td><td>${p.age}</td><td>${ov(p.ovr)}</td><td>${money(plVal(p))}</td></tr>`).join('')}</table>`;
@@ -11304,15 +11392,27 @@ function mdStatRow(k, i) {
   if (k === 'fem') { const F = G.fem, s = F.st[i], p = femStand(F).indexOf(i) + 1; return s ? `${p}º lugar • ${s.p} pontos • ${s.v}V ${s.e}E ${s.d}D • saldo ${s.gp - s.gc}` : (p ? 'Ainda sem jogos nesta temporada' : 'Fora da Série A1'); }
   const K = G.kl, s = K.st[i]; return s ? `Split ${K.sp + 1}: ${klStand(K).indexOf(i) + 1}º lugar • ${s.p} pontos • ${s.v + s.vs}V ${s.d + s.ds}D • saldo ${s.gp - s.gc}` : 'Split ' + (K.sp + 1) + ': ainda sem jogos';
 }
+function mdNxP(k, n, body) {   // quadro do próximo jogo do feminino e da Kings League, com os mesmos cartões especiais do clube
+  let J = null;
+  if (n) {
+    const rv = k === 'fem' ? rivNm(mdTm(k, n.h), mdTm(k, n.a)) : null, F = k === 'fem' && G.fem.ko && G.fem.champ == null && /\((ida|volta)\)$/.test(n.st) ? G.fem.ko : null, vol = /\(volta\)$/.test(n.st), t = F && F.ties.find(x => x.h === mdMe() || x.a === mdMe());
+    const s = !F ? '' : !vol || !t.l1 ? 'Jogo de ida. A decisão fica para a volta.' : `Ida: ${mdTm(k, t.a)} ${t.l1[1]} x ${t.l1[0]} ${mdTm(k, t.h)}.`;
+    if (F && F.nm === 'Final') J = { k: 'fin', t: 'Final do Brasileirão Feminino', s: s + (rv ? ` É dia de ${rv}.` : '') };
+    else if (rv) J = { k: 'riv', t: rv, s: F ? F.nm + '. ' + s : '' };
+    else if (F) J = { k: 'ko', t: F.nm, s };
+  }
+  const c = i => { const x = k === 'fem' && femCl(i); return x ? x.c1 : 'var(--s3)'; };
+  return J ? jkPanel(J, body, '', jkSty(c(n.h), c(n.a))) : panel('Próximo jogo', '⚽', body);
+}
 function mdHome() {
   const k = G.mode, i = mdMe(), n = mdNext();
-  const nx = n ? `<div class="match"><div>${mdCr(k, n.h, 64)}<div class="tn">${nwe(mdTm(k, n.h)).toUpperCase()}</div></div><div><div style="font-size:30px">${cIcon(k)}</div><div class="gold" style="font-weight:700;font-size:12px">${n.st.toUpperCase()}</div></div><div>${mdCr(k, n.a, 64)}<div class="tn">${nwe(mdTm(k, n.a)).toUpperCase()}</div></div></div>`
+  const nx = n ? `<div class="match"><div>${mdCr(k, n.h, 64)}<div class="tn">${nwe(mdTm(k, n.h)).toUpperCase()}</div></div><div><div style="font-size:30px">${cIcon(k)}</div><div class="gold" style="font-weight:700;font-size:12px">${n.st.toUpperCase()}</div><!--jk--></div><div>${mdCr(k, n.a, 64)}<div class="tn">${nwe(mdTm(k, n.a)).toUpperCase()}</div></div></div>`
     + (n.wx ? `<div class="info">${ambInfo({ wx: n.wx, x: 1 })}</div>` : '') : `<div class="mu">${G.md.r >= mdLen() ? 'Temporada encerrada. Toque em Resumo para começar a próxima.' : 'Sem jogo marcado na tabela agora. Toque em Jogar para avançar até o próximo compromisso.'}</div>`;
   const nw = (G.nw || []).slice(0, 6).map(x => `<div style="padding:6px 0;border-bottom:1px solid var(--ln,rgba(255,255,255,.08))"><b style="font-size:13px">${nwe(x.h)}</b><div class="mu" style="font-size:12px">${nwe(x.b || '')}</div></div>`).join('');
   const sl = mdSackLevel(), cof = (G.md.cand && G.md.cand.of || []).length;
   return (cof && !G.md.fired ? `<div class="msg ok" data-a="mdnav" data-p="prof" style="cursor:pointer;margin:10px 16px 0">💼 ${cof} time(s) querem você. Toque para ver em Perfil.</div>` : '')
     + (G.md.fired ? '' : `<div class="msg ${sl[1] === 'red' ? 'err' : ''}" style="margin:10px 16px 0;font-size:13px">🪑 Situação no cargo: <b class="${sl[1]}">${sl[0]}</b> <span class="mu">• ${sl[2]}</span></div>`)
-    + `<div class="g2"><div class="gc">` + panel('Próximo jogo', '⚽', nx + `<div class="mu" style="font-size:12px;margin-top:8px">${mdStatRow(k, i)}</div>`)
+    + `<div class="g2"><div class="gc">` + mdNxP(k, n, nx + `<div class="mu" style="font-size:12px;margin-top:8px">${mdStatRow(k, i)}</div>`)
     + (nw ? panel('Notícias', '📰', nw) : '') + '</div><div class="gc">'
     + (k === 'fem' ? femTable() : klTable())
     + panel('Últimos jogos', '🕑', xLogRows()) + '</div></div>';
