@@ -346,7 +346,7 @@ function ccNewScr() {
   <div class="dock"><div>${ccTro(d.tro, 34)}<div class="g" style="min-width:0;flex:1"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nwe(ccClean(d.name) || 'Meu Campeonato')}</b><small class="mu" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${CCF[d.fmt][1]} • ${d.n} clubes</small></div><button class="btn gold" style="white-space:nowrap" data-a="ccnext" ${no ? 'disabled' : ''}>${no || nx}</button></div></div>`;
 }
 const ccCard = () => `<div class="cont" data-a="cchub" style="margin-bottom:8px">${ccTro({ s: 0, m: 0 }, 40)}<div class="g"><b>Criar campeonato</b><div class="mu" style="font-size:12px">${(n => n ? n + (n === 1 ? ' campeonato seu' : ' campeonatos seus') + ' • escolha' : 'Escolha')(ccRead(CCIX).length)} clubes, formato e troféu e jogue quando quiser</div></div><span class="gold" style="font-size:22px">›</span></div>`;
-const ccEntry = () => G && (G.on || G.mode) ? '' : `<div style="padding:0 16px">${ccCard()}</div>`;   // atalho na aba Competições da carreira
+const ccEntry = () => G && (G.on || G.mode) ? '' : `<div style="padding:0 16px">${avCard()}${ccCard()}</div>`;   // atalho na aba Competições da carreira
 
 function ccGo(quick) {
   if (!ccToday()) return;
