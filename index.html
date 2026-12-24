@@ -7123,9 +7123,9 @@ Object.assign(NWTP, {
   stj_rec: [['rf', 'Recurso: {tr} {res} a pena de {P}', 'No julgamento do recurso ({art}), a decisão final ficou assim: {pena}.']]
 });
 // salvamento comprimido (LZW em 15 bits por caractere, sem pares substitutos): o jogo tem milhares de jogadores e o save puro passava de 2,5 MB
-// ---------- SAVES (dois espaços: Save 1 usa a chave antiga 'gestaofc5', então quem já jogava continua no Save 1 sem migração) ----------
+// ---------- SAVES (cinco espaços: Save 1 usa a chave antiga 'gestaofc5', então quem já jogava continua no Save 1 sem migração) ----------
 const ONKEY = 'gestaofc5_on';   // temporada online com amigo: save separado
-const NSLOT = 2, SLKEY = 'gestaofc5_slot', svSlotKey = n => n === 1 ? 'gestaofc5' : 'gestaofc5_s' + n;
+const NSLOT = 5, SLKEY = 'gestaofc5_slot', svSlotKey = n => n === 1 ? 'gestaofc5' : 'gestaofc5_s' + n;
 let SLOT = (() => { try { const n = +localStorage.getItem(SLKEY); return n >= 1 && n <= NSLOT ? n : 1; } catch (e) { return 1; } })();
 let SKEY = svSlotKey(SLOT);
 function slotSet(n) { n = +n; if (!(n >= 1 && n <= NSLOT)) return; SLOT = n; SKEY = svSlotKey(n); try { localStorage.setItem(SLKEY, String(n)); } catch (e) { } }
@@ -7167,7 +7167,7 @@ function histClean() {
   (G.teams || []).forEach(t => { if (t.tl) t.tl = t.tl.filter(x => x[0] >= Y0); });
   SUPER2.forEach(k => { if (G.euRec && G.euRec.r) delete G.euRec.r[k]; (G.champs || []).forEach(r => { const h = (H[k] || []).find(x => x.y === r.year); if (!h) delete r[k]; else if (r[k]) r[k] = h.champ; }); });
 }
-function load() { try { const s = localStorage.getItem(SKEY); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); try { nwOldFix(); } catch (e) { NWERR.push('matérias antigas: ' + e.message); } return true; } catch (e) { return false; } }
+function load() { try { const s = localStorage.getItem(SKEY) || (SKEY === svSlotKey(SLOT) && typeof SVDB !== 'undefined' ? SVDB.raw[SLOT] : null); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); try { nwOldFix(); } catch (e) { NWERR.push('matérias antigas: ' + e.message); } return true; } catch (e) { return false; } }
 </script>
 <script>
 'use strict';
@@ -9260,7 +9260,7 @@ function oriPanel() {
 // ---------- CONFIG ----------
 function pSet() {
   return panel('Configurações', '⚙️', `<div class="lab">Nome do treinador</div><input type="text" id="cname" value="${G.coach.name}" data-c="cname"><div class="lab">Dificuldade</div><select class="sel" style="max-width:100%;width:100%" data-c="diff"><option value="0" ${G.diff == 0 ? 'selected' : ''}>Fácil</option><option value="1" ${G.diff == 1 ? 'selected' : ''}>Normal</option><option value="2" ${G.diff == 2 ? 'selected' : ''}>Difícil</option></select>
-  <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">💾 Salvar</button><button class="btn red" data-a="newgame">🔄 Novo jogo</button></div><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="slotswap">🔁 Trocar de save (você está no Save ${SLOT})</button><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva automaticamente após cada rodada (neste aparelho). Você tem ${NSLOT} saves para carreiras diferentes: a tela inicial mostra os dois.</div>`)
+  <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">💾 Salvar</button><button class="btn red" data-a="newgame">🔄 Novo jogo</button></div><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="slotswap">🔁 Trocar de save (você está no Save ${SLOT})</button><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva automaticamente após cada rodada (neste aparelho). Você tem ${NSLOT} saves para carreiras diferentes: a tela inicial mostra todos.</div>`)
     + abPanel()
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
     + lvSetPanel()
@@ -10017,29 +10017,78 @@ function startTag(div, r) {
   return r <= 4 ? ['Briga pelo acesso', 'g'] : r <= 12 ? ['Meio de tabela', 'm'] : ['Luta contra o rebaixamento', 'r'];
 }
 const svCache = {};
-function saveRaw(n) { try { return localStorage.getItem(svSlotKey(n || SLOT)); } catch (e) { return null; } }
+// O localStorage só tem uns 5 milhões de caracteres e um save de 3 temporadas já passa de 1,7 milhão. Por isso só o save escolhido
+// fica no localStorage (o jogo lê e grava ali na hora, como sempre); os outros ficam no IndexedDB, que tem muito mais espaço.
+// Regra: se um save existe nos dois lugares, vale o do localStorage. SVDB.raw guarda na memória os saves do IndexedDB.
+const SVDB = { db: null, raw: {}, info: {}, ready: false };
+function svLs(n) { try { return localStorage.getItem(svSlotKey(n)); } catch (e) { return null; } }
+function svIdb(mode, fn) {
+  return new Promise((ok, no) => { if (!SVDB.db) { no(new Error('sem IndexedDB')); return; } let r; const tx = SVDB.db.transaction('s', mode);
+    tx.oncomplete = () => ok(r && r.result); tx.onerror = tx.onabort = () => no(tx.error || new Error('IndexedDB')); try { r = fn(tx.objectStore('s')); } catch (e) { no(e); } });
+}
+function svInfoOf(raw) {
+  try { const g = unpackSave(raw), t0 = g.teams[g.me - 1], t = {}; Object.keys(t0).forEach(k => { const v = t0[k]; if (v == null || typeof v !== 'object') t[k] = v; });
+    return { club: t0.name, year: g.year, div: t0.div || t0.lg, t, coach: g.coach && g.coach.name || '', fired: !!g.fired, kb: Math.round(raw.length / 1024) }; } catch (e) { return { bad: true }; }
+}
+async function svBoot() {
+  try {
+    SVDB.db = await new Promise((ok, no) => { const q = indexedDB.open('gestaofc-saves', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+    ((await svIdb('readonly', st => st.getAll())) || []).forEach(x => { if (x && x.n >= 1 && x.n <= NSLOT && typeof x.raw === 'string') { SVDB.raw[x.n] = x.raw; SVDB.info[x.n] = x.info || svInfoOf(x.raw); } });
+  } catch (e) { SVDB.db = null; }
+  SVDB.ready = true; await svTidy();
+  if (!G && typeof CCU !== 'undefined' && !CCU) try { render(); } catch (e) { }
+}
+let svTidyP = null;
+function svTidy() {   // deixa no localStorage só o save escolhido; os outros vão para o IndexedDB
+  if (!SVDB.db || !SVDB.ready) return Promise.resolve();
+  return svTidyP = (svTidyP || Promise.resolve()).then(async () => {
+    for (let n = 1; n <= NSLOT; n++) {
+      const ls = svLs(n);
+      if (n === SLOT) { if (ls && SVDB.raw[n] != null) { delete SVDB.raw[n]; delete SVDB.info[n]; try { await svIdb('readwrite', st => st.delete(n)); } catch (e) { } } continue; }
+      if (!ls) continue;
+      try { const info = svInfoOf(ls); await svIdb('readwrite', st => st.put({ n, raw: ls, info }, n));
+        if (n !== SLOT && svLs(n) === ls) { SVDB.raw[n] = ls; SVDB.info[n] = info; localStorage.removeItem(svSlotKey(n)); delete svCache[n]; } } catch (e) { }
+    }
+  });
+}
+function saveRaw(n) { n = n || SLOT; const l = svLs(n); return l != null ? l : SVDB.raw[n] != null ? SVDB.raw[n] : null; }
 function saveInfo(n) {   // resumo de um save (sem carregar o jogo); n = número do save, padrão o escolhido
-  n = n || SLOT; const raw = saveRaw(n);
-  if (!raw) return null; if (svCache[n] && svCache[n].raw === raw) return svCache[n].info;
-  let info = null;
-  try { const g = unpackSave(raw), t = g.teams[g.me - 1]; info = { club: t.name, year: g.year, div: t.div || t.lg, t, coach: g.coach && g.coach.name || '', fired: !!g.fired, kb: Math.round(raw.length / 1024) }; } catch (e) { info = { bad: true }; }
-  svCache[n] = { raw, info }; return info;
+  n = n || SLOT; const ls = svLs(n);
+  if (ls == null) return SVDB.raw[n] != null ? SVDB.info[n] || { bad: true } : null;
+  if (svCache[n] && svCache[n].raw === ls) return svCache[n].info;
+  const info = svInfoOf(ls); svCache[n] = { raw: ls, info }; return info;
 }
 function slotCards() {
   const h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, '');
   let o = `<div class="stit">Seus saves<i></i></div>`;
   for (let n = 1; n <= NSLOT; n++) {
     const s = saveInfo(n), on = n === SLOT;
-    o += `<div class="cont slot ${on ? 'on' : ''}" data-a="slotpick" data-n="${n}" style="margin-bottom:8px;${on ? 'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset' : ''}">`
+    o += `<div class="cont slot ${on ? 'on' : ''}" data-a="slotpick" data-n="${n}" style="margin-bottom:8px;${s ? '' : 'padding-top:8px;padding-bottom:8px;'}${on ? 'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset' : ''}">`
       + (s && !s.bad ? crest(s.t, 36) : `<div style="font-size:26px;width:36px;text-align:center">${s ? '⚠️' : '💾'}</div>`)
       + `<div class="g"><b>Save ${n}${on ? ' <span class="tag g" style="margin-left:4px">escolhido</span>' : ''}</b><div class="mu" style="font-size:12px">${s && !s.bad ? `${h(s.club)} • ${DN[s.div] || ''} • temporada ${s.year}${s.coach ? ' • ' + h(s.coach) : ''}${s.fired ? ' • demitido' : ''}` : s ? 'Save danificado' : on ? 'Vazio: a nova carreira lá embaixo vai para cá' : 'Vazio'}</div></div>`
       + (s && !s.bad ? `<button class="btn gold sm" data-a="slotplay" data-n="${n}" style="white-space:nowrap">▶ Jogar</button>` : '')
       + (s ? `<button class="btn ghost sm" data-a="slotmenu" data-n="${n}" aria-label="Opções do Save ${n}" style="padding:6px 10px">⋯</button>` : '')
       + `</div>`;
   }
-  return o + `<div class="mu" style="font-size:12px;margin:-2px 0 10px">Toque num save para escolhê-lo. Nova carreira e restaurar backup usam o save escolhido.</div>`;
+  const mb = svUsed() * 2 / 1048576, full = mb > 7.5;
+  return o + `<div class="mu" style="font-size:12px;margin:-2px 0 10px">Toque num save para escolhê-lo. Nova carreira e restaurar backup usam o save escolhido.${mb >= 1 ? ` Espaço usado pelo jogo: <b${full ? ' class="red"' : ''}>${mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB</b>${full ? ' (perto do limite do aparelho: se não salvar, apague um save que você não usa ou exporte um backup)' : ''}.` : ''}</div>`;
 }
-function slotWrite(n, raw) { try { if (raw == null) localStorage.removeItem(svSlotKey(n)); else localStorage.setItem(svSlotKey(n), raw); delete svCache[n]; return true; } catch (e) { return false; } }
+function slotFree(ex) { for (let n = 1; n <= NSLOT; n++) if (n !== ex && !saveRaw(n)) return n; return 0; }   // primeiro save vazio (fora o ex)
+function svUsed() { let t = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); t += k.length + (localStorage.getItem(k) || '').length; } } catch (e) { } return t; }   // caracteres guardados pelo jogo no aparelho
+function slotWrite(n, raw) {   // apagar (raw null) ou gravar um save inteiro; os saves que não estão em uso vão para o IndexedDB
+  delete svCache[n];
+  if (raw == null) { try { localStorage.removeItem(svSlotKey(n)); } catch (e) { } if (SVDB.raw[n] != null) { delete SVDB.raw[n]; delete SVDB.info[n]; svIdb('readwrite', st => st.delete(n)).catch(() => { }); } return true; }
+  if (SVDB.db && n !== SLOT) {
+    const info = svInfoOf(raw), had = [SVDB.raw[n], SVDB.info[n]]; SVDB.raw[n] = raw; SVDB.info[n] = info; try { localStorage.removeItem(svSlotKey(n)); } catch (e) { }
+    svIdb('readwrite', st => st.put({ n, raw, info }, n)).catch(() => { if (had[0] != null) { SVDB.raw[n] = had[0]; SVDB.info[n] = had[1]; } else { delete SVDB.raw[n]; delete SVDB.info[n]; } if (!G) startScreen(); alert2(`Não foi possível gravar o Save ${n}: o armazenamento do aparelho está cheio.`); });
+    return true;
+  }
+  try { localStorage.setItem(svSlotKey(n), raw); if (SVDB.raw[n] != null) { delete SVDB.raw[n]; delete SVDB.info[n]; svIdb('readwrite', st => st.delete(n)).catch(() => { }); } return true; } catch (e) { return false; }
+}
+async function slotUse(n) {   // escolhe o save n e traz ele do IndexedDB para o localStorage (onde o jogo grava)
+  slotSet(n); await svTidy();
+  const r = SVDB.raw[n]; if (r != null && svLs(n) == null) { try { localStorage.setItem(svSlotKey(n), r); } catch (e) { } await svTidy(); }
+}
 const injTxt = nm => pick.inj ? `💰 O caixa do <b>${nm}</b> começa com <b class="gold">+${money(pick.inj)}</b> além do orçamento normal do clube.` : 'Sem injeção: o clube começa com o orçamento normal.';
 function injSync() {   // atualiza chips e texto sem redesenhar a tela (preserva o foco do campo)
   document.querySelectorAll('#injc .chip').forEach(c => c.classList.toggle('on', +c.dataset.v === pick.inj));
@@ -10176,21 +10225,23 @@ const A = {
   pdiv(d) { const v = /^\d$/.test(d.v) ? +d.v : d.v; pick.div = v; pick.id = typeof v === 'string' ? extId(EXT.map((c, j) => ({ c, j })).filter(x => x.c[7] === v).sort((a, b) => b.c[5] - a.c[5] || a.j - b.j)[0].j) : pick.div >= 3 ? lowId(LOW.map((c, j) => ({ c, j })).filter(x => x.c[7] === pick.div).sort((a, b) => b.c[5] - a.c[5] || a.j - b.j)[0].j) : CLUBS.map((c, i) => ({ c, i })).filter(x => x.c[6] === pick.div).sort((a, b) => b.c[5] - a.c[5] || a.i - b.i)[0].i + 1; startScreen(); }, pteam(d) { if (pick.id === +d.id) return; pick.id = +d.id; startScreen(); const e = document.querySelector('#tlist .tm.on'); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
   pdiff(d) { pick.diff = +d.v; startScreen(); }, pinj(d) { pick.inj = injClean(d.v); const e = document.getElementById('injv'); if (e) e.value = ''; injSync(); }, psort(d) { pick.sort = d.v; startScreen(); },
   start(d) {
-    pick.coach = $('#coach').value.replace(/[<>&"'`\\]/g, '').trim() || 'Júnior';
+    const ce = $('#coach'); if (ce) pick.coach = ce.value.replace(/[<>&"'`\\]/g, '').trim() || 'Júnior';
+    if (!SVDB.ready) return;   // os saves ainda estão sendo lidos (leva uma fração de segundo)
     const sv = saveInfo(SLOT);
-    if (sv && !(d && d.ok)) { openModal(`${X()}<h3>Substituir o Save ${SLOT}?</h3><div class="mu">O Save ${SLOT} já tem uma carreira${sv.bad ? '' : ` (<b>${sv.club}</b>, temporada ${sv.year})`}. Ela será apagada para começar a nova.${saveInfo(SLOT === 1 ? 2 : 1) ? '' : ` O Save ${SLOT === 1 ? 2 : 1} está vazio: escolha ele para manter as duas carreiras.`}</div><div class="sp"></div>${saveInfo(SLOT === 1 ? 2 : 1) ? '' : `<button class="btn gold" style="width:100%" data-a="startslot" data-n="${SLOT === 1 ? 2 : 1}">⚽ Iniciar no Save ${SLOT === 1 ? 2 : 1}</button><div class="sp"></div>`}<button class="btn red" style="width:100%" data-a="start" data-ok="1">Substituir o Save ${SLOT}</button>`); return; }
-    $('#modal').innerHTML = ''; newGame(pick.id, pick.coach, pick.diff, cpT, pick.inj); queue = []; lastPage = null; render(); },
+    const fr = slotFree(SLOT);
+    if (sv && !(d && d.ok)) { openModal(`${X()}<h3>Substituir o Save ${SLOT}?</h3><div class="mu">O Save ${SLOT} já tem uma carreira${sv.bad ? '' : ` (<b>${sv.club}</b>, temporada ${sv.year})`}. Ela será apagada para começar a nova.${fr ? ` O Save ${fr} está vazio: use ele para manter as carreiras que você já tem.` : ''}</div><div class="sp"></div>${fr ? `<button class="btn gold" style="width:100%" data-a="startslot" data-n="${fr}">⚽ Iniciar no Save ${fr}</button><div class="sp"></div>` : ''}<button class="btn red" style="width:100%" data-a="start" data-ok="1">Substituir o Save ${SLOT}</button>`); return; }
+    $('#modal').innerHTML = ''; slotWrite(SLOT, null); newGame(pick.id, pick.coach, pick.diff, cpT, pick.inj); queue = []; lastPage = null; render(); },
   exportsave() { exportSave(); },
   importsave() { importSave(); },
   bkgo() { bkApply(); },
   cont() { if (load()) { queue = []; lastPage = null; render(); } },
-  slotpick(d, e) { if (e && e.target.closest('button')) return; slotSet(d.n); startScreen(); },
-  slotplay(d) { slotSet(d.n); if (load()) { $('#modal').innerHTML = ''; queue = []; lastPage = null; render(); } else { G = null; alert2(`O Save ${d.n} não pôde ser carregado.`); } },
-  startslot(d) { slotSet(d.n); A.start({ ok: 1 }); },
+  slotpick(d, e) { if (e && e.target.closest('button')) return; slotSet(d.n); startScreen(); svTidy(); },
+  async slotplay(d) { if (!SVDB.ready) return; await slotUse(+d.n); if (load()) { $('#modal').innerHTML = ''; queue = []; lastPage = null; render(); } else { G = null; alert2(`O Save ${d.n} não pôde ser carregado.`); } },
+  async startslot(d) { await slotUse(+d.n); A.start({ ok: 1 }); },
   slotmenu(d) {
-    const n = +d.n, o = n === 1 ? 2 : 1, s = saveInfo(n) || {}, so = saveInfo(o), h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, '');
+    const n = +d.n, s = saveInfo(n) || {}, h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, '');
     openModal(`${X()}<h3>Save ${n}</h3><div class="mu">${s.bad ? 'Save danificado' : `${h(s.club)} • temporada ${s.year}${s.coach ? ' • ' + h(s.coach) : ''}`}</div><div class="sp"></div>`
-      + (s.bad ? '' : `<button class="btn gold" style="width:100%" data-a="slotplay" data-n="${n}">▶ Jogar</button><div class="sp"></div><button class="btn" style="width:100%" data-a="slotexp" data-n="${n}">📤 Exportar backup</button><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="slotcopy" data-n="${n}">📄 Copiar para o Save ${o}${so ? ' (substitui)' : ''}</button><div class="sp"></div>`)
+      + (s.bad ? '' : `<button class="btn gold" style="width:100%" data-a="slotplay" data-n="${n}">▶ Jogar</button><div class="sp"></div><button class="btn" style="width:100%" data-a="slotexp" data-n="${n}">📤 Exportar backup</button><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="slotcopyto" data-n="${n}">📄 Copiar para outro save</button><div class="sp"></div>`)
       + `<button class="btn red" style="width:100%" data-a="slotdel" data-n="${n}">🗑️ Apagar o Save ${n}</button>`);
   },
   slotexp(d) {
@@ -10199,11 +10250,17 @@ const A = {
     if (window.GFCAndroid && GFCAndroid.saveFile) { try { GFCAndroid.saveFile(nm, txt); return; } catch (e) { } }
     try { const u = URL.createObjectURL(new Blob([txt], { type: 'application/octet-stream' })), a = document.createElement('a'); a.href = u; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); alert2(`📤 Backup do Save ${n} exportado: <b>${nm}</b>`); } catch (e) { alert2('Não foi possível exportar o save neste navegador.'); }
   },
+  slotcopyto(d) {
+    if (!SVDB.ready) return; const n = +d.n, h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, ''); let l = '';
+    for (let o = 1; o <= NSLOT; o++) { if (o === n) continue; const so = saveInfo(o);
+      l += `<div class="rowb" data-a="slotcopy" data-n="${n}" data-to="${o}">${so && !so.bad ? crest(so.t, 30) : `<div style="font-size:22px;width:30px;text-align:center">${so ? '⚠️' : '💾'}</div>`}<div class="g"><b>Save ${o}</b><div class="mu" style="font-size:12px">${so ? (so.bad ? 'Save danificado' : `${h(so.club)} • temporada ${so.year}`) + ' • será substituído' : 'Vazio'}</div></div></div>`; }
+    openModal(`${X()}<h3>Copiar o Save ${n} para…</h3><div class="mu" style="margin-bottom:8px">A cópia vira uma carreira separada: o que você fizer numa não muda a outra.</div>${l}`);
+  },
   slotcopy(d) {
-    const n = +d.n, o = n === 1 ? 2 : 1, so = saveInfo(o);
-    if (so && !d.ok) { openModal(`${X()}<h3>Copiar para o Save ${o}?</h3><div class="mu">A carreira do Save ${o}${so.bad ? '' : ` (<b>${so.club}</b>, temporada ${so.year})`} será apagada e substituída por uma cópia do Save ${n}.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="slotcopy" data-n="${n}" data-ok="1">Sim, substituir o Save ${o}</button>`); return; }
+    const n = +d.n, o = +d.to, so = saveInfo(o); if (!(o >= 1 && o <= NSLOT) || o === n) return;
+    if (so && !d.ok) { openModal(`${X()}<h3>Copiar para o Save ${o}?</h3><div class="mu">A carreira do Save ${o}${so.bad ? '' : ` (<b>${so.club}</b>, temporada ${so.year})`} será apagada e substituída por uma cópia do Save ${n}.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="slotcopy" data-n="${n}" data-to="${o}" data-ok="1">Sim, substituir o Save ${o}</button>`); return; }
     if (!slotWrite(o, saveRaw(n))) { alert2('Não foi possível copiar: o armazenamento do aparelho está cheio.'); return; }
-    $('#modal').innerHTML = ''; startScreen(); alert2(`📄 Save ${n} copiado para o Save ${o}. As duas carreiras agora seguem separadas.`);
+    $('#modal').innerHTML = ''; startScreen(); alert2(`📄 Save ${n} copiado para o Save ${o}. As carreiras agora seguem separadas.`);
   },
   slotdel(d) {
     const n = +d.n, s = saveInfo(n) || {};
@@ -11752,6 +11809,7 @@ window.gfcTurn = () => { if (G && !$('#modal').firstElementChild) render(); };
 
 oriApply(false);
 G = null; render();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', svBoot); else svBoot();   // lê os saves guardados no IndexedDB
 // ===================== PRÊMIOS OFICIAIS: telas =====================
 const pmCr = (k, c, s) => { const d = pmKind(k); if (c == null) return ''; return d === 'fem' ? femCr(c, s) : d === 'fx' ? fxCr(c, s) : d === 'kl' ? klCr(c, s) : T(c) ? crest(T(c), s) : ''; };
 const pmCn = (k, c) => { const d = pmKind(k); if (c == null) return ''; return d === 'fem' ? FEMC[c][0] : d === 'fx' ? fxNm(c) : d === 'kl' ? KLC[c][0] : T(c) ? T(c).name : ''; };
