@@ -57,15 +57,21 @@ function arOf(k) {   // { cup, bg (valor de background), css (variáveis) }
 const arBox = (k, cls, h, sty) => { const a = arOf(k); return `<div class="ar ar-${a.fam} ${cls || ''}" style="${a.css}background:${a.bg};${sty || ''}">${h}</div>`; };
 const arHead = (k, nm, t, sub) => `<div class="arh"><i>${compLogo(k, nm) || ''}</i><h2>${nwe(t)}</h2>${sub ? `<p>${nwe(sub)}</p>` : ''}</div>`;
 
-// ===================== cartaz do próximo jogo (mata-mata e final) =====================
-function arCard(J, nm, ev, info) {   // devolve '' se o jogo não for de mata-mata de uma copa
-  if (!J || !ev || ev.phase === 'g' || !(ev.type === 'copa' || ev.type === 'x') || J.k === 'big') return '';
-  const H = T(nm.h), Aw = T(nm.a), fin = J.k === 'fin', ph = evInfo(ev).st, leg = /\(ida\)/.test(ph) ? 'Jogo de ida' : /\(volta\)/.test(ph) ? 'Jogo de volta' : '', loc = nm.arena || H.arena, c = nm.arena ? '' : (locOf(H) || {}).c || '';
-  const st = J.k === 'riv' ? J.s.replace(/^[^.]*\. /, '') : J.s, l = koIdaTx(ev, nm), a = arOf(nm.k);
+// ===================== cartaz do próximo jogo =====================
+// Libertadores, Sul-Americana e Copa do Brasil usam a própria arte em todas as fases; as outras copas, só no mata-mata.
+const arOn = (J, ev, k) => !!ev && (ev.type === 'copa' || ev.type === 'x') && (['lib', 'sula', 'copa'].includes(AR_CK[k]) || (!!J && J.k !== 'big' && ev.phase !== 'g'));
+function arGrp(k) {   // situação do seu time na fase de grupos
+  const C = getC(k), s = C && C.st && C.st[G.me], i = C && C.groups ? C.groups.findIndex(g => g.includes(G.me)) : -1; if (!s || i < 0) return '';
+  const n = 'Grupo ' + String.fromCharCode(65 + i); return s.j ? `${n}: seu time está em ${contGroup(C, i).indexOf(G.me) + 1}º, com ${s.p} ponto${s.p === 1 ? '' : 's'}.` : `${n}: é a estreia do seu time.`;
+}
+function arCard(J, nm, ev, info) {   // devolve '' se a competição ou a fase não tiver cartaz
+  if (!arOn(J, ev, nm.k)) return '';
+  const H = T(nm.h), Aw = T(nm.a), fin = !!J && J.k === 'fin', grp = ev.phase === 'g', ph = grp ? 'Fase de grupos' : evInfo(ev).st, tag = J && (J.k === 'riv' || J.k === 'big'), leg = /\(ida\)/.test(ph) ? 'Jogo de ida' : /\(volta\)/.test(ph) ? 'Jogo de volta' : grp && ev.md != null ? 'Rodada ' + (ev.md + 1) : '', loc = nm.arena || H.arena, c = nm.arena ? '' : (locOf(H) || {}).c || '';
+  const st = grp ? (J && J.k === 'big' && J.s) || arGrp(nm.k) : !J ? '' : J.k === 'riv' ? J.s.replace(/^[^.]*\. /, '') : J.s, l = koIdaTx(ev, nm), a = arOf(nm.k);
   const D = arData(nm.k), sd = (t, id) => `<div class="art">${crest(t, 86)}<b>${nwe(t.name)}</b></div>`;
   return `<div class="panel arp">${arBox(nm.k, fin ? 'arfin' : '', `${arHead(nm.k, nm.comp, fin ? 'Final' : ph.replace(/ \(.*\)$/, ''), [nm.comp + ' ' + G.year, leg].filter(Boolean).join(' • '))}
-    <div class="arm">${sd(H)}<div class="arc">${arCupSvg(a.cup, 128)}</div>${sd(Aw)}</div>${J.k === 'riv' ? `<div class="arv">${jkIco('riv', 16)}${nwe(J.t)}</div>` : ''}
-    <div class="ard"><b>${gsDate(ev.date)} • ${hourOf(ev)}</b><span>${nwe(loc)}${c ? ' • ' + nwe(c) : nm.arena ? ' • campo neutro' : ''}</span>${l ? `<span>${nwe(l)}</span>` : ''}</div><p class="ars">${nwe(st)}</p>`)}
+    <div class="arm">${sd(H)}<div class="arc">${arCupSvg(a.cup, 128)}</div>${sd(Aw)}</div>${tag ? `<div class="arv">${jkIco(J.k, 16)}${nwe(J.t)}</div>` : ''}
+    <div class="ard"><b>${gsDate(ev.date)} • ${hourOf(ev)}</b><span>${nwe(loc)}${c ? ' • ' + nwe(c) : nm.arena ? ' • campo neutro' : ''}</span>${l ? `<span>${nwe(l)}</span>` : ''}</div>${st ? `<p class="ars">${nwe(st)}</p>` : ''}`)}
     <div class="pb">${info}${D && D.ties.length > 1 ? `<button class="btn ghost sm" style="width:100%;margin-top:10px" data-a="arver" data-k="${nm.k}">Ver todos os confrontos</button>` : ''}</div></div>`;
 }
 
@@ -130,4 +136,4 @@ function arFinalDraw() {
 }
 Object.assign(A, { arver(d) { arTiesModal(d.k, 0); } });
 // cartão pequeno da faixa do Painel: o mesmo fundo do cartaz
-function arS(J, m) { const ev = m.ev; if (J.k === 'big' || !ev || ev.phase === 'g' || !(ev.type === 'copa' || ev.type === 'x')) return ''; const a = arOf(m.k); return a.css + 'background:' + a.bg + ';'; }
+function arS(J, m) { if (!arOn(J, m.ev, m.k)) return ''; const a = arOf(m.k); return a.css + 'background:' + (a.fam === 'lib' ? a.bg.replace('center/cover', 'center/113% auto') : a.bg) + ';'; }   // fitas mais finas: o cartão é estreito
