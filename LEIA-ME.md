@@ -122,9 +122,14 @@ Abrir o `index.html` por duplo clique também funciona para jogar, só que sem i
 
 ## Escudos e logos oficiais
 
-Os escudos dos clubes, os logos dos campeonatos e as bandeiras **não ficam neste repositório**: o jogo baixa cada imagem (ESPN, Wikimedia e flagcdn) quando ela aparece na tela e guarda no aparelho. Enquanto a imagem não chega, aparece uma silhueta neutra. Sem internet, ou se faltar a imagem, vale o escudo minimalista do jogo. O jogador liga e desliga em *Config. › Escudos e logos oficiais*.
+Os escudos dos clubes, os logos dos campeonatos e as bandeiras **não ficam neste repositório**. As fichas estão na tabela `OFC` do `index.html` (ESPN, Wikimedia e flagcdn).
 
-As marcas são dos clubes e das organizadoras. Para uma versão de loja (Play Store), troque `OF_LIB = true` por `false` no `index.html`: o botão some e nada é baixado.
+- **No APK:** o workflow roda `ferramentas/baixar-escudos.mjs` antes de compilar e coloca as imagens dentro do app, que abre com tudo mesmo sem internet. O que faltar na compilação é baixado depois, no aparelho.
+- **No site:** o jogo baixa primeiro o que está na tela e depois o resto em segundo plano, e guarda no aparelho para usar sem internet.
+
+Enquanto uma imagem não chega aparece uma silhueta neutra, por no máximo 8 segundos; depois vale o escudo minimalista do jogo até a imagem vir. O jogador liga e desliga em *Config. › Escudos e logos oficiais*.
+
+As marcas são dos clubes e das organizadoras. Para uma versão de loja (Play Store), troque `OF_LIB = true` por `false` no `index.html` (o botão some e nada é baixado) e tire do workflow o passo *Escudos dentro do app*.
 
 ---
 
