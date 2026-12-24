@@ -1,5 +1,5 @@
 /* Gestão FC: finais e mata-matas com clima de decisão.
-   Entrada em campo, visual próprio da partida, situação da vaga ao vivo, disputa de pênaltis jogável, comemoração, eliminação e som.
+   Visual próprio da partida, situação da vaga ao vivo, disputa de pênaltis jogável, comemoração, eliminação e som.
    Usado por liveCoach, liveMatch e xLive (index.html) e pelo confronto online (temporada.js). Aqui só há tela e som: a única coisa que
    muda o resultado é a disputa de pênaltis, que entra no dia por LVP.pks (ver shootout e natGame). */
 'use strict';
@@ -84,7 +84,7 @@ function dzMan(c, x, y, h, o) {   // jogador visto de frente. o: { a, b (cores),
   c.fillStyle = o.hr; c.beginPath(); if (o.bk || o.sad) c.ellipse(x, hy - u * .08, u * .6, u * .66, 0, 0, 7); else { c.ellipse(x, hy - u * .2, u * .6, u * .54, 0, Math.PI, 0); } c.fill();
 }
 const dzMix = (a, b, t) => a + (b - a) * t, dzCl = v => v < 0 ? 0 : v > 1 ? 1 : v, dzE = v => { v = dzCl(v); return 1 - Math.pow(1 - v, 3); };
-function dzStage(cv, d, o) {   // o: { mode: 'in' | 'win' | 'lose' | 'pk', txt }. Devolve draw(t) e size()
+function dzStage(cv, d, o) {   // o: { mode: 'win' | 'lose' | 'pk', txt }. Devolve draw(t) e size()
   const c = cv.getContext('2d'); let W = 0, H = 0, D = 1, A0 = null, B0 = null; const K = d.kit, me = K[d.my], M = o.mode;
   const men = Array.from({ length: 14 }, (_, i) => ({ sk: DZSK[(i * 3 + (i >> 1)) % 5], hr: DZHR[(i * 5) % 4], n: [1, 4, 3, 6, 5, 10, 9][i % 7], p: i * 1.7 })), rnd = lvRng(77);
   const conf = Array.from({ length: 90 }, () => [rnd(), rnd(), rnd(), rnd()]), hz = () => H * (M === 'pk' ? .5 : .47);
@@ -114,32 +114,23 @@ function dzStage(cv, d, o) {   // o: { mode: 'in' | 'win' | 'lose' | 'pk', txt }
     for (let s = 0; s < 4; s++) { const q = (t * .22 + s / 4 + i * .13) % 1, sr = W * (.02 + q * .07); c.fillStyle = `rgba(${col},${.13 * (1 - q) * p})`; c.beginPath(); c.arc(x + Math.sin(q * 5 + i) * W * .03, y - q * H * .2, sr, 0, 7); c.fill(); } }); c.restore(); };
   const grass = () => { const hy = hz(), g = c.createLinearGradient(0, hy, 0, H); g.addColorStop(0, '#1c6a37'); g.addColorStop(1, '#0d3a1e'); c.fillStyle = g; c.fillRect(0, hy, W, H - hy); for (let i = 0; i < 9; i += 2) { const f = v => hy + Math.pow(v / 9, 1.7) * (H - hy); c.fillStyle = 'rgba(255,255,255,.045)'; c.fillRect(0, f(i), W, f(i + 1) - f(i)); } };
   const board = t => { const hy = hz(), bh = H * .032; c.fillStyle = '#070b10'; c.fillRect(0, hy - bh, W, bh); c.fillStyle = d.k === 'fin' ? '#f2c230' : d.k === 'liga' ? '#5cb8ff' : '#ff5d6c'; c.font = `700 ${bh * .72}px Rajdhani,sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; const s = String(d.ph + '   ' + (d.comp || '') + '   ').toUpperCase(), w = c.measureText(s).width; for (let x = -(t * 26 % w); x < W; x += w) c.fillText(s, x, hy - bh * .48); c.textBaseline = 'alphabetic'; };
-  const tunnel = () => { const hy = hz(), w = Math.min(W * .2, H * .13), h = w * .75; c.fillStyle = '#10161d'; c.fillRect(W / 2 - w * .62, hy - h * 1.12, w * 1.24, h * 1.12); const g = c.createLinearGradient(0, hy - h, 0, hy); g.addColorStop(0, '#000'); g.addColorStop(1, '#3a4a5c'); c.fillStyle = g; c.fillRect(W / 2 - w / 2, hy - h, w, h); };
   const cup = (x, y, h) => arCupCv(c, x, y, h * 1.35, arCupOf(d.ck));
-  const ped = t => { const x = W / 2, y = H * .69, w = Math.min(W, H) * .085; c.fillStyle = '#0c1218'; c.fillRect(x - w * .6, y - w * 1.1, w * 1.2, w * 1.1); c.fillStyle = d.k === 'fin' ? '#f2c230' : '#ff5d6c'; c.fillRect(x - w * .7, y - w * 1.18, w * 1.4, w * .12);
-    if (d.k === 'fin' && d.leg !== 1) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x, y - w * 2.2, 0, x, y - w * 2.2, w * 3); g.addColorStop(0, `rgba(255,214,110,${.42 + .1 * Math.sin(t * 3)})`); g.addColorStop(1, 'rgba(255,214,110,0)'); c.fillStyle = g; c.fillRect(x - w * 3, y - w * 5.2, w * 6, w * 6); c.restore(); cup(x, y - w * 1.18, w * 2.2); }
-    else { c.fillStyle = '#f5f5f5'; c.beginPath(); c.arc(x, y - w * 1.6, w * .42, 0, 7); c.fill(); c.fillStyle = '#1b1b1b'; [[0, 0], [-.25, -.2], [.26, -.16], [-.16, .27], [.2, .26]].forEach(p => { c.beginPath(); c.arc(x + p[0] * w, y - w * 1.6 + p[1] * w, w * .085, 0, 7); c.fill(); }); } };
   const paper = (t, cols, k) => conf.forEach((p, i) => { if (i / conf.length > k) return; const y = ((p[1] + t * (.11 + p[2] * .1)) % 1.1) * H - 10, x = (p[0] + Math.sin(t * 1.4 + p[3] * 9) * .025) * W, w = 4 + p[2] * 5; c.save(); c.translate(x, y); c.rotate(t * 2 * (p[3] - .5) + p[3] * 6); c.fillStyle = cols[i % cols.length]; c.fillRect(-w / 2, -w * .3 * Math.abs(Math.cos(t * 3 + i)), w, w * .7 * Math.abs(Math.cos(t * 3 + i)) + .8); c.restore(); });
   const draw = t => {
-    if (!W) size(); c.setTransform(D, 0, 0, D, 0, 0); c.fillStyle = '#05080b'; c.fillRect(0, 0, W, H); const hy = hz(), sad = M === 'lose', on = M === 'in' ? dzCl(t / .9) : 1, amp = sad ? 0 : M === 'win' ? H * .006 : H * .0025;
-    c.globalAlpha = .22 + .78 * on; c.drawImage(A0, 0, Math.sin(t * (M === 'win' ? 9 : 3)) * amp, W, hy);
-    const rv = M === 'in' ? dzE((t - 1.1) / 1.5) : M === 'pk' || sad ? 0 : 1;   // o mosaico abre do meio para as pontas
+    if (!W) size(); c.setTransform(D, 0, 0, D, 0, 0); c.fillStyle = '#05080b'; c.fillRect(0, 0, W, H); const hy = hz(), sad = M === 'lose', amp = sad ? 0 : M === 'win' ? H * .006 : H * .0025;
+    c.drawImage(A0, 0, Math.sin(t * (M === 'win' ? 9 : 3)) * amp, W, hy);
+    const rv = M === 'pk' || sad ? 0 : 1;
     if (rv > 0) { c.save(); c.beginPath(); c.rect(W / 2 * (1 - rv), 0, W * rv, hy); c.clip(); c.drawImage(B0, 0, Math.sin(t * (M === 'win' ? 9 : 2.4)) * amp, W, hy); c.restore(); } c.globalAlpha = 1;
     if (!sad) for (let i = 0; i < 16; i++) { const p = conf[i], a = Math.max(0, Math.sin(t * (3 + p[2] * 5) + p[3] * 20) - .82) * 5; if (a) { c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.arc(p[0] * W, H * .08 + p[1] * hy * .75, 1.6, 0, 7); c.fill(); } }
-    if (!sad && M !== 'pk') flares(M === 'in' ? t : 9 + t, d.k === 'liga' ? .5 : 1);
-    if (M === 'in') tunnel(); board(sad ? 0 : t); grass();
+    if (!sad && M !== 'pk') flares(9 + t, d.k === 'liga' ? .5 : 1);
+    board(sad ? 0 : t); grass();
     if (M === 'pk') { c.fillStyle = 'rgba(3,6,10,.5)'; c.fillRect(0, 0, W, hy - H * .032); light(1); return { c, W, H, hy }; }
-    if (M === 'in') {   // as duas filas saem do túnel
-      ped(t); const n = 6, L = [];
-      for (let i = 0; i < n; i++) for (const s of [0, 1]) { const end = 1 - i * .125, u = Math.min(end, (t - 1.5 - i * .34) / 3.1); if (u > 0) L.push([u, s, i, u < end]); }
-      L.sort((a, b) => a[0] - b[0]).forEach(([u, s, i, mv]) => { const z = Math.pow(u, 1.35), m = men[i * 2 + s]; dzMan(c, W / 2 + (s ? 1 : -1) * (Math.min(W, H * .9) * (.045 + z * .3)), hy + z * H * .285, H * (.055 + z * .165), { a: K[s][0], b: K[s][1], sk: m.sk, hr: m.hr, n: m.n, st: mv ? t * 8 + i : 0 }); });
-      if (d.k === 'fin') paper(Math.max(0, t - 2), [K[0][0], K[0][1], K[1][0], '#ffd34d'], dzCl((t - 2) / 2) * .6);
-    } else {   // comemoração ou eliminação
+    {   // comemoração ou eliminação
       const n = sad ? 5 : 7, sp = Math.min(W * .13, H * .1); for (let i = 0; i < n; i++) { const m = men[i], j = sad ? 0 : Math.abs(Math.sin(t * 5.5 + m.p)) * H * .03, x = W / 2 + (i - (n - 1) / 2) * sp * (sad ? 1.35 : 1.05), y = H * (.64 + (sad ? (i % 2) * .035 : Math.abs(i - (n - 1) / 2) * -.006)); dzMan(c, x, y - j, H * .155, { a: me[0], b: me[1], sk: m.sk, hr: m.hr, n: m.n, up: sad ? 0 : .75 + .25 * Math.sin(t * 5.5 + m.p), sad }); }
       if (!sad && d.k !== 'ko') { const y = H * (.475 - .015 * Math.sin(t * 3)); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(W / 2, y - H * .05, 0, W / 2, y - H * .05, H * .2); g.addColorStop(0, 'rgba(255,214,110,.6)'); g.addColorStop(1, 'rgba(255,214,110,0)'); c.fillStyle = g; c.fillRect(0, y - H * .3, W, H * .5); c.restore(); cup(W / 2, y + H * .03, H * .125); }
       if (!sad) paper(t, d.k === 'ko' ? [me[0], me[1]] : [me[0], me[1], '#ffd34d', '#fff'], 1);
     }
-    light(on, sad);
+    light(1, sad);
     if (sad) { c.fillStyle = 'rgba(8,12,18,.42)'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(170,190,215,.28)'; c.lineWidth = 1; c.beginPath(); conf.forEach(p => { const y = ((p[1] + t * (.9 + p[2])) % 1.1) * H, x = p[0] * W; c.moveTo(x, y); c.lineTo(x - 2, y + H * .03); }); c.stroke(); }
     return { c, W, H, hy };
   };
@@ -157,15 +148,6 @@ function dzLayer(cls, d, st, html, f) {
 }
 
 // ===================== entrada em campo =====================
-function dzIntro(d, go) {   // chama go() quando a bola pode rolar
-  const lg = compLogo(d.ck, d.comp) || '', pb = d.pub && !d.pub.cl && d.pub.n ? d.pub.n.toLocaleString('pt-BR') + ' torcedores' : '';
-  const el = dzLayer('dzin', d, { mode: 'in' }, `<div class="dzt"><i>${lg}</i><h2>${nwe(d.ph)}</h2><p>${nwe(d.comp)}${dzLeg(d)}</p></div>
-    <div class="dzf"><div class="dzx"><span>${d.T[0].cr(54)}<b>${nwe(d.T[0].n)}</b></span><em>x</em><span>${d.T[1].cr(54)}<b>${nwe(d.T[1].n)}</b></span></div>
-    <p class="dzk">${nwe(dzStake(d))}</p><small>${[nwe(d.venue || ''), pb].filter(Boolean).join(' • ')}</small><button class="btn gold" data-a="dzend">Começar o jogo</button></div>`);
-  if (!el) { go(); return; }
-  let ok = false; const end = () => { if (ok) return; ok = true; clearTimeout(tm); DZO = null; el.shut(); DZS.whistle(1); go(); }, tm = setTimeout(() => { if (el.isConnected) end(); else DZO = null; }, 7600);
-  DZO = { el, end }; DZS.lamp(); DZS.drums(1); setTimeout(() => { if (!ok) DZS.roar(.7); }, 1500);
-}
 
 // ===================== disputa de pênaltis =====================
 const DZS3 = ['à esquerda', 'no meio', 'à direita'];
