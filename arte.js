@@ -75,6 +75,15 @@ function arCard(J, nm, ev, info) {   // devolve '' se a competição ou a fase n
     <div class="pb">${info}${D && D.ties.length > 1 ? `<button class="btn ghost sm" style="width:100%;margin-top:10px" data-a="arver" data-k="${nm.k}">Ver todos os confrontos</button>` : ''}</div></div>`;
 }
 
+// o mesmo cartaz para as ligas e copas de "Jogar um campeonato" (ligas.js). m: próximo jogo, com kn = { t: fase, leg, fin, hi, ag, l: ida }
+function arLx(m, wx) {
+  const q = m.kn, k = G.av.k, a = arOf(k), n = avNm(k), my = m.h === G.me ? 0 : 1, sd = i => `<div class="art" data-a="lxclub" data-id="${i}" style="cursor:pointer">${crest(T(i), 86)}<b>${nwe(T(i).name)}</b><small>Força ${Math.round(teamOvr(T(i)))}</small></div>`;
+  const st = dzStake({ k: q.fin ? 'fin' : 'ko', leg: q.leg, my, hi: q.hi, ko: { l: q.l, x: q.ag }, nx: lxNxN() });
+  return `<div class="panel arp">${arBox(k, q.fin ? 'arfin' : '', `${arHead(k, n, q.t.replace(/^Playoffs: ./, x => x.slice(-1).toUpperCase()), [n + ' ' + avYr(), ['', 'Jogo de ida', 'Jogo de volta'][q.leg]].filter(Boolean).join(' • '))}
+    <div class="arm">${sd(m.h)}<div class="arc">${arCupSvg(a.cup, 128)}</div>${sd(m.a)}</div>
+    <div class="ard"><b>${gsDate(m.d)}</b><span>${nwe(m.ar || '')}${m.m.arena ? ' • campo neutro' : ''}</span>${m.ko ? `<span>${m.ko}</span>` : ''}</div><p class="ars">${nwe(st)}</p>`)}${wx ? `<div class="pb"><div class="info" style="margin:0">${wx}</div></div>` : ''}</div>`;
+}
+
 // ===================== confrontos definidos e chaveamento =====================
 function arData(k) {   // fase atual do mata-mata de uma copa (null se não houver)
   const C = k === 'copa' ? G.cup : getC(k); if (!C || C.stage === 'g' || C.champ || C.done || !C.ties || !C.ties.length || typeof C.stage !== 'number') return null;
