@@ -7152,8 +7152,8 @@ let saveT = null;
 const svKey = () => G && G.on ? ONKEY : G && G.mode ? (G.mode === 'cc' ? ccKey(G.cc.id) : MDK[G.mode]) : SKEY;   // carreiras próprias (feminino e Kings League) têm save separado
 function save(now) {   // agrupa gravações seguidas (a compressão leva uma fração de segundo); save(true) grava na hora
   if (LVP && LVP.st === 'probe') return true;   // ensaio do dia: nada é gravado
-  if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } localStorage.setItem(svKey(), packSave(G)); return true; } } catch (e) { svFail(e); } return false; }
-  if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } } if (G) localStorage.setItem(svKey(), packSave(G)); } catch (e) { svFail(e); } }, 2500);
+  if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } svWrite(svKey(), packSave(G), G); return true; } } catch (e) { svFail(e); } return false; }
+  if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } } if (G) svWrite(svKey(), packSave(G), G); } catch (e) { svFail(e); } }, 2500);
 }
 // Só valem campeões do próprio save: tira de saves antigos os campeões reais que vinham de fábrica (Copinha, Brasileirão e
 // Libertadores femininos) e as supercopas europeias decididas antes do início da carreira.
@@ -10035,6 +10035,7 @@ async function svBoot() {
     SVDB.db = await new Promise((ok, no) => { const q = indexedDB.open('gestaofc-saves', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
     ((await svIdb('readonly', st => st.getAll())) || []).forEach(x => { if (x && x.n >= 1 && x.n <= NSLOT && typeof x.raw === 'string') { SVDB.raw[x.n] = x.raw; SVDB.info[x.n] = x.info || svInfoOf(x.raw); } });
   } catch (e) { SVDB.db = null; }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { }   // pede ao aparelho para não apagar os saves sozinho
   SVDB.ready = true; await svTidy();
   if (!G && typeof CCU !== 'undefined' && !CCU) try { render(); } catch (e) { }
 }
@@ -10044,12 +10045,27 @@ function svTidy() {   // deixa no localStorage só o save escolhido; os outros v
   return svTidyP = (svTidyP || Promise.resolve()).then(async () => {
     for (let n = 1; n <= NSLOT; n++) {
       const ls = svLs(n);
-      if (n === SLOT) { if (ls && SVDB.raw[n] != null) { delete SVDB.raw[n]; delete SVDB.info[n]; try { await svIdb('readwrite', st => st.delete(n)); } catch (e) { } } continue; }
+      if (n === SLOT) { if (ls && SVDB.raw[n] !== ls) { try { const info = svInfoOf(ls); await svIdb('readwrite', st => st.put({ n, raw: ls, info }, n)); if (svLs(n) === ls) { SVDB.raw[n] = ls; SVDB.info[n] = info; } } catch (e) { } } continue; }   // o save em uso fica nos dois lugares
       if (!ls) continue;
       try { const info = svInfoOf(ls); await svIdb('readwrite', st => st.put({ n, raw: ls, info }, n));
         if (n !== SLOT && svLs(n) === ls) { SVDB.raw[n] = ls; SVDB.info[n] = info; localStorage.removeItem(svSlotKey(n)); delete svCache[n]; } } catch (e) { }
     }
   });
+}
+function svSlotOf(k) { for (let n = 1; n <= NSLOT; n++) if (svSlotKey(n) === k) return n; return 0; }
+function svInfoG(g, raw) {   // resumo do save direto do jogo aberto (sem descompactar)
+  try { const t0 = g.teams[g.me - 1], t = {}; Object.keys(t0).forEach(k => { const v = t0[k]; if (v == null || typeof v !== 'object') t[k] = v; });
+    return { club: t0.name, year: g.year, div: t0.div || t0.lg, t, coach: g.coach && g.coach.name || '', fired: !!g.fired, kb: Math.round(raw.length / 1024) }; } catch (e) { return svInfoOf(raw); }
+}
+// Grava um save. Os saves da carreira (Save 1 a 5) vão SEMPRE para o IndexedDB, que não tem o limite de uns 5 milhões de caracteres do
+// localStorage; a cópia no localStorage é só para abrir rápido. Se o save não couber mais no localStorage, a cópia de lá é apagada
+// (para nunca ficar uma versão velha valendo) e o jogo segue só com o IndexedDB.
+function svWrite(k, raw, g) {
+  const n = svSlotOf(k);
+  if (!n || !SVDB.db) { localStorage.setItem(k, raw); return; }   // outros modos, ou aparelho sem IndexedDB: como antes
+  const info = g ? svInfoG(g, raw) : svInfoOf(raw); SVDB.raw[n] = raw; SVDB.info[n] = info; delete svCache[n];
+  svIdb('readwrite', st => st.put({ n, raw, info }, n)).catch(e => { if (SVDB.raw[n] === raw && svLs(n) !== raw) svFail(e); });
+  try { localStorage.setItem(k, raw); } catch (e) { try { localStorage.removeItem(k); } catch (x) { } }
 }
 function saveRaw(n) { n = n || SLOT; const l = svLs(n); return l != null ? l : SVDB.raw[n] != null ? SVDB.raw[n] : null; }
 function saveInfo(n) {   // resumo de um save (sem carregar o jogo); n = número do save, padrão o escolhido
@@ -10083,7 +10099,7 @@ function slotWrite(n, raw) {   // apagar (raw null) ou gravar um save inteiro; o
     svIdb('readwrite', st => st.put({ n, raw, info }, n)).catch(() => { if (had[0] != null) { SVDB.raw[n] = had[0]; SVDB.info[n] = had[1]; } else { delete SVDB.raw[n]; delete SVDB.info[n]; } if (!G) startScreen(); alert2(`Não foi possível gravar o Save ${n}: o armazenamento do aparelho está cheio.`); });
     return true;
   }
-  try { localStorage.setItem(svSlotKey(n), raw); if (SVDB.raw[n] != null) { delete SVDB.raw[n]; delete SVDB.info[n]; svIdb('readwrite', st => st.delete(n)).catch(() => { }); } return true; } catch (e) { return false; }
+  try { svWrite(svSlotKey(n), raw); return true; } catch (e) { return false; }
 }
 async function slotUse(n) {   // escolhe o save n e traz ele do IndexedDB para o localStorage (onde o jogo grava)
   slotSet(n); await svTidy();
@@ -10338,9 +10354,9 @@ function importSave() {
 function bkApply() {
   const b = bkPend; bkPend = null; if (!b) return;
   clearTimeout(saveT); saveT = null;
-  const old = (() => { try { return localStorage.getItem(SKEY); } catch (e) { return null; } })();
-  try { localStorage.setItem(SKEY, b.raw); } catch (e) { alert2('Não foi possível restaurar: o armazenamento do aparelho está cheio ou bloqueado.'); return; }
-  if (!load()) { try { if (old) localStorage.setItem(SKEY, old); else localStorage.removeItem(SKEY); } catch (e) { } G = null; load(); alert2('Esse backup não pôde ser carregado.'); return; }
+  const old = saveRaw(SLOT);
+  if (!slotWrite(SLOT, b.raw)) { alert2('Não foi possível restaurar: o armazenamento do aparelho está cheio ou bloqueado.'); return; }
+  if (!load()) { slotWrite(SLOT, old); G = null; load(); alert2('Esse backup não pôde ser carregado.'); return; }
   save(true); $('#modal').innerHTML = ''; queue = []; lastPage = null; render();
 }
 function alert2(msg) { openModal(`${X()}<div class="msg">${msg}</div><button class="btn" style="width:100%" data-a="close">OK</button>`); }
