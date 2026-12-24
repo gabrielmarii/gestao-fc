@@ -400,6 +400,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
   /* notebook: abas e filtros quebram linha (sem rolagem lateral escondida, que o mouse não alcança) */
   .tabs{flex-wrap:wrap;column-gap:22px;overflow:visible}
   .subs{flex-wrap:wrap;row-gap:8px;overflow:visible}
+  .nchips{flex-wrap:wrap!important}
   /* avisos da Zona Mista no lado direito, acima da faixa de próximos jogos: não cobrem as abas nem os jogos */
   #ntf{left:auto;right:24px;top:auto;bottom:236px;transform:translateX(calc(100% + 40px));width:400px}#ntf.on{transform:none}
   /* janelas (partida ao vivo, detalhes etc.) centralizadas, não presas ao rodapé */
@@ -609,6 +610,9 @@ html.land .lvq .mu{display:none}
   html.land .sheet.live .scoreb svg{width:42px;height:46px}html.land .sheet.live .scoreb .sc{font-size:38px}
   html.land:has(.sheet.live) #ntf{visibility:hidden}
   html.land .start{padding-top:14px}
+  html.land .pf{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* filtros das notícias: uma fila só, que desliza sozinha sem levar o quadro junto */
+  html.land .nchips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
 }
 
 /* calendário mensal */
