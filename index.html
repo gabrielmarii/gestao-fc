@@ -531,7 +531,13 @@ html.land .lvq .mu{display:none}
   .dcs .wal{animation:dwal 24s ease-in-out infinite alternate}
 }
 @keyframes dwal{from{transform:rotate(-5deg) scale(1.08) translate(-12px,-6px)}to{transform:rotate(-5deg) scale(1.08) translate(12px,8px)}}
-.dh-nx{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.dh-nx{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;gap:6px;min-width:0}
+/* faixa de jogos: resultados à esquerda, próximos à direita; --w = largura de um cartão */
+.gst{--g:10px;--w:calc((100% - 6*var(--g))/7);display:flex;gap:var(--g);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none}.gst::-webkit-scrollbar{display:none}
+.gst>.dnx{flex:0 0 var(--w);scroll-snap-align:start}.gst>.dnx.nt{flex-basis:calc(var(--n)*var(--w) + (var(--n) - 1)*var(--g))}
+.gsb{display:grid;place-items:center;border:0;border-radius:8px;background:color-mix(in srgb,var(--s2) 88%,transparent);color:var(--tx);font:600 26px/1 var(--disp);cursor:pointer;padding:0}.gsb span{display:none}.gsb:hover{background:var(--s3)}.gsb:disabled{opacity:.3;cursor:default}
+.dnx .fs{font:600 14px/1.25 var(--disp);color:var(--go);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dnx.pa{background:color-mix(in srgb,var(--s1) 82%,transparent)}.dnx.pa:hover{background:var(--s3)}.dnx i.cr{position:absolute;left:8px;top:8px}
 .dnx{position:relative;padding:12px 14px 14px;border-radius:8px;background:color-mix(in srgb,var(--s2) 88%,transparent);text-align:center;cursor:pointer;min-width:0}
 .dnx.nt{display:grid;place-items:center}.dnx.nt small{white-space:normal}
 .dnx:hover{background:var(--s3)}.dnx.on{background:color-mix(in srgb,var(--acb) 72%,var(--s1))}
@@ -546,7 +552,8 @@ html.land .lvq .mu{display:none}
 .dh .dtb{table-layout:fixed}.dh .dtb td,.dh .dtb th{padding:0 3px;height:34px}.dh .dtb th{height:26px}.dh .dtb td{border-top:0}.dh .dtb .n{max-width:none}
 .dh .dtb :is(th,td):nth-child(1){width:42px}.dh .dtb :is(th,td):nth-child(n+3){width:34px}.dh .dtb :is(th,td):last-child{width:44px}.dh .dtb td:last-child b{font:700 17px var(--disp)}
 @media (max-width:899px){
-  .dh-nx{grid-auto-columns:min(74%,290px);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;margin:0 -16px;padding:0 16px;scrollbar-width:none}.dh-nx::-webkit-scrollbar{display:none}.dnx{scroll-snap-align:start}
+  .dh-nx{grid-template-columns:1fr 1fr;gap:8px}.gsb{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px}.gsb span{display:inline;font-size:15px}.gsb.l{order:1}.gsb.r{order:2}
+  .gst{--w:min(74%,290px);order:3;grid-column:1/-1;scroll-padding:0 16px;margin:0 -16px;padding:0 16px}.gst>.dnx.nt{flex-basis:var(--w)}
 }
 @media (min-width:600px) and (max-width:899px){.dh{grid-template-columns:repeat(2,minmax(0,1fr))}.dh-hd,.dh-nx,.dh-rs{grid-column:1/-1}.dh-tb{grid-row:span 2}.dh-hd{height:320px}}
 @media (min-width:900px){
@@ -567,8 +574,6 @@ html.land .lvq .mu{display:none}
   @container (min-height:400px){.drr .dt span{font-size:15px}.drr .dt small{font-size:12.5px;margin-top:3px}.drr .mt svg{height:36px}.drr .mt b{font-size:22px;min-width:48px}}
   .dh-as{flex:none;gap:10px;padding:10px 14px 12px}
   .hns .nart .ns svg{width:min(130px,26cqh,17cqw)}.hns .nart .ns b{font-size:min(76px,20cqh)}.hns .dcp b{font-size:clamp(20px,7cqh,27px)}.hns .dcp p{font-size:14px}
-  .dh-nx{grid-template-columns:repeat(7,minmax(0,1fr))}
-  .dnx.nt{grid-column:var(--c)/-1}
   .dnx{padding:9px 8px 11px}.dnx .cp{height:32px;font-size:28px}.dnx .mt{gap:2px;margin:3px 0 7px}.dnx .mt svg{width:42px;height:46px}.dnx .mt b{font-size:22px}.dnx em{left:9px;top:7px;font-size:13px}
 }
 /* notebook com as barras do navegador à mostra: cabeçalho, abas e rodapé mais baixos */
@@ -584,7 +589,8 @@ html.land .lvq .mu{display:none}
   .dh-as{display:grid;grid-template-columns:1fr minmax(0,auto);align-items:center;gap:8px;padding:8px 12px 10px}.dh-as .bt{grid-column:1/-1}.dh-as .rw{gap:8px;min-width:0}.dh-as .dsp{max-width:112px}.dh-as .dsp+div{display:none}.dh-as .rw svg{width:28px;height:31px}.dh-as .rw b{font-size:20px}.dh-as .btn{min-height:32px}.dsp{padding:4px 10px;font-size:14px}
   .dnx{padding:6px 8px 8px}.dnx .cp{height:26px;font-size:23px}.dnx .mt{margin:2px 0 4px}.dnx .mt svg{width:34px;height:37px}.dnx .mt b{font-size:20px}.dnx div.st1{font-size:12.5px;line-height:1.3}.dnx small{font-size:11.5px;line-height:1.3}
 }
-@media (min-width:900px) and (max-width:1179px){#app.game>.hd .board{flex:0 0 310px}#app.game>.hd .top{flex:1}#app.game>.hd .coach{flex-wrap:nowrap;white-space:nowrap}#app.game>.hd .idt{column-gap:10px}.tabs{column-gap:15px}.tab{font-size:15px}.dh{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr)}.dh-cl,.dnx em{display:none}.dnx .mt svg{width:30px;height:33px}.dnx .mt b{font-size:17px}.dh-nx{gap:6px}.dnx{padding-left:5px;padding-right:5px}}
+@media (min-width:900px) and (max-width:1179px){#app.game>.hd .board{flex:0 0 310px}#app.game>.hd .top{flex:1}#app.game>.hd .coach{flex-wrap:nowrap;white-space:nowrap}#app.game>.hd .idt{column-gap:10px}.tabs{column-gap:15px}.tab{font-size:15px}.dh{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr)}.dh-cl,.dnx em{display:none}.dnx i.cr{left:4px;top:4px;width:18px;height:18px;font-size:10px}.dnx .mt svg{width:30px;height:33px}.dnx .mt b{font-size:17px}.dh-nx{grid-template-columns:24px minmax(0,1fr) 24px}.gst{--g:6px}.dnx{padding-left:5px;padding-right:5px}}
+@media (min-width:900px) and (max-height:660px){.dh{grid-template-rows:minmax(200px,1fr) auto}}
 
 /* celular deitado: mesmo layout do notebook, em telas de 500 a 580 px de altura (ver o script da viewport no topo) */
 @media (min-width:900px){
@@ -2122,7 +2128,7 @@ function attendance(me, opp, nz) {   // nz = 0: sem a variação do dia (previs�
   const fill = R.clamp(demand * el + R.f(-.03, .03) * (nz == null ? 1 : nz), .12, 1);
   return Math.round(me.cap * fill);
 }
-const keepRes = () => { if ((G.mlog || []).length) G.mlogP = G.mlog.slice(0, 5); };   // últimos jogos da temporada que acabou, para o painel não ficar vazio na virada
+const keepRes = () => { if ((G.mlog || []).length) G.mlogP = G.mlog.slice(0, 15); };   // últimos jogos da temporada que acabou, para o painel não ficar vazio na virada
 function formList() { return (G.mlog || []).filter(m => !m.fr).slice(0, 5).map(m => m.r); }
 function formScore() { const f = (G.mlog || []).filter(m => !m.fr).slice(0, 5); if (!f.length) return 0; return f.reduce((s, m) => s + (m.r === 'V' ? 1 : m.r === 'D' ? -1 : 0), 0) / f.length; }
 
@@ -7956,11 +7962,12 @@ function dlResRow(m) {
 }
 function dlSync() {   // jogo novo, outro clube ou outra carreira: volta ao começo (campeonato do clube, notícias e resultados mais novos)
   const nw = G.nw && G.nw[0] ? G.nw[0].i : 0, k = [SKEY, G.me, G.date, G.ci, nw].join('|');
-  if (DL.key !== k) Object.assign(DL, { key: k, tk: DK[me().div] || me().lg || 'liga', pass: {}, ci: 0, hi: 0, ri: 0 });
+  if (DL.key !== k) Object.assign(DL, { key: k, tk: DK[me().div] || me().lg || 'liga', pass: {}, ci: 0, hi: 0, ri: 0, gs: 0 });
 }
 function dlWait(k, ms) { DL.at[k] = Date.now() + (ms || DLT[k]); }
 function dlUp() {   // depois de redesenhar a tela: devolve o carrossel à manchete em que estava e reinicia os relógios
   const h = $('#hnt'); if (h) h.scrollLeft = DL.hi * h.clientWidth;
+  gsPos();
   Object.keys(DLT).forEach((k, i) => dlWait(k, DLT[k] + i * 700)); dlWait('fol', 4000);
 }
 function dlSwap(e, html) {   // troca o conteúdo com uma transição curta
@@ -8001,16 +8008,39 @@ function dashSlides(skip) {   // skip: matérias que já estão no quadro do té
   const l = all.slice(0, 120).filter(n => n !== top && n.ty !== 'rod_res' && n.ty !== 'est_rod' && nwAge(n.d) <= 7).sort((a, b) => nwImp(b) * 10 - nwAge(b.d) * 1.6 - (nwImp(a) * 10 - nwAge(a.d) * 1.6) || b.i - a.i);
   return [top].concat(l.slice(0, 7));
 }
+// faixa de jogos do painel: abre no próximo jogo; para a esquerda ficam os resultados e para a direita os jogos marcados
+const GS_PAST = 30, GS_NEXT = 14;
+const gsDate = d => d.slice(0, 4) == G.year ? fd(d).slice(0, 5) : fd(d);
+function gsFase(m) {   // rodada do campeonato ou fase do mata-mata, no mesmo formato para jogos marcados e disputados
+  const ev = m.ev, C = ev && ev.type === 'x' && getC(ev.k);
+  const t = !ev ? (typeof m.round === 'number' ? 'Rodada ' + m.round : String(m.round || '')) : ev.type === 'x' && ev.phase === 'g' && ev.md != null ? (ev.k === 'c' ? 'Quadrangular' : C && C.lp ? 'Fase de liga' : 'Grupos') + ' • Jogo ' + (ev.md + 1) : evInfo(ev).st;
+  return t.replace(/^Jogo de (ida|volta) • (.*)$/, '$2 ($1)').replace(/ • (ida|volta)$/, ' ($1)').replace(/ de Final\b/i, '').replace(' (remarcada)', '').replace(/^Fase de liga • /, '').replace(/\bJogo (\d+)$/, 'Rodada $1');
+}
+function gsStrip() {
+  const past = lastGames(GS_PAST).reverse(), games = nextGames(GS_NEXT), k = 7 - games.length;
+  const card = (cl, act, top, m, mid, l1, l2) => `<div class="dnx${cl}" ${act}>${top}<div class="cp">${compLogo(m.k, m.comp) || '🏆'}</div><div class="mt">${cr(m.h, 50)}<b>${mid}</b>${cr(m.a, 50)}</div><div class="fs">${gsFase(m)}</div><div class="st1">${l1}</div><small>${l2}</small></div>`;
+  const pa = past.map(m => card(' pa', `data-a="${m.date.slice(0, 4) == G.year ? 'dcal' : 'club'}" data-v="${m.date}" data-id="${m.h === G.me ? m.a : m.h}"`, `<i class="cr ${m.r}">${m.r}</i>`, m, m.hg + ' x ' + m.ag, m.pen ? `Pênaltis ${m.pen[0]} x ${m.pen[1]}` : { V: 'Vitória', E: 'Empate', D: 'Derrota' }[m.r], `${gsDate(m.date)} • ${m.yth ? 'Base • ' : ''}${m.comp}`));
+  const nx = games.map((m, i) => card(i ? '' : ' on', i ? `data-a="dcal" data-v="${m.ev.date}"` : 'data-a="tab" data-v="match"', i ? '' : '<em>Próximo</em>', m, hourOf(m.ev), m.arena || T(m.h).arena, `${gsDate(m.ev.date)} • ${YOUTH.includes(m.k) ? 'Base • ' : ''}${m.comp}`));
+  const nt = k > 0 ? `<div class="dnx nt" style="--n:${k}" data-a="nav" data-p="cal"><small>${games.length ? 'Os próximos jogos entram aqui quando saírem os confrontos das copas e o calendário da nova temporada.' : 'Nenhum jogo marcado. Avance a temporada para definir os próximos.'}</small></div>` : '';
+  return `<button class="gsb l" data-a="gst" data-d="-1" aria-label="Ver resultados anteriores" ${past.length ? '' : 'disabled'}>‹<span>Resultados</span></button><div class="gst" id="gst" data-p="${past.length}">${pa.join('')}${nx.join('')}${nt}</div><button class="gsb r" data-a="gst" data-d="1" aria-label="Ver próximos jogos"><span>Próximos</span>›</button>`;
+}
+const gsStep = h => h.children.length > 1 ? h.children[1].getBoundingClientRect().left - h.children[0].getBoundingClientRect().left : h.clientWidth;
+function gsEnds(h) { const b = document.querySelectorAll('.gsb'); if (b.length < 2) return; b[0].disabled = h.scrollLeft < 4; b[1].disabled = h.scrollLeft > h.scrollWidth - h.clientWidth - 4; }
+function gsPos() {   // DL.gs = quantos cartões a faixa está à frente (+) ou atrás (-) do próximo jogo
+  const h = $('#gst'); if (!h) return; h.scrollTo({ left: (+h.dataset.p + (DL.gs || 0)) * gsStep(h), behavior: 'instant' }); gsEnds(h);
+}
+addEventListener('resize', () => gsPos());
+document.addEventListener('scroll', e => { const h = e.target; if (!h || h.id !== 'gst' || !h.clientWidth) return; DL.gs = Math.round(h.scrollLeft / gsStep(h)) - h.dataset.p; gsEnds(h); }, true);
 function tDash() {
   dlSync();
-  const t = me(), games = nextGames(7), sl = sackLevel(), own = dlClub().map(n => n.i); let slides = dashSlides(own); if (slides.length < 3) slides = dashSlides(own.slice(0, 1));
+  const t = me(), sl = sackLevel(), own = dlClub().map(n => n.i); let slides = dashSlides(own); if (slides.length < 3) slides = dashSlides(own.slice(0, 1));
   const jn = (G.jobs || []).length + (G.selInv ? 1 : 0), ban = jn ? `<div class="msg ok" data-a="tab" data-v="jobs" style="cursor:pointer;margin:12px 16px 0">💼 Você tem ${jn} proposta(s) de emprego. Toque para ver.</div>` : '';
   // clube: técnico na sala de imprensa e a última notícia do time
   const club = `<div class="dcv dh-cl" style="--c1:${t.c1};--c2:${t.c2}"><div class="dcs"><div class="wal">${crest(t, 46).repeat(30)}</div>${DMAN}</div><div class="dcx">${dlClubTx()}</div></div>`;
   const tab = `<div class="panel dh-tb">${dlTable()}</div>`, ns = slides.length, hi = DL.hi = DL.hi % (ns || 1);   // a manchete 1 se repete no fim para o carrossel dar a volta sem voltar para trás
   const news = slides.length ? `<div class="dcv dh-hd"><div class="hnt" id="hnt">${(ns > 1 ? slides.concat(slides[0]) : slides).map((n, i) => `<div class="hns${i % ns === hi ? ' on' : ''}"${i === ns && ns > 1 ? ' aria-hidden="true"' : ''} data-a="nws" data-id="${n.i}">${nwArt(n, true)}<div class="dcp"><b>${nwe(n.h)}</b><p>${nwe(n.b)}</p></div></div>`).join('')}</div>${slides.length > 1 ? `<div class="hnd">${slides.map((n, i) => `<button class="${i === hi ? 'on' : ''}" data-a="hndot" data-i="${i}" aria-label="Manchete ${i + 1} de ${slides.length}"></button>`).join('')}</div>` : ''}</div>`
     : '<div class="dcv dh-hd"><div class="dcp"><b>A imprensa ainda não tem assunto</b><p>Jogue a primeira partida para as manchetes aparecerem aqui.</p></div></div>';
-  const nx = `<div class="dh-nx">${games.map((m, i) => `<div class="dnx${i ? '' : ' on'}" ${i ? `data-a="dcal" data-v="${m.ev.date}"` : 'data-a="tab" data-v="match"'}>${i ? '' : '<em>Próximo</em>'}<div class="cp">${compLogo(m.k, m.comp) || '🏆'}</div><div class="mt">${cr(m.h, 50)}<b>${hourOf(m.ev)}</b>${cr(m.a, 50)}</div><div class="st1">${m.arena || T(m.h).arena}</div><small>${m.ev.date.slice(0, 4) == G.year ? fd(m.ev.date).slice(0, 5) : fd(m.ev.date)} • ${YOUTH.includes(m.k) ? 'Base • ' : ''}${m.comp}</small></div>`).join('') || '<div class="dnx" data-a="nav" data-p="cal"><div class="st1">Nenhum jogo marcado</div><small>Avance a temporada para definir os próximos</small></div>'}${games.length && games.length < 7 ? '<div class="dnx nt" style="--c:' + (games.length + 1) + '" data-a="nav" data-p="cal"><small>Os próximos jogos entram aqui quando saírem os confrontos das copas e o calendário da nova temporada.</small></div>' : ''}</div>`;
+  const nx = `<div class="dh-nx">${gsStrip()}</div>`;
   const lr = dlRes(), rn = Math.min(lr.length, dlResN()), res = panelNP('Resultados', '🕑', rn ? `<div class="drw"><div class="drs">${Array.from({ length: rn }, (x, i) => dlResRow(lr[(DL.ri + i) % lr.length])).join('')}</div></div>` : '<div class="pb mu">Os resultados aparecem aqui depois da primeira partida.</div>', '<span data-a="dres" style="cursor:pointer">Ver no calendário</span>').replace('class="panel"', 'class="panel dh-rs"');
   const as = `<div class="dh-as"><div class="rw" data-a="tab" data-v="stats">${crest(t, 38)}<div><small>Seguidores</small><div class="fol"><b id="fol">${folNow(t).toLocaleString('pt-BR')}</b><span class="fdt"></span></div></div></div>${t.spon ? `<div class="rw" data-a="go" data-p="fin" data-f="spon"><span class="dsp">${nwe(t.spon.name)}</span><div><small>Patrocinador</small>${money(t.spon.val)}/ano</div></div>` : ''}<div class="bt"><button class="btn sm" data-a="go" data-p="squad" data-s="lineup">📋 Escalação</button><button class="btn sm" data-a="go" data-p="squad" data-s="market">🔁 Mercado</button></div></div>`;
   const al = ban + (G.fired || sl[1] !== 'red' ? '' : sackPanel());
@@ -9920,6 +9950,7 @@ const A = {
   nav(d) { const u = ui(); if (u.tab === 'news') u.nwSnap = null; u.page = d.p; render(); }, go(d) { const u = ui(); u.page = d.p; if (d.s) u.sub.squad = d.s; if (d.f) u.sub.fin = d.f; render(); },
   dtb(d) { dlTab(+d.d); }, dcomp(d) { const u = ui(); u.page = 'comp'; u.sub.ck = d.k; u.sub.creg = rgOf(d.k); render(); },
   wwsee() { const u = ui(); u.page = 'comp'; u.sub.ck = 'wwc'; u.sub.creg = 'SE'; closeModal(); render(); },
+  gst(d) { const h = $('#gst'); if (!h) return; const w = gsStep(h), n = Math.max(1, Math.floor((h.clientWidth + 10) / w + .1)); h.scrollTo({ left: (Math.round(h.scrollLeft / w) + d.d * n) * w, behavior: noMotion() ? 'auto' : 'smooth' }); },
   hndot(d) { const h = $('#hnt'); if (h) h.scrollTo({ left: h.clientWidth * +d.i, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
   dres() { const u = ui(), m = lastGames(1)[0]; u.page = 'cal'; u.calV = ''; u.calD = null; u.calM = m && m.date.slice(0, 4) == G.year ? m.date.slice(0, 7) : null; render(); },
   dcal(d) { const u = ui(); u.page = 'cal'; u.calV = ''; u.calM = d.v.slice(0, 7); u.calD = d.v; render(); },
