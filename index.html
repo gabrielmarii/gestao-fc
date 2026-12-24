@@ -454,7 +454,15 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 .sheet.live .lvp .evs{max-height:none;overflow:visible;margin-top:8px}.sheet.live>#ctl{display:flex;gap:8px;padding-top:8px}
 .lvtb{display:flex;gap:6px;flex:0 0 auto;margin-bottom:6px}.lvtb button{flex:1;min-height:36px;padding:0 6px;border:1px solid var(--bd2);border-radius:10px;background:var(--s1);color:var(--tx2);font:600 13px var(--ui);cursor:pointer;white-space:nowrap}
 .lvtb .on,.lvseg .on,.lvg .on{border-color:var(--acb)!important;background:var(--acs)!important;color:var(--ac)!important}
-.lvc{flex:1 1 0;min-height:0;overflow:auto}
+.lvc{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column}.lvc>*{flex:0 0 auto}
+/* o painel preenche a altura que houver: estatísticas, jogadores, gráfico e lances esticam em vez de deixar um vazio embaixo */
+.sheet.live>.lvp{container:lvp/size}.lvc>.evs,.lvp>.evs,.lvc>#lvn{flex:1 0 auto}#lvn{display:flex;flex-direction:column}.lvc>.lvp1{flex:1 0 auto;max-height:64px}
+.lvst{flex:2 0 auto;display:flex;flex-direction:column}.lvst .st{flex:1 0 auto;max-height:62px;margin:0;padding:4px 0;align-content:center}
+.lvgl{display:grid;grid-template-columns:1fr auto 1fr;gap:2px 10px;margin:0 0 6px;font-size:13px;line-height:1.4}.lvgl>div:first-child{text-align:right}.lvgl b{color:var(--tx2);font-weight:600}
+.lvmo{flex:3 0 104px;display:flex;flex-direction:column;margin-top:8px;padding:6px 10px 8px;border:1px solid var(--bd);border-radius:12px;background:var(--s2)}.lvmo>small{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--tx3)}
+.lvmo>div{position:relative;flex:1;min-height:0}.lvmo>div>svg{position:absolute;inset:0;width:100%;height:100%}.lvmo i{position:absolute;transform:translateX(-50%);font-style:normal;font-size:12px;line-height:1}
+.lvtp{flex:1 0 auto;display:flex;flex-direction:column;margin-top:6px}.lvtp .lvp1{flex:1 0 auto;max-height:52px}.lvtp .g small{color:var(--tx2);margin-left:6px}.lvnt{flex:0 0 auto;min-width:34px;padding:2px 6px;border-radius:8px;background:var(--acs);color:var(--ac);text-align:center;font:700 14px var(--disp)}
+.lvc:has(#lvcm button) .lvmo{max-height:150px}@container lvp (max-height:500px){.lvmo{display:none}}@container lvp (max-height:440px){.lvc>.lvp1:not([data-a]){min-height:29px;padding-top:1px;padding-bottom:1px}.lvtp .lab,.lvtp .lvp1:nth-child(n+3){display:none}.lvtp{margin-top:0}}
 .lvr{display:flex;align-items:center;gap:8px;margin-bottom:6px}.lvl{flex:0 0 50px;font-size:12px;color:var(--tx3)}.lvr .sel{flex:1;max-width:none;min-height:38px;padding-top:6px;padding-bottom:6px}
 .lvseg{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.lvg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .lvseg button,.lvg button{min-height:38px;padding:2px 6px;border:1px solid var(--bd2);border-radius:10px;background:var(--s2);color:var(--tx);font:600 12.5px var(--ui);cursor:pointer}.lvg button:disabled{opacity:.45;cursor:default}.lvg .on:disabled{opacity:1}
@@ -6140,7 +6148,7 @@ function nwUser(out, ev) {
   const { res, m } = out.user, me = T(G.me), home = res.h === G.me, opp = T(home ? res.a : res.h), gf = home ? res.hg : res.ag, gc = home ? res.ag : res.hg, df = gf - gc;
   const isL = typeof m.round === 'number' && (m.comp.indexOf('Brasileirão') === 0 || m.comp === EUN[me.lg]), k = m.fr ? 'amistoso' : isL ? DK[dv(me)] : (Object.keys(CONTN).find(x => CONTN[x] === m.comp) || 'copa');
   const kd = k === 'amistoso' ? 'clube' : nwKind(k), C = k === 'amistoso' ? { n: '', p: '', d: '', e: '', a: '' } : cmv(k), evk = nwEvKey(res), str = typeof m.round === 'string' ? m.round : '';
-  const koSt = F.ko, mvr = nwMvp(res), mx = nwMx(res, k === 'amistoso' ? 'fr' : k, mvr); mx.u = 1; if (typeof m.round === 'number') mx.rd = m.round + 'ª rodada'; else if (str) mx.rd = str;
+  const koSt = F.ko, mvr = nwMvp(res), mx = nwMx(res, k === 'amistoso' ? 'fr' : k, mvr); mx.u = 1; LVMV = { res, mv: mvr }; if (typeof m.round === 'number') mx.rd = m.round + 'ª rodada'; else if (str) mx.rd = str;
   if (F.im) mx.im = F.im;
   for (let i = n0; i < nwq.length; i++) { const it = nwq[i]; it.ev = evk; if (TC[it.ty] === 'pos') it.mx = mx; }
   const st = res.st || {}, mine = home ? [st.poss, st.shH, st.shA, st.onH] : [100 - st.poss, st.shA, st.shH, st.onA], sg = nwScorers(res, G.me), top = sg[0], mvp = mx.mv;
@@ -6449,11 +6457,12 @@ function pmAdd(k, id, n, club, pos, g, a, cs, best) {
   s[0]++; s[1] += n; if (cs) s[2]++; if (best) s[3]++; s[5] = club;
   const r = (PMR[k] = PMR[k] || { n: 0, p: {} }), o = r.p[id]; if (!o || n > o[0]) r.p[id] = [n, club, pos, g, a];
 }
+const pmGrade = (res, mv, id) => { const p = P(+id), f = mv.info[id], conc = f.tid === res.h ? res.ag : res.hg; return pmNote(mv.sc[id] - p.ovr / 22 - (f.slot === 'GL' ? conc * .35 : 0), p.ovr); };   // nota x10 na partida
 function pmMatch(res, k, mv) {   // futebol masculino: usa a mesma avaliação que escolhe o melhor em campo
   if (!COMPS[k]) return;   // fases preliminares não contam
   for (const id in mv.sc) {
-    const p = P(+id); if (!p) continue; const f = mv.info[id], home = f.tid === res.h, conc = home ? res.ag : res.hg;
-    pmAdd(k, id, pmNote(mv.sc[id] - p.ovr / 22 - (f.slot === 'GL' ? conc * .35 : 0), p.ovr), f.tid, p.pos, mv.g[id] || 0, mv.a[id] || 0, f.cs, id === mv.best);
+    const p = P(+id); if (!p) continue; const f = mv.info[id];
+    pmAdd(k, id, pmGrade(res, mv, id), f.tid, p.pos, mv.g[id] || 0, mv.a[id] || 0, f.cs, id === mv.best);
   }
   PMR[k].n++;
 }
@@ -9764,7 +9773,8 @@ function liveCoach(it) {
   const lu = club ? [c.hl.slice(), c.al.slice()] : null, teams = club ? [c.h, c.a] : null, en = {}, sb = [], ev = [], yel = {}, gone = {};
   const st = { sh: [0, 0], on: [0, 0], f: [0, 0], ps: 0, n: 0 }, sc = [0, 0], logs = [];
   let min = 0, speed = 1, skipping = false, paused = '', hold = false, ask = null, askT = null, brT = null, tab = 'jogo', out = -1, over = false, pc = null, vt = null, pcO = null;
-  let ment = c.ps || 0, aiM = 0, style = club ? teams[my].style || 'eq' : null, call = null, cd = 0, tk = 0, talked = false, nq = 0, lastQ = -9, subs = 5, aiSubs = 0, Q = [], res = null;
+  let ment = c.ps || 0, aiM = 0, style = club ? teams[my].style || 'eq' : null, call = null, cd = 0, tk = 0, talked = false, nq = 0, lastQ = -9, subs = 5, aiSubs = 0, Q = [], res = null, evF = null;
+  const act = [], sdE = e => e.s, mom = () => lvMom(act, nmS(H), nmS(A_));   // act: lances para o gráfico; evF: cópia dos eventos com o lado, para o resumo
   const ko = u ? u.res.ko : koX(x), nK = [nmL(H), nmL(A_)];
   const opF = 1 - my, slots = club ? teams.map(t => FORMS[t.form || '4-4-2']) : null;
   const init = id => { const p = P(id); if (p && en[id] == null) en[id] = 100 - (p.club === G.me ? (p.fg || 0) * .3 : 8); };
@@ -9806,24 +9816,24 @@ function liveCoach(it) {
       L.map((id, i) => { const p = id != null && P(id); return p ? row(p, sl[i], over || !subs ? '' : `data-a="lvout" data-i="${i}" role="button" tabindex="0"`) : `<div class="lvp1" style="opacity:.6" ${gone[i] === 'i' && subs && !over ? `data-a="lvout" data-i="${i}" role="button" tabindex="0"` : ''}><span class="lvs">${sl[i]}</span><span class="g">${gone[i] === 'i' ? '🏥 Vaga aberta (machucado)' : '🟥 Expulso'}</span></div>`; }).join('');
   };
   const numH = () => {
-    const r = (a, b, n) => `<div class="st"><b>${a}</b><span class="mu">${n}</span><b>${b}</b><div class="bb"><i style="width:${a / ((a + b) || 1) * 100}%"></i><u></u></div></div>`, ps = Math.round(st.n ? st.ps / st.n : 50);
-    return (over ? overH() : '') + r(ps, 100 - ps, 'Posse %') + r(st.sh[0], st.sh[1], 'Finalizações') + r(st.on[0], st.on[1], 'No alvo') + r(st.f[0], st.f[1], 'Faltas') + (over ? overF() : '');
+    const ps = Math.round(st.n ? st.ps / st.n : 50), k = lvCards(evF || ev, sdE);
+    return (over ? overH() : '') + lvGoals(evF || ev, sdE) + lvStats([[ps, 100 - ps, 'Posse %'], [st.sh[0], st.sh[1], 'Finalizações'], [st.on[0], st.on[1], 'No alvo'], [st.f[0], st.f[1], 'Faltas'], [k[0], k[1], 'Cartões']]) + (over && res ? res.top || '' : '') + mom() + (over ? overF() : '');
   };
   const overH = () => { const g = [sc[my], sc[opF]], pn = !ko && res && res.pen, r = pn ? (pn[my] > pn[opF] ? 'V' : 'D') : g[0] > g[1] ? 'V' : g[0] < g[1] ? 'D' : 'E';
     return `<div class="lvres">${r === 'V' ? '<span class="neon">VITÓRIA!</span>' : r === 'D' ? '<span class="red">DERROTA</span>' : '<span class="gold">EMPATE</span>'}${pn ? `<div class="mu" style="font-size:14px">Pênaltis: ${pn[0]} x ${pn[1]}</div>` : ''}</div>`; };
-  const overF = () => { const at = res && res.att || pub && pub.n; return (at ? `<div class="mu" style="text-align:center">Público: ${at.toLocaleString('pt-BR')}</div>` : '') + (res && res.oth ? `<div class="lab">Outros resultados</div>${res.oth}` : ''); };
+  const overF = () => { const at = res && res.att || pub && pub.n; return (at && !ambPubTx(pub) ? `<div class="mu" style="text-align:center;margin-top:6px">Público: ${at.toLocaleString('pt-BR')}</div>` : '') + (res && res.oth ? `<div class="lab">Outros resultados</div>${res.oth}` : ''); };
   const askH = () => { const q = LV_Q[ask.ty]; return `<div class="lvq"><small>${q.mine ? 'LANCE DECISIVO' : 'PERIGO'} • ${min}'</small><h4>${q.n}</h4><p>${ask.tx}</p><div class="lvo">${q.o.map((o, i) => `<button data-a="lvans" data-i="${i}"><kbd>${i + 1}</kbd>${o}</button>`).join('')}</div><div class="lvt"><i style="animation-duration:${LV_ASK}s"></i></div><div class="mu" style="font-size:12px">Sem resposta, o auxiliar decide por você.</div></div>`; };
   const pan = () => {
     const el = $('#lvp'); if (!el) return; el.classList.toggle('ask', !!ask);
     if (ask) { el.innerHTML = EI(askH()); return; }
     const tabs = [['jogo', '📋 Jogo'], ...(club ? [['time', '👥 Time' + (over ? '' : ' (' + subs + ')')]] : []), ['num', '📊 Números']];
-    el.innerHTML = EI(`<div class="lvtb">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" data-a="lvtab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div class="lvc" id="lvc">${tab === 'time' ? teamH() : tab === 'num' ? `<div id="lvn">${numH()}</div>` : talkH() + (paused === 'ht' && !talked ? '' : `<div id="lvcm">${cmds()}</div>`) + `<div class="evs" id="evs">${logs.join('')}</div>`}</div>`);
+    el.innerHTML = EI(`<div class="lvtb">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" data-a="lvtab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div class="lvc" id="lvc">${tab === 'time' ? teamH() : tab === 'num' ? `<div id="lvn">${numH()}</div>` : talkH() + (paused === 'ht' && !talked ? '' : `<div id="lvcm">${cmds()}</div>`) + `<div id="lvmo" style="display:contents">${mom()}</div><div class="evs" id="evs">${logs.join('')}</div>`}</div>`);
   };
   const foot = () => { const f = $('#ctl'); if (!f) return; const go = { ht: '▶ Começar o 2º tempo', hyd: '💧 Pausa • ▶ Voltar ao jogo', us: '▶ Continuar o jogo' }[paused];
     f.innerHTML = EI(over ? `<button class="btn" style="flex:1" data-a="${last ? 'close' : 'lvnext'}">Continuar</button>` : go ? `<button class="btn sm" style="flex:2" data-a="lvgo">${go}</button><button class="btn ghost sm" data-a="skip" style="flex:1">⏭ Pular</button>` : `<button class="btn ghost sm" data-a="lvgo" aria-label="Pausar" title="Pausar a partida">⏸ <span class="lvx">Pausar</span></button><button class="btn ghost sm" data-a="speed" id="spb" style="flex:1" title="Velocidade">×${speed}</button>${pchBtn()}<button class="btn sm" data-a="skip" style="flex:1">⏭ Pular</button>`); };
   const log = (mm, html) => { const h = `<div><b>${mm}'</b>${html}</div>`; logs.unshift(h); if (skipping) return; const el = $('#evs'); if (el) { const d = document.createElement('div'); d.innerHTML = EI(h); el.prepend(d.firstChild); } };
   const score = (s, n) => { sc[s] += n; const a = $('#sh'), b = $('#sa'); if (a) a.textContent = sc[0]; if (b) b.textContent = sc[1]; koUp(ko, sc, nK); };
-  const upd = () => { if (skipping) return; const b = $('#lvdb'); if (b) b.firstElementChild.style.width = domF() + '%'; const t = $('#lvcd'); if (t) t.textContent = cdTx(); if (tab === 'num' && $('#lvn')) $('#lvn').innerHTML = EI(numH()); else if (tab === 'time' && min % 5 === 0 && out < 0 && !ask) pan(); };
+  const upd = () => { if (skipping) return; const b = $('#lvdb'); if (b) b.firstElementChild.style.width = domF() + '%'; const t = $('#lvcd'); if (t) t.textContent = cdTx(); const g = $('#lvmo'); if (g) g.innerHTML = EI(mom()); if (tab === 'num' && $('#lvn')) $('#lvn').innerHTML = EI(numH()); else if (tab === 'time' && min % 5 === 0 && out < 0 && !ask) pan(); };
   // ---------- relógio ----------
   const alive = () => !!$('#mn') && LVS === S;
   const stopT = () => { clearInterval(liveTimer); liveTimer = null; };
@@ -9835,7 +9845,7 @@ function liveCoach(it) {
   const rec = e => { if (!ev.includes(e)) ev.push(e); };
   const down = (s, id, k) => { if (!club) return; const i = lu[s].indexOf(id); if (i < 0) return; lu[s][i] = null; if (s === my) gone[i] = k; };
   const apply = (e, sf) => {
-    if (e.t === 'g') { score(e.s, 1); rec(e); log(e.m, `⚽ <b>GOL!</b> ${who(e.name, e.s)}${sf || ''}`); }
+    if (e.t === 'g') { score(e.s, 1); act.push([min, e.s, 'g']); rec(e); log(e.m, `⚽ <b>GOL!</b> ${who(e.name, e.s)}${sf || ''}`); }
     else if (e.t === 'y') { rec(e); if (e.pid) yel[e.pid] = 1; log(e.m, '🟨 Cartão amarelo: ' + who(e.name, e.s)); }
     else if (e.t === 'r') { rec(e); down(e.s, e.pid, 'r'); log(e.m, '🟥 Expulsão: ' + who(e.name, e.s) + '. ' + (e.s === my ? 'Seu time fica com um a menos' : 'O rival fica com um a menos')); }
     else if (e.t === 'i') { rec(e); log(e.m, '🏥 Lesão: ' + who(e.name, e.s) + ', ' + e.w + ' semana(s)'); down(e.s, e.pid, 'i'); if (e.s !== my) aiSub(e.s, true); else if (subs) { if (skipping) autoSub(); else { tab = 'time'; out = Object.keys(gone).map(Number).find(i => gone[i] === 'i' && lu[my][i] == null); setTimeout(() => { if (alive() && !over && !paused && !skipping) { pause('us'); pan(); } }, 0); } } }
@@ -9869,7 +9879,7 @@ function liveCoach(it) {
   const answer = (a, i, auto) => {
     const q = LV_Q[a.ty], mine = a.s === my, pen = q.k === 'pen', ok = Math.random() < askP(a, i), good = pen ? (mine ? i !== a.side : i === a.side) : i === a.g, lab = q.o[i].replace(/^\S+\uFE0F? (?=Bater|Goleiro)/, '').toLowerCase();
     log(min, `🎯 ${auto ? 'O auxiliar decide' : 'Você decide'}: ${lab}`);
-    st.sh[a.s]++; if (ok) st.on[a.s]++; const w = !ok && Math.random() < .55 ? 'sv' : 'wd'; if (!ok && w === 'sv') st.on[a.s]++;
+    st.sh[a.s]++; if (ok) st.on[a.s]++; const w = !ok && Math.random() < .55 ? 'sv' : 'wd'; if (!ok && w === 'sv') st.on[a.s]++; if (!ok) act.push([min, a.s, w]);
     const cut = !mine && !pen && !ok && good, e = ok ? mkGoal(a.s, a.p, pen) : null;
     const hit = () => { if (e) { apply(e, pen ? ' de pênalti' : ''); } };
     const end = () => { if (!ok) log(min, mine ? (w === 'sv' ? '🧤 O goleiro defende' : '😱 Pra fora') + (good ? '. A escolha foi boa, faltou capricho' : '. Havia opção melhor') : (pen ? '🧤 ' + (w === 'sv' ? 'Seu goleiro pega o pênalti!' : 'O rival manda para fora!') : cut ? '💪 Boa leitura: a defesa resolve o lance' : '😮‍💨 O rival desperdiça')); else if (!mine && !good && !pen) log(min, '⚠️ A defesa foi na opção errada');
@@ -9900,7 +9910,7 @@ function liveCoach(it) {
   const roll = p => Math.random() < p;
   const minute = () => {   // sorteia o que acontece neste minuto
     const f = force(), y0 = amb.y || 0; st.ps += f.ps; st.n++; if (pcO) pcO.poss = f.ps;
-    for (const s of roll(.5) ? [0, 1] : [1, 0]) { const mine = s === my, r = f.L[s], as = (s2, k) => { if (pc && !skipping) pc.add({ s: s2, k }); };
+    for (const s of roll(.5) ? [0, 1] : [1, 0]) { const mine = s === my, r = f.L[s], as = (s2, k) => { act.push([min, s2, k]); if (pc && !skipping) pc.add({ s: s2, k }); };
       if (roll(r * (mine ? .565 : .66) / 90)) { const e = mkGoal(s), v = Math.random(); if (c.isV && v < .065) { varMk(e, 'an'); e.t = 'v'; delete e.ast; delete e.astName; } else { if (c.isV && v < .16) varMk(e, 'ok'); st.sh[s]++; st.on[s]++; } Q.push(e); }
       else if (nq < 6 && min - lastQ >= 5 && min > 3 && min < 90 && roll(r * (mine ? 1.62 : .95) / 90)) { nq++; lastQ = min; Q.push({ q: mkAsk(s, R.pick(mine ? ['face', 'cont', 'fk', 'cn'] : ['dcont', 'dcn', 'dface'])) }); }
       else if (c.isV && min - lastQ >= 5 && roll(.075 / 90)) { lastQ = min; Q.push({ q: mkAsk(s, mine ? 'pen' : 'dpen', 1) }); }
@@ -9936,11 +9946,11 @@ function liveCoach(it) {
   const finish = () => {
     if (over) return; stopT(); clearTimeout(brT);
     const ps = R.clamp(Math.round(st.ps / Math.max(1, st.n)), 22, 78), s2 = { poss: ps, shH: st.sh[0], shA: st.sh[1], onH: st.on[0], onA: st.on[1], fH: st.f[0], fA: st.f[1] }, g = c.mi === my ? sc.slice() : [sc[1], sc[0]];
-    if (!u) ev.forEach(e => { if (c.mi !== my) e.s = 1 - e.s; }); if (u) ev.forEach(e => { delete e.s; delete e.ref; delete e.aref; });
+    evF = ev.map(e => Object.assign({}, e)); if (!u) ev.forEach(e => { if (c.mi !== my) e.s = 1 - e.s; }); if (u) ev.forEach(e => { delete e.s; delete e.ref; delete e.aref; });
     S.pl[c.key] = { g, ev, st: s2, hl: c.hl, al: c.al, amb, sb }; over = true; res = {};
     if (last) { let r = {}; try { r = lvCommit(); } catch (e) { NWERR.push('comando técnico: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); LVS = null; }
       const z = u ? r.user && r.user.res : (r.xs || []).find(q => q.ns === x.ns && q.H.n === x.H.n && q.A.n === x.A.n);
-      if (z) { res.ko = u ? z.ko : koX(z); res.pen = res.ko ? res.ko.p : z.pen; res.att = z.att; }
+      if (z) { res.ko = u ? z.ko : koX(z); res.pen = res.ko ? res.ko.p : z.pen; res.att = z.att; if (u) res.top = lvTop(z); }
       res.oth = u ? lvOth(r, u.m) : z ? (typeof z.others === 'function' ? z.others() : z.others || []).map(m => lvRow(m[0], m[2] + ' x ' + m[3], m[1])).join('') : '';
       if (res.pen) logs.unshift(`<div><b>90'</b>🥅 Disputa de pênaltis: ${res.pen[0]} x ${res.pen[1]}</div>`); }
     koUp(res.ko, sc, nK, 1); logs.unshift(`<div><b>90'</b>🏁 Fim de jogo</div>`); if (pc) pc.end(); const mn = $('#mn'); if (mn) mn.textContent = 'Fim'; const d = $('#lvdw'); if (d) d.hidden = true;
@@ -9974,6 +9984,25 @@ function liveCoach(it) {
   if (ko) log(0, koLog(ko, nK));
   log(0, 'Apita o árbitro. Você está no comando: mude a postura, grite, faça trocas e decida os lances.');
   foot(); pan(); if (pchOn()) mkPc(); go();
+}
+// ---------- resumo da partida: preenche o painel ao vivo e no fim ----------
+let LVMV = null;   // avaliação que escolheu o melhor em campo do seu último jogo (a mesma das notícias)
+const LVW = { g: 3, sv: 1.6, pt: 1.6, wd: 1, cn: .6 };   // peso de cada lance no gráfico de pressão
+function lvMom(act, H, A) {   // pressão minuto a minuto: mandante para cima, visitante para baixo. act = [[minuto, lado, lance]]
+  const v = Array(91).fill(0); act.forEach(([m, s, k]) => { const w = LVW[k]; if (w) for (let i = Math.max(1, m - 4); i <= Math.min(90, m + 4); i++) v[i] += (s ? -1 : 1) * w * (1 - Math.abs(i - m) / 5); });
+  const mx = Math.max(2.5, ...v.map(Math.abs)), bars = s => v.map((x, i) => (s ? x < 0 : x > 0) ? `<rect x="${i - .9}" y="${s ? 50 : 50 - x / mx * 36}" width=".8" height="${Math.abs(x) / mx * 36}"/>` : '').join('');
+  return `<div class="lvmo"><small><span>▲ ${H}</span><span>Pressão no jogo</span><span>${A} ▼</span></small><div><svg viewBox="0 0 90 100" preserveAspectRatio="none" aria-hidden="true"><g style="fill:var(--ac)">${bars(0)}</g><g style="fill:var(--tx3)">${bars(1)}</g><path d="M0 50H90M45 4V96" vector-effect="non-scaling-stroke" style="stroke:var(--bd2);stroke-width:1;fill:none"/></svg>${act.filter(a => a[2] === 'g').map(a => `<i style="left:${Math.min(97, Math.max(3, a[0] / 90 * 100))}%;${a[1] ? 'bottom' : 'top'}:0">⚽</i>`).join('')}</div></div>`;
+}
+function lvGoals(ev, sd) {   // quem marcou, um lado de cada time; sd(e) = 0 mandante, 1 visitante
+  const L = [{}, {}]; ev.forEach(e => { if (e.t === 'g') { const o = L[sd(e)], n = e.name || 'Gol'; (o[n] = o[n] || []).push(e.m); } });
+  const h = L.map(o => Object.keys(o).map(n => `${nwe(n)} <b>${o[n].map(m => m + "'").join(', ')}</b>`).join('<br>')); return h[0] || h[1] ? `<div class="lvgl"><div>${h[0]}</div><span>⚽</span><div>${h[1]}</div></div>` : '';
+}
+const lvCards = (ev, sd) => ev.reduce((a, e) => { if (e.t === 'y' || e.t === 'r') a[sd(e)]++; return a; }, [0, 0]);
+const lvStats = L => `<div class="lvst">${L.map(([a, b, n]) => `<div class="st"><b>${a}</b><span class="mu">${n}</span><b>${b}</b><div class="bb"><i style="width:${a + b ? a / (a + b) * 100 : 50}%"></i><u></u></div></div>`).join('')}</div>`;
+function lvTop(res) {   // melhores em campo, com a nota usada nos prêmios
+  const mv = LVMV && res && LVMV.res === res ? LVMV.mv : null; if (!mv || mv.best == null) return '';
+  const L = Object.keys(mv.sc).map(id => [+id, pmGrade(res, mv, id)]).sort((a, b) => (b[0] === +mv.best) - (a[0] === +mv.best) || b[1] - a[1]).slice(0, 3), n = (k, a, b) => k ? k + ' ' + (k > 1 ? b : a) : '';
+  return `<div class="lvtp"><div class="lab" style="margin:0 0 2px">Melhores em campo</div>${L.map(([id, nt], i) => { const t = [n(mv.g[id], 'gol', 'gols'), n(mv.a[id], 'assistência', 'assistências')].filter(Boolean).join(', '); return `<div class="lvp1">${crest(T(mv.info[id].tid), 22)}<span class="g">${i ? '' : '⭐ '}${nwe(P(id).name)}${t ? `<small>${t}</small>` : ''}</span><span class="lvnt">${(nt / 10).toFixed(1).replace('.', ',')}</span></div>`; }).join('')}</div>`;
 }
 const lvRow = (a, b, d) => `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px"><span>${a}</span><b>${b}</b><span>${d}</span></div>`;
 const koSub = m => m.ko ? `<div class="mu" style="text-align:center;font-size:11px;margin:-3px 0 3px">${koRs(m)} • passou: ${T(m.ko.w ? m.a : m.h).name}</div>` : '';
