@@ -420,8 +420,8 @@ function avHome() {
   else if (!rdy) a = panel('O resto do futebol está jogando', '⏳', `<div class="mu">Já volto com a próxima rodada: ${fd(G.date)}.</div><div class="avl"><i></i></div>`);
   else if (m) {
     const s = i => avClub(v.f) ? 'Força ' + Math.round(v.f === 'l' ? teamOvr(T(i)) : avStr(T(i))) : v.f === 'f' ? 'Força ' + Math.round(fxStr(i)) : 'Força ' + Math.round(avSelS(i));
-    const wx = avClub(v.f) ? wxAt(m.m.arena ? vLoc(m.m.arena) : locOf(T(m.h)), m.d) : null, body = `<div class="match">${avSide(m.h, s(m.h))}<div>${avIcoB(v.k, 40)}<div class="gold" style="font-weight:700;font-size:12px;margin-top:4px">${m.lb.toUpperCase()}</div><div class="mu" style="font-size:12px">${fd(m.d)}</div></div>${avSide(m.a, s(m.a))}</div>${m.ko || m.ar || wx ? `<div class="info">${m.ko ? `<div>🔁 ${m.ko}</div>` : ''}${m.ar ? `<div>🏟️ ${nwe(m.ar)}</div>` : ''}${wx ? `<div>${ambWxTx(wx)}</div>` : ''}</div>` : ''}`;
-    a = panel('Próximo jogo', '⚽', body);
+    const wx = avClub(v.f) ? wxAt(m.m.arena ? vLoc(m.m.arena) : locOf(T(m.h)), m.d) : null, inf = `${m.ko ? `<div>🔁 ${m.ko}</div>` : ''}${m.ar ? `<div>🏟️ ${nwe(m.ar)}</div>` : ''}${wx ? `<div>${ambWxTx(wx)}</div>` : ''}`, body = `<div class="match">${avSide(m.h, s(m.h))}<div>${avIcoB(v.k, 40)}<div class="gold" style="font-weight:700;font-size:12px;margin-top:4px">${m.lb.toUpperCase()}</div><div class="mu" style="font-size:12px">${fd(m.d)}</div></div>${avSide(m.a, s(m.a))}</div>${inf ? `<div class="info">${inf}</div>` : ''}`;
+    a = m.kn ? arLx(m, wx ? ambWxTx(wx) : '') : panel('Próximo jogo', '⚽', body);
   } else { const al = F.alive(); a = panel(al ? 'Rodada sem jogo do seu time' : 'Seu time está fora', '⏳', `<div class="mu">${al ? 'Simule a rodada ou vá direto ao seu próximo jogo.' : 'A competição continua. Vá até o fim para ver quem fica com a taça.'} Agora: <b>${F.lb()}</b>.</div>`); }
   const nx = v.done ? [] : F.next().slice(m ? 1 : 0), mt = (v.mt || []).slice(0, 6);
   const tab = avClub(v.f) ? avMini() : v.f === 'f' ? (v.k === 'fem' ? femTable() : '') : '';
@@ -450,7 +450,7 @@ function avHist() {
 }
 function avSet() {
   const v = G.av, D = ['Fácil', 'Normal', 'Difícil'];
-  return panel('Seu perfil', '👤', `<div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" value="${nwe(G.coach.name).replace(/"/g, '&quot;')}" maxlength="24" data-c="mdname" autocomplete="off">${avClub(v.f) ? `<div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${G.diff === i ? 'on' : ''}" data-a="avdiff" data-v="${i}" role="button"><b>${d}</b></div>`).join('')}</div>` : `<div class="lab">Postura do time</div>${xPsSel(v.f === 'f' ? 'fem' : 'sel')}`}`) + lvSetPanel() + ambPanel()
+  return panel('Seu perfil', '👤', `<div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" value="${nwe(G.coach.name).replace(/"/g, '&quot;')}" maxlength="24" data-c="mdname" autocomplete="off">${avClub(v.f) ? `<div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${G.diff === i ? 'on' : ''}" data-a="avdiff" data-v="${i}" role="button"><b>${d}</b></div>`).join('')}</div>` : `<div class="lab">Postura do time</div>${xPsSel(v.f === 'f' ? 'fem' : 'sel')}`}`) + lvSetPanel() + dzSetPanel() + ambPanel()
     + panel('Este campeonato', '⚙️', `<div class="mu" style="font-size:13px;margin-bottom:10px">Ele salva sozinho neste aparelho, separado da carreira e dos outros campeonatos.</div><div class="grid2"><button class="btn" data-a="avexit">🏠 Sair</button><button class="btn red" data-a="avdel" data-k="${v.k}">🗑️ Apagar</button></div>`);
 }
 function avAct() {

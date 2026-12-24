@@ -33,21 +33,21 @@ const LXC = {
   // segundas divisões da Europa
   zENG: { n: 'Championship', cr: '2ª divisão da Inglaterra', eu: 1, src: 'ENG2', c: ['#1F3FBF', '#FFFFFF', '#E5484D'], top: 'ENG', low: ['ENG3'], up: 3, dn: 3, info: 'Os 2 primeiros sobem. Do 3º ao 8º disputam a última vaga nos playoffs. Os 3 últimos caem.',
     st: [lxLeag(0, ['08-14', '05-01'], [[2, 'up', 'Sobem'], [6, 'po', 'Playoffs'], [-3, 'dn', 'Caem']]),
-      { n: 'Playoffs: 1ª rodada', lg: 1, d: ['05-05'], p: s => { const r = s.rk(0, 0); return [[r[4], r[7]], [r[5], r[6]]]; } },
+      { n: 'Playoffs: primeira fase', lg: 1, d: ['05-05'], p: s => { const r = s.rk(0, 0); return [[r[4], r[7]], [r[5], r[6]]]; } },
       { n: 'Playoffs: semifinal', lg: 2, d: ['05-10', '05-14'], p: s => { const r = s.rk(0, 0), w = s.w(1).sort((a, b) => r.indexOf(b) - r.indexOf(a)); return [[r[2], w[0]], [r[3], w[1]]]; } },
-      { n: 'Final dos playoffs', lg: 1, d: ['05-22'], neu: 'Wembley (Londres)', p: s => [s.w(2)] }],
+      { n: 'Playoffs: decisão do acesso', lg: 1, d: ['05-22'], neu: 'Wembley (Londres)', p: s => [s.w(2)] }],
     end: s => { const r = s.rk(0, 0); return { up: [r[0], r[1], s.w(3)[0]], dn: r.slice(-3) }; } },
   zESP: { n: 'La Liga 2', cr: '2ª divisão da Espanha', eu: 1, src: 'ESP2', h2h: 1, nob: 1, c: ['#E5484D', '#FFFFFF', '#F2C230'], top: 'ESP', up: 3, dn: 4, info: 'Os 2 primeiros sobem. Do 3º ao 6º disputam a última vaga nos playoffs, com vantagem do empate para o mais bem colocado. Os 4 últimos caem. Times B não podem subir.',
     st: [lxLeag(0, ['08-15', '05-30'], [[2, 'up', 'Sobem'], [4, 'po', 'Playoffs'], [-4, 'dn', 'Caem']]),
       { n: 'Playoffs: semifinal', lg: 2, d: ['06-06', '06-10'], hi: 1, p: s => { const r = lxNoB(s); return [[r[2], r[5]], [r[3], r[4]]]; } },
-      { n: 'Final dos playoffs', lg: 2, d: ['06-15', '06-20'], hi: 1, p: s => { const r = s.rk(0, 0); return [s.w(1).sort((a, b) => r.indexOf(a) - r.indexOf(b))]; } }],
+      { n: 'Playoffs: decisão do acesso', lg: 2, d: ['06-15', '06-20'], hi: 1, p: s => { const r = s.rk(0, 0); return [s.w(1).sort((a, b) => r.indexOf(a) - r.indexOf(b))]; } }],
     end: s => { const r = lxNoB(s); return { up: [r[0], r[1], s.w(2)[0]], dn: s.rk(0, 0).slice(-4) }; } },
   zITA: { n: 'Série B Italiana', cr: '2ª divisão da Itália', eu: 1, src: 'ITA2', h2h: 1, c: ['#1FB45A', '#0B2A66', '#FFFFFF'], top: 'ITA', up: 3, dn: 4, info: 'Os 2 primeiros sobem. Do 3º ao 8º disputam a última vaga nos playoffs. Os 3 últimos caem e o 16º e o 17º jogam a permanência.',
     st: [lxLeag(0, ['08-21', '05-14'], [[2, 'up', 'Sobem'], [6, 'po', 'Playoffs'], [-5, 'dp', 'Playout', 2], [-3, 'dn', 'Caem']]),
       { n: 'Playout da permanência', lg: 2, d: ['05-18', '05-23'], hi: 1, p: s => { const r = s.rk(0, 0); return [[r[15], r[16]]]; } },
-      { n: 'Playoffs: 1ª rodada', lg: 1, d: ['05-19'], hi: 1, p: s => { const r = s.rk(0, 0); return [[r[4], r[7]], [r[5], r[6]]]; } },
+      { n: 'Playoffs: primeira fase', lg: 1, d: ['05-19'], hi: 1, p: s => { const r = s.rk(0, 0); return [[r[4], r[7]], [r[5], r[6]]]; } },
       { n: 'Playoffs: semifinal', lg: 2, d: ['05-24', '05-28'], hi: 1, p: s => { const r = s.rk(0, 0), w = s.w(2); return [[r[3], w[0]], [r[2], w[1]]]; } },
-      { n: 'Final dos playoffs', lg: 2, d: ['06-01', '06-05'], hi: 1, p: s => { const r = s.rk(0, 0); return [s.w(3).sort((a, b) => r.indexOf(a) - r.indexOf(b))]; } }],
+      { n: 'Playoffs: decisão do acesso', lg: 2, d: ['06-01', '06-05'], hi: 1, p: s => { const r = s.rk(0, 0); return [s.w(3).sort((a, b) => r.indexOf(a) - r.indexOf(b))]; } }],
     end: s => { const r = s.rk(0, 0); return { up: [r[0], r[1], s.w(4)[0]], dn: r.slice(-3).concat(s.l(1)) }; } },
   zGER: { n: '2. Bundesliga', cr: '2ª divisão da Alemanha', eu: 1, src: 'GER2', c: ['#E5484D', '#FFFFFF', '#0B0B0B'], top: 'GER', up: 3, dn: 3, wt: 2, info: 'Os 2 primeiros sobem e o 3º enfrenta o 16º da Bundesliga. Os 2 últimos caem e o 16º joga a permanência contra o 3º da 3. Liga.',
     st: [lxLeag(0, ['08-07', '05-23'], [[2, 'up', 'Sobem'], [1, 'po', 'Repescagem de acesso'], [-3, 'dp', 'Repescagem', 1], [-2, 'dn', 'Caem']]),
@@ -56,8 +56,8 @@ const LXC = {
     end: s => { const r = s.rk(0, 0), a = r.slice(0, 2), b = r.slice(-2); if (s.w(1)[0] === r[2]) a.push(r[2]); if (s.w(2)[0] !== r[15]) b.push(r[15]); return { up: a, dn: b }; } },
   zFRA: { n: 'Ligue 2', cr: '2ª divisão da França', eu: 1, src: 'FRA2', c: ['#2F7DE1', '#0B1A4A', '#FFFFFF'], top: 'FRA', up: 3, dn: 3, info: 'Os 2 primeiros sobem. O 4º e o 5º jogam, quem passa enfrenta o 3º e o vencedor decide a vaga com o 16º da Ligue 1. Os 2 últimos caem e o 16º joga a permanência.',
     st: [lxLeag(0, ['08-08', '05-15'], [[2, 'up', 'Sobem'], [3, 'po', 'Playoffs'], [-3, 'dp', 'Repescagem', 1], [-2, 'dn', 'Caem']]),
-      { n: 'Playoffs: 1ª rodada', lg: 1, d: ['05-18'], p: s => { const r = s.rk(0, 0); return [[r[3], r[4]]]; } },
-      { n: 'Playoffs: 2ª rodada', lg: 1, d: ['05-21'], p: s => [[s.rk(0, 0)[2], s.w(1)[0]]] },
+      { n: 'Playoffs: primeira fase', lg: 1, d: ['05-18'], p: s => { const r = s.rk(0, 0); return [[r[3], r[4]]]; } },
+      { n: 'Playoffs: segunda fase', lg: 1, d: ['05-21'], p: s => [[s.rk(0, 0)[2], s.w(1)[0]]] },
       { n: 'Repescagem de acesso', lg: 2, d: ['05-26', '05-30'], p: s => [[lxGuest('top'), s.w(2)[0]]] },
       { n: 'Repescagem da permanência', lg: 2, d: ['05-27', '05-31'], p: s => [[s.rk(0, 0)[15], lxGuest('low')]] }],
     end: s => { const r = s.rk(0, 0), a = r.slice(0, 2), b = r.slice(-2); if (s.w(3)[0] === s.w(2)[0]) a.push(s.w(2)[0]); if (s.w(4)[0] !== r[15]) b.push(r[15]); return { up: a, dn: b }; } },
@@ -115,7 +115,7 @@ const LXC = {
   // Concacaf
   ccc: { n: 'Copa dos Campeões da Concacaf', cr: 'Concacaf Champions Cup', c: ['#E0A93B', '#0B0B0B', '#FFFFFF', '#1CB5C9'], info: '27 clubes em mata-mata. Cinco entram direto nas oitavas. Ida e volta com gol fora de casa como desempate, e final em jogo único.',
     src: () => ['Inter Miami', 'Cartaginés', 'St. Louis City', 'Motagua', 'Tigres UANL', 'Cavalry FC', 'León', 'Olimpia (HON)', 'Club América', 'Forge FC', 'Pumas UNAM', 'Portmore United', 'Nashville SC', 'New England Revolution', 'Monterrey', 'Atlético Ottawa', 'Guadalajara', 'Saprissa', 'Pachuca', 'Violette', 'FC Dallas', 'Marathón', 'Cruz Azul', 'Mount Pleasant', 'Alajuelense', 'Toluca', 'Vancouver Whitecaps'],
-    st: [{ n: '1ª rodada', lg: 2, d: ['02-03', '02-10'], ag: 1, p: s => { const l = s.ex.n ? lxCcc(s) : s.in; return lxCut(l.slice(0, 22), 2); } },
+    st: [{ n: '1ª fase', lg: 2, d: ['02-03', '02-10'], ag: 1, p: s => { const l = s.ex.n ? lxCcc(s) : s.in; return lxCut(l.slice(0, 22), 2); } },
       { n: 'Oitavas de final', lg: 2, d: ['03-10', '03-17'], ag: 1, p: s => { const w = s.w(0), b = s.in.slice(22); return [[b[0], w[0]], lxBet(b[1], w[1]), lxBet(w[2], w[3]), lxBet(b[2], w[4]), [b[3], w[5]], lxBet(w[6], w[7]), lxBet(w[8], w[9]), [b[4], w[10]]]; } },
       { n: 'Quartas de final', lg: 2, d: ['04-07', '04-14'], ag: 1, p: s => lxNx(s.w(1)) }, { n: 'Semifinal', lg: 2, d: ['04-28', '05-05'], ag: 1, p: s => lxNx(s.w(2)) }, { n: 'Final', lg: 1, d: ['06-05'], fin: 1, p: s => lxNx(s.w(3)) }],
     nx: s => s.swap(6, lxPool('cac').concat(['Seattle Sounders', 'LAFC'])) },
@@ -292,8 +292,9 @@ function lxNext() {   // próxima edição: quem sobe, quem cai e quem se classi
 const lxLb = (S, s, r) => S.g ? (s.gr[0].length === G.lx.in.length ? (S.n === 'Temporada regular' ? '' : S.n + ' • ') : S.n + ' • ') + (r + 1) + 'ª rodada' : S.n + (S.lg === 2 ? r ? ' (volta)' : ' (ida)' : '');
 function lxCur() {   // a próxima data: { S, s, d, lb, ms: [{ h, a, g?, t? }], v: palco neutro }
   const L = G.lx, S = lxC().st[L.i], s = L.st[L.i]; if (L.end || !s) return null; const v = typeof S.neu === 'function' ? S.neu(L.r) : S.neu || '';
-  return { S, s, v, d: s.dt[L.r], lb: lxLb(S, s, L.r), ms: S.g ? s.fx[L.r].map(m => ({ h: m[0], a: m[1], g: m[2] })) : s.ties.map(t => L.r ? { h: t.a, a: t.h, t } : { h: t.h, a: t.a, t }) };
+  return { S, s, v, r2: !S.g && L.r > 0, d: s.dt[L.r], lb: lxLb(S, s, L.r), ms: S.g ? s.fx[L.r].map(m => ({ h: m[0], a: m[1], g: m[2] })) : s.ties.map(t => L.r ? { h: t.a, a: t.h, t } : { h: t.h, a: t.a, t }) };
 }
+const lxNxN = () => { const L = G.lx, st = lxC().st, S = st[L.i], n = st[L.i + 1], no = /^(Playout|Repescagem)/; return S && n && !S.g && !n.g && !no.test(S.n) && !no.test(n.n) ? n.n : ''; };   // fase seguinte de um mata-mata
 function lxDay() {   // joga uma data inteira; também roda no ensaio da partida ao vivo. Devolve { user, results }
   const L = G.lx, C = lxC(), c = lxCur(), out = { user: null, results: [] }, rr = []; if (!c) return out; const { S, s } = c, leg = L.r; G.date = c.d;
   const pl = Object.values(G.players), s0 = pl.filter(p => p.susp > 0), i0 = pl.filter(p => p.inj > 0), on = NWQ.on, um = JUR.um, jd0 = JUR.d; NWQ.on = false; NWQ.k = null; JUR.d = null;
@@ -305,12 +306,12 @@ function lxDay() {   // joga uma data inteira; também roda no ensaio da partida
       else if (!S.g && !leg) t.l1 = [res.hg, res.ag];
       else if (!S.g) {
         t.l2 = [res.ag, res.hg]; t.hg = t.l1[0] + t.l2[0]; t.ag = t.l1[1] + t.l2[1];
-        if (t.hg !== t.ag) t.w = t.hg > t.ag ? t.h : t.a; else if (S.hi) { t.w = t.a; t.why = 'melhor campanha'; } else if (S.ag && t.l1[1] !== t.l2[0]) { t.w = t.l1[1] > t.l2[0] ? t.a : t.h; t.why = 'gols fora'; } else { t.pen = shootout(); t.w = t.pen[0] > t.pen[1] ? t.h : t.a; }
-        r.ko = res.ko = { l: [t.l1[1], t.l1[0]], w: t.w === m.h ? 0 : 1 }; if (t.pen) r.ko.p = [t.pen[1], t.pen[0]]; if (S.fin) r.ko.f = 1;
+        if (t.hg !== t.ag) t.w = t.hg > t.ag ? t.h : t.a; else if (S.hi) { t.w = t.a; t.why = 'melhor campanha'; } else if (S.ag && t.l1[1] !== t.l2[0]) { t.w = t.l1[1] > t.l2[0] ? t.a : t.h; t.why = 'gols fora'; } else { t.pen = shootout(t.h, t.a); t.w = t.pen[0] > t.pen[1] ? t.h : t.a; }
+        r.ko = res.ko = { l: [t.l1[1], t.l1[0]], w: t.w === m.h ? 0 : 1 }; if (t.pen) r.ko.p = [t.pen[1], t.pen[0]]; if (S.fin) r.ko.f = 1; if (S.ag) r.ko.x = 1; if (S.hi) r.ko.hi = 1;
       }
       if (ccMine(m)) {
         const home = m.h === G.me, f = home ? res.hg : res.ag, k = home ? res.ag : res.hg, x = { date: G.date, comp: C.n, round: c.lb, h: m.h, a: m.a, hg: res.hg, ag: res.ag, pen: res.pen, home, r: res.pen ? (res.w === G.me ? 'V' : 'D') : f > k ? 'V' : f < k ? 'D' : 'E' };
-        if (r.ko) x.ko = r.ko; moraleMatch(x.r, f, k); out.user = { res, m: x };
+        if (r.ko) x.ko = r.ko; if (one && S.hi) x.hi = 1; moraleMatch(x.r, f, k); out.user = { res, m: x };
       }
     });
   } finally { NWQ.on = on; JUR.um = um; JUR.d = jd0; }
@@ -328,7 +329,7 @@ function lxFut() {   // seu time já tem lugar garantido em alguma etapa mais à
   try { for (let j = L.i + 1; j < C.st.length; j++) { try { if (!C.st[j].g && C.st[j].p(s).flat().includes(G.me)) return true; } catch (e) { } } } finally { lxDry = false; } return false;
 }
 const AV_L = {
-  mine() { const c = lxCur(), m = lxMine(); if (!m) return null; const ko = m.t && m.t.l1 ? `Ida: ${ccNm(m.t.h)} ${m.t.l1[0]} x ${m.t.l1[1]} ${ccNm(m.t.a)}` : ''; return { h: m.h, a: m.a, lb: c.lb, d: c.d, ar: c.v || T(m.h).arena, m: { arena: c.v }, ko }; },
+  mine() { const c = lxCur(), m = lxMine(); if (!m) return null; const ko = m.t && m.t.l1 ? `Ida: ${ccNm(m.t.h)} ${m.t.l1[0]} x ${m.t.l1[1]} ${ccNm(m.t.a)}` : ''; return { h: m.h, a: m.a, lb: c.lb, d: c.d, ar: c.v || T(m.h).arena, m: { arena: c.v }, ko, kn: !c.S.g && { t: c.S.n, leg: c.S.lg === 2 ? c.r2 ? 2 : 1 : 0, fin: c.S.fin, hi: c.S.hi, ag: c.S.ag, l: c.r2 ? m.t.l1.slice().reverse() : null } }; },
   lb() { const c = lxCur(); return c ? c.lb : ''; }, rdy: () => !!G.av.done || !!G.lx.end || !!lxMine() || (!G.av.auto && !AV_L.alive()),
   alive() {
     const L = G.lx, me_ = G.me; if (L.end) return false; const s = L.st[L.i]; if (s.g) return s.gr.flat().includes(me_) || lxFut();

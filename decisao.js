@@ -21,7 +21,8 @@ const dzClub = t => ({ id: t.id, n: t.name, s: t.short, c1: t.c1, c2: t.c2, cr: 
 function dzStake(d) {   // o que está em jogo, do ponto de vista do seu time
   if (d.k === 'liga') return 'Última rodada: a taça sai hoje.';
   if (d.leg === 1) return d.k === 'fin' ? 'Primeiro jogo da final. A taça sai na volta.' : 'Jogo de ida. A vaga sai na volta.';
-  if (d.leg === 2) { const s = jkDif(d.ko.l[d.my] - d.ko.l[1 - d.my]); return d.k === 'fin' ? s.replace('para passar direto', 'para ser campeão no tempo normal').replace('Seu time passa', 'Seu time é campeão').replace('quem vencer passa', 'quem vencer leva a taça').replace('joga pelo empate', 'é campeão com um empate') : s; }
+  if (d.hi && d.leg !== 1) { const v = d.leg === 2 ? d.ko.l[0] - d.ko.l[1] : 0; if (!v) return d.my === 0 ? 'Seu time joga pelo empate: fez a melhor campanha.' : 'Só a vitória serve: o empate classifica o adversário, dono da melhor campanha.'; }
+  if (d.leg === 2) { const v = d.ko.l[d.my] - d.ko.l[1 - d.my], s = (d.hi && d.my === 0 ? v === -1 ? 'Basta vencer: o empate no agregado classifica o seu time.' : jkDif(v + 1) : jkDif(v)) + (d.ko.x ? ' Gols fora de casa desempatam.' : ''); return d.k === 'fin' ? s.replace('para passar direto', 'para ser campeão no tempo normal').replace('Seu time passa', 'Seu time é campeão').replace('quem vencer passa', 'quem vencer leva a taça').replace('joga pelo empate', 'é campeão com um empate') : s; }
   if (d.p3) return 'Jogo único: quem vencer sobe ao pódio.';
   return d.k === 'fin' ? 'Jogo único: quem vencer leva a taça.' : 'Jogo único: quem perder está fora.' + (d.nx ? ' Quem passar vai para: ' + d.nx + '.' : '');
 }
@@ -30,7 +31,7 @@ function dzWho(d, sc) {
   if (d.k === 'liga' || d.leg === 1) return null;
   const a = d.leg === 2 ? [d.ko.l[0] + sc[0], d.ko.l[1] + sc[1]] : sc;
   if (a[0] !== a[1]) return a[0] > a[1] ? 0 : 1;
-  return d.leg === 2 && d.ko.x && sc[1] !== d.ko.l[0] ? (sc[1] > d.ko.l[0] ? 1 : 0) : -1;
+  return d.leg === 2 && d.ko.x && sc[1] !== d.ko.l[0] ? (sc[1] > d.ko.l[0] ? 1 : 0) : d.hi ? 0 : -1;
 }
 function dzNow(d, sc) {   // linha da vaga embaixo do placar
   const w = dzWho(d, sc), df = sc[0] - sc[1];
@@ -235,7 +236,7 @@ function dzEnd(d, sc, pen) {
   const f = d.ns === 'fem' ? 'as' : d.ns === 'sel' ? '' : FEMT.has(t.n) ? 'a' : 'o', fin = d.k === 'fin', win = r === 'win';
   const h = d.p3 ? (win ? 'No pódio!' : 'Fora do pódio') : win ? (fin ? (f === 'as' ? 'Campeãs!' : f === 'a' ? 'Campeã!' : f === 'o' ? 'Campeão!' : 'O título é nosso!') : f ? 'Classificad' + f + '!' : 'A vaga é nossa!') : fin ? (f === 'as' ? 'Vice-campeãs' : f === 'a' ? 'Vice-campeã' : f === 'o' ? 'Vice-campeão' : 'Faltou a taça') : f ? 'Eliminad' + f : 'Fim da linha';
   const a = d.leg === 2 ? [d.ko.l[0] + sc[0], d.ko.l[1] + sc[1]] : null, pt = `${d.T[0].s || d.T[0].n} ${sc[0]} x ${sc[1]} ${d.T[1].s || d.T[1].n}`, ex = [a ? `agregado ${a[0]} x ${a[1]}` : '', pen ? `pênaltis ${pen[0]} x ${pen[1]}` : ''].filter(Boolean).join(', ');
-  const tx = d.p3 ? (win ? t.n : o.n) + ' termina em 3º lugar: ' + d.comp + '.' : win ? (fin ? `${t.n} levanta a taça: ${d.comp}.` : d.nx ? `Próxima fase: ${d.nx}.` : `${t.n} segue vivo: ${d.comp}.`) : fin ? `${o.n} fica com a taça. A torcida aplaude a campanha.` : `${t.n} se despede: ${d.comp}, ${d.ph.toLowerCase()}.`;
+  const tx = d.p3 ? (win ? t.n : o.n) + ' termina em 3º lugar: ' + d.comp + '.' : win ? (fin ? `${t.n} levanta a taça: ${d.comp}.` : d.nx ? `Próxima fase: ${d.nx}.` : /acesso$/.test(d.ph) ? `${t.n} conquista o acesso: ${d.comp}.` : /permanência$/.test(d.ph) ? `${t.n} garante a permanência: ${d.comp}.` : `${t.n} segue vivo: ${d.comp}.`) : fin ? `${o.n} fica com a taça. A torcida aplaude a campanha.` : `${t.n} se despede: ${d.comp}, ${d.ph.toLowerCase()}.`;
   const el = dzLayer('dzfm ' + (win ? 'dzwin' : 'dzlose'), d, { mode: win ? 'win' : 'lose', txt: t.s || t.n }, `<div class="dzt"><h2>${h}</h2></div><div class="dzf"><p class="dzk">${nwe(tx)}</p><div class="dzpt">${nwe(pt)}</div>${ex ? `<small>${ex}</small>` : ''}<button class="btn ${win ? 'gold' : ''}" data-a="dzend">Ver o resumo</button></div>`);
   if (!el) return; DZO = { el, end() { DZO = null; el.shut(); DZS.calm(); } }; if (win) { DZS.roar(1.4); DZS.drums(1); } else DZS.sad();
 }
@@ -274,7 +275,7 @@ Object.assign(A, {
 const dzSetPanel = () => panel('Som das decisões', '🏆', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Torcida, bateria, apito e coração nas finais e nos mata-matas. Também dá para ligar e desligar dentro da partida.</div><button class="btn sm ${dzSnd() ? 'gold' : 'ghost'}" data-a="dzset">${dzSnd() ? 'Ligado' : 'Desligado'}</button></div>`);
 // próxima fase do mata-mata do seu clube (só na carreira, onde o calendário diz qual é)
 function dzNext(m) {
-  try { if (G.mode) return ''; const ev = G.cal[G.ci], C = ev && (ev.type === 'copa' ? null : getC(ev.k)), L = ev.type === 'copa' ? cupN() : C && !C.qual ? C.ko : null; return L && L[ev.stage + 1] || ''; } catch (e) { return ''; }
+  try { if (G.lx) return lxNxN(); if (G.mode) return ''; const ev = G.cal[G.ci], C = ev && (ev.type === 'copa' ? null : getC(ev.k)), L = ev.type === 'copa' ? cupN() : C && !C.qual ? C.ko : null; return L && L[ev.stage + 1] || ''; } catch (e) { return ''; }
 }
 // sinalizadores e papel picado em volta do campo animado
 function dzField(c, W, H, t, d, kit) {

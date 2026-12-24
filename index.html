@@ -9729,15 +9729,15 @@ function pchMake(o) {
 // ---------- PARTIDA AO VIVO ----------
 // linha do agregado embaixo do placar. sc = placar deste jogo, n = nomes [mandante, visitante], over = partida e pênaltis encerrados
 function koTx(k, sc, n, over) {
-  const a = [k.l[0] + sc[0], k.l[1] + sc[1]], eq = a[0] === a[1], fo = eq && k.x && sc[1] !== k.l[0], s = over ? k.w : fo ? (sc[1] > k.l[0] ? 1 : 0) : eq ? -1 : a[0] > a[1] ? 0 : 1;
-  return `<b>Agregado ${a[0]} x ${a[1]}</b>${over && k.p ? ` (pên. ${k.p[0]} x ${k.p[1]})` : ''} • ${s < 0 ? 'assim vai aos pênaltis' : n[s] + (over ? k.f ? ' é campeão' : ' passou' : k.f ? ' fica com a taça' : ' está passando') + (fo ? ' (gols fora)' : '')}`;
+  const a = [k.l[0] + sc[0], k.l[1] + sc[1]], eq = a[0] === a[1], fo = eq && k.x && sc[1] !== k.l[0], s = over ? k.w : fo ? (sc[1] > k.l[0] ? 1 : 0) : eq ? (k.hi ? 0 : -1) : a[0] > a[1] ? 0 : 1;
+  return `<b>Agregado ${a[0]} x ${a[1]}</b>${over && k.p ? ` (pên. ${k.p[0]} x ${k.p[1]})` : ''} • ${s < 0 ? 'assim vai aos pênaltis' : n[s] + (over ? k.f ? ' é campeão' : ' passou' : k.f ? ' fica com a taça' : ' está passando') + (fo ? ' (gols fora)' : eq && k.hi ? ' (melhor campanha)' : '')}`;
 }
 const koBar = (k, sc, n, over) => k ? `<div class="lvag" id="lvag">${koTx(k, sc, n, over)}</div>` : '';
 function koUp(k, sc, n, over) { const e = k && $('#lvag'); if (!e) return; const h = koTx(k, sc, n, over); if (e.dataset.h === h) return; e.dataset.h = h; e.innerHTML = EI(h); e.classList.toggle('ok', !!over); if (!noMotion() && e.animate) e.animate([{ transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 350 }); }
 const koLog = (k, n) => `Jogo de volta. Na ida: ${n[1]} ${k.l[1]} x ${k.l[0]} ${n[0]}`;
 const koX = x => x.agg ? { l: [x.agg[0] - x.hg, x.agg[1] - x.ag], w: (x.pen ? x.pen[0] > x.pen[1] : x.agg[0] > x.agg[1]) ? 0 : 1, p: x.pen, f: /^Final/.test(x.round || '') } : null;
 function liveMatch(out) {
-  const r = out.user.res, m = out.user.m; const H = T(r.h), A = T(r.a); let min = 0, sh = 0, sa = 0, speed = 1, paused = false, skipping = false, brT = null; const evs = r.ev.slice(); let ei = 0; const nK = [H.name, A.name], dz = dzMake({ T: [H, A].map(dzClub), my: r.h === G.me ? 0 : 1, rd: m.round, comp: m.comp, ko: r.ko, one: !!r.pen, fin: out.fin ? out.fin.liga ? 'DECISIVA' : 'FINAL' : '', venue: r.arena || H.arena, pub: r.pub, ck: kOfName(m.comp), ns: 'c' }); let dzw = !!dz, dzp = 0;
+  const r = out.user.res, m = out.user.m; const H = T(r.h), A = T(r.a); let min = 0, sh = 0, sa = 0, speed = 1, paused = false, skipping = false, brT = null; const evs = r.ev.slice(); let ei = 0; const nK = [H.name, A.name], dz = dzMake({ T: [H, A].map(dzClub), my: r.h === G.me ? 0 : 1, rd: m.round, comp: m.comp, ko: r.ko, one: !!r.pen, fin: out.fin ? out.fin.liga ? 'DECISIVA' : 'FINAL' : '', venue: r.arena || H.arena, pub: r.pub, ck: kOfName(m.comp), ns: 'c', hi: r.ko ? r.ko.hi : m.hi }); let dzw = !!dz, dzp = 0;
   const tx = e => { const tm = T(e.team).short; return e.t === 'g' ? `⚽ <b>GOL!</b> ${e.name} (${tm})` : e.t === 'y' ? `🟨 Cartão amarelo: ${e.name} (${tm})` : e.t === 'r' ? `🟥 Expulsão: ${e.name} (${tm})` : `🏥 Lesão: ${e.name} (${tm}) — ${e.w} semana(s)`; };
   openModal(`<div class="lvh">${dz ? dzBan(dz) : ''}<div class="mu lvcp">${m.comp}${dz ? '' : typeof m.round === 'number' ? ' • Rodada ' + m.round : m.round ? ' • ' + m.round : ''} • ${r.arena ? r.arena + ' • local neutro' : H.arena}</div>
   <div class="scoreb"><div>${crest(H, 60)}<div class="tn num">${H.name}</div></div><div><div class="sc"><span id="sh">0</span> - <span id="sa">0</span></div><div class="gold" id="mn" style="font-weight:700">0'</div></div><div>${crest(A, 60)}<div class="tn num">${A.name}</div></div></div>
@@ -9875,7 +9875,7 @@ function liveCoach(it) {
   let ment = c.ps || 0, aiM = 0, style = club ? teams[my].style || 'eq' : null, call = null, cd = 0, tk = 0, talked = false, nq = 0, lastQ = -9, subs = 5, aiSubs = 0, Q = [], res = null, evF = null;
   const act = [], sdE = e => e.s, mom = () => lvMom(act, nmS(H), nmS(A_));   // act: lances para o gráfico; evF: cópia dos eventos com o lado, para o resumo
   const ko = u ? u.res.ko : koX(x), nK = [nmL(H), nmL(A_)];
-  const one = !ko && !!(c.one || club && c.opt.cup), dz = dzMake({ T: u ? [H, A_].map(dzClub) : [H, A_], my, rd, comp, one, ko, fin: u ? S.fin : '', venue: u ? u.res.arena || H.arena : x.venue, pub, ck: u ? kOfName(comp) : x.ck, ns: u ? 'c' : x.ns, nx: u ? dzNext(u.m) : '' }); let dzw = !!dz, pk = null;
+  const one = !ko && !!(c.one || club && c.opt.cup), dz = dzMake({ T: u ? [H, A_].map(dzClub) : [H, A_], my, rd, comp, one, ko, fin: u ? S.fin : '', venue: u ? u.res.arena || H.arena : x.venue, pub, ck: u ? kOfName(comp) : x.ck, ns: u ? 'c' : x.ns, hi: ko ? ko.hi : u && u.m.hi, nx: u ? dzNext(u.m) : '' }); let dzw = !!dz, pk = null;
   const opF = 1 - my, slots = club ? teams.map(t => FORMS[t.form || '4-4-2']) : null;
   const init = id => { const p = P(id); if (p && en[id] == null) en[id] = 100 - (p.club === G.me ? (p.fg || 0) * .3 : 8); };
   if (club) lu.forEach(l => l.forEach(init));
