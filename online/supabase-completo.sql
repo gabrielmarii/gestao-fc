@@ -103,8 +103,8 @@ $$;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
 
--- PARTE 2: temporada online com amigo
--- Gestão FC (Brassfut): temporada online com amigo.
+-- PARTE 2: temporada online com amigos
+-- Gestão FC (Brassfut): temporada online com amigos (salas de 2 ou 3 jogadores).
 -- Cole TUDO no Supabase › SQL Editor › New query e clique em Run. Pode rodar de novo sem problema.
 -- Não usa login: quem cria a sala recebe um código para passar ao amigo, e cada jogador guarda uma chave secreta (token) no aparelho.
 -- As tabelas ficam fechadas para o aplicativo; ele só consegue chamar as funções abaixo, sempre com o token do jogador.
@@ -120,7 +120,7 @@ create table if not exists public.ts_salas (
 create table if not exists public.ts_jogadores (
   token uuid primary key default gen_random_uuid(),
   sala bigint not null references public.ts_salas (id) on delete cascade,
-  lugar smallint not null check (lugar in (0, 1)),   -- 0 = quem criou, 1 = amigo
+  lugar smallint not null check (lugar between 0 and 2),   -- 0 = quem criou, 1 e 2 = amigos
   nick text not null check (char_length(nick) between 1 and 20),
   clube text not null check (char_length(clube) between 1 and 40),
   visto timestamptz not null default now(),
@@ -137,6 +137,10 @@ create table if not exists public.ts_jogadas (
   primary key (sala, seq),
   unique (sala, lugar, chave)
 );
+
+-- quem rodou a versão antiga deste arquivo tinha só dois lugares
+alter table public.ts_jogadores drop constraint if exists ts_jogadores_lugar_check;
+alter table public.ts_jogadores add constraint ts_jogadores_lugar_check check (lugar between 0 and 2);
 
 alter table public.ts_salas enable row level security;
 alter table public.ts_jogadores enable row level security;
@@ -175,17 +179,41 @@ returns jsonb language sql stable security definer set search_path = '' as $$
   select public.ts_estado(s.id) - 'semente' from public.ts_salas s where s.codigo = upper(trim(p_codigo));
 $$;
 
+-- tamanho da sala: vem no texto do clube de quem criou ("Flamengo|200|3"); sem ele, são dois
+create or replace function public.ts_vagas(p_sala bigint)
+returns integer language sql stable security definer set search_path = '' as $$
+  select case when split_part(j.clube, '|', 3) = '3' then 3 else 2 end from public.ts_jogadores j where j.sala = p_sala and j.lugar = 0;
+$$;
+
 create or replace function public.ts_entrar(p_codigo text, p_nick text, p_clube text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare v_id bigint; v_tok uuid;
+declare v_id bigint; v_tok uuid; v_n integer; v_lugar smallint;
 begin
   select id into v_id from public.ts_salas where codigo = upper(trim(p_codigo)) for update;
   if v_id is null then raise exception 'sala_nao_existe'; end if;
-  if exists (select 1 from public.ts_jogadores where sala = v_id and lugar = 1) then raise exception 'sala_cheia'; end if;
-  if exists (select 1 from public.ts_jogadores where sala = v_id and clube = p_clube) then raise exception 'clube_ocupado'; end if;
-  insert into public.ts_jogadores (sala, lugar, nick, clube) values (v_id, 1, trim(p_nick), p_clube) returning token into v_tok;
+  v_n := public.ts_vagas(v_id);
+  -- versões antigas do jogo só sabem jogar em dois e começariam a temporada antes da hora
+  if v_n > 2 and split_part(p_clube, '|', 3) <> v_n::text then raise exception 'atualize o jogo para entrar em sala de 3 jogadores'; end if;
+  select min(g) into v_lugar from generate_series(1, v_n - 1) g where not exists (select 1 from public.ts_jogadores where sala = v_id and lugar = g);
+  if v_lugar is null then raise exception 'sala_cheia'; end if;
+  if exists (select 1 from public.ts_jogadores where sala = v_id and split_part(clube, '|', 1) = split_part(p_clube, '|', 1)) then raise exception 'clube_ocupado'; end if;
+  insert into public.ts_jogadores (sala, lugar, nick, clube) values (v_id, v_lugar, trim(p_nick), p_clube) returning token into v_tok;
   update public.ts_salas set mexida = now() where id = v_id;
-  return jsonb_build_object('token', v_tok, 'lugar', 1, 'sala', public.ts_estado(v_id));
+  return jsonb_build_object('token', v_tok, 'lugar', v_lugar, 'sala', public.ts_estado(v_id));
+end $$;
+
+-- desistir antes de a sala encher: o lugar fica livre de novo; se foi quem criou, a sala some. Devolve false se a temporada já começou.
+create or replace function public.ts_desistir(p_token uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare v_sala bigint; v_lugar smallint;
+begin
+  select sala, lugar into v_sala, v_lugar from public.ts_jogadores where token = p_token;
+  if v_sala is null then raise exception 'token_invalido'; end if;
+  perform 1 from public.ts_salas where id = v_sala for update;
+  if (select count(*) from public.ts_jogadores where sala = v_sala) >= public.ts_vagas(v_sala)
+    or exists (select 1 from public.ts_jogadas where sala = v_sala) then return false; end if;
+  if v_lugar = 0 then delete from public.ts_salas where id = v_sala; else delete from public.ts_jogadores where token = p_token; end if;
+  return true;
 end $$;
 
 -- grava uma jogada e devolve o número dela. O "for update" faz duas jogadas ao mesmo tempo entrarem em fila.
@@ -221,8 +249,8 @@ begin
     from (select * from public.ts_jogadas where sala = v_sala and seq > p_desde order by seq limit 40) x), '[]'::jsonb));
 end $$;
 
-revoke all on function public.ts_estado(bigint) from public, anon, authenticated;
+revoke all on function public.ts_estado(bigint), public.ts_vagas(bigint) from public, anon, authenticated;
 revoke all on function public.ts_criar(text, text), public.ts_ver(text), public.ts_entrar(text, text, text),
-  public.ts_enviar(uuid, text, text, jsonb), public.ts_ler(uuid, integer) from public;
+  public.ts_enviar(uuid, text, text, jsonb), public.ts_ler(uuid, integer), public.ts_desistir(uuid) from public;
 grant execute on function public.ts_criar(text, text), public.ts_ver(text), public.ts_entrar(text, text, text),
-  public.ts_enviar(uuid, text, text, jsonb), public.ts_ler(uuid, integer) to anon, authenticated;
+  public.ts_enviar(uuid, text, text, jsonb), public.ts_ler(uuid, integer), public.ts_desistir(uuid) to anon, authenticated;
