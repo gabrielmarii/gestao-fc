@@ -351,11 +351,11 @@ function ddAsk(D, q) {   // lance decisivo: quem ataca e quem defende escolhem a
 function ddSolve(D) {
   const a = D.ask, s = a.s, A = LV_Q[a.ty], B = LV_Q[DLQ[a.ty]], pen = a.ty === 'pen'; [0, 1].forEach(z => { if (a.an[z] == null) a.an[z] = R.rnd(0, 2); }); if (a.pk) { ddPkSolve(D); return; }
   const x = a.an[s], y = a.an[1 - s], ga = pen ? x !== y : x === A.c[a.ca][1], gd = pen ? x === y : y === B.c[a.cd][1], lv = z => { const l = D.lu[z].filter(id => id != null).map(P); return l.reduce((q, p) => q + p.ovr, 0) / (l.length || 1); };
-  const pr = pen ? (x === y ? .35 : .9) : R.clamp((ga ? .4 : .26) * (gd ? .75 : 1.2) + R.clamp((lv(s) - lv(1 - s)) / 260, -.05, .05), .08, .6), ok = Math.random() < pr, w = ok ? 'g' : Math.random() < .55 ? 'sv' : 'wd', cl = t => t.replace(/^\S+\uFE0F? (?=Bater|Goleiro)/, '').toLowerCase();
+  const pr = pen ? (x === y ? 0 : .95) : R.clamp((ga ? .4 : .26) * (gd ? .75 : 1.2) + R.clamp((lv(s) - lv(1 - s)) / 260, -.05, .05), .08, .6), ok = Math.random() < pr, w = ok ? 'g' : (pen ? x === y : Math.random() < .55) ? 'sv' : 'wd', cl = t => t.replace(/^\S+\uFE0F? (?=Bater|Goleiro)/, '').toLowerCase();
   D.st.sh[s]++; if (w !== 'wd') D.st.on[s]++; D.ask = null; D.ph = 'play';
   ddLog(D, D.min, `🎯 ${nwe(D.nk[s])}: ${cl(A.o[x])} • ${nwe(D.nk[1 - s])}: ${cl(B.o[y])}`, 1);
   if (ok) { const e = ddGoal(D, s, a.p, pen); if (pen) e.pn = 1; D.ev.push(e); D.sc[s]++; ddLog(D, D.min, `⚽ <b>GOL!</b> ${nwe(e.name)} (${T(D.ids[s]).short})${pen ? ' de pênalti' : ''}`, 2); ddF({ so: 'g', s, ty: a.ty, e: Object.assign({}, e) }); }
-  else { ddF({ so: w, s, ty: a.ty, nm: a.p.name }); ddLog(D, D.min, (w === 'sv' ? '🧤 O goleiro defende' : '😱 Pra fora') + (gd ? `. Boa leitura de ${nwe(D.nk[1 - s])}` : ga ? '. A escolha foi boa, faltou capricho' : ''), 1); }
+  else { if (pen) D.ev.push({ m: D.min, t: 'pp', team: D.ids[s], s, pid: a.p.pid, name: a.p.name, w }); ddF({ so: w, s, ty: a.ty, nm: a.p.name }); ddLog(D, D.min, (w === 'sv' ? '🧤 O goleiro defende' : '😱 Pra fora') + (gd ? `. Boa leitura de ${nwe(D.nk[1 - s])}` : ga ? '. A escolha foi boa, faltou capricho' : ''), 1); }
   if (a.ty === 'cont' && y === 0) { const l = D.lu[1 - s].filter((id, j) => id != null && FORMS[D.fm[1 - s]][j] !== 'GL' && !D.yel[id]); D.st.f[1 - s]++; if (l.length) { const id = R.pick(l); ddHit(D, { m: D.min, t: 'y', team: D.ids[1 - s], s: 1 - s, pid: id, name: P(id).name }); } }
   if (D.min >= 90 && !D.Q.length) ddFin(D);
 }
@@ -372,13 +372,15 @@ function ddPkNext(D) {
   D.ph = 'ask'; ddF({ ask: a.id }); [0, 1].forEach(z => { if (ddOff(D, z)) a.an[z] = R.rnd(0, 2); }); if (a.an[0] != null && a.an[1] != null) ddSolve(D);
 }
 function ddPkSolve(D) {
-  const a = D.ask, K = D.pk, s = a.s, x = a.an[s], y = a.an[1 - s], ok = Math.random() < (x === y ? .35 : .92), w = ok ? 'g' : x === y ? 'sv' : 'wd', ds = ['à esquerda', 'no meio', 'à direita'], n = K.k[s].length + 1; D.ask = null; D.ph = 'pk';
+  const a = D.ask, K = D.pk, s = a.s, x = a.an[s], y = a.an[1 - s], ok = Math.random() < (x === y ? 0 : .95), w = ok ? 'g' : x === y ? 'sv' : 'wd', ds = ['à esquerda', 'no meio', 'à direita'], n = K.k[s].length + 1; D.ask = null; D.ph = 'pk';
   K.k[s].push(ok ? 1 : 0); if (ok) K.sc[s]++;
   ddF({ so: w, s, ty: 'pen', nm: a.p.name, pk: K.k.map(z => z.slice()) });
   ddLog(D, 90, `${ok ? '✅' : '❌'} ${n}ª de ${T(D.ids[s]).short}: ${nwe(a.p.name)} bate ${ds[x]}, goleiro ${y === 1 ? 'fica no meio' : 'pula ' + ds[y]}. <b>${ok ? 'Gol' : w === 'sv' ? 'Defendeu' : 'Para fora'}!</b> ${K.sc[0]} x ${K.sc[1]}`, 1);
   ddPkNext(D);
 }
-const ddPkTx = (D, k) => { const n = k.map(x => x.reduce((a, b) => a + b, 0)), d = s => { const x = k[s], z = Math.max(5, k[0].length, k[1].length); return `<span class="ddpk">${Array.from({ length: Math.min(z, 5) }, (_, i) => { const v = x[z - Math.min(z, 5) + i]; return `<i class="${v == null ? '' : v ? 'g' : 'e'}"></i>`; }).join('')}</span>`; }; return `${d(0)}<b>Pênaltis ${n[0]} x ${n[1]}</b>${d(1)}`; };
+// bolinhas da disputa: nas alternadas todas continuam na tela (até 10), para nenhum pênalti perdido sumir da conta
+const ddDots = (k, s) => { const n = Math.max(5, k[0].length, k[1].length), c = Math.min(n, 10); return `<span class="ddpk${n > 5 ? ' mn' : ''}">${Array.from({ length: c }, (_, i) => { const v = k[s][n - c + i]; return `<i class="${v == null ? '' : v ? 'g' : 'e'}"></i>`; }).join('')}</span>`; };
+const ddPkTx = (D, k) => { const n = k.map(x => x.reduce((a, b) => a + b, 0)); return `${ddDots(k, 0)}<b>Pênaltis ${n[0]} x ${n[1]}</b>${ddDots(k, 1)}`; };
 function ddPkUp(k) { const e = $('#ddpk'); if (e) { e.hidden = false; e.innerHTML = ddPkTx(DV.D, k); } const g = $('#lvag'), d = $('#lvdw'), z = $('#dzst'); if (z) z.hidden = !DV.over; if (g) g.hidden = !DV.over; if (d) d.hidden = true; }
 function ddEnd(D) {   // apito final: o placar entra no dia de verdade
   const o = G.on, st = D.st, ev = D.ev.map(e => { const x = Object.assign({}, e); delete x.s; delete x.pn; return x; });
