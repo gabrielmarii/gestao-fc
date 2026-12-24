@@ -173,7 +173,7 @@ function onTurn(dl) {   // o dia vale para os dois; dl: placar do confronto dire
   else if (o.lm[onOt()] && !o.over) { const m = o.lm[onOt()]; if (m.d === ev0.date) onToast('⚽ ' + onRs(m)); }
   o.miss = 0; if (!document.querySelector('#modal .ov') && queue.length) nextModal(queue.shift());
 }
-const onRs = m => T(m.h).name + ' ' + m.hg + ' x ' + m.ag + ' ' + T(m.a).name + (m.pen ? ' (' + m.pen[0] + '-' + m.pen[1] + ' nos pênaltis)' : '');
+const onRs = m => T(m.h).name + ' ' + m.hg + ' x ' + m.ag + ' ' + T(m.a).name + (m.pen ? ' (' + m.pen[0] + '-' + m.pen[1] + ' nos pênaltis)' : '') + (m.ko ? '<small style="display:block">' + koRs(m) + ' • passou: ' + T(m.ko.w ? m.a : m.h).name + '</small>' : '');
 function onRound(out, ev0) {
   const o = G.on, du = o.du.length && o.du[o.du.length - 1].d === ev0.date, ln = id => { const m = o.lm[id]; return m && m.d === ev0.date ? `<div class="rowb" style="cursor:default">${crest(T(id), 30)}<div class="g"><small>${du ? 'Placar final' : id === G.me ? 'Você' : onNk()}</small><div><b>${onRs(m)}</b></div></div></div>` : `<div class="rowb" style="cursor:default">${crest(T(id), 30)}<div class="g"><small>${id === G.me ? 'Você' : onNk()}</small><div class="mu">Não jogou hoje</div></div></div>`; };
   openModal(`${X()}<h3>${du ? '⚔️ Confronto direto' : '👥 Rodada encerrada'}</h3><div class="mu">${fd(ev0.date)}</div>${du ? ln(G.me) : ln(G.me) + ln(onOt())}${onTable()}<div class="sp"></div><button class="btn ghost sm" style="width:100%" data-a="onres">Ver todos os resultados</button><div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`);
@@ -200,10 +200,10 @@ function ddNew(um) {   // ensaia o dia numa cópia para saber as condições do 
     finally { G = g0; keep.forEach(([l, c]) => { l.length = 0; l.push(...c); }); queue = q0; Object.keys(FIN).forEach(k => delete FIN[k]); Object.assign(FIN, fin0); } });
   const c = cx.find(x => x.key === key), u = r && r.user; if (!c || !u) return false; const en = {}, ids = [um.h, um.a];
   c.hl.concat(c.al).forEach(id => { if (id != null) en[id] = 100 - (P(id).fg || 0) * .3; });
-  o.lvs = []; o.duel = JSON.parse(JSON.stringify({ rd: o.rd, key, ids, nk: ids.map(id => o.nicks[o.ids.indexOf(id)]), c: { hl: c.hl, al: c.al, opt: c.opt, amb: c.amb, isV: c.isV }, wx: u.res.wx, pub: u.res.pub, ar: u.res.arena ? u.res.arena + ' • local neutro' : T(um.h).arena, comp: u.m.comp, rdn: typeof u.m.round === 'number' ? 'Rodada ' + u.m.round : u.m.round || '', fi,
+  o.lvs = []; o.duel = JSON.parse(JSON.stringify({ rd: o.rd, key, ids, nk: ids.map(id => o.nicks[o.ids.indexOf(id)]), c: { hl: c.hl, al: c.al, opt: c.opt, amb: c.amb, isV: c.isV }, wx: u.res.wx, pub: u.res.pub, ar: u.res.arena ? u.res.arena + ' • local neutro' : T(um.h).arena, comp: u.m.comp, rdn: typeof u.m.round === 'number' ? 'Rodada ' + u.m.round : u.m.round || '', fi, ko: u.res.ko ? { l: u.res.ko.l, f: u.res.ko.f, x: u.res.ko.x } : null,
     fm: [c.h.form || '4-4-2', c.a.form || '4-4-2'], sty: [c.h.style || 'eq', c.a.style || 'eq'], lu: [c.hl, c.al], en, ment: [0, 0], call: [null, null], cd: [0, 0], tk: [0, 0], talk: ['', ''], subs: [5, 5], gone: [{}, {}], yel: {}, sb: [], ev: [], sc: [0, 0], st: { sh: [0, 0], on: [0, 0], f: [0, 0], ps: 0, n: 0 },
     min: 0, ph: 'play', b: 0, n: 0, Q: [], ask: null, aq: 0, nq: 0, lq: -9, go: [0, 0], au: ids.map(id => o.done[o.ids.indexOf(id)].auto ? 1 : 0), sk: 0, log: [] }));
-  ddLog(o.duel, 0, '⚔️ ' + o.duel.nk.map(nwe).join(' x ') + ': os dois técnicos estão em campo.'); return true;
+  ddLog(o.duel, 0, '⚔️ ' + o.duel.nk.map(nwe).join(' x ') + ': os dois técnicos estão em campo.'); if (o.duel.ko) ddLog(o.duel, 0, koLog(o.duel.ko, ids.map(id => T(id).name))); return true;
 }
 function ddStep(r) {   // aplica uma jogada da fila
   const o = G.on, D = o.duel, d = r.d; if (!D || d.rd !== D.rd || D.ph === 'end') return; (o.lvs = o.lvs || []).push({ s: r.s, l: r.l, d });
@@ -310,7 +310,7 @@ function ddOpen() {
   const D = G.on.duel, H = T(D.ids[0]), A_ = T(D.ids[1]), my = D.ids.indexOf(G.me); ddShut(); clearInterval(liveTimer); liveTimer = null;
   openModal(`<div class="lvh">${D.fi ? `<div class="fbn">${D.fi}</div>` : ''}<div class="mu lvcp">${D.comp}${D.rdn ? ' • ' + D.rdn : ''} • ${D.ar || ''}</div>
   <div class="scoreb"><div>${crest(H, 46)}<div class="tn num">${H.name}</div></div><div><div class="sc"><span id="sh">${D.sc[0]}</span> - <span id="sa">${D.sc[1]}</span></div><div class="gold" id="mn" style="font-weight:700">${D.min}'</div></div><div>${crest(A_, 46)}<div class="tn num">${A_.name}</div></div></div>
-  ${ambLine(D.wx, D.pub)}<div id="lvdw"><div class="lvd"><small>${H.short}</small><span id="lvdb"><i style="width:${D.dom || 50}%"></i></span><small>${A_.short}</small></div></div><div id="ddst" class="mu"></div></div>${pchWrap()}<div class="lvp" id="lvp"></div><div id="ctl"></div>`, kOfName(D.comp));
+  ${koBar(D.ko, D.sc, [H.name, A_.name])}${ambLine(D.wx, D.pub)}<div id="lvdw"><div class="lvd"><small>${H.short}</small><span id="lvdb"><i style="width:${D.dom || 50}%"></i></span><small>${A_.short}</small></div></div><div id="ddst" class="mu"></div></div>${pchWrap()}<div class="lvp" id="lvp"></div><div id="ctl"></div>`, kOfName(D.comp));
   DV = { D, my, F: [], sc: D.sc.slice(), min: D.min, log: D.log.slice(), tab: 'jogo', out_: -1, el: $('#mn'), nx: Date.now() + 1500, t0: Date.now(), ht: D.ph === 'ht' ? Date.now() : 0, hold: false, au: 0, tk: {} };
   const mk = () => { DV.pco = { H, A: A_, n: 11, form: D.fm, poss: D.ps || 50, amb: [], wx: D.wx, pub: D.pub }; DV.pc = pchMake(DV.pco); if (DV.pc && DV.min) DV.pc.sync(DV.min, DV.min > 45); };
   LVU = {
@@ -361,7 +361,7 @@ function ddTeam() {
 function ddNum() {
   const D = DV.D, st = D.st, ps = Math.round(st.n ? st.ps / st.n : 50), r = (a, b, n) => `<div class="st"><b>${a}</b><span class="mu">${n}</span><b>${b}</b><div class="bb"><i style="width:${a / ((a + b) || 1) * 100}%"></i><u></u></div></div>`; let t = '', b = '';
   if (DV.over) { const z = DV.out && DV.out.user ? DV.out.user.res : {}, g = [DV.sc[DV.my], DV.sc[1 - DV.my]], pn = z.pen, w = pn ? pn[DV.my] - pn[1 - DV.my] : g[0] - g[1];
-    t = `<div class="lvres">${w > 0 ? '<span class="neon">VITÓRIA!</span>' : w < 0 ? '<span class="red">DERROTA</span>' : '<span class="gold">EMPATE</span>'}${pn ? `<div class="mu" style="font-size:14px">Pênaltis: ${pn[0]} x ${pn[1]}</div>` : ''}${z.agg ? `<div class="mu" style="font-size:14px">Agregado: ${z.agg[0]} x ${z.agg[1]}</div>` : ''}</div>`; b = z.att ? `<div class="mu" style="text-align:center">Público: ${z.att.toLocaleString('pt-BR')}</div>` : ''; }
+    koUp(z.ko, DV.sc, D.ids.map(i => T(i).name), 1); t = `<div class="lvres">${w > 0 ? '<span class="neon">VITÓRIA!</span>' : w < 0 ? '<span class="red">DERROTA</span>' : '<span class="gold">EMPATE</span>'}${pn ? `<div class="mu" style="font-size:14px">Pênaltis: ${pn[0]} x ${pn[1]}</div>` : ''}</div>`; b = z.att ? `<div class="mu" style="text-align:center">Público: ${z.att.toLocaleString('pt-BR')}</div>` : ''; }
   return t + r(ps, 100 - ps, 'Posse %') + r(st.sh[0], st.sh[1], 'Finalizações') + r(st.on[0], st.on[1], 'No alvo') + r(st.f[0], st.f[1], 'Faltas') + b;
 }
 function ddTick() {
@@ -381,8 +381,8 @@ function ddClock(D, o, now) {   // relógio, prazos e quedas: qualquer aparelho 
 }
 function ddShow(f, fast) {   // um quadro do filme
   const D = DV.D, pc = fast ? null : DV.pc, free = V => () => { if (DV === V && V.hold) { V.hold = false; V.nx = Date.now() + 300; } }, V = DV, tm = s => T(D.ids[s]).short;
-  const one = h => { let k = 0; return () => { if (!k++) h(); }; }, sync = () => { V.sc = D.sc.slice(); ['#sh', '#sa'].forEach((q, i) => { const e = $(q); if (e) e.textContent = V.sc[i]; }); };   // one: o campo pode avisar o mesmo gol duas vezes
-  const score = (s, n) => { V.sc[s] += n; const e = $(s ? '#sa' : '#sh'); if (e) e.textContent = V.sc[s]; }, put = (m, h) => { if (DV === V) ddPut(`<div><b>${m}'</b>${h}</div>`); };
+  const one = h => { let k = 0; return () => { if (!k++) h(); }; }, sync = () => { V.sc = D.sc.slice(); ['#sh', '#sa'].forEach((q, i) => { const e = $(q); if (e) e.textContent = V.sc[i]; }); koUp(D.ko, V.sc, D.ids.map(i => T(i).name)); };   // one: o campo pode avisar o mesmo gol duas vezes
+  const score = (s, n) => { V.sc[s] += n; const e = $(s ? '#sa' : '#sh'); if (e) e.textContent = V.sc[s]; koUp(D.ko, V.sc, D.ids.map(i => T(i).name)); }, put = (m, h) => { if (DV === V) ddPut(`<div><b>${m}'</b>${h}</div>`); };
   if (f.m) { V.min = f.m; V.el.textContent = f.m + "'"; if (!V.F.some(x => x.e || x.so)) sync(); V.nx = Date.now() + (V.F.filter(x => x.m).length > 4 ? 250 : 620); if (V.pco) V.pco.poss = D.ps || 50; if (pc) pc.min(f.m); const b = $('#lvdb'); if (b) b.firstElementChild.style.width = (D.dom || 50) + '%'; if (f.m === 1) ambTalk(D.wx, D.pub, tm(0)).forEach(h => put(1, h)); if (!V.ask && f.m % 3 === 0) ddPan(); return; }
   if (f.l) { ddPut(f.l); return; } if (f.am) { if (pc) pc.add(f.am); return; }
   if (f.ask) { if (!D.ask || D.ask.id !== f.ask) return; V.ask = f.ask; V.at = Date.now(); V.h = ''; if (V.tab === 'time') V.tab = 'jogo'; const mine = D.ask.s === V.my; if (pc) pc.wait(D.ask.s, D.ask.ty, (mine ? '🎯 ' : '⚠️ ') + LV_Q[mine ? D.ask.ty : DLQ[D.ask.ty]].n); ddPan(); return; }
