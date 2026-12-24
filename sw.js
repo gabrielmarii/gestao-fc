@@ -1,12 +1,12 @@
 /* Gestão FC — service worker (modo offline). A versão é preenchida no build. */
 'use strict';
-const VERSION = 'resumo-da-partida-2026-12-24-v61';
+const VERSION = 'clima-de-decisao-2026-12-24-v62';
 const CACHE = 'gestaofc-app-' + VERSION;
 const FONTS = 'gestaofc-fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const CRESTS = 'gfc-escudos-v1';   // o mesmo cache do jogo (OF_CACHE)
-const CORE = ['./', './index.html', './manifest.webmanifest', './pwa.js', './temporada.js', './campeonato.js', './avulso.js',
+const CORE = ['./', './index.html', './manifest.webmanifest', './pwa.js', './temporada.js', './campeonato.js', './avulso.js', './decisao.js', './arte.js',
   './favicon.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 async function cacheFonts() {

@@ -166,7 +166,7 @@ function ccDay() {   // joga uma rodada inteira; devolve no formato do jogo prin
         if (single) { t.hg = res.hg; t.ag = res.ag; t.pen = res.pen || null; t.w = res.w; }
         else if (!d.leg) t.l1 = [res.hg, res.ag];
         else { t.l2 = [res.ag, res.hg]; t.hg = t.l1[0] + t.l2[0]; t.ag = t.l1[1] + t.l2[1];
-          if (t.hg !== t.ag) t.w = t.hg > t.ag ? t.h : t.a; else { t.pen = shootout(); t.w = t.pen[0] > t.pen[1] ? t.h : t.a; }
+          if (t.hg !== t.ag) t.w = t.hg > t.ag ? t.h : t.a; else { t.pen = shootout(t.h, t.a); t.w = t.pen[0] > t.pen[1] ? t.h : t.a; }
           r.ko = res.ko = { l: [t.l1[1], t.l1[0]], w: t.w === m.h ? 0 : 1 }; if (t.pen) r.ko.p = [t.pen[1], t.pen[0]]; if (d.s.n === 'Final') r.ko.f = 1; } }
       if (ccMine(m)) {
         const home = m.h === G.me, f = home ? res.hg : res.ag, k = home ? res.ag : res.hg, x = { date: G.date, comp: c.name, round: d.lb, h: m.h, a: m.a, hg: res.hg, ag: res.ag, pen: res.pen, home, r: res.pen ? (res.w === G.me ? 'V' : 'D') : f > k ? 'V' : f < k ? 'D' : 'E' };
@@ -265,7 +265,7 @@ function ccRules(c, n) {
 }
 function ccSet() {
   const c = G.cc;
-  return panel('Regulamento', '📜', ccRules(c, G.teams.length).map(x => `<div style="padding:4px 0">• ${x}</div>`).join('')) + lvSetPanel() + ambPanel()
+  return panel('Regulamento', '📜', ccRules(c, G.teams.length).map(x => `<div style="padding:4px 0">• ${x}</div>`).join('')) + lvSetPanel() + dzSetPanel() + ambPanel()
     + panel('Este campeonato', '⚙️', `<div class="mu" style="font-size:13px;margin-bottom:10px">Ele salva sozinho neste aparelho e não muda nada na sua carreira.</div><div class="grid2"><button class="btn" data-a="ccexit">🏠 Sair</button><button class="btn red" data-a="ccdel" data-id="${c.id}">🗑️ Apagar</button></div>`);
 }
 function ccAct() {

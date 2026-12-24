@@ -1,0 +1,124 @@
+/* Gestão FC: arte própria de cada competição nos cartões de mata-mata.
+   Fundo, cores e taça por competição; cartaz do próximo jogo, confrontos definidos, chaveamento com a taça no meio e cartaz da final.
+   Tudo é desenhado aqui (vetor e canvas), sem fotos nem arquivos de imagem. */
+'use strict';
+// ===================== taças: caminhos numa caixa de 100 x 150, usados no HTML (svg) e no estádio (canvas) =====================
+// cada peça: [pintura, caminho, espessura do traço]. S prata, G dourado, K base escura, D sombra, W brilho
+const AR_CUP = {
+  lib: [['S', 'M50 1a4 4 0 0 1 4 4 4 4 0 0 1-2 3.500l3 1.5 5-5 1.5 1.5-6 6.5-2 1 1 8h-9l1-8-5-5 1.5-1.5 4 3 1-1.500a4 4 0 0 1 2-8z'], ['S', 'M31 34l-13-4v14l13-3zM69 34l13-4v14l-13-3z'], ['S', 'M50 18a21 21 0 1 1 0 42 21 21 0 1 1 0-42z'], ['D', 'M30 36h40M50 18v42M35 25q15 9 30 0M35 53q15-9 30 0', 1.1], ['W', 'M39 27q4-5 9-5', 2.4], ['S', 'M44 59h12l3 27H41z'], ['S', 'M37 84h26v8H37z'], ['S', 'M33 92h34l3 52H30z'], ['D', 'M32 101h36M32 110h37M31 119h38M31 128h38M30 137h39', 1.3], ['K', 'M27 143h46v7H27z']],
+  sula: [['S', 'M30 46q12 28 3 62M70 46q-12 28-3 62', 4.5], ['S', 'M50 4a27 27 0 1 1 0 54 27 27 0 1 1 0-54z'], ['D', 'M29 17q21 12 42 0M36 9q-10 22 3 47M64 9q10 22-3 47', 1.1], ['G', 'M21 27q29 13 58 0l1 8q-30 13-60 0z'], ['W', 'M35 14q5-6 12-6', 2.6], ['S', 'M43 66h14v10q0 7-7 11-7-4-7-11z'], ['G', 'M47 70h6v6l-3 4-3-4z'], ['K', 'M30 106h40l3 9H27zM28 116h44v9H28zM26 126h48l3 24H23z'], ['S', 'M31 118h10v5H31zM45 118h10v5H45zM59 118h10v5H59zM30 130h11v6H30zM45 130h10v6H45zM59 130h11v6H59z']],
+  copa: [['S', 'M27 24C6 18 2 40 10 56s16 24 22 28M73 24c21-6 25 16 17 32s-16 24-22 28', 6], ['S', 'M32 6h36l-3 8q11 9 11 28 0 34-20 46H44Q24 76 24 42q0-19 11-28z'], ['D', 'M35 14h30M29 26q21 7 42 0', 1.3], ['G', 'M25 53q25 8 50 0l-2 14q-23 7-46 0z'], ['W', 'M34 24q-4 9-3 22', 3], ['S', 'M43 87h14l4 12H39z'], ['S', 'M34 99h32l5 12H29z'], ['K', 'M27 111h46l5 39H22z'], ['G', 'M34 122h32v12H34z']],
+  ears: [['S', 'M33 24C6 8-2 40 12 62s20 20 28 22M67 24c27-16 35 16 21 38s-20 20-28 22', 5.5], ['S', 'M30 8h40l-2 8q5 14 3 32-3 28-16 40H45Q32 76 29 48q-2-18 3-32z'], ['D', 'M32 16h36M30 40q20 8 40 0', 1.3], ['W', 'M38 24q-3 14 1 28', 3], ['S', 'M44 87h12l2 26q10 4 14 12H28q4-8 14-12z'], ['S', 'M26 125h48l3 9H23z'], ['K', 'M22 134h56v16H22z']],
+  cup: [['G', 'M29 20H12c0 24 9 38 24 42M71 20h17c0 24-9 38-24 42', 6], ['G', 'M27 8h46v30c0 28-10 44-23 44S27 66 27 38z'], ['D', 'M27 20h46', 1.3], ['W', 'M35 26q-1 18 5 32', 3], ['G', 'M46 80h8v20h-8z'], ['G', 'M34 100h32l4 12H30z'], ['K', 'M26 112h48l4 38H22z'], ['G', 'M36 123h28v13H36z']]
+};
+const AR_G = { S: ['#747b85', '#f6f8fb', '#8f97a3', '#e3e7ed', '#646b76'], G: ['#8a5a0c', '#ffe9a3', '#b9831a', '#f7cf62', '#7d520c'], K: ['#0c0e12', '#3c424c', '#15181d', '#2a2f37', '#08090b'] };
+let arN = 0;
+function arCupSvg(ty, h, cls) {
+  const id = 'arg' + (++arN) + '-', L = AR_CUP[ty] || AR_CUP.cup, f = p => p === 'D' ? 'rgba(20,24,32,.45)' : p === 'W' ? 'rgba(255,255,255,.85)' : `url(#${id}${p})`;
+  return `<svg class="arcup ${cls || ''}" width="${Math.round(h * 100 / 150)}" height="${h}" viewBox="0 0 100 150" aria-hidden="true"><defs>${Object.keys(AR_G).map(k => `<linearGradient id="${id}${k}" gradientUnits="userSpaceOnUse" x1="20" x2="80" y1="0" y2="0">${AR_G[k].map((c, i) => `<stop offset="${i / 4}" stop-color="${c}"/>`).join('')}</linearGradient>`).join('')}</defs>${L.map(([p, d, w]) => w ? `<path d="${d}" fill="none" stroke="${f(p)}" stroke-width="${w}" stroke-linecap="round"/>` : `<path d="${d}" fill="${f(p)}"/>`).join('')}</svg>`;
+}
+function arCupCv(c, x, y, h, ty) {   // x = centro, y = chão
+  const s = h / 150, g = {}; c.save(); c.translate(x - 50 * s, y - 150 * s); c.scale(s, s);
+  Object.keys(AR_G).forEach(k => { const q = g[k] = c.createLinearGradient(20, 0, 80, 0); AR_G[k].forEach((v, i) => q.addColorStop(i / 4, v)); }); g.D = 'rgba(20,24,32,.45)'; g.W = 'rgba(255,255,255,.85)'; c.lineCap = 'round';
+  (AR_CUP[ty] || AR_CUP.cup).forEach(([p, d, w]) => { const P2 = new Path2D(d); if (w) { c.strokeStyle = g[p]; c.lineWidth = w; c.stroke(P2); } else { c.fillStyle = g[p]; c.fill(P2); } }); c.restore();
+}
+
+// ===================== cores e fundo por competição =====================
+const AR_CK = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', ucl: 'ears', uyl: 'ears' };
+const arCupOf = k => AR_CK[k] || 'cup';
+const _arO = {};
+const arStar = (x, y, r, a) => 'M' + Array.from({ length: 10 }, (_, i) => { const q = -Math.PI / 2 + (a || 0) + i * Math.PI / 5, z = i % 2 ? r * .42 : r; return (x + Math.cos(q) * z).toFixed(1) + ' ' + (y + Math.sin(q) * z).toFixed(1); }).join('L') + 'z';
+function arOf(k) {   // { cup, bg (valor de background), css (variáveis) }
+  if (_arO[k]) return _arO[k]; const R1 = lvRng(k.length * 97 + k.charCodeAt(0)), dust = (n, col, y0) => Array.from({ length: n }, () => `<circle cx="${(R1() * 400).toFixed(0)}" cy="${((y0 || 0) + R1() * (500 - (y0 || 0))).toFixed(0)}" r="${(.4 + R1() * 1.5).toFixed(1)}" fill="${col}" opacity="${(.25 + R1() * .7).toFixed(2)}"/>`).join('');
+  const fam = AR_CK[k], t = TH[k], c = t ? t.c : ['#2dd36f', '#0b1a12', '#ffffff', '#f2c230']; let d = '', s, v;
+  if (fam === 'lib') {   // preto com fitas douradas
+    d = '<linearGradient id="a" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#5e3a06"/><stop offset=".4" stop-color="#ffd676"/><stop offset=".55" stop-color="#c98a1c"/><stop offset="1" stop-color="#2b1802"/></linearGradient><radialGradient id="b" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#3b2a0b"/><stop offset=".6" stop-color="#120c04"/><stop offset="1" stop-color="#050403"/></radialGradient>';
+    s = '<path fill="url(#b)" d="M0 0h400v500H0z"/><g fill="url(#a)"><path d="M0 60C34 190 34 350 0 500zM400 60c-34 130-34 290 0 440z" opacity=".55"/><path d="M0 0c34 140 42 330 14 500H0C22 330 18 150 0 90zM400 0c-34 140-42 330-14 500h14C378 330 382 150 400 90z"/><path d="M0 410c60 26 110 56 150 90h-34C80 474 40 454 0 440zM400 410c-60 26-110 56-150 90h34c36-26 76-46 116-60z" opacity=".8"/></g>' + dust(70, '#ffd98a', 200);
+    v = ['#fff', '#ecd9a8', '#f3c65f', 'linear-gradient(180deg,#fff0bf,#e2ab3f 55%,#a86f16)', '#0a0805'];
+  } else if (fam === 'sula') {   // azul em facetas com estrelas douradas
+    const tri = Array.from({ length: 26 }, () => { const x = R1() * 400, y = R1() * 500, z = 60 + R1() * 120, a = R1() * 6; return `<path d="M${[0, 2.1, 4.2].map(q => (x + Math.cos(a + q) * z).toFixed(0) + ' ' + (y + Math.sin(a + q) * z).toFixed(0)).join('L')}z" fill="${R1() < .5 ? '#2a55ff' : '#020a4a'}" opacity="${(.1 + R1() * .22).toFixed(2)}"/>`; }).join('');
+    d = '<radialGradient id="b" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#1d4bea"/><stop offset=".55" stop-color="#0b249f"/><stop offset="1" stop-color="#040c47"/></radialGradient><linearGradient id="a" x1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#c98a1c"/></linearGradient>';
+    s = `<path fill="url(#b)" d="M0 0h400v500H0z"/>${tri}<g fill="url(#a)"><path d="${arStar(396, 6, 78, .3)}"/><path d="${arStar(2, 494, 84, .1)}"/></g>` + dust(60, '#cfe0ff');
+    v = ['#fff', '#d3dfff', '#ffd24a', 'linear-gradient(180deg,#fff3bd,#ffc42e 60%,#e09a10)', '#04103f'];
+  } else if (fam === 'copa') {   // laranja com formas amarela, verde e azul
+    const dots = Array.from({ length: 30 }, (_, i) => `<circle cx="${30 + (i % 6) * 13}" cy="${70 + Math.floor(i / 6) * 13}" r="1.6" fill="#0b2a6b" opacity=".35"/>`).join('');
+    d = '<linearGradient id="b" x1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8b1f"/><stop offset="1" stop-color="#ff6a10"/></linearGradient>';
+    s = `<path fill="url(#b)" d="M0 0h400v500H0z"/><path d="M400 210c-60 6-96 60-88 120s34 74 26 118-20 44-22 52h84z" fill="#ffd91a"/><path d="M0 360c54 4 86 52 82 92-2 20-8 36-14 48H0z" fill="#0fae4b"/><path d="M0 0h120C108 34 70 58 0 56z" fill="#ffd91a"/><path d="M400 0v84c-34-4-58-34-56-84z" fill="#0b2a6b"/><path d="M-20 300C120 220 260 260 420 120" stroke="#fff" stroke-opacity=".16" stroke-width="42" fill="none"/>${dots}`;
+    v = ['#0a1f57', '#0f2a6e', '#0a1f57', 'linear-gradient(#0a1f57,#0a1f57)', '#ffffff'];
+  } else {   // demais: faixas com as cores da própria competição sobre fundo escuro
+    const dk = _hsl(c[t ? t.b : 1]), bg = _hex(dk[0], Math.min(.7, dk[1]), .09), b2 = _hex(dk[0], Math.min(.75, dk[1]), .2), T0 = t && thOf(k), ac = T0 ? T0.ac : '#2dd36f', go = T0 ? T0.go : '#f2c230';
+    d = `<radialGradient id="b" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="${b2}"/><stop offset="1" stop-color="${bg}"/></radialGradient>`;
+    s = `<path fill="url(#b)" d="M0 0h400v500H0z"/><g opacity=".9"><path d="M400 0v130L270 0z" fill="${c[0]}"/><path d="M400 150v44L206 0h44z" fill="${c[c.length > 3 ? 3 : 1]}"/><path d="M0 500V430l70 70z" fill="${c[0]}"/><path d="M0 412v-30l118 118H88z" fill="${c[c.length > 3 ? 3 : 1]}"/></g>` + (fam === 'ears' ? [[60, 90, 16], [330, 250, 12], [90, 300, 10], [300, 420, 18]].map(p => `<path d="${arStar(...p)}" fill="#fff" opacity=".22"/>`).join('') : '') + dust(34, go);
+    v = ['#fff', '#dbe4ec', go, `linear-gradient(180deg,#fff,${ac})`, bg];
+  }
+  const u = "url('data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><defs>${d}</defs>${s}</svg>`).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + "')";
+  return (_arO[k] = { cup: fam || 'cup', fam: fam || 'x', bg: u + ' center/cover no-repeat', css: `--ar1:${v[0]};--ar2:${v[1]};--ara:${v[2]};--art:${v[3]};--ark:${v[4]};` });
+}
+const arBox = (k, cls, h, sty) => { const a = arOf(k); return `<div class="ar ar-${a.fam} ${cls || ''}" style="${a.css}background:${a.bg};${sty || ''}">${h}</div>`; };
+const arHead = (k, nm, t, sub) => `<div class="arh"><i>${compLogo(k, nm) || ''}</i><h2>${nwe(t)}</h2>${sub ? `<p>${nwe(sub)}</p>` : ''}</div>`;
+
+// ===================== cartaz do próximo jogo (mata-mata e final) =====================
+function arCard(J, nm, ev, info) {   // devolve '' se o jogo não for de mata-mata de uma copa
+  if (!J || !ev || ev.phase === 'g' || !(ev.type === 'copa' || ev.type === 'x') || J.k === 'big') return '';
+  const H = T(nm.h), Aw = T(nm.a), fin = J.k === 'fin', ph = evInfo(ev).st, leg = /\(ida\)/.test(ph) ? 'Jogo de ida' : /\(volta\)/.test(ph) ? 'Jogo de volta' : '', loc = nm.arena || H.arena, c = nm.arena ? '' : (locOf(H) || {}).c || '';
+  const st = J.k === 'riv' ? J.s.replace(/^[^.]*\. /, '') : J.s, l = koIdaTx(ev, nm), a = arOf(nm.k);
+  const D = arData(nm.k), sd = (t, id) => `<div class="art">${crest(t, 86)}<b>${nwe(t.name)}</b></div>`;
+  return `<div class="panel arp">${arBox(nm.k, fin ? 'arfin' : '', `${arHead(nm.k, nm.comp, fin ? 'Final' : ph.replace(/ \(.*\)$/, ''), [nm.comp + ' ' + G.year, leg].filter(Boolean).join(' • '))}
+    <div class="arm">${sd(H)}<div class="arc">${arCupSvg(a.cup, 128)}</div>${sd(Aw)}</div>${J.k === 'riv' ? `<div class="arv">${jkIco('riv', 16)}${nwe(J.t)}</div>` : ''}
+    <div class="ard"><b>${gsDate(ev.date)} • ${hourOf(ev)}</b><span>${nwe(loc)}${c ? ' • ' + nwe(c) : nm.arena ? ' • campo neutro' : ''}</span>${l ? `<span>${nwe(l)}</span>` : ''}</div><p class="ars">${nwe(st)}</p>`)}
+    <div class="pb">${info}${D && D.ties.length > 1 ? `<button class="btn ghost sm" style="width:100%;margin-top:10px" data-a="arver" data-k="${nm.k}">Ver todos os confrontos</button>` : ''}</div></div>`;
+}
+
+// ===================== confrontos definidos e chaveamento =====================
+function arData(k) {   // fase atual do mata-mata de uma copa (null se não houver)
+  const C = k === 'copa' ? G.cup : getC(k); if (!C || C.stage === 'g' || C.champ || C.done || !C.ties || !C.ties.length || typeof C.stage !== 'number') return null;
+  const L = k === 'copa' ? cupN() : C.ko, st = C.stage; if (!L || !L[st]) return null;
+  const ev = G.cal.filter(e => (k === 'copa' ? e.type === 'copa' : e.type === 'x' && e.k === k) && e.stage === st && e.phase !== 'g' && e.phase !== 'po'), dt = l => (ev.find(e => e.leg === l) || {}).date, n = C.ties.length;
+  return { k, st, nm: L[st], last: st === L.length - 1, ties: C.ties, dates: dt(0) && dt(1) ? `Ida ${gsDate(dt(0))} • Volta ${gsDate(dt(1))}` : ev[0] ? gsDate(ev[0].date) : '', fix: [2, 4, 8].includes(n) && !(C.ent && C.ent[st + 1]) && !C.qual && (k !== 'copa' || n === 2) && L.length - 1 - st === Math.log2(n) };
+}
+const arTieTx = t => t.w != null ? (t.pen ? `${t.hg}(${t.pen[0]}) x (${t.pen[1]})${t.ag}` : t.hg != null ? `${t.hg} x ${t.ag}` : 'x') : t.l1 ? `${t.l1[0]} x ${t.l1[1]}` : 'x';
+function arTies(D) {
+  const mine = t => t.h === G.me || t.a === G.me, L = D.ties.slice().sort((a, b) => mine(b) - mine(a)), n = L.length, tm = (id, t) => { const x = T(id); return `<span class="${t.w != null && t.w !== id ? 'o' : ''}">${crest(x, n > 8 ? 26 : 38)}<small>${nwe(n > 8 ? x.short : x.name)}</small></span>`; };
+  return `<div class="arg${n > 8 ? ' sm' : ''}${n < 3 ? ' um' : ''}">${L.map(t => `<div class="${mine(t) ? 'me' : ''}">${tm(t.h, t)}<b>${arTieTx(t)}</b>${tm(t.a, t)}</div>`).join('')}</div>`;
+}
+function arBrk(D) {   // chave com a taça no meio: metade dos confrontos de cada lado
+  const n = D.ties.length, hf = n / 2, cols = Math.log2(n) + 1, P = [], ln = [], rows = hf * 2, X = [0, 1, 2, 3].map(c => (cols === 4 ? 6.5 : cols === 3 ? 9 : 11) + c * (cols === 4 ? 11.5 : cols === 3 ? 14 : 18));
+  [0, 1].forEach(sd => {
+    const L = D.ties.slice(sd * hf, sd * hf + hf), x = c => sd ? 100 - X[c] : X[c]; let ys = [];
+    L.forEach((t, i) => [t.h, t.a].forEach((id, j) => { const y = (i * 2 + j + .5) / rows * 100; ys.push(y); P.push([x(0), y, id, t.w != null && t.w !== id]); }));
+    let win = L.map(t => t.w); for (let c = 1; c < cols; c++) { const nx = []; for (let i = 0; i < ys.length; i += 2) { const y = (ys[i] + ys[i + 1]) / 2, xm = (x(c - 1) + x(c)) / 2; ln.push(`M${x(c - 1)} ${ys[i]}H${xm}V${ys[i + 1]}H${x(c - 1)}M${xm} ${y}H${x(c)}`); nx.push(y); P.push([x(c), y, c === 1 && win[i / 2] || 0]); } ys = nx; win = []; }
+  });
+  return `<div class="arb" style="--r:${rows}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${ln.join('')}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>${P.map(([x, y, id, o]) => `<div class="arn${id === G.me ? ' me' : ''}${o ? ' o' : ''}${id ? '' : ' v'}" style="left:${x}%;top:${y}%"${id ? ` title="${nwe(T(id).name)}"` : ''}>${id ? crest(T(id), cols === 4 ? 26 : 34) : ''}</div>`).join('')}<div class="arc">${arCupSvg(arOf(D.k).cup, cols === 4 ? 104 : 128)}</div></div>`;
+}
+function arTiesModal(k, novo) {
+  const D = arData(k); if (!D) { closeModal(); return; } const cn = CONTN[k] || (k === 'copa' ? 'Copa do Brasil' : COMPS[k] ? COMPS[k].n : ''), big = D.ties.length > 16;
+  if (big) D.ties = D.ties.filter(t => t.h === G.me || t.a === G.me).concat(D.ties.filter(t => t.h !== G.me && t.a !== G.me)).slice(0, 16);
+  openModal(`${X()}${arBox(k, 'arq', `${arHead(k, cn, novo ? 'Confrontos definidos' : D.nm, novo ? D.nm + ' • ' + D.dates : cn + ' ' + G.year + (D.dates ? ' • ' + D.dates : ''))}${D.fix ? arBrk(D) : arTies(D)}`)}${D.fix ? arBox(k, 'arq ar2', arTies(D)) : ''}<button class="btn" style="width:100%;margin-top:12px" data-a="close">Continuar</button>`, k);
+}
+// depois de cada dia: se saíram os confrontos de uma fase com o seu time, mostra o cartaz uma vez
+const AR_SEEN = new WeakMap();
+function arCheck(quiet) {
+  if (!G || G.mode || G.on || G.av || !G.me) return; const now = {};
+  ['copa'].concat(Object.keys(G.cont || {}), Object.keys(G.cx || {})).forEach(k => { let D = null; try { D = arData(k); } catch (e) { } if (D && D.ties.length > 1 && D.ties.length <= 16 && D.ties.some(t => t.h === G.me || t.a === G.me) && D.ties.every(t => t.h && t.a)) now[k] = G.year + '-' + D.st; });
+  const old = AR_SEEN.get(G); AR_SEEN.set(G, now); if (!old || quiet) return;
+  Object.keys(now).filter(k => old[k] !== now[k] && !YOUTH.includes(k)).slice(0, 1).forEach(k => queue.push(() => arTiesModal(k, 1)));
+}
+
+// ===================== cartaz da final: os destaques dos dois times em volta da taça =====================
+function arStars(id, yth) { if (yth) return []; try { const t = T(id), lu = id === G.me ? getLineup(t) : autoLineup(t, t.form); return lu.map(P).filter(p => p && p.pos !== 'GL').sort((a, b) => b.ovr + (SW[b.pos] || 0) * 4 - a.ovr - (SW[a.pos] || 0) * 4).slice(0, 4); } catch (e) { return []; } }
+function arFinal(f, um, cn, when, where) {
+  const S = [um.h, um.a].map(id => arStars(id, f.yth)), H = T(um.h), Aw = T(um.a), nm = p => nwe(p.name);
+  return arBox(f.k, 'arfp', `${arHead(f.k, cn, 'Final', cn + ' ' + G.year + (f.yth || !um || !um.leg ? '' : ' • ' + um.leg))}<canvas id="arfc" data-h="${um.h}" data-a="${um.a}" data-c="${arOf(f.k).cup}"></canvas>
+    <div class="arfn"><div>${S[0].slice(0, 3).map(nm).join('<br>')}</div><div>${S[1].slice(0, 3).map(nm).join('<br>')}</div></div>
+    <div class="arm">${`<div class="art">${crest(H, 58)}<b>${nwe(H.name)}</b></div><em>x</em><div class="art">${crest(Aw, 58)}<b>${nwe(Aw.name)}</b></div>`}</div><div class="ard"><b>${when}</b><span>${nwe(where)}</span></div>`);
+}
+function arFinalDraw() {
+  const cv = document.getElementById('arfc'); if (!cv) return; const W = cv.clientWidth, H = cv.clientHeight, D = Math.min(2, window.devicePixelRatio || 1), c = cv.getContext('2d'); if (!W || !c) return; cv.width = W * D; cv.height = H * D; c.scale(D, D);
+  const ids = [+cv.dataset.h, +cv.dataset.a], K = pchKits(T(ids[0]), T(ids[1])), rnd = lvRng(ids[0] * 31 + ids[1]), sp = Math.min(W, 460);
+  const g = c.createRadialGradient(W / 2, H * .52, 0, W / 2, H * .52, H * .5); g.addColorStop(0, 'rgba(255,226,150,.55)'); g.addColorStop(1, 'rgba(255,226,150,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  [[.36, .74, 0, 10], [.235, .84, 0, 7], [.115, 1, .1, 9]].forEach(([dx, z, up, n], i) => [0, 1].forEach(s => { const h = H * .98 * z; dzMan(c, W / 2 + (s ? 1 : -1) * sp * [.4, .29, .17][i], H * (1.02 + [.02, .1, .22][i]), h, { a: K[s][0], b: K[s][1], sk: DZSK[Math.floor(rnd() * 5)], hr: DZHR[Math.floor(rnd() * 4)], n: s ? n + 1 : n, up: i === 0 && ((s + ids[0]) % 2) ? .85 : 0 }); }));
+  arCupCv(c, W / 2, H * .93, H * .8, cv.dataset.c);
+}
+Object.assign(A, { arver(d) { arTiesModal(d.k, 0); } });
+// cartão pequeno da faixa do Painel: o mesmo fundo do cartaz
+function arS(J, m) { const ev = m.ev; if (J.k === 'big' || !ev || ev.phase === 'g' || !(ev.type === 'copa' || ev.type === 'x')) return ''; const a = arOf(m.k); return a.css + 'background:' + a.bg + ';'; }
