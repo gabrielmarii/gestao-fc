@@ -10979,6 +10979,7 @@ function finLiga(ev) {
   const gap = i === 0 ? st[0].s.p - st[1].s.p : st[0].s.p - st[i].s.p; if (gap > 3) return null;
   return { liga: 1, k: t.lg || 'liga', key, w: 2, user: true };
 }
+const finCup = (k, s, cls) => arImg(arCupOf(k), s * 1.15, 'ftro ' + (cls || '')) || finTrophy(s, cls);   // taça real da competição, se houver
 const finTrophy = (s, cls) => `<svg class="ftro ${cls || ''}" width="${s}" height="${Math.round(s * 1.15)}" viewBox="0 0 100 115" aria-hidden="true"><defs><linearGradient id="ftG" x1="0" x2="1"><stop offset="0" stop-color="#9a6b12"/><stop offset=".45" stop-color="#ffe08a"/><stop offset="1" stop-color="#b9831a"/></linearGradient></defs>
   <path d="M27 8h46v20c0 22-10 36-23 36S27 50 27 28z" fill="url(#ftG)"/><path d="M27 14H12c0 18 8 26 19 28M73 14h15c0 18-8 26-19 28" fill="none" stroke="url(#ftG)" stroke-width="6" stroke-linecap="round"/>
   <rect x="44" y="63" width="12" height="16" fill="url(#ftG)"/><path d="M32 79h36l5 14H27z" fill="url(#ftG)"/><rect x="22" y="93" width="56" height="13" rx="2" fill="#2a2116"/><rect x="34" y="97" width="32" height="5" rx="1" fill="url(#ftG)"/>
@@ -11005,7 +11006,7 @@ function finPreModal(f, um, ev) {
   const arena = um.arena || f.arena || H.arena, neu = !!(um.arena || (f.arena && f.arena !== H.arena)), yth = f.yth;
   const vol = ev.leg === 1, t = f.t, l1 = vol && t && t.l1 ? `<div class="mu" style="text-align:center;font-size:13px">Ida: ${T(t.h).short} ${t.l1[0]} x ${t.l1[1]} ${T(t.a).short}</div>` : '';
   const A = finTm(um.h), B = finTm(um.a);
-  let mid = finTrophy(74, 'fup'), body = '';
+  let mid = finCup(f.k, 74, 'fup'), body = '';
   if (f.liga) {
     const st = standings(f.key).slice(0, 4);
     body = `<div class="lab">Classificação antes da última rodada</div>${st.map((x, i) => `<div class="frow ${x.id === G.me ? 'me' : ''}"><b>${i + 1}º</b>${crest(x, 18)}<span>${nwe(x.name)}</span><b>${x.s.p} pts</b></div>`).join('')}`;
@@ -11032,7 +11033,7 @@ function finPostModal(r, follow) {
   const conf = mine || follow ? `<div class="fconf" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 13) % 20) / 10}s;--c:${['#ffd34d', '#ffffff', '#3ad07a', '#4aa8ff', '#ff5a5a'][i % 5]}"></i>`).join('')}</div>` : '';
   openModal(`${X()}<div class="fpost">${conf}<div class="fkick">${lg}<div><b>${r.liga ? 'FIM DO CAMPEONATO' : 'FINAL'}${follow ? ' • EM DESTAQUE' : ''}</b><small>${nwe(r.nm)} ${r.yr}${r.arena ? ' • ' + nwe(r.arena) : ''}</small></div></div>
     ${r.liga ? '' : finVs(r.A, r.B, 46, `<div class="fsc">${sc}</div>${agg}${pen}`)}
-    <div class="podium">${`<div class="pd p2">${V.cr(44)}<div class="blk">2</div><small>${nwe(V.s || V.n)}</small></div>`}<div class="pd p1"><div class="trw">${finTrophy(54, 'flift')}</div>${C.cr(58)}<div class="blk">1</div><small>${nwe(C.s || C.n)}</small></div>${third}</div>
+    <div class="podium">${`<div class="pd p2">${V.cr(44)}<div class="blk">2</div><small>${nwe(V.s || V.n)}</small></div>`}<div class="pd p1"><div class="trw">${finCup(r.k, 54, 'flift')}</div>${C.cr(58)}<div class="blk">1</div><small>${nwe(C.s || C.n)}</small></div>${third}</div>
     <div class="msg ${mine ? 'ok' : ''}" style="text-align:center">🏆 Entrega da taça${r.arena && !r.liga ? ' no ' + nwe(r.arena) : ''}.${cap ? nwe(cap) + '.' : ''}${mine ? ' A festa é sua!' : ''}</div>
     <div class="jrn finjr"><div class="jr-mast"><small>Edição especial • ${fd(G.date)}</small><h2>Jornal da Rodada</h2><small>${nwe(r.nm)}</small></div>
     <div class="jr-main"><div class="jr-cr">${C.cr(46)}${mine ? '<div class="jr-stamp">Extra!</div>' : ''}</div><div><small class="kick">${r.liga ? 'Campeonato' : 'Final'}</small><h3 class="jr-h">${nwe(hl)}</h3><p class="jr-ld">${nwe(sub)}.</p></div></div>
@@ -11043,7 +11044,7 @@ function finPostModal(r, follow) {
 function finFollowModal(r) {
   FIN.cur = r; const lg = compLogo(r.k, r.nm) || '🏆';
   openModal(`${X()}<div class="fpre"><div class="fkick">${lg}<div><b>FINAL EM DESTAQUE</b><small>${nwe(r.nm)} ${r.yr}</small></div></div>
-    ${finVs(r.A, r.B, 56, finTrophy(64, 'fup'))}${r.arena ? `<div class="fstad">🏟️ ${nwe(r.arena)}</div>` : ''}
+    ${finVs(r.A, r.B, 56, finCup(r.k, 64, 'fup'))}${r.arena ? `<div class="fstad">🏟️ ${nwe(r.arena)}</div>` : ''}
     <div class="fzm"><small>🔔 Zona Mista • Pré-jogo</small>Decisão! ${nwe(r.A.n)} x ${nwe(r.B.n)} valem a taça ${r.k === 'oly' ? 'olímpica' : nwe(finC(r.k).d || r.nm)}</div>
     ${finPathH(r.A, r.B, r.pa, r.pb)}<div class="sp"></div><div class="grid2"><button class="btn ghost" data-a="close">Pular</button><button class="btn gold" data-a="finrev">▶ Ver a decisão</button></div></div>`, r.k);
 }
