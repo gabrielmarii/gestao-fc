@@ -7467,7 +7467,11 @@ const OFC = {
   'c:sub20': 'pe/ee/Campeonato_Brasileiro_Sub-20_de_2017.png', 'c:copa20': 'p6/61/CBR-SUB20-2025.png', 'c:flib': 'pb/bd/LibertadoresFeminina2017.jpg', 'c:ss': 'p5/5d/Copa_Sul-Sudeste.png',
   'c:fem': 'c4/40/Brasileirão_Feminino_A1_2025_SemNaming-04.png', 'c:est-AL': 'pa/a0/Campeonato_Alagoano_2026.png', 'c:est-AM': 'pa/ae/Barezão_logo.png',
   'c:est-MA': 'P0/01/Campeonato_Maranhense_2026.png', 'c:est-PA': 'p9/93/Parazão_2027.jpg', 'c:est-PB': 'c1/1f/Logo_do_Campeonato_Paraibano_(2027-).png',
-  'c:est-PR': 'pd/d0/ParanaenseFutebol.png',
+  'c:est-PR': 'pd/d0/ParanaenseFutebol.png', 'c:cop': 'p2/27/Copinha-2026.png', 'c:fmund': 'T0plpcm1769613651',
+  'c:est-AC': 'T4d9le21754492204', 'c:est-AP': 'T6sy3xd1754493984', 'c:est-BA': 'Tehk7hw1756631450', 'c:est-DF': 'T7z9n1v1756632496', 'c:est-ES': 'T5f2rcm1756633054',
+  'c:est-SC': 'Trvn16n1756635839', 'c:est-CE': 'Td5ck401792320370', 'c:est-GO': 'T8c7y7a1766562491', 'c:est-MT': 'Tsdodne1766565649', 'c:est-PE': 'Tlmbx6d1784653727',
+  'c:est-PI': 'Txvlw7i1766575848', 'c:est-RN': 'Tdw5y8q1766577811', 'c:est-RO': 'Tvnv80t1766578247', 'c:est-RR': 'Trxf2n11766581225', 'c:est-SE': 'Tg5e1ig1766584230',
+  'c:est-MS': 'Trzdwrs1766584859', 'c:est-TO': 'Tghbod11766585463',
   'b:Brasil': 'Fbr', 'b:Argentina': 'Far', 'b:França': 'Ffr', 'b:Itália': 'Fit', 'b:Bélgica': 'Fbe', 'b:Espanha': 'Fes', 'b:Inglaterra': 'Fgb-eng', 'b:Portugal': 'Fpt', 'b:Alemanha': 'Fde',
   'b:Holanda': 'Fnl', 'b:Uruguai': 'Fuy', 'b:Croácia': 'Fhr', 'b:Colômbia': 'Fco', 'b:Equador': 'Fec', 'b:Venezuela': 'Fve', 'b:Marrocos': 'Fma', 'b:Suíça': 'Fch', 'b:Dinamarca': 'Fdk',
   'b:Noruega': 'Fno', 'b:Estados Unidos': 'Fus', 'b:México': 'Fmx', 'b:Japão': 'Fjp', 'b:Coreia do Sul': 'Fkr', 'b:Senegal': 'Fsn', 'b:Sérvia': 'Frs', 'b:Paraguai': 'Fpy',
@@ -7479,7 +7483,8 @@ const OFC = {
 };
 // ajuste por imagem: g = contorno claro; n = negativo (o que é escuro vira branco); k = recorta o fundo liso em volta (j = com mais tolerância, para JPEG); K = apaga a cor do fundo na imagem toda
 const OFX = { 'Maringá': 'n', 'Piauí': 'g', 'Azuriz': 'k', 'Operário-VG': 'k', 'Minas Brasília': 'k', 'c:liga': 'g', 'c:copa': 'g', 'c:ca': 'g', 'c:uyl': 'g', 'c:sita': 'g', 'c:est-PR': 'g',
-  'c:c': 'g', 'c:d': 'n', 'c:sula': 'n', 'c:sulap': 'n', 'c:inter': 'n', 'c:dfls': 'n', 'c:tdc': 'n', 'c:est-AL': 'n', 'c:sub20': 'jg', 'c:flib': 'Kn', 'c:fem': 'k', 'c:copa20': 'Kn', 'c:est-PB': 'k' };
+  'c:c': 'g', 'c:d': 'n', 'c:sula': 'n', 'c:sulap': 'n', 'c:inter': 'n', 'c:dfls': 'n', 'c:tdc': 'n', 'c:est-AL': 'n', 'c:sub20': 'jg', 'c:flib': 'Kn', 'c:fem': 'k', 'c:copa20': 'Kn', 'c:est-PB': 'k',
+  'c:est-SC': 'g', 'c:est-RO': 'g', 'c:est-TO': 'g', 'c:est-DF': 'g', 'c:est-AP': 'g', 'c:est-PI': 'g', 'c:est-RN': 'g' };
 const ofKey = k => /^c:u[A-Z]{2}$/.test(k) ? 'c:est-' + k.slice(3) : k === 'c:est' ? 'c:est-' + (G && G.me && me() ? me().uf : '') : k;   // o estadual usa o logo do estado do clube
 // data-of = imagem a caminho (mostra a silhueta); data-ox = falhou por enquanto (mostra o desenho do jogo até a nova tentativa dar certo)
 const ofTag = n => n && !_ofu[n] ? ` data-o${_ofu[n] === null ? 'x' : 'f'}="${n.replace(/"/g, '&quot;')}"` : '';
@@ -7491,6 +7496,7 @@ function ofUrl(k) {
   if (typeof k === 'number' || /^[dg]\d+$/.test(k)) return `https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500${k[0] === 'd' ? '-dark' : ''}/${String(k).replace(/\D/g, '')}.png&w=200&h=200`;
   if (/^l\d+$/i.test(k)) return `https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500${k[0] === 'L' ? '-dark' : ''}/${k.slice(1)}.png&w=200&h=200`;
   if (k[0] === 'F') return `https://flagcdn.com/w160/${k.slice(1)}.png`;
+  if (k[0] === 'T') return `https://r2.thesportsdb.com/images/media/league/badge/${k.slice(1)}.png/small`;
   const w = { p: 'pt', e: 'en', c: 'commons' }[k[0].toLowerCase()], dir = k.slice(1, 6), f = encodeURIComponent(k.slice(6));
   return /^[PCE]/.test(k) ? `https://upload.wikimedia.org/wikipedia/${w}/${dir}${f}` : `https://thumb.wikimedia.org/wikipedia/${w}/thumb/${dir}${f}/250px-${f}${/\.svg$/i.test(k) ? '.png' : ''}`;
 }
@@ -7531,6 +7537,12 @@ async function ofFetch(n) {
   const b = await r.blob(); if (c) c.put(url, new Response(b, { headers: { 'content-type': b.type } })).catch(() => { });
   return b;
 }
+function ofGet(n) {   // endereço local da imagem, pronto para usar
+  if (String(OFC[n])[0] !== 'T' || ofPack(n)) return ofFetch(n).then(b => ofPng(b, n).catch(() => b)).then(b => URL.createObjectURL(b));
+  const u = ofUrl(OFC[n]);   // o TheSportsDB não deixa ler a imagem pelo script (sem CORS): no site ela entra direto e quem guarda é o sw.js
+  return ofMax(new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(u); i.onerror = () => no(new Error('imagem')); i.src = u; }), 20000)
+    .catch(e => { if (window.caches) caches.open(OF_CACHE).then(c => c.delete(u, { ignoreVary: true })).catch(() => { }); throw e; });
+}
 function ofAdd(n, vis) {   // vis: está na tela, passa na frente de quem já esperava
   if (_ofr.has(n)) return; const l = _ofq[ofWk(OFC[n]) ? 'w' : 'e'], i = l.q.indexOf(n);
   if (i >= 0) { if (!vis) return; l.q.splice(i, 1); }
@@ -7539,7 +7551,7 @@ function ofAdd(n, vis) {   // vis: está na tela, passa na frente de quem já es
 function ofNext(l) {
   while (l.n < l.max && l.q.length) {
     const n = l.q.shift(); if (_ofu[n]) continue; l.n++; _ofr.add(n);
-    ofFetch(n).then(b => ofPng(b, n).catch(() => b)).then(b => { if (!_ofu[n]) _ofu[n] = URL.createObjectURL(b); ofSwap(n); }).catch(e => {
+    ofGet(n).then(u => { if (!_ofu[n]) _ofu[n] = u; ofSwap(n); }).catch(e => {
       const t = _oft[n] = (_oft[n] || 0) + 1, st = e && e.st, busy = st === 429 || st >= 500;
       if (!busy || t > 2) { _ofu[n] = null; ofSwap(n); }   // sem internet, ou servidor ocupado demais: volta o desenho do jogo
       if (st && !busy) _oft[n] = 99;   // a imagem não existe: não adianta insistir

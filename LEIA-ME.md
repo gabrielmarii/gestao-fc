@@ -122,7 +122,7 @@ Abrir o `index.html` por duplo clique também funciona para jogar, só que sem i
 
 ## Escudos e logos oficiais
 
-Os escudos dos clubes, os logos dos campeonatos e as bandeiras **não ficam neste repositório**. As fichas estão na tabela `OFC` do `index.html` (ESPN, Wikimedia e flagcdn).
+Os escudos dos clubes, os logos dos campeonatos e as bandeiras **não ficam neste repositório**. As fichas estão na tabela `OFC` do `index.html` (ESPN, Wikimedia, TheSportsDB e flagcdn).
 
 - **No APK:** o workflow roda `ferramentas/baixar-escudos.mjs` antes de compilar e coloca as imagens dentro do app, que abre com tudo mesmo sem internet. O que faltar na compilação é baixado depois, no aparelho.
 - **No site:** o jogo baixa primeiro o que está na tela e depois o resto em segundo plano, e guarda no aparelho para usar sem internet.
