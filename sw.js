@@ -1,6 +1,6 @@
 /* Gestão FC — service worker (modo offline). A versão é preenchida no build. */
 'use strict';
-const VERSION = 'filtros-noticias-2026-12-24-v47';
+const VERSION = 'painel-deitado-2026-12-24-v48';
 const CACHE = 'gestaofc-app-' + VERSION;
 const FONTS = 'gestaofc-fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap';
