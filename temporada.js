@@ -1,10 +1,11 @@
 /* Gestão FC — temporada online com amigo.
-   Dois técnicos, um só campeonato, uma temporada. Cada aparelho simula o mesmo mundo: o acaso sai da semente da sala, então os sorteios
+   Dois técnicos, um só campeonato, uma temporada depois da outra. Cada aparelho simula o mesmo mundo: o acaso sai da semente da sala, então os sorteios
    e resultados são iguais nos dois. O servidor (Supabase, online/supabase-completo.sql) só guarda uma fila numerada de jogadas:
      op    mexida no elenco (contratar, vender, dispensar...). A ordem da fila decide: quem chegou primeiro leva o jogador.
      prop  proposta por um jogador do amigo;  nao  recusa
      fim   "terminei esta rodada", com a escalação e, se jogou ao vivo, o placar;  auto  o amigo sumiu e a rodada segue sem esperar
      lv    lance do confronto direto ao vivo (relógio, postura, trocas, escolhas), ver CONFRONTO DIRETO
+     prox  "quero a próxima temporada", com contratos e caixa; com os dois, o ano vira igual nos dois aparelhos (onYear)
      pede / mundo  se algum dia os dois mundos ficarem diferentes, quem entrou recebe o mundo de quem criou a sala;  sair  desistência
    A rodada vira quando os dois terminam. O estado fica em G.on; no resto do jogo, hum(id) diz se o clube é de um dos dois. */
 'use strict';
@@ -46,6 +47,7 @@ const onPriv = f => function (...a) { return priv(() => f.apply(this, a)); };
   userResult = onPriv(userResult); nwNow = onPriv(nwNow); nwAdd = onPriv(nwAdd); nwFlush = onPriv(nwFlush); nwTable = onPriv(nwTable); nwMatch = onPriv(nwMatch); nwUser = onPriv(nwUser); nwPortal = onPriv(nwPortal);
   nwKO = onPriv(nwKO); nwFinal = onPriv(nwFinal); nwGroups = onPriv(nwGroups); nwPreview = onPriv(nwPreview); nwAfter = onPriv(nwAfter); nwBack = onPriv(nwBack); nwLowPhase = onPriv(nwLowPhase); jrBuild = onPriv(jrBuild);
   marketTick = onPriv(marketTick); scTick = onPriv(scTick); scSeason = onPriv(scSeason); pressCheck = onPriv(pressCheck); jobExpire = onPriv(jobExpire); genYouth = onPriv(genYouth); chargeTrip = onPriv(chargeTrip); achCheck = onPriv(achCheck);
+  nwSeasonEnd = onPriv(nwSeasonEnd); nwQual = onPriv(nwQual); nwRetire = onPriv(nwRetire); nwLowRel = onPriv(nwLowRel); computeAwards = onPriv(computeAwards);   // virada de ano
   sqAlert = onPriv(sqAlert); jurNewsD = onPriv(jurNewsD); jurNewsJ = onPriv(jurNewsJ); finPre = onPriv(finPre); finPost = onPriv(finPost); sedeNews = onPriv(sedeNews); regAnnounce = onPriv(regAnnounce); }
 
 // ---------- quem é quem ----------
@@ -83,7 +85,7 @@ const onLob = () => { try { return JSON.parse(localStorage.getItem(ONLOB)); } ca
 function onResume() {
   if (G) save(true); clearTimeout(saveT); saveT = null; const k = SKEY; let ok = false; SKEY = ONKEY; try { ok = load(); } finally { SKEY = k; }
   if (!ok || !G.on) { G = null; render(); alert2('Não foi possível abrir a temporada online.'); return; }
-  queue = []; lastPage = null; ONS.q = []; ONS.room = null; ONS.skip = 0; render(); onKick();
+  queue = []; lastPage = null; ONS.q = []; ONS.room = null; ONS.skip = 0; ONS.px = 0; render(); onKick();
 }
 
 // ---------- fila de jogadas ----------
@@ -93,6 +95,7 @@ function onKick(ms) { clearTimeout(ONS.t); ONS.t = setTimeout(onLoop, ms || 0); 
 async function onLoop() {
   if (!G || !G.on) return; if (ONS.busy) { ONS.again = 1; return; } ONS.again = 0; const g = G, o = G.on; ONS.busy = 1; let more = false, dead = false; const e0 = ONS.err, a0 = onAway();
   try {
+    if (o.over && !ONS.px) { const r = await onRpc('ts_ler', { p_token: o.tok, p_desde: Math.max(0, o.seq - 40) }); if (G !== g) return; ONS.px = 1; r.jogadas.forEach(x => { if (x.t === 'prox' && x.s <= o.seq) onPx(x); }); }   // pedido que chegou quando este aparelho tinha uma versão sem próxima temporada
     while (o.out.length) { const x = o.out[0]; await onRpc('ts_enviar', { p_token: o.tok, p_tipo: x.t, p_chave: x.k, p_dados: x.d }); if (G !== g) return; o.out.shift(); save(); }
     const from = ONS.q.length ? ONS.q[ONS.q.length - 1].s : o.seq, r = await onRpc('ts_ler', { p_token: o.tok, p_desde: from }); if (G !== g) return;
     ONS.room = r.sala; ONS.err = 0; ONS.q.push(...r.jogadas); more = r.jogadas.length >= 40; ONS.fresh = 1;
@@ -101,7 +104,7 @@ async function onLoop() {
   if (more || ONS.again) { onKick(); if (more) return; }
   try { onDrain(); } catch (e) { NWERR.push('sala: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
   if (e0 !== ONS.err || a0 !== onAway()) onDraw();
-  if (!dead && G === g) onKick(ONS.again || o.out.length && !ONS.err ? 0 : document.hidden ? 20000 : o.duel && !ONS.err ? 800 : ONS.err ? 6000 : o.over ? 30000 : o.done[o.slot] ? 2500 : 5000);
+  if (!dead && G === g) onKick(ONS.again || o.out.length && !ONS.err ? 0 : document.hidden ? 20000 : o.duel && !ONS.err ? 800 : ONS.err ? 6000 : o.over ? o.px ? 2500 : 8000 : o.done[o.slot] ? 2500 : 5000);
 }
 function onDrain() {
   if (LVS) return; let ch = false; const o = G.on;
@@ -134,13 +137,14 @@ function onApply(r) {
     if (o.done[0] && o.done[1]) onBoth(); return;
   }
   if (r.t === 'lv') { o.ops.push(r.s); ddStep(r); return; }
+  if (r.t === 'prox') { onPx(r); return; }
   if (r.t === 'pede') { if (o.slot === 0) onSend('mundo', { at: r.s, rd: o.rd, w: onWorld(), dl: o.duel || null }); return; }
   if (r.t === 'mundo') { if (o.slot === 1 && d.w) { o.ask = 0; if (d.rd !== o.rd || o.ops.some(s => s > d.at && !(o.lvs || []).some(z => z.s === s))) onAsk(); else { onSet(d.w); if (o.duel && d.dl) { const l = o.lvs; o.duel = d.dl; o.lvs = []; if (DV) ddShut(); l.filter(z => z.s > d.at).forEach(ddStep); } } } return; }
-  if (r.t === 'sair') { o.gone = o.gone || [0, 0]; o.gone[r.l] = 1; if (!mine) { onToast('👋 ' + onNk() + ' saiu da temporada. Você pode seguir sozinho.'); if (o.duel) keyed('ddx' + o.rd, () => ddAuto(o.duel, ddSide(o.duel, r.l), 2)); else if (!o.done[r.l]) { o.done[r.l] = { auto: 1 }; if (o.done[o.slot]) onBoth(); } } }
+  if (r.t === 'sair') { o.gone = o.gone || [0, 0]; o.gone[r.l] = 1; if (!mine) { onToast('👋 ' + onNk() + ' saiu da temporada. Você pode seguir sozinho.'); if (o.over) { if (o.px && o.px[o.slot]) { o.px[r.l] = { auto: 1 }; onYear(); } } else if (o.duel) keyed('ddx' + o.rd, () => ddAuto(o.duel, ddSide(o.duel, r.l), 2)); else if (!o.done[r.l]) { o.done[r.l] = { auto: 1 }; if (o.done[o.slot]) onBoth(); } } }
 }
 
 // ---------- rodada ----------
-const ONV = 2;   // aumentar quando este arquivo mudar as regras da sala
+const ONV = 3;   // aumentar quando este arquivo mudar as regras da sala
 let ONCV = 0; const onCv = () => ONCV || (ONCV = onHash(ONV + [...document.scripts].filter(s => !s.src && s.text.length > 5e4).map(s => s.text).join('')));   // versão do jogo (os dois precisam ter a mesma)
 const ONTK = ['form', 'style', 'lineup', 'cap', 'youthLvl'];
 function onCard1(id) { const t = T(id || G.me), c = { money: t.money, pop: t.pop, price: t.price }; ONTK.forEach(k => { c[k] = t[k]; }); c.pl = t.squad.map(P).map(p => [p.id, p.contract, p.wage, p.fg || 0, p.listed ? 1 : 0]); return c; }
@@ -160,7 +164,7 @@ function onBoth() {   // os dois terminaram: confronto direto é jogado ao vivo;
 function onTurn(dl) {   // o dia vale para os dois; dl: placar do confronto direto que acabou de ser jogado
   const o = G.on, ev0 = G.cal[G.ci], dn = o.done, my = dn[o.slot], um = userMatchOf(ev0), live = !!(um && (my.pl || (dl && DV))); let out = null;
   onWith(dn, () => {
-    o.done = [null, null]; o.rd++; if (o.gone) o.gone.forEach((g, i) => { if (g) o.done[i] = { auto: 1 }; }); LVP = { st: 'final', pl: Object.assign({}, dn[0].pl, dn[1].pl, dl) };
+    o.done = [null, null]; o.rd++; if (o.gone) o.gone.forEach((g, i) => { if (g) o.done[i] = { auto: 1 }; }); LVP = { st: 'final', pl: Object.assign({}, dn[0].pl, dn[1].pl, dl) }; { const k = dl && Object.keys(dl)[0], z = k && dl[k].pen; if (z) { const q = k.split(':'); LVP.pk = { h: +q[1], a: +q[2], p: z }; } }
     try { out = advance(); } finally { LVP = null; }
   });
   if (DV && dl) DV.out = out;
@@ -179,12 +183,45 @@ function onRound(out, ev0) {
   openModal(`${X()}<h3>${du ? '⚔️ Confronto direto' : '👥 Rodada encerrada'}</h3><div class="mu">${fd(ev0.date)}</div>${du ? ln(G.me) : ln(G.me) + ln(onOt())}${onTable()}<div class="sp"></div><button class="btn ghost sm" style="width:100%" data-a="onres">Ver todos os resultados</button><div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`);
   ONS.out = out;
 }
-function onEnd() {   // fim da temporada (não há virada de ano nesse modo)
+function onEnd() {   // fim da temporada: o ano só vira quando os dois pedirem a próxima
   const o = G.on; o.over = 1; [[1, 'liga'], [2, 'b']].forEach(([d, k]) => { const c = standings(d)[0]; if (c && !(c.tl = c.tl || []).some(x => x[0] === G.year && x[1] === k)) c.tl.push([G.year, k]); });
 }
+const onWon = () => (G.on.hist || []).reduce((w, h) => { const d = h.p[0] - h.p[1]; if (d) w[d > 0 ? 0 : 1]++; return w; }, [0, 0]);   // temporadas vencidas por lugar
+const ONMAXS = 5000;   // a sala guarda até 6000 jogadas: perto disso não dá para começar outra temporada
 function onEndModal() {
-  const o = G.on, a = onPts(G.me), b = onPts(onOt()), w = a > b ? 1 : a < b ? -1 : 0;
-  openModal(`${X()}<h3 class="gold">🏁 Fim da temporada ${G.year}</h3><div class="msg ${w > 0 ? 'ok' : w < 0 ? 'err' : ''}" style="font-size:17px;text-align:center"><b>${w > 0 ? '🏆 Você venceu o duelo!' : w < 0 ? onNk() + ' venceu o duelo' : 'Duelo empatado!'}</b></div>${onTable()}<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Ver a temporada</button>`);
+  const o = G.on, a = onPts(G.me), b = onPts(onOt()), w = a > b ? 1 : a < b ? -1 : 0, y = G.year + 1, sent = o.px && o.px[o.slot] || o.out.some(x => x.t === 'prox'), ot = o.px && o.px[1 - o.slot], gone = o.gone && o.gone[1 - o.slot];
+  const ct = me().squad.map(P).filter(p => p && !p.loan && p.contract <= 1 && p.age < 36);
+  const nx = ONS.err === 2 ? '' : o.seq > ONMAXS ? '<div class="msg">Esta sala chegou ao limite de jogadas. Para continuar o duelo, criem uma sala nova.</div>'
+    : sent ? `<div class="msg ok">Você já pediu a temporada ${y}. ${gone ? 'Virando o ano…' : `Esperando ${onNk()}.`}</div>${!gone && onAway() ? `<button class="btn gold" style="width:100%" data-a="onnexta">⏩ Seguir sem esperar</button><div class="sp"></div>` : ''}`
+    : `${ot ? `<div class="msg ok">${onNk()} já quer jogar ${y}. Só falta você!</div>` : ''}${ct.length ? `<div class="msg err">${ct.length === 1 ? '1 jogador seu fica' : ct.length + ' jogadores seus ficam'} sem contrato na virada. <button class="btn ghost sm" style="width:100%;margin-top:8px" data-a="onct">✍️ Ver e renovar</button></div>` : ''}<button class="btn gold" style="width:100%" data-a="onnext">▶ Jogar a temporada ${y}</button><div class="mu" style="font-size:12px;margin:6px 0 10px;text-align:center">Mesmos clubes, elencos, dinheiro e histórico. Começa quando os dois tocarem aqui.</div>`;
+  openModal(`${X()}<h3 class="gold">🏁 Fim da temporada ${G.year}</h3><div class="msg ${w > 0 ? 'ok' : w < 0 ? 'err' : ''}" style="font-size:17px;text-align:center"><b>${w > 0 ? '🏆 Você venceu o duelo!' : w < 0 ? onNk() + ' venceu o duelo' : 'Duelo empatado!'}</b></div>${onTable()}<div class="sp"></div>${nx}<button class="btn ghost" style="width:100%" data-a="close">Ver a temporada</button>`); ONS.em = $('#modal').firstChild;
+}
+// ---------- próxima temporada ----------
+function onPx(r) {   // alguém pediu a próxima temporada (d.a: pediu também pelo amigo que está offline)
+  const o = G.on, d = r.d; if (!o.over || d.y !== G.year) return; const w = d.a ? 1 - r.l : r.l; o.px = o.px || [null, null]; if (o.px[w]) return;
+  o.px[w] = d.a ? { auto: 1 } : { card: d.card }; if (!d.a && w !== o.slot) { if (d.cv !== onCv()) o.cvx = 1; else delete o.cvx; }
+  if (o.gone) o.gone.forEach((g, i) => { if (g && !o.px[i]) o.px[i] = { auto: 1 }; });
+  if (o.px[0] && o.px[1]) { onYear(); return; }
+  if (w !== o.slot) onToast('📅 ' + onNk() + ' quer jogar a temporada ' + (G.year + 1)); if (ONS.em && ONS.em.isConnected) onEndModal();
+}
+function onYear() {   // vira o ano: mesma conta nos dois aparelhos, com os contratos que cada um mandou
+  const o = G.on, y = G.year; o.hist = (o.hist || []).concat({ y, p: o.ids.map(onPts), v: o.ids.map(id => o.sc[id].v), tl: o.ids.map(onTl), ps: o.ids.map(id => onPos(id) + ' ' + 'ABCD'[T(id).div - 1]) });
+  o.ids.forEach((id, i) => { const c = o.px[i].card || (o.lc || [])[i]; if (!c) return; if (id !== G.me) ['money', 'pop', 'price'].concat(ONTK).forEach(k => { T(id)[k] = c[k]; }); c.pl.forEach(([q, ct, wg]) => { const p = P(q); if (p && p.club === id) { p.contract = ct; p.wage = wg; } }); });
+  keyed('ano' + y, endSeason);
+  o.over = 0; o.px = null; o.sent = null; o.props = []; o.ops = []; o.du = []; o.lm = {}; o.lvs = []; G.offers = []; G.sack = 0; G.jobNew = false; ONS.px = 0;
+  o.ids.forEach(id => { o.sc[id] = { j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }; }); o.done = (o.gone || [0, 0]).map(g => g ? { auto: 1 } : null); o.lc = o.ids.map(onCard1); o.h = onSum().h;
+  G.drawSeen = G.year; lastPage = null; save(true); onInf(); $('#modal').innerHTML = ''; queue = [onYearModal]; render(); nextModal(summaryModal);
+}
+function onYearModal() {
+  const o = G.on, h = o.hist[o.hist.length - 1], w = onWon(), i = o.slot; if (!h) return;
+  openModal(`${X()}<h3 class="gold">📅 Temporada ${G.year}</h3><div class="mu">Você segue no <b>${me().name}</b> (Série ${'ABCD'[me().div - 1]}) e ${onNk()} no <b>${T(onOt()).name}</b> (Série ${'ABCD'[T(onOt()).div - 1]}).</div>${onHist()}<div class="sp"></div><button class="btn gold" style="width:100%" data-a="close">Bora!</button>`);
+}
+function onHist() {   // placar geral e temporadas já jogadas
+  const o = G.on, w = onWon(), i = o.slot; return `<div style="text-align:center;margin:10px 0"><div class="num" style="font-size:30px;font-weight:700">${w[i]} x ${w[1 - i]}</div><small class="mu">temporadas vencidas, você x ${onNk()}</small></div>` + o.hist.slice().reverse().map(h => `<div class="rowb" style="cursor:default"><div class="g"><b>${h.y}: ${h.p[i]} x ${h.p[1 - i]}</b> <small>pontos do duelo</small><div><small>Você: ${h.ps[i]}${h.tl[i].length ? ' • 🏆 ' + h.tl[i].join(', ') : ''}</small></div><div><small>${onNk()}: ${h.ps[1 - i]}${h.tl[1 - i].length ? ' • 🏆 ' + h.tl[1 - i].join(', ') : ''}</small></div></div></div>`).join('');
+}
+function onCtList() {   // contratos que acabam na virada
+  const l = me().squad.map(P).filter(p => p && !p.loan && p.contract <= 1 && p.age < 36).sort((a, b) => b.ovr - a.ovr);
+  openModal(`${X()}<h3>Contratos acabando</h3><div class="mu">Quem não renovar sai do clube quando a temporada ${G.year + 1} começar.</div>${l.map(p => `<div class="rowb" data-a="renewui" data-id="${p.id}"><div class="g"><b>${p.name}</b> <small>${p.pos} • ${p.age} anos</small></div>${ov(p.ovr)}<span class="btn sm">✍️ Renovar</span></div>`).join('') || '<div class="msg ok">Tudo certo: ninguém fica sem contrato.</div>'}<div class="sp"></div><button class="btn ghost" style="width:100%" data-a="onend">Voltar</button>`);
 }
 
 // ---------- CONFRONTO DIRETO: os dois na mesma partida ----------
@@ -200,7 +237,7 @@ function ddNew(um) {   // ensaia o dia numa cópia para saber as condições do 
     finally { G = g0; keep.forEach(([l, c]) => { l.length = 0; l.push(...c); }); queue = q0; Object.keys(FIN).forEach(k => delete FIN[k]); Object.assign(FIN, fin0); } });
   const c = cx.find(x => x.key === key), u = r && r.user; if (!c || !u) return false; const en = {}, ids = [um.h, um.a];
   c.hl.concat(c.al).forEach(id => { if (id != null) en[id] = 100 - (P(id).fg || 0) * .3; });
-  o.lvs = []; o.duel = JSON.parse(JSON.stringify({ rd: o.rd, key, ids, nk: ids.map(id => o.nicks[o.ids.indexOf(id)]), c: { hl: c.hl, al: c.al, opt: c.opt, amb: c.amb, isV: c.isV }, wx: u.res.wx, pub: u.res.pub, ar: u.res.arena ? u.res.arena + ' • local neutro' : T(um.h).arena, comp: u.m.comp, rdn: typeof u.m.round === 'number' ? 'Rodada ' + u.m.round : u.m.round || '', fi, ko: u.res.ko ? { l: u.res.ko.l, f: u.res.ko.f, x: u.res.ko.x } : null,
+  o.lvs = []; o.duel = JSON.parse(JSON.stringify({ rd: o.rd, key, ids, nk: ids.map(id => o.nicks[o.ids.indexOf(id)]), c: { hl: c.hl, al: c.al, opt: c.opt, amb: c.amb, isV: c.isV }, wx: u.res.wx, pub: u.res.pub, ar: u.res.arena ? u.res.arena + ' • local neutro' : T(um.h).arena, comp: u.m.comp, rdn: typeof u.m.round === 'number' ? 'Rodada ' + u.m.round : u.m.round || '', fi, cup: c.opt && c.opt.cup ? 1 : 0, ko: u.res.ko ? { l: u.res.ko.l, f: u.res.ko.f, x: u.res.ko.x } : null,
     fm: [c.h.form || '4-4-2', c.a.form || '4-4-2'], sty: [c.h.style || 'eq', c.a.style || 'eq'], lu: [c.hl, c.al], en, ment: [0, 0], call: [null, null], cd: [0, 0], tk: [0, 0], talk: ['', ''], subs: [5, 5], gone: [{}, {}], yel: {}, sb: [], ev: [], sc: [0, 0], st: { sh: [0, 0], on: [0, 0], f: [0, 0], ps: 0, n: 0 },
     min: 0, ph: 'play', b: 0, n: 0, Q: [], ask: null, aq: 0, nq: 0, lq: -9, go: [0, 0], au: ids.map(id => o.done[o.ids.indexOf(id)].auto ? 1 : 0), sk: 0, log: [] }));
   ddLog(o.duel, 0, '⚔️ ' + o.duel.nk.map(nwe).join(' x ') + ': os dois técnicos estão em campo.'); if (o.duel.ko) ddLog(o.duel, 0, koLog(o.duel.ko, ids.map(id => T(id).name))); return true;
@@ -215,7 +252,7 @@ function ddDo(D, s, d) {
   const nk = nwe(D.nk[s]), mm = Math.max(1, D.min), say = h => { ddLog(D, D.min, h); if (DV && s !== DV.my) ddFlash(h); };
   if (d.a === 't') { if (d.n !== D.b || D.ph !== 'play') return; D.b++; if (d.all && D.au[1 - s]) { D.sk = 1; ddRun(D, 400); } else ddRun(D, DLB); return; }
   if (d.a === 'au') { if (d.v) ddAuto(D, ddSide(D, d.w), d.v); else if (d.w === G.on.ids.indexOf(D.ids[s]) && D.au[s]) { D.au[s] = 0; say(`🎮 ${nk} voltou ao comando`); } return; }
-  if (d.a === 'to') { if (D.ph === 'ask' && D.ask.id === d.i) ddSolve(D); return; }
+  if (d.a === 'to') { if (D.ph === 'ask' && D.ask.id === d.i) { if (d.all && D.au[1 - s]) D.sk = 1; ddSolve(D); } return; }
   if (d.a === 'hto') { if (D.ph === 'ht') ddGo(D, 0, 1); return; }
   if (d.a === 'an') { if (D.ph !== 'ask' || D.ask.id !== d.i || D.ask.an[s] != null || !(d.v >= 0 && d.v < 3)) return; D.ask.an[s] = d.v; if (D.ask.an[0] != null && D.ask.an[1] != null) ddSolve(D); return; }
   if (d.a === 'go') { if (D.ph === 'ht') ddGo(D, s); return; }
@@ -250,7 +287,7 @@ function ddAiSub(D, s, inj) {   // trocas do time que está no automático
 function ddRun(D, k) {
   while (k-- > 0 && D.ph === 'play') {
     if (!D.Q.length) ddMin(D); while (D.Q.length && D.ph === 'play') { const z = D.Q.shift(); if (z.q) ddAsk(D, z.q); else ddHit(D, z); } if (D.ph !== 'play') return;
-    if (D.min >= 90) { D.ph = 'end'; return; }
+    if (D.min >= 90) { ddFin(D); return; }
     if (D.min === 45 && !D.ht) { D.ht = 1; D.ph = 'ht'; ddLog(D, 45, '⏸ Intervalo', 1); ddF({ ht: 1 }); if (ddOff(D, 0)) ddGo(D, 0); else if (ddOff(D, 1)) ddGo(D, 1); }
     if (D.min === 30 || D.min === 75) D.lu.forEach(l => l.forEach(id => { if (id != null) D.en[id] = Math.min(100, D.en[id] + 3); }));
   }
@@ -288,7 +325,7 @@ function ddAsk(D, q) {   // lance decisivo: quem ataca e quem defende escolhem a
   D.ph = 'ask'; ddF({ ask: a.id }); [0, 1].forEach(s => { if (ddOff(D, s)) a.an[s] = R.rnd(0, 2); }); if (a.an[0] != null && a.an[1] != null) ddSolve(D);
 }
 function ddSolve(D) {
-  const a = D.ask, s = a.s, A = LV_Q[a.ty], B = LV_Q[DLQ[a.ty]], pen = a.ty === 'pen'; [0, 1].forEach(z => { if (a.an[z] == null) a.an[z] = R.rnd(0, 2); });
+  const a = D.ask, s = a.s, A = LV_Q[a.ty], B = LV_Q[DLQ[a.ty]], pen = a.ty === 'pen'; [0, 1].forEach(z => { if (a.an[z] == null) a.an[z] = R.rnd(0, 2); }); if (a.pk) { ddPkSolve(D); return; }
   const x = a.an[s], y = a.an[1 - s], ga = pen ? x !== y : x === A.c[a.ca][1], gd = pen ? x === y : y === B.c[a.cd][1], lv = z => { const l = D.lu[z].filter(id => id != null).map(P); return l.reduce((q, p) => q + p.ovr, 0) / (l.length || 1); };
   const pr = pen ? (x === y ? .35 : .9) : R.clamp((ga ? .4 : .26) * (gd ? .75 : 1.2) + R.clamp((lv(s) - lv(1 - s)) / 260, -.05, .05), .08, .6), ok = Math.random() < pr, w = ok ? 'g' : Math.random() < .55 ? 'sv' : 'wd', cl = t => t.replace(/^\S+\uFE0F? (?=Bater|Goleiro)/, '').toLowerCase();
   D.st.sh[s]++; if (w !== 'wd') D.st.on[s]++; D.ask = null; D.ph = 'play';
@@ -296,12 +333,33 @@ function ddSolve(D) {
   if (ok) { const e = ddGoal(D, s, a.p, pen); if (pen) e.pn = 1; D.ev.push(e); D.sc[s]++; ddLog(D, D.min, `⚽ <b>GOL!</b> ${nwe(e.name)} (${T(D.ids[s]).short})${pen ? ' de pênalti' : ''}`, 2); ddF({ so: 'g', s, ty: a.ty, e: Object.assign({}, e) }); }
   else { ddF({ so: w, s, ty: a.ty, nm: a.p.name }); ddLog(D, D.min, (w === 'sv' ? '🧤 O goleiro defende' : '😱 Pra fora') + (gd ? `. Boa leitura de ${nwe(D.nk[1 - s])}` : ga ? '. A escolha foi boa, faltou capricho' : ''), 1); }
   if (a.ty === 'cont' && y === 0) { const l = D.lu[1 - s].filter((id, j) => id != null && FORMS[D.fm[1 - s]][j] !== 'GL' && !D.yel[id]); D.st.f[1 - s]++; if (l.length) { const id = R.pick(l); ddHit(D, { m: D.min, t: 'y', team: D.ids[1 - s], s: 1 - s, pid: id, name: P(id).name }); } }
-  if (D.min >= 90 && !D.Q.length) D.ph = 'end';
+  if (D.min >= 90 && !D.Q.length) ddFin(D);
 }
+// ---- disputa de pênaltis: uma cobrança por vez; quem bate escolhe o canto e quem defende escolhe para onde o goleiro pula ----
+function ddFin(D) {   // 90 minutos: acabou ou vai aos pênaltis?
+  const k = D.ko, a = k ? [k.l[0] + D.sc[0], k.l[1] + D.sc[1]] : D.sc; if (!(k || D.cup) || a[0] !== a[1] || (k && k.x && D.sc[1] !== k.l[0])) { D.ph = 'end'; return; }
+  const ord = s => D.lu[s].filter(id => id != null).map(P).sort((x, y) => (x.pos === 'GL') - (y.pos === 'GL') || (SW[y.pos] || .3) * y.ovr - (SW[x.pos] || .3) * x.ovr || x.id - y.id).map(p => p.id);
+  D.pk = { sc: [0, 0], k: [[], []], f: R.rnd(0, 1), ord: [ord(0), ord(1)] }; ddLog(D, 90, '🥅 Empate: a vaga será decidida nos <b>pênaltis</b>. ' + T(D.ids[D.pk.f]).name + ' começa batendo.', 1); ddF({ pk: D.pk.k.map(x => x.slice()), ini: 1 }); ddPkNext(D);
+}
+const ddPkEnd = K => { const n = K.k.map(x => x.length), d = K.sc[0] - K.sc[1]; if (n[0] >= 5 && n[1] >= 5) return n[0] === n[1] && d !== 0; return d > 5 - n[1] || -d > 5 - n[0]; };
+function ddPkNext(D) {
+  const K = D.pk; if (ddPkEnd(K)) { D.pen = K.sc.slice(); D.ph = 'end'; ddLog(D, 90, `🏆 ${T(D.ids[D.pen[0] > D.pen[1] ? 0 : 1]).name} vence nos pênaltis: ${D.pen[0]} x ${D.pen[1]}`, 1); return; }
+  const s = K.k[0].length === K.k[1].length ? K.f : 1 - K.f, p = P(K.ord[s][K.k[s].length % K.ord[s].length]), a = D.ask = { id: ++D.aq, s, ty: 'pen', pk: 1, p: { pid: p.id, name: p.name }, an: [null, null] };
+  D.ph = 'ask'; ddF({ ask: a.id }); [0, 1].forEach(z => { if (ddOff(D, z)) a.an[z] = R.rnd(0, 2); }); if (a.an[0] != null && a.an[1] != null) ddSolve(D);
+}
+function ddPkSolve(D) {
+  const a = D.ask, K = D.pk, s = a.s, x = a.an[s], y = a.an[1 - s], ok = Math.random() < (x === y ? .35 : .92), w = ok ? 'g' : x === y ? 'sv' : 'wd', ds = ['à esquerda', 'no meio', 'à direita'], n = K.k[s].length + 1; D.ask = null; D.ph = 'pk';
+  K.k[s].push(ok ? 1 : 0); if (ok) K.sc[s]++;
+  ddF({ so: w, s, ty: 'pen', nm: a.p.name, pk: K.k.map(z => z.slice()) });
+  ddLog(D, 90, `${ok ? '✅' : '❌'} ${n}ª de ${T(D.ids[s]).short}: ${nwe(a.p.name)} bate ${ds[x]}, goleiro ${y === 1 ? 'fica no meio' : 'pula ' + ds[y]}. <b>${ok ? 'Gol' : w === 'sv' ? 'Defendeu' : 'Para fora'}!</b> ${K.sc[0]} x ${K.sc[1]}`, 1);
+  ddPkNext(D);
+}
+const ddPkTx = (D, k) => { const n = k.map(x => x.reduce((a, b) => a + b, 0)), d = s => { const x = k[s], z = Math.max(5, k[0].length, k[1].length); return `<span class="ddpk">${Array.from({ length: Math.min(z, 5) }, (_, i) => { const v = x[z - Math.min(z, 5) + i]; return `<i class="${v == null ? '' : v ? 'g' : 'e'}"></i>`; }).join('')}</span>`; }; return `${d(0)}<b>Pênaltis ${n[0]} x ${n[1]}</b>${d(1)}`; };
+function ddPkUp(k) { const e = $('#ddpk'); if (e) { e.hidden = false; e.innerHTML = ddPkTx(DV.D, k); } const g = $('#lvag'), d = $('#lvdw'); if (g) g.hidden = !DV.over; if (d) d.hidden = true; }
 function ddEnd(D) {   // apito final: o placar entra no dia de verdade
   const o = G.on, st = D.st, ev = D.ev.map(e => { const x = Object.assign({}, e); delete x.s; delete x.pn; return x; });
   ddF({ end: 1 }); o.duel = null; o.lvs = []; D.log.unshift(`<div><b>90'</b>🏁 Fim de jogo</div>`);
-  onTurn({ [D.key]: { g: D.sc.slice(), ev, st: { poss: R.clamp(Math.round(st.ps / Math.max(1, st.n)), 22, 78), shH: st.sh[0], shA: st.sh[1], onH: st.on[0], onA: st.on[1], fH: st.f[0], fA: st.f[1] }, hl: D.c.hl, al: D.c.al, amb: D.c.amb, sb: D.sb } });
+  onTurn({ [D.key]: { g: D.sc.slice(), pen: D.pen, ev, st: { poss: R.clamp(Math.round(st.ps / Math.max(1, st.n)), 22, 78), shH: st.sh[0], shA: st.sh[1], onH: st.on[0], onA: st.on[1], fH: st.f[0], fA: st.f[1] }, hl: D.c.hl, al: D.c.al, amb: D.c.amb, sb: D.sb } });
 }
 // ---- tela do confronto: passa o filme (DV.F) no ritmo da partida e manda os comandos para a sala ----
 const ddEl = () => !!DV && !!DV.el && DV.el.isConnected, ddFast = () => DV.F.filter(f => f.m).length > 8;
@@ -310,7 +368,7 @@ function ddOpen() {
   const D = G.on.duel, H = T(D.ids[0]), A_ = T(D.ids[1]), my = D.ids.indexOf(G.me); ddShut(); clearInterval(liveTimer); liveTimer = null;
   openModal(`<div class="lvh">${D.fi ? `<div class="fbn">${D.fi}</div>` : ''}<div class="mu lvcp">${D.comp}${D.rdn ? ' • ' + D.rdn : ''} • ${D.ar || ''}</div>
   <div class="scoreb"><div>${crest(H, 46)}<div class="tn num">${H.name}</div></div><div><div class="sc"><span id="sh">${D.sc[0]}</span> - <span id="sa">${D.sc[1]}</span></div><div class="gold" id="mn" style="font-weight:700">${D.min}'</div></div><div>${crest(A_, 46)}<div class="tn num">${A_.name}</div></div></div>
-  ${koBar(D.ko, D.sc, [H.name, A_.name])}${ambLine(D.wx, D.pub)}<div id="lvdw"><div class="lvd"><small>${H.short}</small><span id="lvdb"><i style="width:${D.dom || 50}%"></i></span><small>${A_.short}</small></div></div><div id="ddst" class="mu"></div></div>${pchWrap()}<div class="lvp" id="lvp"></div><div id="ctl"></div>`, kOfName(D.comp));
+  ${koBar(D.ko, D.sc, [H.name, A_.name])}<div class="lvag" id="ddpk" hidden></div>${ambLine(D.wx, D.pub)}<div id="lvdw"><div class="lvd"><small>${H.short}</small><span id="lvdb"><i style="width:${D.dom || 50}%"></i></span><small>${A_.short}</small></div></div><div id="ddst" class="mu"></div></div>${pchWrap()}<div class="lvp" id="lvp"></div><div id="ctl"></div>`, kOfName(D.comp));
   DV = { D, my, F: [], sc: D.sc.slice(), min: D.min, log: D.log.slice(), tab: 'jogo', out_: -1, el: $('#mn'), nx: Date.now() + 1500, t0: Date.now(), ht: D.ph === 'ht' ? Date.now() : 0, hold: false, au: 0, tk: {} };
   const mk = () => { DV.pco = { H, A: A_, n: 11, form: D.fm, poss: D.ps || 50, amb: [], wx: D.wx, pub: D.pub }; DV.pc = pchMake(DV.pco); if (DV.pc && DV.min) DV.pc.sync(DV.min, DV.min > 45); };
   LVU = {
@@ -318,12 +376,12 @@ function ddOpen() {
     out(i) { if (D.ph === 'end' || (!D.subs[my] && i >= 0)) return; DV.out_ = i; ddPan(); }, in(id) { const i = DV.out_; if (i < 0) return; DV.out_ = -1; ddCmd({ a: 'sub', i, id }); }, ans(i) { ddAns(i); },
     go() { if (DV.ht && !D.go[my]) { ddSend({ a: 'go' }, 'g' + G.on.slot); DV.gone = 1; ddPan(); } }
   };
-  window.__hydraGo = null; window.__speed = () => { }; window.__skip = () => { if (D.au[1 - my] && D.ph !== 'end') { DV.sk = 1; if (D.ph === 'play') ddSend({ a: 't', n: D.b, all: 1 }); else ddSend(D.ph === 'ht' ? { a: 'go' } : { a: 'to', i: D.ask.id }); } };
+  window.__hydraGo = null; window.__speed = () => { }; window.__skip = () => { if (D.au[1 - my] && D.ph !== 'end') { DV.sk = 1; if (D.ph === 'play') ddSend({ a: 't', n: D.b, all: 1 }); else ddSend(D.ph === 'ht' ? { a: 'go' } : { a: 'to', i: D.ask.id, all: 1 }); } };
   window.__pchTog = () => { const w = $('#pchw'); if (!w) return; if (DV.pc) { const p = DV.pc; DV.pc = null; p.stop(); p.flush(true); DV.hold = false; pchSet(0); w.hidden = true; } else { pchSet(1); w.hidden = false; mk(); } ddFoot(); };
-  if (pchOn()) mk(); if (D.ph === 'ask') { DV.F.push({ ask: D.ask.id }); } ddPan(); DV.t = setInterval(ddTick, 100);
+  if (pchOn()) mk(); if (D.pk) { DV.min = 90; ddPkUp(D.pk.k); } if (D.ph === 'ask') { DV.F.push({ ask: D.ask.id }); } ddPan(); DV.t = setInterval(ddTick, 100);
 }
 function ddCmd(d) { const D = DV.D; if (D.ph === 'end') return; if (D.au[DV.my]) ddSend({ a: 'au', w: G.on.slot, v: 0 }); ddSend(d); DV.wt = Date.now(); ddPan(); }
-function ddAns(i, auto) { const D = DV.D, a = D.ask; if (!a || !DV.ask || a.an[DV.my] != null || DV.ans === a.id) return; DV.ans = a.id; ddSend({ a: 'an', i: a.id, v: i }, 'q' + a.id + '.' + G.on.slot); if (auto) ddFlash('⏱️ Sem resposta: o auxiliar escolheu por você'); ddPan(); }
+function ddAns(i, auto) { const D = DV.D, a = D.ask; if (!a || DV.ask !== a.id || a.an[DV.my] != null || DV.ans === a.id) return; DV.ans = a.id; ddSend({ a: 'an', i: a.id, v: i }, 'q' + a.id + '.' + G.on.slot); if (auto) ddFlash('⏱️ Sem resposta: o auxiliar escolheu por você'); ddPan(); }
 function ddPut(x) { DV.log.unshift(x); const e = $('#evs'); if (e) { const d = document.createElement('div'); d.innerHTML = EI(x); e.prepend(d.firstChild); } }
 function ddFlash(h) { DV.fl = [h, Date.now() + 5000]; ddSt(); }
 function ddSt() { const e = $('#ddst'); if (!e) return; const D = DV.D, s = 1 - DV.my, on = DV.fl && DV.fl[1] > Date.now(), h = on ? DV.fl[0] : DV.over ? '' : `${D.au[s] ? '🤖' : '🟢'} ${nwe(D.nk[s])}: ${D.au[s] ? 'time no automático' : LV_MENT[D.ment[s]][0].replace(/^\S+ /, '') + ' • ' + STY[D.sty[s]][0]} • ${D.subs[s]} trocas`; if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = EI(h); e.classList.toggle('on', !!on); } }
@@ -334,11 +392,11 @@ function ddFoot() {
   if (f.dataset.h !== h) { f.dataset.h = h; f.innerHTML = EI(h); }
 }
 function ddPan() {
-  const el = $('#lvp'); if (!el || !DV) return; const D = DV.D, my = DV.my, a = DV.ask && D.ask, on = !!a; el.classList.toggle('ask', on); ddFoot(); ddSt();
+  const el = $('#lvp'); if (!el || !DV) return; const D = DV.D, my = DV.my, a = D.ask && D.ask.id === DV.ask ? D.ask : null, on = !!a; el.classList.toggle('ask', on); ddFoot(); ddSt();
   let h; const act = document.activeElement; if (act && act.tagName === 'SELECT' && el.contains(act) && !on && !DV.over) return;
   if (on) {
     const mine = a.s === my, q = LV_Q[mine ? a.ty : DLQ[a.ty]], k = mine ? a.ca : a.cd, dn = a.an[my] != null || DV.ans === a.id, ov = nwe(D.nk[1 - my]);
-    h = `<div class="lvq"><small>${mine ? 'LANCE DECISIVO' : 'PERIGO'} • ${DV.min}'</small><h4>${q.n}</h4>` + (dn ? `<p>Escolha feita. Esperando ${ov}…</p>` : `<p>${mine ? '<b>' + nwe(a.p.name) + '</b> está com a bola. ' : ''}${a.ty === 'pen' ? (mine ? `${ov} está escolhendo o lado do goleiro.` : `${nwe(a.p.name)} vai bater. ${ov} está escolhendo o canto.`) : q.c[k][0]}</p><div class="lvo">${q.o.map((o, i) => `<button data-a="lvans" data-i="${i}"><kbd>${i + 1}</kbd>${o}</button>`).join('')}</div><div class="lvt"><i style="animation-duration:${LV_ASK}s;animation-delay:-${((Date.now() - DV.at) / 1000).toFixed(1)}s"></i></div><div class="mu" style="font-size:12px">${ov} também está escolhendo agora.</div>`) + '</div>';
+    h = `<div class="lvq"><small>${a.pk ? `PÊNALTIS • ${D.pk.k[a.s].length + 1}ª COBRANÇA` : `${mine ? 'LANCE DECISIVO' : 'PERIGO'} • ${DV.min}'`}</small><h4>${a.pk ? mine ? 'Você bate' : 'Você defende' : q.n}</h4>` + (dn ? `<p>Escolha feita. Esperando ${ov}…</p>` : `<p>${mine ? '<b>' + nwe(a.p.name) + '</b> está com a bola. ' : ''}${a.ty === 'pen' ? (mine ? `${ov} está escolhendo o lado do goleiro.` : `${nwe(a.p.name)} vai bater. ${ov} está escolhendo o canto.`) : q.c[k][0]}</p><div class="lvo">${q.o.map((o, i) => `<button data-a="lvans" data-i="${i}"><kbd>${i + 1}</kbd>${o}</button>`).join('')}</div><div class="lvt"><i style="animation-duration:${LV_ASK}s;animation-delay:-${((Date.now() - DV.at) / 1000).toFixed(1)}s"></i></div><div class="mu" style="font-size:12px">${ov} também está escolhendo agora.</div>`) + '</div>';
   } else {
     const tabs = [['jogo', '📋 Jogo'], ['time', '👥 Time' + (DV.over ? '' : ' (' + D.subs[my] + ')')], ['num', '📊 Números']];
     h = `<div class="lvtb">${tabs.map(t => `<button class="${DV.tab === t[0] ? 'on' : ''}" data-a="lvtab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div class="lvc" id="lvc">${DV.tab === 'time' ? ddTeam() : DV.tab === 'num' ? ddNum() : ddCmds() + `<div class="evs" id="evs">${DV.log.join('')}</div>`}</div>`;
@@ -360,7 +418,7 @@ function ddTeam() {
 }
 function ddNum() {
   const D = DV.D, st = D.st, ps = Math.round(st.n ? st.ps / st.n : 50), r = (a, b, n) => `<div class="st"><b>${a}</b><span class="mu">${n}</span><b>${b}</b><div class="bb"><i style="width:${a / ((a + b) || 1) * 100}%"></i><u></u></div></div>`; let t = '', b = '';
-  if (DV.over) { const z = DV.out && DV.out.user ? DV.out.user.res : {}, g = [DV.sc[DV.my], DV.sc[1 - DV.my]], pn = z.pen, w = pn ? pn[DV.my] - pn[1 - DV.my] : g[0] - g[1];
+  if (DV.over) { const z = DV.out && DV.out.user ? DV.out.user.res : {}, g = [DV.sc[DV.my], DV.sc[1 - DV.my]], pn = z.pen || (z.ko && z.ko.p), w = pn ? pn[DV.my] - pn[1 - DV.my] : g[0] - g[1];
     koUp(z.ko, DV.sc, D.ids.map(i => T(i).name), 1); t = `<div class="lvres">${w > 0 ? '<span class="neon">VITÓRIA!</span>' : w < 0 ? '<span class="red">DERROTA</span>' : '<span class="gold">EMPATE</span>'}${pn ? `<div class="mu" style="font-size:14px">Pênaltis: ${pn[0]} x ${pn[1]}</div>` : ''}</div>`; b = z.att ? `<div class="mu" style="text-align:center">Público: ${z.att.toLocaleString('pt-BR')}</div>` : ''; }
   return t + r(ps, 100 - ps, 'Posse %') + r(st.sh[0], st.sh[1], 'Finalizações') + r(st.on[0], st.on[1], 'No alvo') + r(st.f[0], st.f[1], 'Faltas') + b;
 }
@@ -376,7 +434,7 @@ function ddClock(D, o, now) {   // relógio, prazos e quedas: qualquer aparelho 
   if (D.au[my] === 1) once('volta', () => ddSend({ a: 'au', w: o.slot, v: 0 }));
   if (!D.au[ot]) { const j = ONS.room && ONS.room.jogadores.find(x => x.lugar === 1 - o.slot); if (now - DV.t0 > 3000 && j && j.longe > DLAWAY) once('caiu', () => ddSend({ a: 'au', w: 1 - o.slot, v: 1 })); }
   if (D.ph === 'play' && left <= 1 && !DV.hold && now - DV.t0 > (D.b ? 0 : 3000)) { if (DV.rb !== D.b) { DV.rb = D.b; DV.rt = now; } if (o.slot === 0 || D.au[ot] || now - DV.rt > 1500) once('t' + D.b, () => ddSend({ a: 't', n: D.b, all: DV.sk && D.au[ot] ? 1 : 0 })); }
-  if (D.ph === 'ask' && DV.ask) { if (now - DV.at > LV_ASK * 1000) ddAns(Math.floor(ONR() * 3), true); if (now - DV.at > (LV_ASK + 9) * 1000) once('to' + D.ask.id, () => ddSend({ a: 'to', i: D.ask.id })); }
+  if (D.ph === 'ask' && DV.ask === D.ask.id) { if (now - DV.at > LV_ASK * 1000) ddAns(Math.floor(ONR() * 3), true); if (now - DV.at > (LV_ASK + 9) * 1000) once('to' + D.ask.id, () => ddSend({ a: 'to', i: D.ask.id })); }
   if (D.ph === 'ht' && DV.ht && now - DV.ht > 40000) once('hto', () => ddSend({ a: 'hto' }));
 }
 function ddShow(f, fast) {   // um quadro do filme
@@ -386,10 +444,12 @@ function ddShow(f, fast) {   // um quadro do filme
   if (f.m) { V.min = f.m; V.el.textContent = f.m + "'"; if (!V.F.some(x => x.e || x.so)) sync(); V.nx = Date.now() + (V.F.filter(x => x.m).length > 4 ? 250 : 620); if (V.pco) V.pco.poss = D.ps || 50; if (pc) pc.min(f.m); const b = $('#lvdb'); if (b) b.firstElementChild.style.width = (D.dom || 50) + '%'; if (f.m === 1) ambTalk(D.wx, D.pub, tm(0)).forEach(h => put(1, h)); if (!V.ask && f.m % 3 === 0) ddPan(); return; }
   if (f.l) { ddPut(f.l); return; } if (f.am) { if (pc) pc.add(f.am); return; }
   if (f.ask) { if (!D.ask || D.ask.id !== f.ask) return; V.ask = f.ask; V.at = Date.now(); V.h = ''; if (V.tab === 'time') V.tab = 'jogo'; const mine = D.ask.s === V.my; if (pc) pc.wait(D.ask.s, D.ask.ty, (mine ? '🎯 ' : '⚠️ ') + LV_Q[mine ? D.ask.ty : DLQ[D.ask.ty]].n); ddPan(); return; }
+  if (f.ini) { ddPkUp(f.pk); V.nx = Date.now() + 1200; return; }
+  if (f.so && f.pk) { V.ask = 0; V.h = ''; ddPan(); const hit = one(() => { if (DV === V) ddPkUp(f.pk); }); if (pc) { V.hold = true; pc.solve(f.s, 'pen', f.so, f.nm, hit, () => { hit(); free(V)(); }); } else { hit(); V.nx = Date.now() + 900; } return; }
   if (f.so) { V.ask = 0; V.h = ''; ddPan(); const g = f.so === 'g', hit = one(() => { if (g) { score(f.s, 1); put(f.e.m, `⚽ <b>GOL!</b> ${nwe(f.e.name)} (${tm(f.s)})${f.e.pn ? ' de pênalti' : ''}`); } }); if (pc) { V.hold = true; pc.solve(f.s, f.ty, f.so, g ? f.e.name : f.nm, hit, free(V)); } else { hit(); V.nx = Date.now() + 900; } return; }
   if (f.ht) { V.ht = Date.now(); V.tab = 'jogo'; V.h = ''; if (pc) pc.still(1); ddPan(); return; }
   if (f.h2) { V.ht = 0; V.h = ''; if (pc) { pc.still(0); pc.half(); } ddPan(); return; }
-  if (f.end) { V.over = 1; V.ask = 0; V.tab = 'num'; V.h = ''; if (V.pc) V.pc.end(); V.el.textContent = 'Fim'; sync(); const d = $('#lvdw'); if (d) d.hidden = true; const e = $('#ddst'); if (e) e.hidden = true; ddPut(`<div><b>90'</b>🏁 Fim de jogo</div>`); ddPan(); clearInterval(V.t); return; }
+  if (f.end) { V.over = 1; if (D.pk) ddPkUp(D.pk.k); V.ask = 0; V.tab = 'num'; V.h = ''; if (V.pc) V.pc.end(); V.el.textContent = 'Fim'; sync(); const d = $('#lvdw'); if (d) d.hidden = true; const e = $('#ddst'); if (e) e.hidden = true; ddPut(`<div><b>90'</b>🏁 Fim de jogo</div>`); ddPan(); clearInterval(V.t); return; }
   const e = f.e, who = nwe(e.name || '') + ' (' + tm(e.s) + ')', base = sf => { score(e.s, 1); put(e.m, `⚽ <b>GOL!</b> ${who}${sf || ''}`); };
   if (e.vk) { const cb = varCbs(e, { tm: tm(e.s), add: n => score(e.s, n), log: h => put(e.m, h), base }).map(one); if (pc) { V.hold = true; pc.vr(e.vk, e.s, e.name || '', cb, free(V)); } else cb.forEach(x => x()); return; }
   if (e.t === 'g') { if (pc) { V.hold = true; pc.goal(e.s, e.name, one(() => base()), free(V)); } else base(); return; }
@@ -413,6 +473,7 @@ function onTry(f, a) {   // ensaio numa cópia: devolve a resposta e o que mudar
   } finally { G = g0; LVP = null; keep.forEach(([l, c]) => { l.length = 0; l.push(...c); }); queue = q0; }
 }
 function onDo(f, a) {
+  if (G.on.over) return Promise.resolve({ st: 'err', msg: 'A temporada acabou. O mercado volta na próxima.' });
   if (ONS.doing) return Promise.resolve({ st: 'err', msg: 'Calma, a jogada anterior ainda está sendo confirmada.' });
   if (ONS.err || !ONS.room) return Promise.resolve({ st: 'err', msg: 'Sem conexão com a sala. O mercado volta quando a internet voltar.' });
   const t = onTry(f, a); if (!t.x) return Promise.resolve(t.r); ONS.doing = 1;
@@ -446,6 +507,7 @@ function onOffer(pid, fee, yrs) {   // proposta por um jogador do amigo
   const p = P(pid), t = me(), o = G.on, x = jurCanBuy(p, false); if (x) return x; if (p.loan) return { st: 'err', msg: 'Jogador emprestado: não pode ser negociado.' };
   const op = o.props.filter(z => z.pid !== pid); if (t.squad.length + op.length >= 32) return { st: 'err', msg: 'Elenco cheio (máx. 32), contando as propostas em aberto.' };
   if (!(fee > 0)) return { st: 'err', msg: 'Digite o valor da proposta.' }; if (fee > t.money - op.reduce((s, z) => s + z.fee, 0)) return { st: 'err', msg: 'Orçamento insuficiente, contando as propostas em aberto.' };
+  if (o.over) return { st: 'err', msg: 'A temporada acabou. O mercado volta na próxima.' };
   if (ONS.err || !ONS.room) return { st: 'err', msg: 'Sem conexão com a sala.' };
   return onWait(onSend('prop', { pid, fee: +(+fee).toFixed(3), yrs }));
 }
@@ -455,15 +517,16 @@ async function onShow(p) { const el = $('#msg'); if (el) el.innerHTML = '<div cl
 const ONMY = new Set('me coach board news offers nw nwId nwSeen nst nwc nwapr nwd jr ledger ledM ui mlog mlogP youth yt ylu ycfg ylog ach achQ st press scout cs jobs jobN jobNew cand cdNew sack sackMsg sackWhy ult fired morale ab abD spon sponOffers contOut cupOut on nid jd summary fin fw sel selInv selBan selTl selMor selHist drawSeen regSeen amb diff xt cp cpOld inj wn pm aw hof v estWin estCur estName euSnap'.split(' '));
 const ONJD = ['tb', 'cs', 'cn', 'pm', 'pts'], onHs = o => JSON.stringify(o, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? +v.toPrecision(8) : k === 'rl' ? undefined : v);
 function onSum() {   // resumo do mundo: igual nos dois aparelhos quando está tudo certo
-  const h = {}, on = id => G.on.ids.includes(id); Object.keys(G).sort().forEach(k => { if (!ONMY.has(k) && !['players', 'teams', 'ys', 'yr'].includes(k)) h[k] = onHash(onHs(G[k])); });
+  if (G.cx.inter && G.cx.inter.v2) interPrep(G.cx.inter);   // o confronto é montado por quem olhar primeiro: aqui fica igual nos dois
+  const h = {}, on = id => G.on.ids.includes(id); Object.keys(G).sort().forEach(k => { if (!ONMY.has(k) && !(k === 'seasonHist' && G[k].length) && !['players', 'teams', 'ys', 'yr'].includes(k)) h[k] = onHash(onHs(G[k])); });
   h.jd = onHash(onHs(ONJD.map(k => (jd()[k])))); h.nid = G.on.wn; h.sc = onHash(onHs([G.on.sc, G.on.du, G.on.last]));
-  let s = ''; Object.values(G.players).forEach(p => { s += [p.id, p.name, p.club, p.ovr, p.inj, p.susp, p.g, p.gl, p.as, p.y, p.ca, on(p.club) ? '' : p.contract].join() + ';'; }); h.pl = onHash(s); if (ONS.dbg) ONS.dbg.pl = s;
+  if (G.on.hist) h.hi = onHash(onHs(G.on.hist)); let s = ''; Object.values(G.players).forEach(p => { s += [p.id, p.name, p.club, p.ovr, p.inj, p.susp, p.g, p.gl, p.as, p.y, p.ca, on(p.club) ? '' : p.contract].join() + ';'; }); h.pl = onHash(s); if (ONS.dbg) ONS.dbg.pl = s;
   s = ''; G.teams.forEach(t => { s += [t.id, t.div, t.rep, onHs(t.s), t.squad.slice().sort((a, b) => a - b).join('.'), on(t.id) ? '' : [t.money.toPrecision(8), t.form, t.style].join()].join() + ';'; }); h.tm = onHash(s); if (ONS.dbg) ONS.dbg.tm = s;
   h.h = onHash(Object.keys(h).sort().map(k => k + h[k]).join()).toString(36); G.on.hs = h; return h;
 }
 function onAsk() { const o = G.on; if (o.ask) return; o.ask = 1; onSend('pede', { rd: o.rd }); }
 const ONTP = ['money', 'pop', 'price', 'cap', 'form', 'style', 'lineup', 'spon', 'youthLvl', 'h2h', 'attSum', 'attN', 'coach'], ONPP = ['contract', 'wage', 'fg', 'listed', 'focus', 'bn'];
-function onWorld() { const w = { on: {} }; Object.keys(G).forEach(k => { if (!ONMY.has(k)) w[k] = G[k]; }); w.jd = {}; ONJD.forEach(k => { w.jd[k] = jd()[k]; }); ['wn', 'sc', 'du', 'last', 'lm', 'h'].forEach(k => { w.on[k] = G.on[k]; }); return packSave(w); }
+function onWorld() { const w = { on: {} }; Object.keys(G).forEach(k => { if (!ONMY.has(k) && k !== 'seasonHist') w[k] = G[k]; }); w.jd = {}; ONJD.forEach(k => { w.jd[k] = jd()[k]; }); ['wn', 'sc', 'du', 'last', 'lm', 'h', 'hist'].forEach(k => { if (G.on[k] !== undefined) w.on[k] = G.on[k]; }); return packSave(w); }
 function onSet(raw) {   // recebe o mundo de quem criou a sala, sem perder o que é só seu
   const w = unpackSave(raw), t0 = me(), pl = {}; t0.squad.forEach(i => { const p = P(i); if (p) pl[i] = ONPP.map(k => p[k]); });
   Object.keys(w).forEach(k => { if (k !== 'on' && k !== 'jd') G[k] = w[k]; }); Object.assign(jd(), w.jd); Object.assign(G.on, w.on);
@@ -486,7 +549,7 @@ function onStatus() {   // [bolinha, texto] sobre o amigo
 function onTab() {
   const o = G.on, s = onStatus(), nx = []; for (let i = G.ci; i < G.cal.length && nx.length < 3; i++) { const ev = G.cal[i], m = userMatchOf(ev); if (m && (m.h === onOt() || m.a === onOt())) nx.push([ev, m]); }
   const cn = id => id == null ? 'Livre' : id === G.me ? 'Você' : id === onOt() ? onNk() : T(id).name;
-  return panel('Duelo com ' + onNk(), '👥', `<div class="mu">${s[0]} ${s[1]}</div>${o.cvx ? '<div class="msg err">Vocês estão com versões diferentes do jogo. Atualizem os dois aparelhos para evitar diferenças.</div>' : ''}${onTable()}`)
+  return (o.hist && o.hist.length ? panel('Placar geral', '🏆', onHist()) : '') + panel('Duelo ' + G.year + ' com ' + onNk(), '👥', `<div class="mu">${s[0]} ${s[1]}</div>${o.cvx ? '<div class="msg err">Vocês estão com versões diferentes do jogo. Atualizem os dois aparelhos para evitar diferenças.</div>' : ''}${onTable()}`)
     + panel('Confronto direto', '⚔️', (o.du.map(m => `<div class="rowb" style="cursor:default"><div class="g"><b>${onRs(m)}</b><div><small>${fd(m.d)} • ${CONTN[m.k] || ONTN[m.k] || ''}</small></div></div></div>`).join('') + nx.map(([ev, m]) => `<div class="rowb" style="cursor:default"><div class="g"><b>${T(m.h).name} x ${T(m.a).name}</b><div><small>${fd(ev.date)} • ${m.comp}</small></div></div><span class="badge b-c">marcado</span></div>`).join('')) || '<div class="mu">Nenhum jogo entre vocês marcado por enquanto. Pode sair nas copas.</div>')
     + panel('Suas propostas em aberto', '📨', o.props.map(z => `<div class="rowb" data-a="player" data-id="${z.pid}"><div class="g"><b>${P(z.pid).name}</b><div><small>${money(z.fee)} • esperando ${onNk()}</small></div></div></div>`).join('') || `<div class="mu">Abra um jogador do ${T(onOt()).name} para mandar uma proposta.</div>`)
     + panel('Mercado dos dois', '🔁', o.log.slice(0, 15).map(z => `<div class="rowb" style="cursor:default"><div class="g"><b>${z.n}</b> <small>${z.pos} • ${z.ov}</small><div><small>${cn(z.f)} → ${cn(z.t)} • ${fd(z.d).slice(0, 5)}</small></div></div></div>`).join('') || '<div class="mu">Ninguém se mexeu ainda.</div>')
@@ -495,7 +558,7 @@ function onTab() {
 { const h = header; header = function () { if (!G.on) return h(); const s = onStatus(); return h().replace('</div></div>', `</div><div class="onst" data-a="tab" data-v="on">${s[0]} ${s[1]}</div></div>`); };
   const b = actBar; actBar = function () {
     if (!G.on) return b(); const o = G.on, bar = (t1, t2, bt) => `<div class="act"><div class="t"><b>${t1}</b><span class="mu">${t2}</span></div>${bt}</div>`;
-    if (o.over) return bar('Temporada encerrada', 'Veja quem levou o duelo', '<button class="btn gold" data-a="onend">🏁 Resultado</button>');
+    if (o.over) { const px = o.px || []; return bar(px[o.slot] ? 'Esperando ' + onNk() : 'Temporada encerrada', px[o.slot] ? 'para começar ' + (G.year + 1) : px[1 - o.slot] ? onNk() + ' já quer jogar ' + (G.year + 1) : 'Resultado e próxima temporada', '<button class="btn gold" data-a="onend">🏁 Resultado</button>'); }
     const my = o.done[o.slot] || o.sent === o.rd; if (!my && onMine()) return b();
     const far = (onAway() || ONS.err === 2) && o.done[o.slot] && !o.done[1 - o.slot];
     return bar(o.done[o.slot] ? 'Esperando ' + onNk() : 'Enviando…', far ? onNk() + ' está offline' : 'Enquanto isso, mexa no elenco e no mercado', far && ONS.err !== 2 ? '<button class="btn gold" data-a="onauto">⏩ Seguir</button>' : '<span class="onsp" aria-hidden="true"></span>');
@@ -504,6 +567,7 @@ const onNo = () => alert2('Isso fica desligado na temporada online, para os dois
 { const W = (k, f) => { const o = A[k]; A[k] = function (d, e, x) { return G && G.on ? f(d, e, x, o) : o.call(A, d, e, x); }; };
   ['jobacc', 'selacc', 'cdopen', 'cdgo', 'cpnew', 'cpok', 'sackset', 'jurjan', 'ambset', 'xauto', 'yauto', 'playq', 'exportsave', 'importsave', 'xfem', 'xkl'].forEach(k => { if (A[k]) W(k, onNo); });
   W('newgame', () => A.slotswap());
+  W('renewgo', (d, e, x, f) => { if (G.on.px && G.on.px[G.on.slot]) { alert2('Você já pediu a próxima temporada. Agora só depois da virada.'); return; } f.call(A, d, e, x); if (G.on.over) onCtList(); });
   W('play', () => {
     const o = G.on, um = onMine(), ev = G.cal[G.ci]; if (o.over) { onEndModal(); return; } if (!um || o.done[o.slot] || o.sent === o.rd) return;
     if (finGate()) return; onPrep(ev, um); const pvp = um.h === onOt() || um.a === onOt(), g = G;
@@ -526,7 +590,7 @@ function onCard() {
   if (l) b = `<div class="cont" data-a="onlobby"><div style="font-size:28px;width:36px;text-align:center">⏳</div><div class="g"><b>Sala ${x(l.codigo)}</b><div class="mu" style="font-size:12px">Esperando seu amigo entrar</div></div><span class="gold" style="font-size:22px">›</span></div>`;
   else b = (s ? `<div class="cont" data-a="onresume" style="margin-bottom:8px"><div style="font-size:28px;width:36px;text-align:center">👥</div><div class="g"><b>${x(s.c)} x ${x(s.oc)}</b><div class="mu" style="font-size:12px">${s.over ? 'Encerrada' : 'Continuar'} • contra ${x(s.o)}</div></div><span class="btn gold sm">▶ Jogar</span></div>` : '')
     + `<div class="grid2"><button class="btn ${s ? 'ghost' : 'gold'}" data-a="onnew">Criar sala</button><button class="btn ghost" data-a="onjoin">Entrar com código</button></div>`;
-  return `<div class="stit">Temporada online com amigo<i></i></div>${b}<div class="mu" style="font-size:12px;margin:6px 0 10px">Uma temporada, os dois no mesmo campeonato e com um mercado só: se um levar o jogador, o outro não leva.</div>`;
+  return `<div class="stit">Temporada online com amigo<i></i></div>${b}<div class="mu" style="font-size:12px;margin:6px 0 10px">Os dois no mesmo campeonato, uma temporada depois da outra, e com um mercado só: se um levar o jogador, o outro não leva.</div>`;
 }
 const onSel = () => `<select class="sel" id="onc" style="max-width:100%;width:100%">${[1, 2, 3, 4].map(d => `<optgroup label="Série ${'ABCD'[d - 1]}">${onClubs.filter(c => c.d === d).map(c => `<option ${c.id === pick.id ? 'selected' : ''}>${c.n}</option>`).join('')}</optgroup>`).join('')}</select>`;
 function onForm(code) {
@@ -545,7 +609,10 @@ function onLobby() {
 }
 function onLobT() { clearTimeout(ONS.lob); ONS.lob = setTimeout(async () => { const l = onLob(); if (!l || G) return; try { const r = await onRpc('ts_ler', { p_token: l.token, p_desde: 0 }); if (G || !onLob()) return; if (r.sala.jogadores.length === 2) { onStart(l, r.sala); return; } } catch (e) { if (e.message === 'token_invalido') { try { localStorage.removeItem(ONLOB); } catch (z) { } render(); return; } } onLobT(); }, 2500); }
 Object.assign(A, {
-  onnew() { onForm(); }, onjoin() { onForm(''); }, onlobby() { onLobby(); }, onresume() { onResume(); }, onend() { onEndModal(); }, onres() { if (ONS.out) resultsModal(ONS.out); },
+  onnew() { onForm(); }, onjoin() { onForm(''); }, onlobby() { onLobby(); }, onresume() { onResume(); }, onend() { onEndModal(); }, onct() { onCtList(); },
+  onnext() { const o = G.on; if (!o.over || o.px && o.px[o.slot] || o.out.some(x => x.t === 'prox')) return; onSend('prox', { y: G.year, cv: onCv(), card: onCard1() }, 'x' + G.year); onEndModal(); render(); },
+  onnexta() { const o = G.on; if (o.over && !(o.px && o.px[1 - o.slot])) onSend('prox', { y: G.year, a: 1 }, 'xa' + G.year); },
+  onres() { if (ONS.out) resultsModal(ONS.out); },
   onmon(d) { document.querySelectorAll('#onmc .chip').forEach(c => c.classList.toggle('on', c.dataset.v === d.v)); $('#onmv').value = ''; },
   onnewgo() { const on = document.querySelector('#onmc .on'), cx = injClean($('#onmv').value) || (on ? +on.dataset.v : 0); onGo('ts_criar', { cx }, r => { localStorage.setItem(ONLOB, JSON.stringify({ token: r.token, lugar: r.lugar, codigo: r.sala.codigo, cx: onCaixa(r.sala) })); render(); onLobby(); }); },
   onjoingo() { const k = $('#onk').value.trim().toUpperCase(); if (k.length !== 6) { $('#onm').innerHTML = '<div class="msg err">O código tem 6 letras e números.</div>'; return; } onGo('ts_entrar', { p_codigo: k }, r => onStart(r, r.sala)); },
@@ -554,7 +621,7 @@ Object.assign(A, {
   onquit() { openModal(`${X()}<h3>Sair de vez?</h3><div class="mu">A temporada some deste aparelho e ${onNk()} segue sozinho. Para só dar uma pausa, use <b>Voltar à tela inicial</b>.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="onquitgo">Sair de vez</button>`); },
   async onquitgo() { const o = G.on; clearTimeout(saveT); saveT = null; G = null; queue = []; try { localStorage.removeItem(ONKEY); localStorage.removeItem(ONINF); } catch (e) { } $('#modal').innerHTML = ''; render(); try { await onRpc('ts_enviar', { p_token: o.tok, p_tipo: 'sair', p_chave: 'sair', p_dados: {} }); } catch (e) { } }
 });
-{ const s = document.createElement('style'); s.textContent = '#ddst{font-size:12px;text-align:center;min-height:18px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ddst.on{color:var(--go);font-weight:700}#onts{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);z-index:9999;width:max-content;max-width:min(92vw,460px);background:#10231a;color:#fff;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 8px 24px #0009;transition:transform .25s;pointer-events:none}#onts.on{transform:translate(-50%,0)}.onst{display:inline-block;font-size:12px;cursor:pointer;margin-top:2px;opacity:.9;white-space:nowrap}#app .onduel td,#modal .onduel td{padding:5px 4px;width:30%;text-align:center!important}#app .onduel td:nth-child(2),#modal .onduel td:nth-child(2){width:40%}.onsp{width:22px;height:22px;border-radius:50%;border:3px solid #fff3;border-top-color:var(--gold);animation:onsp 1s linear infinite;flex:none;margin:0 10px}@keyframes onsp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.onsp{animation:none}#onts{transition:none}}'; document.head.appendChild(s); }
+{ const s = document.createElement('style'); s.textContent = '#ddst{font-size:12px;text-align:center;min-height:18px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ddst.on{color:var(--go);font-weight:700}.ddpk{display:inline-flex;gap:3px;margin:0 7px;vertical-align:middle}.ddpk i{width:9px;height:9px;border-radius:50%;border:1px solid var(--tx3)}.ddpk .g{background:var(--ok);border-color:var(--ok)}.ddpk .e{background:var(--da);border-color:var(--da)}.lvag[hidden]{display:none}#ddpk:not([hidden])~#ddst:not(.on){display:none}#onts{position:fixed;left:50%;top:12px;transform:translate(-50%,-140%);z-index:9999;width:max-content;max-width:min(92vw,460px);background:#10231a;color:#fff;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 8px 24px #0009;transition:transform .25s;pointer-events:none}#onts.on{transform:translate(-50%,0)}.onst{display:inline-block;font-size:12px;cursor:pointer;margin-top:2px;opacity:.9;white-space:nowrap}#app .onduel td,#modal .onduel td{padding:5px 4px;width:30%;text-align:center!important}#app .onduel td:nth-child(2),#modal .onduel td:nth-child(2){width:40%}.onsp{width:22px;height:22px;border-radius:50%;border:3px solid #fff3;border-top-color:var(--gold);animation:onsp 1s linear infinite;flex:none;margin:0 10px}@keyframes onsp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.onsp{animation:none}#onts{transition:none}}'; document.head.appendChild(s); }
 // ao digitar o código, mostra a sala (quem criou, clube e dinheiro inicial) antes de entrar
 async function onPeek() { const k = $('#onk'), e = $('#oni'); if (!k || !e) return; const c = k.value.trim().toUpperCase(); e.innerHTML = ''; if (c.length !== 6) return;
   try { const r = await onRpc('ts_ver', { p_codigo: c }); if (!$('#oni') || $('#onk').value.trim().toUpperCase() !== c) return; const j = r && r.jogadores[0]; $('#oni').innerHTML = EI(j ? `<div class="msg ok" style="margin-top:10px">Sala de <b>${nwe(j.nick)}</b>, que vai de <b>${nwe(j.clube.split('|')[0])}</b>. 💰 ${onMonTx(onCaixa(r))}</div>` : `<div class="msg err" style="margin-top:10px">${ONERR.sala_nao_existe}</div>`); } catch (x) { } }
