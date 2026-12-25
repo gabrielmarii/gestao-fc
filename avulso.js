@@ -414,6 +414,7 @@ const avStage = () => { const v = G.av; return v.done ? 'Encerrado' : avF().rdy(
 const avThm = () => { const k = G.av.f === 'c' ? avKey() : G.av.k; return thOf(k) ? k : null; };
 const avSide = (i, lb) => `<div${avClub(G.av.f) ? ` data-a="${G.av.f === 'l' ? 'lxclub' : 'club'}" data-id="${i}" style="cursor:pointer"` : ''}>${avCr(i, 64)}<div class="tn">${avTn(i).toUpperCase()}</div>${lb ? `<div class="mu" style="font-size:12px">${lb}</div>` : ''}</div>`;
 const avMRow = m => `<tr><td><i class="${m.r}" style="font-style:normal;font-weight:700">${m.r}</i></td><td class="l" style="text-align:right">${avTn(m.h)}</td><td>${avCr(m.h, 20)}</td><td class="num" style="width:66px"><b>${m.hg} - ${m.ag}</b>${m.pen ? `<div class="mu" style="font-size:10px">pên. ${m.pen[0]}-${m.pen[1]}</div>` : ''}</td><td>${avCr(m.a, 20)}</td><td class="l">${avTn(m.a)}</td></tr>`;
+const avOwn = k => isSP(k) || ['ucl', 'sup', 'ENG'].includes(k) || esK(k);
 function avHome() {
   const v = G.av, F = avF(), rdy = F.rdy(), m = !v.done && rdy ? F.mine() : null; let a;
   if (v.done) a = panel('Edição encerrada', '🏆', avDoneBody(v.done) + `<div class="sp"></div><button class="btn gold" style="width:100%" data-a="avnext">▶ Próxima edição</button>`);
@@ -421,7 +422,7 @@ function avHome() {
   else if (m) {
     const s = i => avClub(v.f) ? 'Força ' + Math.round(v.f === 'l' ? teamOvr(T(i)) : avStr(T(i))) : v.f === 'f' ? 'Força ' + Math.round(fxStr(i)) : 'Força ' + Math.round(avSelS(i));
     const wx = avClub(v.f) ? wxAt(m.m.arena ? vLoc(m.m.arena) : locOf(T(m.h)), m.d) : null, inf = `${m.ko ? `<div>🔁 ${m.ko}</div>` : ''}${m.ar ? `<div>🏟️ ${nwe(m.ar)}</div>` : ''}${wx ? `<div>${ambWxTx(wx)}</div>` : ''}`, body = `<div class="match">${avSide(m.h, s(m.h))}<div>${avIcoB(v.k, 40)}<div class="gold" style="font-weight:700;font-size:12px;margin-top:4px">${m.lb.toUpperCase()}</div><div class="mu" style="font-size:12px">${fd(m.d)}</div></div>${avSide(m.a, s(m.a))}</div>${inf ? `<div class="info">${inf}</div>` : ''}`;
-    const nm = v.f === 'c' && (isSP(avKey()) || avKey() === 'ucl' || avKey() === 'ENG') && nextUserMatch(true), pau = nm && (isSP(nm.k) || nm.k === 'ucl' || nm.k === 'ENG') && nm.h === m.h && nm.a === m.a ? arCard(jkSafe(nm.ev, nm), nm, nm.ev, wx ? `<div class="info" style="margin:0"><div>${ambWxTx(wx)}</div></div>` : '') : '';   // Paulistão, Champions e Premier League: o mesmo cartaz da carreira
+    const nm = v.f === 'c' && avOwn(avKey()) && nextUserMatch(true), pau = nm && avOwn(nm.k) && nm.h === m.h && nm.a === m.a ? arCard(jkSafe(nm.ev, nm), nm, nm.ev, wx ? `<div class="info" style="margin:0"><div>${ambWxTx(wx)}</div></div>` : '') : '';   // competições com identidade própria: o mesmo cartaz da carreira
     a = pau || (m.kn ? arLx(m, wx ? ambWxTx(wx) : '') : panel('Próximo jogo', '⚽', body));
   } else { const al = F.alive(); a = panel(al ? 'Rodada sem jogo do seu time' : 'Seu time está fora', '⏳', `<div class="mu">${al ? 'Simule a rodada ou vá direto ao seu próximo jogo.' : 'A competição continua. Vá até o fim para ver quem fica com a taça.'} Agora: <b>${F.lb()}</b>.</div>`); }
   const nx = v.done ? [] : F.next().slice(m ? 1 : 0), mt = (v.mt || []).slice(0, 6);
