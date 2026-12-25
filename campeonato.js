@@ -271,8 +271,8 @@ function ccSet() {
 function ccAct() {
   const c = G.cc, d = ccToday(), m = ccNextMine();
   if (!d) return `<div class="act"><div class="t"><b>${ccNm(c.champ)} é o campeão</b><span class="mu">Sorteie tudo de novo com os mesmos clubes</span></div><button class="btn gold" data-a="ccagain">🔁 Nova edição</button>${PCKH}</div>`;
-  if (m) { const o = m.h === G.me ? m.a : m.h; return `<div class="act">${ccCr(o, 30)}<div class="t"><b>vs ${ccNm(o)}</b><span class="mu">${d.lb}</span></div><button class="btn ghost" data-a="ccsim" title="Simular sem assistir" aria-label="Simular sem assistir" style="margin-right:6px">⏩</button><button class="btn gold" data-a="ccplay">▶ Jogar</button>${PCKH}</div>`; }
-  return `<div class="act"><div class="t"><b>${d.lb}</b><span class="mu">${G.me && ccIn() ? 'Seu time folga nesta rodada' : 'Sem jogo do seu time'}</span></div>${ccIn() ? '' : '<button class="btn ghost" data-a="ccall" style="margin-right:6px">⏭ Até o fim</button>'}<button class="btn gold" data-a="ccsim">⏩ Simular</button>${PCKH}</div>`;
+  if (m) { const o = m.h === G.me ? m.a : m.h; return `<div ${bjA('cc')}>${ccCr(o, 30)}<div class="t"><b>${bjV(1)}${ccNm(o)}</b><span class="mu">${d.lb}</span></div><button class="btn ghost" data-a="ccsim" title="Simular sem assistir" aria-label="Simular sem assistir" style="margin-right:6px">⏩</button><button class="btn gold" data-a="ccplay">▶ Jogar</button>${PCKH}</div>`; }
+  return `<div ${bjA('cc')}><div class="t"><b>${d.lb}</b><span class="mu">${G.me && ccIn() ? 'Seu time folga nesta rodada' : 'Sem jogo do seu time'}</span></div>${ccIn() ? '' : '<button class="btn ghost" data-a="ccall" style="margin-right:6px">⏭ Até o fim</button>'}<button class="btn gold" data-a="ccsim">⏩ Simular</button>${PCKH}</div>`;
 }
 function ccRender() {   // chamada por render() quando G.mode = 'cc'
   const c = G.cc, u = ui(), p = u.ccp || 'home', y = window.scrollY; ccTheme(c.col);
