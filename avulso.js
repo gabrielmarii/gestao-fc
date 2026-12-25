@@ -292,7 +292,8 @@ const AV_S = {
   view: avViewS,
   team() { const u = G.av.k === 'oly' ? G.selP.u : G.selP.a, N = { G: 'Goleiros', D: 'Defensores', M: 'Meio-campo', A: 'Ataque' }, fe = avFemN(); if (fe) N.G = 'Goleiras', N.D = 'Defensoras'; return `<div class="g2">${panel('Convocação', '👥', `<div class="cl">${avCr(G.av.my, 40)}<b>${avTn(G.av.my)}</b>${ov(Math.round(avSelS(G.av.my)))}</div>${['G', 'D', 'M', 'A'].map(p => { const l = u.filter(x => x.p === p); return l.length ? `<div class="lab">${N[p]}</div><div style="font-size:14px">${l.map(x => nwe(x.n)).join(', ')}</div>` : ''; }).join('')}`)}${panel('Postura', '🧠', `<div class="mu" style="font-size:13px;margin-bottom:8px">A escalação é automática. Você escolhe a postura antes do jogo e decide os lances durante a partida.</div>${xPsSel('sel')}`)}</div>`; }
 };
-function avViewS() {   // grupos, chaves e campeãs de qualquer torneio de seleções, com a sua em destaque
+function avViewS() { return G.av.k === 'wc' ? cmTabs(avViewS0, [['tab', 'Jogos e grupos'], ['art', 'Artes']]) : avViewS0(); }
+function avViewS0() {   // grupos, chaves e campeãs de qualquer torneio de seleções, com a sua em destaque
   const v = G.av, k = v.k, my = v.my, me_ = m => m[0] === my || m[1] === my ? 'me' : '';
   const T_ = L => `<table class="tbl">${L.map(m => `<tr class="${me_(m)}"><td class="l" style="text-align:right;width:40%">${m[5] === m[0] && m[5] ? `<b class="gold">${m[0]}</b>` : m[0]} ${flag(m[0])}</td><td class="num"><b>${m[2] == null ? 'x' : m[2] + ' x ' + m[3]}</b>${m[4] ? `<div class="mu" style="font-size:11px">pên. ${m[4][0]}-${m[4][1]}</div>` : ''}</td><td class="l" style="width:40%">${flag(m[1])} ${m[5] === m[1] && m[5] ? `<b class="gold">${m[1]}</b>` : m[1]}</td></tr>`).join('')}</table>`;
   if (k === 'elim') {
@@ -423,7 +424,7 @@ function avHome() {
     const s = i => avClub(v.f) ? 'Força ' + Math.round(v.f === 'l' ? teamOvr(T(i)) : avStr(T(i))) : v.f === 'f' ? 'Força ' + Math.round(fxStr(i)) : 'Força ' + Math.round(avSelS(i));
     const wx = avClub(v.f) ? wxAt(m.m.arena ? vLoc(m.m.arena) : locOf(T(m.h)), m.d) : null, inf = `${m.ko ? `<div>🔁 ${m.ko}</div>` : ''}${m.ar ? `<div>🏟️ ${nwe(m.ar)}</div>` : ''}${wx ? `<div>${ambWxTx(wx)}</div>` : ''}`, body = `<div class="match">${avSide(m.h, s(m.h))}<div>${avIcoB(v.k, 40)}<div class="gold" style="font-weight:700;font-size:12px;margin-top:4px">${m.lb.toUpperCase()}</div><div class="mu" style="font-size:12px">${fd(m.d)}</div></div>${avSide(m.a, s(m.a))}</div>${inf ? `<div class="info">${inf}</div>` : ''}`;
     const nm = v.f === 'c' && avOwn(avKey()) && nextUserMatch(true), pau = nm && avOwn(nm.k) && nm.h === m.h && nm.a === m.a ? arCard(jkSafe(nm.ev, nm), nm, nm.ev, wx ? `<div class="info" style="margin:0"><div>${ambWxTx(wx)}</div></div>` : '') : '';   // competições com identidade própria: o mesmo cartaz da carreira
-    a = pau || (m.kn ? arLx(m, wx ? ambWxTx(wx) : '') : panel('Próximo jogo', '⚽', body));
+    a = (v.k === 'wc' && cmHome()) || pau || (m.kn ? arLx(m, wx ? ambWxTx(wx) : '') : panel('Próximo jogo', '⚽', body));
   } else { const al = F.alive(); a = panel(al ? 'Rodada sem jogo do seu time' : 'Seu time está fora', '⏳', `<div class="mu">${al ? 'Simule a rodada ou vá direto ao seu próximo jogo.' : 'A competição continua. Vá até o fim para ver quem fica com a taça.'} Agora: <b>${F.lb()}</b>.</div>`); }
   const nx = v.done ? [] : F.next().slice(m ? 1 : 0), mt = (v.mt || []).slice(0, 6);
   const tab = avClub(v.f) ? avMini() : v.f === 'f' ? (v.k === 'fem' ? femTable() : '') : '';
