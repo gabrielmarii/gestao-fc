@@ -8,7 +8,7 @@ const dzSnd = () => { try { return localStorage.getItem(DZKEY) !== '0'; } catch 
 let DZO = null;   // o que está por cima da partida: { end() encerra na hora, ans(i) escolha do pênalti }
 
 // ===================== que jogo é este? =====================
-const DZ_FIN = /(^|[•:(]\s*)(grande )?final\b/i, DZ_KO = /final|oitavas|quartas|\d+[ªa] fase|mata-mata|playoff|repescagem|recopa|\bida\b|\bvolta\b|dezesseis|trinta/i, DZ_NO = /rodada|grupo|fase de liga|pontos/i;
+const DZ_FIN = /(^|[•:(]\s*)(grande )?final\b/i, DZ_KO = /final|bronze|3º lugar|\d+ avos|oitavas|quartas|\d+[ªa] fase|(segunda|terceira|quarta|quinta) fase(?!.*jogo \d)|mata-mata|playoff|repescagem|recopa|\bida\b|\bvolta\b|dezesseis|trinta/i, DZ_NO = /rodada|grupo|fase de liga|pontos/i;
 function dzMake(o) {   // o: { T: [mandante, visitante], my, rd, comp, one, ko, fin, venue, pub, ck, ns, nx, ch }. Devolve null se for jogo comum
   const rd = String(o.rd || ''), liga = /DECISIVA/.test(o.fin || ''), koL = DZ_KO.test(rd) && !DZ_NO.test(rd);
   if (!liga && !o.ko && !o.one && !koL) return null;

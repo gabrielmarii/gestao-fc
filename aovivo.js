@@ -38,31 +38,31 @@ function alOrn(n, c, one) {   // one: o lado direito não é espelhado (marcas)
 // r cantos dos botões • o enfeite [nome, cores] • g gramado [corte, escuro, claro] • b placas do campo [fundo, letra] • c legenda do campo (sq, pill, cut, leaf)
 const AL_G = ['#1b7339', '#20813f'];
 const AL_F = {
-  esp: { l: 'liga', bg: 'linear-gradient(168deg,#ff5a52,#f8403a)', s: '#03031f', ac: '#ff5a52', ak: '#03031f', t: 'sq', p: ['#03031f', '#fff'], r: '0', o: ['esp', 0, 1], g: ['v18', '#1c753a', '#238a45'], b: ['#e8322d', '#fff'], c: 'sq' },
-  clas: { l: 'liga', bg: '#000', s: '#14130d', n: '#ece0a4', ac: '#ff4b00', ak: '#000', t: 'no', p: ['none', '#ece0a4'], r: '0', o: ['clas'], g: ['v18', '#1a6e36', '#1f7d3e'], b: ['#000', '#ff6a26'], c: 'sq' },
-  rey: { l: 'rey', arte: 1, s: '#1d172c', ac: '#ffd100', ak: '#1d172c', t: 'no', p: ['#d8103a', '#fff'], r: '0', g: ['h', '#1a7038', '#21803f'], b: ['#b80c30', '#fff'], c: 'sq' },
-  spe: { l: 'rfef', arte: 1, s: '#0b0c13', ac: '#ff5638', ak: '#0b0c13', t: 'no', p: ['#ff2d0a', '#fff'], r: '0', g: ['d', '#1a7038', '#21803f'], b: ['#14151f', '#ff6a4d'], c: 'cut' },
-  ucl: { l: 'noite', bg: 'linear-gradient(120deg,#0a17c9,#03066f 45%,#050a9a)', s: 'rgba(3,4,80,.78)', ac: '#6df3ff', ak: '#04055c', t: 'uc', p: ['none', '#fff'], r: '0', o: ['ucl', ['#2436ff', '#7df0ff', '#f7f3a0', '#ff3d6e']], g: ['x', '#186c3a', '#1e7b43'], b: ['#0a14b4', '#fff'], c: 'sq' },
-  uyl: { l: 'noite', bg: 'linear-gradient(120deg,#143a80,#0a1a3f 55%,#12306f)', s: 'rgba(5,13,34,.78)', ac: '#8fc0ff', ak: '#071430', t: 'uc', p: ['none', '#fff'], r: '0', o: ['ucl', ['#3f6bd0', '#7fb6ff', '#ffffff', '#7fe0d0']], g: ['x', '#186c3a', '#1e7b43'], b: ['#0a1a3f', '#9cc8ff'], c: 'sq' },
-  uel: { l: 'faixa', bg: 'radial-gradient(90% 100% at 50% 112%,#a02200,#2c0600 48%,#080403)', s: 'rgba(8,4,3,.8)', ac: '#ff8a2b', ak: '#140700', t: 'oc', p: ['#ff6900', '#fff'], r: '0', o: ['uel', ['#ff3d00', '#ff9a2e']], g: ['v8', '#1a6f37', '#1f7d3e'], b: ['#120604', '#ff8a2b'], c: 'cut' },
-  uecl: { l: 'noite', bg: 'radial-gradient(90% 100% at 50% 112%,#12804c,#063a24 50%,#03140c)', s: 'rgba(2,16,10,.8)', ac: '#4be08d', ak: '#03140c', t: 'oc', p: ['#2dbe6c', '#03140c'], r: '0', o: ['uel', ['#12a35a', '#8df5b8']], g: ['v8', '#1a6f37', '#1f7d3e'], b: ['#03140c', '#4be08d'], c: 'cut' },
-  epl: { l: 'premier', arte: 1, s: 'rgba(36,0,40,.86)', ac: '#6fe9ff', ak: '#2a002e', t: 'no', p: ['#fff', '#37003c'], r: '8px', g: ['x', '#1c753a', '#25894a'], b: ['#37003c', '#fff'], c: 'leaf' },
-  lib: { l: 'disp', bg: 'radial-gradient(75% 110% at 50% 30%,#4a350d,#171005 62%,#070503)', s: 'rgba(5,4,2,.7)', ac: '#f3c65f', ak: '#1a1204', t: 'no', p: ['none', 'g'], r: '6px', o: ['lib'], g: ['h', '#186935', '#1d763b'], b: ['#120c04', '#f3c65f'], c: 'cut' },
-  sula: { l: 'disp', bg: 'radial-gradient(75% 110% at 50% 30%,#2453f0,#0b249f 60%,#040c47)', s: 'rgba(3,10,56,.76)', ac: '#ffd24a', ak: '#04103f', t: 'no', p: ['none', 'g'], r: '6px', o: ['sula'], g: ['d', '#1a7038', '#1f7d3e'], b: ['#0a2090', '#ffd24a'], c: 'cut' },
-  mund: { l: 'disp', bg: 'radial-gradient(75% 110% at 50% 30%,#33250b,#0f0b05 60%,#040302)', s: 'rgba(5,4,2,.72)', ac: '#f0c566', ak: '#120d04', t: 'rg', p: ['none', 'g'], r: '99px', o: ['mund'], g: ['c', '#196b36', '#1e793d'], b: ['#0a0703', '#f0c566'], c: 'pill' },
-  inter: { l: 'disp', bg: 'radial-gradient(70% 90% at 50% 125%,#b4682c,#3a1f0f 60%,#0c0806)', s: 'rgba(12,8,6,.74)', ac: '#e7a866', ak: '#140b06', t: 'rg', p: ['none', '#ffe2bd'], r: '99px', g: ['c', '#196b36', '#1e793d'], b: ['#140b06', '#e7a866'], c: 'pill' },
-  copa: { l: 'disp', bg: 'linear-gradient(135deg,#ff8b1f,#ff6a10)', s: '#0a1f57', n: '#0a1f57', ac: '#ffd91a', ak: '#0a1f57', t: 'bl', p: ['#0a1f57', '#fff'], r: '14px', o: ['copa'], g: ['c', '#1b7339', '#228544'], b: ['#0a1f57', '#ffd91a'], c: 'pill' },
-  sup: { l: 'rei', bg: 'linear-gradient(115deg,#30373a 49.8%,#050505 50%)', s: 'rgba(5,5,5,.72)', ac: '#dcb561', ak: '#0a0a0a', t: 'no', p: ['linear-gradient(90deg,#e2c27c,#b98d3f)', '#0a0a0a'], r: '4px', g: ['d', '#196c36', '#1f7b3e'], b: ['#050505', '#dcb561'], c: 'cut' },
-  rec: { l: 'disp', bg: 'radial-gradient(80% 120% at 50% 40%,#2487e0,#0d55c4 50%,#05226e)', s: 'rgba(3,24,84,.78)', ac: '#a9e0ff', ak: '#04205f', t: 'no', p: ['#fff', '#0a3fa8'], r: '10px', o: ['rec'], g: ['h', '#1a7038', '#20803f'], b: ['#06297c', '#fff'], c: 'pill' },
-  pau: { l: 'gas', arte: 1, s: 'rgba(12,7,110,.8)', ac: '#ffb27d', ak: '#1a0878', t: 'gl', p: ['linear-gradient(95deg,#e01f66,#e8480a)', '#fff'], r: '99px', g: ['d', '#1b7339', '#23854a'], b: ['#1710c0', '#fff'], c: 'pill' },
-  mdo: { l: 'mundo', bg: '#3351ff', s: '#000', ac: '#b1ee00', ak: '#000', t: 'no', p: ['#000', '#b1ee00'], r: '14px 14px 0 14px', o: ['mdo', ['#7a1212', '#d60000', '#b388ff', '#b1ee00']], g: ['q', '#1c753a', '#249049'], b: ['#000', '#b1ee00'], c: 'leaf' },
-  mdf: { l: 'mundo', bg: '#6200ea', s: '#000', ac: '#64ffda', ak: '#000', t: 'no', p: ['#000', '#64ffda'], r: '14px 14px 0 14px', o: ['mdo', ['#1a237e', '#e91e63', '#ffab91', '#64ffda']], g: ['q', '#1c753a', '#249049'], b: ['#000', '#64ffda'], c: 'leaf' },
-  kl: { l: 'noite', bg: 'k', s: 'rgba(0,0,0,.7)', ac: '#f3b63a', ak: '#121212', t: 'sk', p: ['none', '#fff'], r: '0', o: ['kl'], g: ['v8', '#1d5f3c', '#236b45'], b: ['#070708', '#f3b63a'], c: 'sq' },
-  fr: { l: 'disp', bg: 'linear-gradient(#26323d,#1a232c)', s: 'rgba(10,15,20,.6)', ac: '#cfd8e0', ak: '#1a232c', t: 'no', p: ['#101820', '#fff'], r: '10px', g: ['v12', ...AL_G], b: ['#26323d', '#cfd8e0'], c: 'pill' }
+  esp: { l: 'liga', bg: 'linear-gradient(168deg,#ff5a52,#f8403a)', s: '#03031f', ac: '#ff5a52', ak: '#03031f', mb: '#fff', p: ['#03031f', '#fff'], r: '0', o: ['esp', 0, 1], g: ['v18', '#1c753a', '#238a45'], b: ['#e8322d', '#fff'], c: 'sq' },
+  clas: { l: 'liga', bg: '#000', s: '#14130d', n: '#ece0a4', ac: '#ff4b00', ak: '#000', p: ['none', '#ece0a4'], r: '0', o: ['clas'], g: ['v18', '#1a6e36', '#1f7d3e'], b: ['#000', '#ff6a26'], c: 'sq' },
+  rey: { l: 'rey', arte: 1, s: '#1d172c', ac: '#ffd100', ak: '#1d172c', p: ['#d8103a', '#fff'], r: '0', g: ['h', '#1a7038', '#21803f'], b: ['#b80c30', '#fff'], c: 'sq' },
+  spe: { l: 'rfef', arte: 1, s: '#0b0c13', ac: '#ff5638', ak: '#0b0c13', p: ['#ff2d0a', '#fff'], r: '0', g: ['d', '#1a7038', '#21803f'], b: ['#14151f', '#ff6a4d'], c: 'cut' },
+  ucl: { l: 'noite', bg: 'linear-gradient(120deg,#0a17c9,#03066f 45%,#050a9a)', s: 'rgba(3,4,80,.78)', ac: '#6df3ff', ak: '#04055c', p: ['none', '#fff'], r: '0', o: ['ucl', ['#2436ff', '#7df0ff', '#f7f3a0', '#ff3d6e']], g: ['x', '#186c3a', '#1e7b43'], b: ['#0a14b4', '#fff'], c: 'sq' },
+  uyl: { l: 'noite', bg: 'linear-gradient(120deg,#143a80,#0a1a3f 55%,#12306f)', s: 'rgba(5,13,34,.78)', ac: '#8fc0ff', ak: '#071430', p: ['none', '#fff'], r: '0', o: ['ucl', ['#3f6bd0', '#7fb6ff', '#ffffff', '#7fe0d0']], g: ['x', '#186c3a', '#1e7b43'], b: ['#0a1a3f', '#9cc8ff'], c: 'sq' },
+  uel: { l: 'faixa', bg: 'radial-gradient(90% 100% at 50% 112%,#a02200,#2c0600 48%,#080403)', s: 'rgba(8,4,3,.8)', ac: '#ff8a2b', ak: '#140700', p: ['#ff6900', '#fff'], r: '0', o: ['uel', ['#ff3d00', '#ff9a2e']], g: ['v8', '#1a6f37', '#1f7d3e'], b: ['#120604', '#ff8a2b'], c: 'cut' },
+  uecl: { l: 'noite', bg: 'radial-gradient(90% 100% at 50% 112%,#12804c,#063a24 50%,#03140c)', s: 'rgba(2,16,10,.8)', ac: '#4be08d', ak: '#03140c', p: ['#2dbe6c', '#03140c'], r: '0', o: ['uel', ['#12a35a', '#8df5b8']], g: ['v8', '#1a6f37', '#1f7d3e'], b: ['#03140c', '#4be08d'], c: 'cut' },
+  epl: { l: 'premier', arte: 1, s: 'rgba(36,0,40,.86)', ac: '#6fe9ff', ak: '#2a002e', p: ['#fff', '#37003c'], r: '8px', g: ['x', '#1c753a', '#25894a'], b: ['#37003c', '#fff'], c: 'leaf' },
+  lib: { l: 'disp', bg: 'radial-gradient(75% 110% at 50% 30%,#4a350d,#171005 62%,#070503)', s: 'rgba(5,4,2,.7)', ac: '#f3c65f', ak: '#1a1204', p: ['none', 'g'], r: '6px', o: ['lib'], g: ['h', '#186935', '#1d763b'], b: ['#120c04', '#f3c65f'], c: 'cut' },
+  sula: { l: 'disp', bg: 'radial-gradient(75% 110% at 50% 30%,#2453f0,#0b249f 60%,#040c47)', s: 'rgba(3,10,56,.76)', ac: '#ffd24a', ak: '#04103f', p: ['none', 'g'], r: '6px', o: ['sula'], g: ['d', '#1a7038', '#1f7d3e'], b: ['#0a2090', '#ffd24a'], c: 'cut' },
+  mund: { l: 'disp', bg: 'radial-gradient(75% 110% at 50% 30%,#33250b,#0f0b05 60%,#040302)', s: 'rgba(5,4,2,.72)', ac: '#f0c566', ak: '#120d04', p: ['none', 'g'], r: '99px', o: ['mund'], g: ['c', '#196b36', '#1e793d'], b: ['#0a0703', '#f0c566'], c: 'pill' },
+  inter: { l: 'disp', bg: 'radial-gradient(70% 90% at 50% 125%,#b4682c,#3a1f0f 60%,#0c0806)', s: 'rgba(12,8,6,.74)', ac: '#e7a866', ak: '#140b06', p: ['none', '#ffe2bd'], r: '99px', g: ['c', '#196b36', '#1e793d'], b: ['#140b06', '#e7a866'], c: 'pill' },
+  copa: { l: 'disp', bg: 'linear-gradient(135deg,#ff8b1f,#ff6a10)', s: '#0a1f57', n: '#0a1f57', ac: '#ffd91a', ak: '#0a1f57', p: ['#0a1f57', '#fff'], r: '14px', o: ['copa'], g: ['c', '#1b7339', '#228544'], b: ['#0a1f57', '#ffd91a'], c: 'pill' },
+  sup: { l: 'rei', bg: 'linear-gradient(115deg,#30373a 49.8%,#050505 50%)', s: 'rgba(5,5,5,.72)', ac: '#dcb561', ak: '#0a0a0a', p: ['linear-gradient(90deg,#e2c27c,#b98d3f)', '#0a0a0a'], r: '4px', g: ['d', '#196c36', '#1f7b3e'], b: ['#050505', '#dcb561'], c: 'cut' },
+  rec: { l: 'disp', bg: 'radial-gradient(80% 120% at 50% 40%,#2487e0,#0d55c4 50%,#05226e)', s: 'rgba(3,24,84,.78)', ac: '#a9e0ff', ak: '#04205f', p: ['#fff', '#0a3fa8'], r: '10px', o: ['rec'], g: ['h', '#1a7038', '#20803f'], b: ['#06297c', '#fff'], c: 'pill' },
+  pau: { l: 'gas', arte: 1, s: 'rgba(12,7,110,.8)', ac: '#ffb27d', ak: '#1a0878', p: ['linear-gradient(95deg,#e01f66,#e8480a)', '#fff'], r: '99px', g: ['d', '#1b7339', '#23854a'], b: ['#1710c0', '#fff'], c: 'pill' },
+  mdo: { l: 'mundo', bg: '#3351ff', s: '#000', ac: '#b1ee00', ak: '#000', p: ['#000', '#b1ee00'], r: '14px 14px 0 14px', o: ['mdo', ['#7a1212', '#d60000', '#b388ff', '#b1ee00']], g: ['q', '#1c753a', '#249049'], b: ['#000', '#b1ee00'], c: 'leaf' },
+  mdf: { l: 'mundo', bg: '#6200ea', s: '#000', ac: '#64ffda', ak: '#000', p: ['#000', '#64ffda'], r: '14px 14px 0 14px', o: ['mdo', ['#1a237e', '#e91e63', '#ffab91', '#64ffda']], g: ['q', '#1c753a', '#249049'], b: ['#000', '#64ffda'], c: 'leaf' },
+  kl: { l: 'noite', bg: 'k', s: 'rgba(0,0,0,.7)', ac: '#f3b63a', ak: '#121212', p: ['none', '#fff'], r: '0', o: ['kl'], g: ['v8', '#1d5f3c', '#236b45'], b: ['#070708', '#f3b63a'], c: 'sq' },
+  fr: { l: 'disp', bg: 'linear-gradient(#26323d,#1a232c)', s: 'rgba(10,15,20,.6)', ac: '#cfd8e0', ak: '#1a232c', p: ['#101820', '#fff'], r: '10px', g: ['v12', ...AL_G], b: ['#26323d', '#cfd8e0'], c: 'pill' }
 };
 // competições sem tema próprio no resto do jogo: [cor principal, segunda cor, destaque]
 const AL_X = {
-  fem: ['#8E2A8C', '#4A1CFF', '#ffd23f'], ca: ['#D12F2F', '#1746A2', '#ffd24a'], elim: ['#0F7A4A', '#1746A2', '#ffd24a'], oly: ['#0B63B6', '#C9A227', '#ffe08a'],
+  inter: ['#B4682C', '#5A2E12', '#ffd9a0'], ne: ['#1450A8', '#F2C230', '#ffe14a'], cop: ['#C4161C', '#F2C230', '#ffe14a'], sula: ['#1746D2', '#0A2090', '#ffd24a'], fem: ['#8E2A8C', '#4A1CFF', '#ffd23f'], ca: ['#D12F2F', '#1746A2', '#ffd24a'], elim: ['#0F7A4A', '#1746A2', '#ffd24a'], oly: ['#0B63B6', '#C9A227', '#ffe08a'],
   RJ: ['#1557A8', '#8FC6FF', '#ffffff'], MG: ['#C4161C', '#7A0D12', '#ffffff'], RS: ['#0E8A43', '#D22630', '#ffd23f'], PR: ['#0B8A3E', '#134C9C', '#ffffff'], SC: ['#0E8A43', '#D22630', '#ffffff'], BA: ['#1450A8', '#D22630', '#ffffff'], PE: ['#1746A2', '#D22630', '#ffd23f'],
   CE: ['#0E8A43', '#F2C230', '#ffe14a'], GO: ['#0E8A43', '#1746A2', '#ffe14a'], PA: ['#C4161C', '#1746A2', '#ffffff'], AL: ['#C4161C', '#1450A8', '#ffffff'], AM: ['#1746A2', '#C4161C', '#ffffff'], AP: ['#1450A8', '#0E8A43', '#ffe14a'], ES: ['#2A6FD0', '#E77FA6', '#ffd1e0'],
   MT: ['#1450A8', '#0E8A43', '#ffe14a'], MS: ['#0E8A43', '#1450A8', '#ffe14a'], PB: ['#B3121A', '#1a1a1a', '#ffffff'], RN: ['#0E8A43', '#D9A21B', '#ffe14a'], SE: ['#0E8A43', '#1450A8', '#ffe14a'], PI: ['#0E8A43', '#1746A2', '#ffe14a'], MA: ['#B3121A', '#1746A2', '#ffffff'],
@@ -70,14 +70,15 @@ const AL_X = {
 };
 Object.keys(AL_X).forEach(k => { const c = AL_X[k]; TH['al_' + k] = { c: [c[0], c[1], '#FFFFFF', c[2] === '#ffffff' ? '#F2C230' : _hex(..._hsl(c[2]))], a: 0, b: 0, g: [1, 0], s: 3 }; });
 const alUF = k => /^u[A-Z]{2}$/.test(k) ? k.slice(1) : k === 'est' ? ((C => C && (C.uf || (T(C.teams[0]) || {}).uf))(G.cx && G.cx.est) || me().uf) : '';
-const alThK = k => { const q = alUF(k) || k; return k && thOf(k) ? k : TH['al_' + q] ? 'al_' + q : k === 'flib' ? 'lib' : k === 'fcb' ? 'copa' : k === 'fmund' ? 'mund' : k === 'wwc' ? 'wc' : null; };   // tema das cores do painel
+const alKey = n => kOfName(n) || Object.keys(COMPS).find(k => COMPS[k].n === n) || null;   // as copas da Europa entram em COMPS depois da lista de nomes
+const alThK = k => { const q = alUF(k) || k; return TH['al_' + q] ? 'al_' + q : k && thOf(k) ? k : k === 'flib' ? 'lib' : k === 'fcb' ? 'copa' : k === 'fmund' ? 'mund' : k === 'wwc' ? 'wc' : null; };   // tema das cores do painel
 function alFam(k) {   // família e cores de uma competição
   if (!k) return AL_F.fr; const a = arOf(k), t = alThK(k), x = AL_X[alUF(k) || k];
   if (k === 'wwc') return AL_F.mdf; if (k === 'fmund') return AL_F.mund; if (k === 'uecl' || k === 'uyl' || k === 'kl') return AL_F[k];
   if (AL_F[a.fam]) return Object.assign({}, AL_F[a.fam], a.fam === 'copaz' || AL_F[a.fam].arte ? { bg: a.bg } : {});
-  if (a.fam === 'br') { const c = TH[k] ? TH[k].c : [], q = AR_LG[k] || [_hex(_hsl(c[TH[k].b])[0], .6, .1), c[1], c[0], thOf(k).ac]; return { l: 'arch', bg: a.bg, s: q[0] + 'd9', ac: q[3], ak: q[0], t: 'no', p: [q[3], q[0]], r: '10px', g: ['dd', '#1b7339', '#218242'], b: [q[0], q[3]], c: 'pill' }; }
+  if (a.fam === 'br') { const c = TH[k] ? TH[k].c : [], q = AR_LG[k] || [_hex(_hsl(c[TH[k].b])[0], .6, .1), c[1], c[0], thOf(k).ac]; return { l: 'arch', bg: a.bg, s: q[0] + 'd9', ac: q[3], ak: q[0], p: [q[3], q[0]], r: '10px', g: ['dd', '#1b7339', '#218242'], b: [q[0], q[3]], c: 'pill' }; }
   const c = x || (t ? [TH[t].c[TH[t].a], TH[t].c[TH[t].c.length > 3 ? 3 : 1], thOf(t).go] : ['#2dd36f', '#f2c230', '#f2c230']), h = _hsl(c[0]), dk = _hex(h[0], Math.min(.75, h[1]), .09), md = _hex(h[0], Math.min(.8, h[1]), .24);
-  return { l: 'disp', bg: `radial-gradient(80% 120% at 50% 30%,${md},${dk})`, s: dk + 'd9', ac: c[2], ak: dk, t: 'no', p: ['none', c[2]], r: '10px', o: ['x', c], g: ['v12', ...AL_G], b: [dk, c[2]], c: 'pill' };
+  return { l: 'disp', bg: `radial-gradient(80% 120% at 50% 30%,${md},${dk})`, s: dk + 'd9', ac: c[2], ak: dk, p: ['none', c[2]], r: '10px', o: ['x', c], g: ['v12', ...AL_G], b: [dk, c[2]], c: 'pill' };
 }
 
 // ===================== que peso tem o jogo =====================
@@ -87,14 +88,14 @@ function alJ(h, a) {
   let J = null; if (ALP && ALP.h === h && ALP.a === a) J = ALP.J; else try { const m = nextUserMatch(); if (m && m.h === h && m.a === a) J = jkSafe(m.ev, m); } catch (e) { }
   ALP = null; const rv = rivNm(tn(h), tn(a)); return J || (rv ? { k: 'riv', t: rv, s: '' } : null);
 }
-const alMix = (c, k) => { const a = pchRgb(c), b = pchRgb(k || '#05070c'); return `rgb(${a.map((v, i) => Math.round(v * .62 + b[i] * .38)).join(',')})`; };
+const alMix = c => { const a = pchRgb(c), f = (a[0] * .3 + a[1] * .59 + a[2] * .11) > 150 ? .44 : .62; return `rgb(${a.map((v, i) => Math.round(v * f + [5, 7, 12][i] * (1 - f))).join(',')})`; };   // cor da camisa escurecida: o nome em branco precisa aparecer
 
 // ===================== veste a tela =====================
 // o: { k: competição, comp, rd: rodada ou fase, ven: estádio, T: [mandante, visitante] com { n, s, c1, c2 }, ids: [mandante, visitante] só para clubes, dz: decisão (decisao.js) }
 function alSkin(o) { try { return alDo(o); } catch (e) { NWERR.push('visual da partida: ' + e.message); ALC = null; return ''; } }
 function alDo(o) {
   const s = $('#sheet'), hd = s && s.querySelector('.lvh'); ALC = null; if (!hd) return '';
-  const d = o.dz, J = o.ids ? alJ(...o.ids) : null, rv = o.ids && rivNm(tn(o.ids[0]), tn(o.ids[1])), k = o.k, comp = String(o.comp || '').replace(/ \(.*\)$/, ''), fr = !k && comp === 'Amistoso';
+  const d = o.dz, J = o.ids ? alJ(...o.ids) : null, rv = o.ids && rivNm(tn(o.ids[0]), tn(o.ids[1])), k = o.k || alKey(o.comp), comp = String(o.comp || '').replace(/ \(.*\)$/, ''), fr = !k && comp === 'Amistoso';
   const im = d && (d.k === 'fin' || d.k === 'liga') && !d.p3 ? d.k : rv ? 'riv' : d ? 'ko' : J && J.k === 'big' ? 'big' : fr ? 'fr' : 'no';
   const cl = im === 'riv' && k === 'ESP', F = cl ? AL_F.clas : fr ? AL_F.fr : alFam(k || 'x'), L = AL_L[F.l], kit = d ? d.kit : pchKits(o.T[0], o.T[1]), esR = /espanhol|Clásico/i.test(rv || '');
   const leg = d ? dzLeg(d).replace(/^ • /, '') : '', rd = String(o.rd || ''), rvN = cl && esR ? 'El Clásico' : rv || '';
@@ -102,11 +103,11 @@ function alDo(o) {
   const sub = [tt === comp ? '' : comp, im === 'fin' && !/^(grande )?final$/i.test(d.ph) ? d.ph.replace(/^final\b[:\s•-]*/i, '') : '', im === 'fin' ? rvN : '', d ? (im === 'riv' && !(d.k === 'liga') ? d.ph : '') : rd, leg, o.ven].filter(Boolean);
   // cores: decisões e clássicos puxam o destaque da própria competição
   const cup = arCupOf(k === 'uel' || k === 'uecl' ? k : k || ''), v = (n, x) => s.style.setProperty(n, x), split = im === 'riv' && !cl;
-  const th = !thOf(k) && alThK(k); if (th) s.style.cssText += thOf(th).css;
-  v('--afn', `'${L[0]}'${AL_FB}`); v('--afw', L[1]); v('--afs', L[2] + '%'); v('--anz', L[3] + 'px'); v('--asz', L[4] + 'px'); v('--acc', F.ac); v('--ack', F.ak); v('--asb', F.s); v('--ap0', F.p[0]); v('--ap1', F.p[1] === 'g' ? F.ac : F.p[1]); v('--anm', split ? '#fff' : F.n || '#fff'); v('--arr', F.r);
+  const th = alThK(k); if (th) s.style.cssText += thOf(th).css;
+  v('--afn', `'${L[0]}'${AL_FB}`); v('--afw', L[1]); v('--afs', L[2] + '%'); v('--anz', L[3] + 'px'); v('--asz', L[4] + 'px'); v('--acc', F.ac); v('--ack', F.ak); v('--mnb', F.mb || F.ac); v('--asb', F.s); v('--ap0', split && F.p[0] === 'none' ? 'rgba(6,7,12,.88)' : F.p[0]); v('--ap1', F.p[1] === 'g' ? F.ac : F.p[1]); v('--anm', split ? '#fff' : F.n || '#fff'); v('--arr', F.r);
   v('--abg', split ? `linear-gradient(104deg,${alMix(kit[0][0])} 49.6%,rgba(255,255,255,.85) 49.7% 50.1%,${alMix(kit[1][0])} 50.2%)` : F.bg === 'k' ? kgBg(0) : F.bg); v('--ak0', kit[0][0]); v('--ak1', kit[1][0]);
   if (d) { v('--dz', F.ac); v('--dzk', F.ak); }
-  s.classList.add('al', 'ai-' + im, 'at-' + F.t); if (L[5]) s.classList.add('al-up'); if (F.p[1] === 'g') s.classList.add('al-gt'); if (F.p[0] === 'none') s.classList.add('al-np');
+  s.classList.add('al', 'ai-' + im); if (L[5]) s.classList.add('al-up'); if (F.p[1] === 'g' && !split) s.classList.add('al-gt'); 
   // faixa de cima: marca (ou a taça, quando ela está em jogo), o nome do jogo e o que falta saber
   const big = im === 'fin' || im === 'liga', logo = big ? arCupSvg(cup, 46) : k === 'ESP' ? `<em class="alq">${esMk('ll', 17, '#fff')}</em>` : fr ? '' : compLogo(k, o.comp) || '';
   const ban = hd.querySelector('.dzb,.fbn'), cp = hd.querySelector('.lvcp'), sb = hd.querySelector('.scoreb'); if (ban) ban.remove();
