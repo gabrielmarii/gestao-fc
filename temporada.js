@@ -435,6 +435,7 @@ function ddOpen() {
   openModal(`<div class="lvh">${dz ? dzBan(dz) : ''}<div class="mu lvcp">${D.comp}${D.rdn && !dz ? ' • ' + D.rdn : ''} • ${D.ar || ''}</div>
   <div class="scoreb"><div>${crest(H, 46)}<div class="tn num">${H.name}</div></div><div><div class="sc"><span id="sh">${D.sc[0]}</span> - <span id="sa">${D.sc[1]}</span></div><div class="gold" id="mn" style="font-weight:700">${D.min}'</div></div><div>${crest(A_, 46)}<div class="tn num">${A_.name}</div></div></div>
   ${koBar(D.ko, D.sc, [H.name, A_.name])}${dz ? dzBar(dz) : ''}<div class="lvag" id="ddpk" hidden></div>${ambLine(D.wx, D.pub)}<div id="lvdw"><div class="lvd"><small>${H.short}</small><span id="lvdb"><i style="width:${D.dom || 50}%"></i></span><small>${A_.short}</small></div></div><div id="ddst" class="mu"></div></div>${pchWrap()}<div class="lvp" id="lvp"></div><div id="ctl"></div>`, kOfName(D.comp));
+  alSkin({ k: kOfName(D.comp), comp: D.comp, rd: D.rdn, ven: D.ar, T: [H, A_].map(dzClub), ids: D.ids, dz });
   if (dz) { dzSkin(dz); dzUp(dz, D.sc); }
   DV = { dz, D, my, F: [], sc: D.sc.slice(), min: D.min, log: D.log.slice(), tab: 'jogo', out_: -1, el: $('#mn'), nx: Date.now() + 1500, t0: Date.now(), ht: D.ph === 'ht' ? Date.now() : 0, hold: false, au: 0, tk: {}, act: D.ev.map(e => [e.m, e.s, e.t]) };
   const mk = () => { DV.pco = { H, A: A_, n: 11, form: D.fm, poss: D.ps || 50, amb: [], wx: D.wx, pub: D.pub, dz }; DV.pc = pchMake(DV.pco); if (DV.pc && DV.min) DV.pc.sync(DV.min, DV.min > 45); };

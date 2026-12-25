@@ -8,7 +8,7 @@ const dzSnd = () => { try { return localStorage.getItem(DZKEY) !== '0'; } catch 
 let DZO = null;   // o que está por cima da partida: { end() encerra na hora, ans(i) escolha do pênalti }
 
 // ===================== que jogo é este? =====================
-const DZ_FIN = /(^|[•:(]\s*)(grande )?final\b/i, DZ_KO = /final|oitavas|quartas|\d+[ªa] fase|mata-mata|playoff|repescagem|recopa|\bida\b|\bvolta\b|dezesseis|trinta/i, DZ_NO = /rodada|grupo|fase de liga|pontos/i;
+const DZ_FIN = /(^|[•:(]\s*)(grande )?final\b/i, DZ_KO = /final|bronze|3º lugar|\d+ avos|oitavas|quartas|\d+[ªa] fase|(segunda|terceira|quarta|quinta) fase(?!.*jogo \d)|mata-mata|playoff|repescagem|recopa|\bida\b|\bvolta\b|dezesseis|trinta/i, DZ_NO = /rodada|grupo|fase de liga|pontos/i;
 function dzMake(o) {   // o: { T: [mandante, visitante], my, rd, comp, one, ko, fin, venue, pub, ck, ns, nx, ch }. Devolve null se for jogo comum
   const rd = String(o.rd || ''), liga = /DECISIVA/.test(o.fin || ''), koL = DZ_KO.test(rd) && !DZ_NO.test(rd);
   if (!liga && !o.ko && !o.one && !koL) return null;
@@ -260,8 +260,8 @@ function dzNext(m) {
   try { if (G.lx) return lxNxN(); if (G.mode) return ''; const ev = G.cal[G.ci], C = ev && (ev.type === 'copa' ? null : getC(ev.k)), L = ev.type === 'copa' ? cupN() : C && !C.qual ? C.ko : null; return L && L[ev.stage + 1] || ''; } catch (e) { return ''; }
 }
 // sinalizadores e papel picado em volta do campo animado
-function dzField(c, W, H, t, d, kit) {
-  c.save(); c.globalCompositeOperation = 'lighter'; const col = d.k === 'fin' ? '255,196,70' : d.k === 'ko' ? '255,80,70' : '92,184,255';
+function dzField(c, W, H, t, d, kit, ac) {   // ac: destaque da competição
+  c.save(); c.globalCompositeOperation = 'lighter'; const col = ac ? pchRgb(ac).join() : d.k === 'fin' ? '255,196,70' : d.k === 'ko' ? '255,80,70' : '92,184,255';
   [[.08, .05], [.3, .04], [.55, .05], [.8, .04], [.18, .96], [.45, .97], [.7, .96], [.93, .95]].forEach(([x, y], i) => { const p = .45 + .4 * Math.sin(t * 1.3 + i * 2.1); if (p < .2) return; const r = H * .1 * (1 + .1 * Math.sin(t * 11 + i)), X = x * W, Y = y * H, g = c.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(255,240,215,${p})`); g.addColorStop(.2, `rgba(${col},${p * .7})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(X - r, Y - r, r * 2, r * 2); }); c.restore();
   if (t < 7) { const cl = [kit[0][0], kit[0][1], kit[1][0], '#ffffff']; for (let i = 0; i < 46; i++) { const x = (i * .618 % 1 + Math.sin(t * 1.5 + i) * .015) * W, y = ((i * .37 % 1) * -.6 + t * (.16 + (i % 5) * .03)) * H; c.globalAlpha = Math.min(1, 7 - t); c.fillStyle = cl[i % 4]; c.fillRect(x, y, 3, 2 + Math.abs(Math.cos(t * 4 + i)) * 2); } c.globalAlpha = 1; }
 }

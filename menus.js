@@ -49,7 +49,7 @@ function mnCopa(k, C, nm) {   // caminho: uma etapa por fase
   if (C.champ != null) return { seg: path(n, 1), tx: C.champ === G.me ? 'Seu time é o campeão' : `${tn(C.champ)} é o campeão`, s2: '' };
   if (!ev && !mine) return { seg: path(typeof C.stage === 'number' ? C.stage + (g ? 1 : 0) : 0), tx: 'Seu time não disputa esta edição', s2: '' };
   if (ev ? ev.phase === 'g' : C.stage === 'g') {
-    const gi = g ? C.groups.findIndex(x => x.includes(G.me)) : -1, s = gi >= 0 && C.st[G.me], gn = C.lp || C.groups.length < 2 ? '' : 'Grupo ' + String.fromCharCode(65 + gi);
+    const gi = g ? C.groups.findIndex(x => x.includes(G.me)) : -1, s = gi >= 0 && C.st[G.me], gn = C.lp || C.groups.length < 2 ? '' : 'Grupo ' + (gi < 26 ? String.fromCharCode(65 + gi) : gi + 1);
     return { seg: path(0), tx: s && s.j ? `${gn ? gn + ', ' : ''}${contGroup(C, gi).indexOf(G.me) + 1}º lugar` : (gn ? gn + ', ' : '') + (gn ? 'estreia' : 'Estreia na competição'), s2: s && s.j ? mnPts(s.p) : gn ? 'fase de grupos' : '' };
   }
   if (ev) return { seg: path((ev.stage || 0) + (g ? 1 : 0)), tx: evInfo(ev).st.replace(' de Final', '').replace(/ \((ida|volta)\)/, ', $1'), s2: koIdaTx(ev, nm) || (ev.stage === ko.length - 1 ? 'vale a taça' : 'próxima: ' + String(ko[ev.stage + 1] || '').replace(' de Final', '').toLowerCase()) };
