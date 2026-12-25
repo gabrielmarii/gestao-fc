@@ -559,6 +559,53 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 .pau-a .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(172px,1.7fr) minmax(0,1fr);margin:10px -14px -18px}.pau-a .c{display:flex;flex-direction:column;align-items:center}.pau-a .tp{display:flex;flex-direction:column;align-items:center;width:100%;padding:26px 0 8px;background:linear-gradient(rgba(40,30,255,.95),rgba(20,10,190,.8));clip-path:polygon(50% 0,100% 74px,100% 100%,0 100%,0 74px)}.pau-a h3{margin:7px 0 0;color:#fff;font:700 18px/1.05 var(--disp);text-transform:uppercase}.pau-a .l{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%;padding-bottom:16px}.pau-a .l>div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 2px 6px;background:rgba(20,10,190,.8)}.pau-a .l b{font:700 13px/1 var(--disp);text-transform:uppercase;max-width:100%;overflow-wrap:anywhere}.pau-a .l b.pau-z{font-size:11.5px;letter-spacing:-.02em}.pau-a .l small{font-size:11px;font-weight:600;color:var(--ar2)}.pau-a .m{position:relative;overflow:hidden;min-width:0}.pau-a .m img{position:absolute;bottom:26px;width:100%;left:0}.pau-a .m small{position:absolute;left:0;right:0;bottom:0;padding:22px 2px 9px;font:700 15px/1 var(--disp);text-transform:uppercase;background:linear-gradient(transparent,#0b0670 60%)}
 .pau-q .i{padding:16px 10px 18px;border-radius:14px;background:linear-gradient(200deg,#06103f,#0b16c8 85%)}.pau-r{margin:0 auto;width:max-content;max-width:100%;padding:7px 14px;border-radius:9px 9px 9px 0;background:var(--pg)}.pau-q .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:15px 6px;justify-items:center;margin:18px 0 0;padding-right:40px}.pau-q .gr .me{filter:drop-shadow(0 0 7px #fff)}.pau-q .arcup{position:absolute;right:-6px;bottom:-8px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
 .ar-pau :is(.atn>div,.arg>div,.att2>div,.atfs>div,.atq>div>div){background:var(--gl);border:0;border-radius:11px;box-shadow:inset 0 0 0 1px var(--gb)}.ar-pau .arn{border-radius:10px}.ar-pau .atk[data-f]>.arc .arcup{width:auto;height:84px}.ar-pau :is(.arg,.atn,.atfs,.att2)>.me{box-shadow:0 0 0 2px #fff}.ar-pau .atz small{border-radius:6px;transform:none;color:#1a0fa8}.ar-pau .ats>span{background:var(--gl)}.ar-pau .ats>span:first-child{border-radius:12px 0 0 12px}.ar-pau .ats>span:last-child{border-radius:0 12px 12px 0}
+/* ----- Kings League e Kings Cup (kings.js): preto com facetas e dourado, títulos altos, pincel branco, placar com a cor do time ----- */
+@font-face{font-family:Kings;src:url(fonte-kings.woff2) format('woff2');font-display:swap}
+.kg{--kf:#151517;--ky:#f3b63a;--kt:Noite,Anton,'Arial Narrow',var(--disp);--kw:Archivo,var(--disp);--kn:Rajdhani,'Arial Narrow',sans-serif;position:relative;overflow:hidden;isolation:isolate;color:#fff;text-align:center;padding:0}.kg-in{padding:18px 14px 20px;position:relative}.kg svg{flex:none}.kg-y{--kf:#efb83c;color:#121212}.pg>.kg{margin-left:16px;margin-right:16px}.gc>.kg{margin:0 0 14px}
+.kg-lk{display:inline-flex;flex-direction:column;align-items:center;gap:6px;color:var(--ky)}.kg-y .kg-lk{color:#121212}.kg-lk .w{display:flex;gap:7px}.kg-lk.l{flex-direction:row;gap:9px}.kg-lk.l>span{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.kg-lk.t b{font:800 15px/1 var(--kw);font-stretch:125%;text-transform:uppercase}
+.kg-ti{margin:12px 0 0;font:400 46px/1.02 var(--kt);text-transform:uppercase;color:var(--ky);text-wrap:balance}.kg-ti.s{font-size:35px}.kg-ti.b{font-size:70px}.kg-ti.i{transform:skewX(-9deg);font-size:41px}.kg-y .kg-ti{color:#121212}.kg-br{position:relative;margin:-13px 0 0;font:400 21px/1 Kings,var(--kt);text-transform:uppercase;color:#fff;transform:skewX(-10deg) rotate(-1.5deg);text-shadow:0 2px 5px rgba(0,0,0,.65)}.kg-y .kg-br{text-shadow:0 1px 3px rgba(80,40,0,.6)}
+.kg-lb,.kg-nt{margin:10px 0 4px;font:600 13px/1.25 var(--kn);color:#e8e8ea}.kg-nt{margin:10px auto 0;max-width:300px;color:#c9c9cf;font-size:13.5px;text-wrap:balance}.kg-y :is(.kg-lb,.kg-nt){color:#2a1d02}
+.kg-r{position:relative;display:grid;grid-template-columns:56px 1fr 56px;align-items:center;width:100%;max-width:290px;margin:7px auto 0;background:#0a0a0b;height:44px}.kg-r.me{box-shadow:0 0 0 2px var(--ky)}.kg-y .kg-r.me{box-shadow:0 0 0 2px #fff}.kg-r>div{display:grid;grid-template-columns:15px 1fr auto 1fr 15px;align-items:center;color:var(--ky);padding:0 3px}.kg-r b{font:400 30px/1 var(--kt);color:#fff}.kg-r b.hr{grid-column:1/-1;font-size:26px}.kg-r small{font:400 15px/1 var(--kt);color:#d8d8dc}
+.kg-x{display:grid;place-items:center;height:44px;width:56px;clip-path:polygon(0 0,100% 0,89% 100%,0 100%)}.kg-x.r{clip-path:polygon(0 0,100% 0,100% 100%,11% 100%)}
+.kg-tg{position:absolute;z-index:2;left:17px;top:-9px;display:grid;place-items:center;width:20px;height:12px;background:#4db748}.rt .kg-tg{left:auto;right:17px}.kg-tg .kg-cr{display:block}
+.kg-tk{display:flex;gap:9px;overflow:hidden;background:#070708;color:var(--ky);padding:7px 0;font:400 12px/1 var(--kt);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}.kg-tk span{display:flex;align-items:center;gap:9px}
+.kg-st{position:absolute;z-index:0;top:0;right:0;width:104px;height:58px;background:repeating-linear-gradient(104deg,var(--ky) 0 4px,transparent 4px 11px);clip-path:polygon(0 0,100% 0,100% 100%)}
+/* próximo jogo */
+.kg-n .kg-in{padding-top:20px}.kg-k{position:absolute;z-index:-1;left:50%;top:0;width:330px;height:300px;margin-left:-165px;background:linear-gradient(180deg,rgba(243,182,58,.5),rgba(243,182,58,.06));clip-path:polygon(50% 0,74% 34%,61% 34%,61% 58%,100% 100%,97% 100%,59.6% 60%,59.6% 32.6%,70.5% 32.6%,50% 3%,29.5% 32.6%,40.4% 32.6%,40.4% 60%,3% 100%,0 100%,39% 58%,39% 34%,26% 34%)}
+.kg-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;margin:18px 0 0}.kg-vs>div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.kg-vs>i{font:400 40px/104px Kings,var(--kt);transform:skewX(-10deg);padding:0 4px}.kg-q{display:grid;place-items:center;width:104px;height:104px;background:#2c2c30;color:#77777d;margin-bottom:7px}.kg-vs b{font:400 21px/1.05 var(--kt);text-transform:uppercase}.kg-vs small{font:600 13px/1.2 var(--kn);color:#c9c9cf}.kg-vs .ex{display:inline-flex;align-items:center;gap:4px;color:#7ddc78}
+.kg-n .kg-ti.s{font-size:44px;margin-top:14px}.kg-wk{display:inline-block;margin:9px 0 0;padding:6px 16px 5px;background:var(--ky);color:#121212;font:800 15px/1 var(--kw);font-stretch:125%;text-transform:uppercase}.kg-dd{margin:8px 0 0;color:var(--ky);font:800 14px/1.1 var(--kw);font-stretch:125%;text-transform:uppercase}.kg-hh{margin:6px 0 0;font:400 31px/1 var(--kt)}.kg-ch{margin:16px 0 0}.kg-d2{margin:14px 0 0;color:var(--ky);font:800 14px/1.3 var(--kw);font-stretch:125%}
+/* topo da página */
+.kg-hd .kg-in{text-align:left;padding:18px 16px 16px}.kg-hd .l{display:flex;align-items:center;gap:18px}.kg-hd .l p{margin:0;padding-left:16px;border-left:2px solid var(--ky);font:600 14px/1.3 var(--kn)}.kg-hd .l b{display:block;font:400 24px/1.05 var(--kt);text-transform:uppercase}.kg-hd .c{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:14px}.kg-hd .c>div{display:flex;align-items:center;gap:9px}.kg-hd .c p{margin:0}.kg-hd .c small{display:block;font:600 12.5px/1.2 var(--kn);color:#c9c9cf}.kg-hd .c b{font:400 19px/1 var(--kt);text-transform:uppercase;color:var(--ky)}.kg-hd .bcw{margin-top:14px;justify-content:flex-start}
+.kg-hd+*{margin-top:12px}
+/* matchday e classificação, em dourado */
+.kg-md .kg-in{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:20px 14px 22px 10px;align-items:center}.kg-md .v{display:flex;writing-mode:vertical-rl;transform:rotate(180deg);align-items:center;justify-content:center;height:100%;min-height:390px}.kg-md .v p{margin:0;font:800 12px/1.2 var(--kw);font-stretch:125%;text-transform:uppercase}.kg-md .v h2{position:relative;color:#121212;margin:0;font:400 76px/.95 var(--kt);text-transform:uppercase}.kg-md .v i{position:absolute;left:-14px;bottom:-9px;color:#fff;font:400 34px/1 Kings,var(--kt);transform:skewY(8deg);text-shadow:0 1px 4px rgba(80,40,0,.5)}
+.kg-md .kg-r{margin-top:13px}.kg-md .kg-lb{margin:12px 0 -7px}.kg-md .g>.f{margin:13px auto 0;max-width:290px;background:#121212;color:var(--ky);font:400 21px/40px var(--kt);text-transform:uppercase}.kg-md .g>.w{display:inline-block;margin:18px 0 0;background:#121212;color:var(--ky);padding:6px 12px 5px;font:800 13px/1 var(--kw);font-stretch:125%;text-transform:uppercase}.kg-md .g>.d{margin:6px 0 0;font:400 38px/1 var(--kt)}
+.kg-t2{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:right;padding-top:2px}.kg-t2 .kg-ti{margin:0;font-size:37px}.kg-t2 .kg-br{margin-top:-5px;font-size:17px}
+.kg-tb{margin-top:14px;display:grid;gap:3px}.kg-tb>div{display:grid;grid-template-columns:36px 1fr 54px 48px;align-items:center;background:rgba(18,18,18,.93);color:#fff;height:36px;font:400 19px/1 var(--kt)}.kg-tb>.h{height:20px;background:none;color:#121212;font:800 11px/1 var(--kw);font-stretch:125%;text-transform:uppercase}.kg-tb u{display:flex;align-items:center;gap:9px;text-decoration:none;min-width:0;text-align:left}.kg-tb u b{font-weight:400;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kg-tb>div>span:first-child{display:grid;place-items:center;height:100%}.kg-tb .q>span:first-child{background:#fff;color:#121212}.kg-tb .d>span:first-child{background:#4db748;color:#08210c}.kg-tb>.me{box-shadow:0 0 0 2px #fff}.kg-tb>.h>span:first-child{height:auto}
+.kg-cl h3{color:#121212;margin:16px 0 -8px;text-align:left;font:400 24px/1 var(--kt);text-transform:uppercase}.kg-ds{margin-top:14px;padding:10px;background:#121212;color:#fff}.kg-cl .kg-ds h3{margin:0;text-align:center;color:var(--ky);font-size:18px}.kg-ds p{display:flex;align-items:center;justify-content:center;gap:12px;margin:7px 0 0;color:var(--ky);font:800 12.5px/1 var(--kw);font-stretch:125%}.kg-ds b{font:400 33px/1 var(--kt);color:#fff}
+.kg-lg{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:12px 0 0;font:700 13px/1.2 var(--kn)}.kg-lg i{width:12px;height:12px;background:#fff}.kg-lg i.d,.kg-lg i.v{background:#4db748}.kg-lg i+i,.kg-lg i.q{margin-left:10px}
+/* resultados, placar e chave */
+.kg-rs .g{margin-top:14px}.kg-pl .kg-in{padding:14px 0 16px}.kg-pl .tp{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:0 16px}.kg-pl .tp>b{font:400 27px/1 var(--kt);text-transform:uppercase;color:var(--ky)}.kg-pl .mn{height:235px;margin-top:-28px;-webkit-mask:linear-gradient(#000 62%,transparent 97%);mask:linear-gradient(#000 62%,transparent 97%);overflow:hidden}.kg-pl .mn img{width:200px}
+.kg-pl .sc{display:grid;grid-template-columns:29% 1fr 29%;align-items:center;margin-top:-44px;position:relative}.kg-pl .sc .t{display:grid;place-items:center;height:58px;background:var(--c)}.kg-pl .sc .t>svg{margin:-20px 0}.kg-pl .sc>div{display:grid;grid-template-columns:18px 1fr auto 1fr 18px;align-items:center;color:var(--ky);padding:0 5px}.kg-pl .sc b{font:400 66px/1 var(--kt);color:#fff}.kg-pl .sc small{font:400 27px/1 var(--kt);color:#fff}
+.kg-pl .gl{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:16px 14px 0;font:600 14px/1.3 var(--kn)}.kg-pl .gl p{margin:0;display:flex;flex-direction:column;gap:2px;text-align:left}.kg-pl .gl p:first-child{text-align:right}.kg-pl .gl b{color:var(--ky);font-weight:700}.kg-pl .fo{margin:15px 0 0;color:var(--ky);font:800 13px/1 var(--kw);font-stretch:125%}
+.kg-bk{display:block;width:100%;max-width:560px;height:auto;margin:20px auto 0;overflow:visible}.kg-bk text{fill:#fff;font:400 19px/1 var(--kt);text-anchor:middle}.kg-bk .c text{font-size:15px;text-transform:uppercase}.kg-bk .d text{font-size:13px}.kg-bk .p{font-size:10px;fill:#c9c9cf}.kg-bx .kg-in{padding-bottom:16px}.kg-lg .v{background:#4db748}.kg-bx+.panel{margin-top:14px}
+/* jornal */
+.kg-jr{background:linear-gradient(100deg,#6d3f17,#9c6229 30%,#7a4819 62%,#573010)!important}.kg-jr .kg-in{padding:14px 12px 30px}.kg-jr .tp{text-align:left}.kg-jr .kg-lk{color:var(--ky)}.kg-jr .pg{margin:14px 0 0;padding:14px 13px 16px;background:linear-gradient(160deg,#fbfaf5,#e9e6dc);color:#161616;transform:rotate(-2.200deg);box-shadow:0 14px 24px rgba(0,0,0,.45),5px 6px 0 -1px #cfcabc,9px 11px 0 -2px #b9b3a3}.kg-jr .k{margin:0;padding:4px 0 3px;background:var(--ky);font:800 11.5px/1 var(--kw);font-stretch:125%;text-transform:uppercase}.kg-jr h2{margin:9px 0 5px;color:#161616;font:400 43px/1 var(--kt);transform:skewX(-5deg);text-transform:uppercase}.kg-jr .s{margin:0;padding:6px 0 5px;border-top:5px solid var(--ky);font:700 13px/1.25 var(--kn)}.kg-jr .b{display:grid;grid-template-columns:1fr 92px;gap:10px;margin-top:8px;align-items:center}.kg-jr .b>img{width:92px;height:150px;object-fit:contain;padding:8px 0;background:#1b1b1e}.kg-jr .kg-r{margin-top:12px;height:38px;grid-template-columns:46px 1fr 46px}.kg-jr .kg-x{height:38px;width:46px}.kg-jr .kg-tg{left:12px}.kg-jr .rt .kg-tg{left:auto;right:12px}.kg-jr .e{margin:13px 0 0;font:600 13px/1.3 var(--kn)}
+/* final four e campeão */
+.kg-ff .kg-in{padding:22px 14px 18px}.kg-ff::before,.kg-cp::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(60% 46% at 50% 26%,rgba(243,182,58,.62),transparent 72%),repeating-linear-gradient(118deg,rgba(243,182,58,.16) 0 2px,transparent 2px 62px)}.kg-ff .tr{display:block;height:258px;margin:0 auto -78px;filter:drop-shadow(0 0 26px rgba(243,182,58,.6))}.kg-ff .m{position:relative;padding:34px 0 0;background:linear-gradient(transparent,rgba(19,19,21,.93) 46%)}.kg-ff .kg-lk,.kg-ff .kg-ti{color:#fff}.kg-ff .m .kg-ti{font-size:50px;margin-top:8px}.kg-ff .m p{margin:6px 0 0;font:800 15px/1 var(--kw);font-stretch:125%;color:var(--ky)}.kg-ff .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:17px;position:relative}.kg-ff .g span{display:grid;place-items:center;height:78px}.kg-ff .g b{display:block;margin-top:6px;font:400 15px/1.05 var(--kt);text-transform:uppercase}.kg-ff .me span{box-shadow:0 0 0 2px #fff}
+.kg-cp .gl{position:absolute;z-index:-1;left:0;right:0;top:0;height:420px;background:linear-gradient(160deg,var(--c),transparent 62%);opacity:.75}.kg-cp .t{position:relative;height:250px;margin-top:14px;display:flex;justify-content:center;-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}.kg-cp .tr{height:250px;position:relative;z-index:1;filter:drop-shadow(0 0 20px rgba(243,182,58,.55))}.kg-cp .m{position:absolute;width:158px;left:-6px;top:20px}.kg-cp .m.r{left:auto;right:-6px;transform:scaleX(-1)}.kg-cp .c{position:relative;margin:-34px 0 12px;z-index:2}.kg-cp .kg-br{font-size:28px}
+/* retrospecto, campanha, resumão */
+.kg-rt .mn{display:flex;justify-content:space-between;height:190px;margin:-34px 0 -46px;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent);overflow:hidden}.kg-rt .mn img{width:158px;height:316px}.kg-rt .mn .r,.kg-tj .mn .r{transform:scaleX(-1)}.kg-rt .kg-ti{position:relative;font-size:54px}.kg-rt .wn{display:flex;justify-content:center;gap:44px;margin:11px 0 0;font:700 15px/1 var(--kn);color:var(--ky)}.kg-rt .kg-dd{margin-top:18px}
+:is(.kg-tj,.kg-re) .kg-in{padding:18px 14px 20px 0;min-height:440px}:is(.kg-tj,.kg-re) .tp{text-align:left;padding-left:14px}:is(.kg-tj,.kg-re) .mn{position:absolute;left:-52px;top:70px;bottom:0;width:225px;overflow:hidden;-webkit-mask:linear-gradient(90deg,#000 66%,transparent),linear-gradient(#000 76%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#000 66%,transparent),linear-gradient(#000 76%,transparent);mask-composite:intersect}:is(.kg-tj,.kg-re) .mn img{width:225px}:is(.kg-tj,.kg-re) .kg-in>.r{position:relative;margin-left:42%}.kg-tj .kg-ti,.kg-re .kg-ti{font-size:40px;margin-top:6px}.kg-tj .kg-br,.kg-re .kg-br{font-size:17px;margin-top:-9px}.kg-tj .kg-r{height:36px;grid-template-columns:44px 1fr 44px;margin-top:3px}.kg-tj .kg-x{height:36px;width:44px}.kg-tj .kg-r b{font-size:24px}.kg-tj .kg-r.me,.kg-rt .kg-r.me{box-shadow:none}.kg-tj .kg-lb{margin:8px 0 2px}.kg-ar{margin:6px 0 0;font:400 26px/1 var(--kt);color:var(--ky)}
+.kg-re .nu{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;margin:12px 0 0;font:800 12px/1.2 var(--kw);font-stretch:125%;color:#fff}.kg-re .nu .kg-cr{color:var(--ky)}.kg-re h3{margin:15px 0 5px;font:400 19px/1 var(--kt);text-transform:uppercase;color:var(--ky)}.kg-re .kg-in>.r>div{display:flex;align-items:center;justify-content:center;gap:9px;text-align:left}.kg-re .r>div p{margin:0}.kg-re .r>div small{display:block;font:700 13.5px/1.1 var(--kn)}.kg-re .r>div b{font:400 22px/1.05 var(--kt);text-transform:uppercase}
+.kg-ac .g{display:grid;grid-template-columns:1fr 1fr;margin:14px -14px 0}.kg-ac .g>div{padding:0 8px 14px;border-left:1px solid rgba(255,255,255,.16)}.kg-ac .g>div>img{display:block;height:230px;margin:0 auto -52px;object-fit:cover;object-position:top;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}.kg-ac .g>div>svg{position:relative}.kg-ac .x>img{filter:grayscale(1)}.kg-ac h3{margin:8px 0 3px;font:400 23px/1 var(--kt);text-transform:uppercase;color:var(--ky)}.kg-ac .g p{margin:0;font:400 17px/1.1 var(--kt);text-transform:uppercase}.kg-ac .g i{display:block;margin-top:6px;font:800 24px/1 var(--kw);color:#4db748}.kg-ac .x i{color:#ee3a48}.kg-ac .kg-in{padding-bottom:6px}
+/* pódio, listas, presidentes, 7 ideal, campeões */
+.kg-at .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end;margin-top:18px}.kg-at .g>div{position:relative;background:linear-gradient(180deg,var(--c),#0c0c0d 58%);padding-top:10px}.kg-at .g>div>div{height:150px;overflow:hidden;margin-bottom:-22px}.kg-at .g img{width:128px;max-width:none;margin:0 -20px}.kg-at .g>div>svg{position:relative}.kg-at .g b{display:block;font:800 31px/1 var(--kw);font-stretch:125%;color:var(--ky);margin-top:4px}.kg-at .g small{display:block;font:800 13px/1.2 var(--kw);font-stretch:125%;color:var(--ky);margin-bottom:9px;text-transform:uppercase}.kg-at .g em{display:grid;place-items:center;background:var(--ky);color:#121212;font:400 25px/1 Kings,var(--kt);height:36px}.kg-at .g .p0 em{height:54px;font-size:31px}.kg-at .g .p2 em{height:26px;font-size:20px}.kg-at .me{box-shadow:0 0 0 2px #fff}
+.kg-ls .kg-in{padding:18px 14px 22px 0;min-height:400px}.kg-ls .mn{position:absolute;left:0;top:0;bottom:0;width:40%;overflow:hidden;background:linear-gradient(180deg,#0d0d0e,var(--c) 70%,#0d0d0e)}.kg-ls .mn img{width:250px;margin:54px 0 0 -62px;max-width:none}.kg-ls .kg-in>.r{position:relative;margin-left:36%}.kg-ls .su{margin:2px 0 14px;font:700 13px/1.2 var(--kn)}.kg-b{display:grid;grid-template-columns:36px 1fr 38px;align-items:center;height:32px;margin-top:5px;background:var(--c);color:var(--t);clip-path:polygon(0 0,100% 0,100% 100%,5px 100%);text-align:left}.kg-b svg{margin-left:6px}.kg-b span{font:400 17px/1.1 var(--kt);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}.kg-b b{display:grid;place-items:center;height:100%;background:#fff;color:#121212;font:400 21px/1 var(--kt)}.kg-b.me b{background:var(--ky)}
+.kg-pr .kg-em,.kg-pr .kg-in>.kg-cr{color:var(--ky)}.kg-pr .kg-ti{font-size:38px}.kg-pr .g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:32px}.kg-pr .g>div{position:relative}.kg-pr .g>div>.kg-cr{position:absolute;left:50%;top:-19px;margin-left:-10px;color:var(--ky)}.kg-pr .g span{display:grid;place-items:center;height:104px;background:linear-gradient(180deg,var(--c),#0d0d0e)}.kg-pr .g b{display:block;margin:8px 0 0;min-height:35px;font:400 15px/1.1 var(--kt);text-transform:uppercase}.kg-pr .g em{display:block;font:800 17px/1.2 var(--kw);font-stretch:125%;color:var(--ky)}.kg-pr .g small{display:block;font:600 12px/1.15 var(--kn);color:#c9c9cf;overflow-wrap:anywhere}.kg-pr .me span{box-shadow:0 0 0 2px #fff}
+.kg-st7 .pt{position:relative;margin-top:18px;padding:12px 0 16px}.kg-st7 .pt>svg{position:absolute;inset:0;width:100%;height:100%}.kg-st7 .w{position:relative;display:flex;justify-content:center;gap:9px}.kg-st7 .w+.w{margin-top:14px;gap:62px}.kg-st7 .w>div{width:72px}.kg-st7 .w span{position:relative;display:block;height:70px;overflow:hidden;border:1.5px solid var(--ky)}.kg-st7 .w span img{position:absolute;left:50%;bottom:0;width:64px;margin-left:-32px}.kg-st7 .w i{position:absolute;left:2px;top:2px}.kg-st7 .w b{display:block;background:var(--ky);color:#121212;padding:3px 2px 2px;font:400 12.5px/1.05 var(--kt);text-transform:uppercase}.kg-st7 .w small{display:block;margin-top:2px;font:400 14px/1 var(--kt)}.kg-st7 .me span{border-color:#fff}
+.kg-gl .kg-t2{margin-bottom:14px}.kg-gl .kg-t2 img{height:104px}.kg-gl .kg-t2 .kg-ti{font-size:52px}.kg-gl .r{display:grid;grid-template-columns:104px 36px 1fr;align-items:center;gap:6px;height:42px;margin-top:4px;padding:0 10px;background:rgba(0,0,0,.5);text-align:left}.kg-gl .r span{font:700 13.5px/1.1 var(--kn);color:var(--ky)}.kg-gl .r b{font:400 20px/1 var(--kt);text-transform:uppercase}.kg-gl .r.me{box-shadow:inset 0 0 0 1.5px var(--ky)}
+.kg img[src^="data:"]{filter:drop-shadow(0 0 1.5px rgba(243,182,58,.95)) drop-shadow(0 0 9px rgba(243,182,58,.28))}.kg-ac .x>img[src^="data:"]{filter:grayscale(1) drop-shadow(0 0 1.5px rgba(255,255,255,.7))}.kg-ls .mn{-webkit-mask:linear-gradient(#000 62%,transparent 96%);mask:linear-gradient(#000 62%,transparent 96%)}
 /* ----- Premier League (premier.js): roxo com faixas em raio, branco com verde-limão, azul de fim de ano ----- */
 @font-face{font-family:Premier;src:url(fonte-premier.woff2) format('woff2');font-weight:300 900;font-display:swap}@font-face{font-family:Festa;src:url(fonte-festa.woff2) format('woff2');font-display:swap}
 .ar-epl{--disp:Premier,Inter,sans-serif;--rx:#37003c;--ne:linear-gradient(95deg,#e2ff2b,#5dfa62 45%,#3ff0e0);--ci:linear-gradient(95deg,#3fe0ff,#6fa4ff 55%,#8a5cff);font-family:var(--disp);isolation:isolate}.at.ar-epl{padding:18px 14px 20px}.ar-epl :is(.att,.atx,.atr,.atc,.atp,.atb) :is(b,i,p,em){font-family:var(--disp)}
@@ -3725,7 +3772,7 @@ const FKD = {
   cb: { 7: '04-05', 8: '04-07', 11: '05-05', 15: '08-11', 19: '09-01', 20: '09-08', 25: '10-28', 26: '10-31', 32: '11-07', 33: '11-14' },
   lib: { 26: '10-05', 28: '10-08', 29: '10-11', 30: '10-14', 32: '10-17', 33: '10-20', 35: '10-24' },
   mund: { 0: '01-05', 1: '01-09', 2: '01-12', 3: '01-15', 4: '01-21', 5: '01-25', 6: '01-30' },
-  kl: { 3: '03-08', 4: '03-15', 5: '03-22', 6: '03-29', 7: '04-05', 8: '04-12', 9: '04-19', 10: '04-26', 11: '05-03', 12: '05-10', 13: '05-17', 25: '08-16', 26: '08-23', 27: '08-30', 28: '09-06', 29: '09-13', 30: '09-20', 31: '09-27', 32: '10-04', 33: '10-11', 34: '10-18', 35: '10-25' }
+  kl: { 3: '03-08', 4: '03-15', 5: '03-22', 6: '03-29', 7: '04-05', 8: '04-12', 9: '04-19', 10: '04-26', 11: '05-03', 12: '05-10', 13: '05-17', 25: '08-16', 26: '08-23', 27: '08-30', 28: '09-06', 29: '09-13', 30: '09-20', 31: '09-27', 32: '10-04', 33: '10-11', 34: '10-18', 35: '10-25', 36: '11-01', 37: '11-04', 38: '11-08', 39: '11-11', 40: '11-15', 41: '11-22', 42: '11-29' }
 };
 function fkEvents(y, mode) {   // mode: 'fem' ou 'kl' (carreiras próprias); vazio = todas
   const out = []; Object.keys(FKD).forEach(w => { if ((mode && (mode === 'kl') !== (w === 'kl')) || (w === 'mund' && !fxMundYear(y))) return; Object.keys(FKD[w]).forEach(r => out.push({ type: 'fk', aux: true, w, r: +r, date: cdt(y, FKD[w][r]) })); });
@@ -4076,28 +4123,32 @@ const FNF = ['Ana', 'Bia', 'Carol', 'Duda', 'Gabi', 'Júlia', 'Larissa', 'Letíc
 const FEM_QF = [[0, 7], [3, 4], [1, 6], [2, 5]];   // quartas: 1º x 8º, 4º x 5º, 2º x 7º, 3º x 6º (vencedores dos 2 primeiros e dos 2 últimos se cruzam na semi)
 const FEM_KR = [[18, 19, 'Quartas de Final'], [21, 22, 'Semifinal'], [24, 25, 'Final']];   // rodadas do Brasileirão masculino em que cada fase é jogada (ida, volta)
 
-// [nome, sigla, cor1, cor2, padrão, presidentes, elenco (draft), curingas]
+// temporada 2026: [nome, sigla, cor1, cor2, padrão, presidentes, elenco (os dois goleiros vêm primeiro), destaques, nome curto]
 const KLC = [
-  ['FURIA F.C.', 'FUR', '#111111', '#ffffff', 'd', 'Neymar e Cris Guedes', 'Matheus dos Santos,Victor Hugo da Silva,João Pelegrini,Guilherme Monagatti,Gabriel Pastuch,Ryan Lima,Caio Carvalho,Murillo Donato,Matheus Ayosa,Andrey Wurthmann', 'Jeffinho,Lipão,Leleti'],
-  ['Fluxo FC', 'FLX', '#5b2d8e', '#ffffff', 's', 'Cerol e Nobru', 'Vinícius Almeida (Melequinha),Vinicius Alexandre,Victor Martins (VB),Gabriel de Souza (Intera),Caio Sanchez,Julio Cesar de Carvalho,Sergio Filho,Murillo Menetti,Thiago Leandro,Thiago De Oliveira', 'Zé Roberto'],
-  ['LOUD SC', 'LOU', '#13c44a', '#111111', 's', 'Coringa', 'Lucas Henrique,Higor da Costa,Lucas Japa,Júlio César Rodrigues,Josué Dos Santos,Matheus Lisboa,Kelvis Nunes,Luis Henrique De Simoni,Nathan Lucas,Gabriel Kawakami', ''],
-  ['G3X FC', 'G3X', '#e8112d', '#111111', 'h', 'Gaules e Kelvin Oliveira', 'Wembley Luiz,Kenu Gonçalves,Victor Sampaio,Igor Rezende,Luiz Galindo Neto,Felipe Cassiano,Nikolas Oliveira,Lucas Silva,Bruno Agnello,Gabriel Dias Braga', 'Kelvin Oliveira,Andreas,Rufino'],
-  ['Nyvelados FC', 'NYV', '#e4007c', '#ffffff', 's', 'Nyvi Estephan', 'Ivo Alves,Breno Arantes,Bruno dos Santos,Matheus Neres,Gustavo Simon,Nicolas Barutti,Caio Garcia,Bruno Mendes,Vinicius Miranda,Renan Crespo', 'Choco,Léo Gol'],
-  ['Funkbol Clube', 'FKB', '#f7c600', '#111111', 'h', 'Kond, Michel Elias e MC Hariel', 'Douglas Gurgel,Luiz Paulo,Jhonatas Goes (Mlk Jhow),Thiago Nascimento,Flávio Stockunas,Odlanier Mádier,Bruno Maia,Marcelo Silva,Vitor Garrido,Guilherme Barros', 'Beto Ribeiro,Luiz Felipe,Rodrigo Rocha'],
-  ['Desimpedidos Goti', 'DGT', '#0057b8', '#f7c600', 'd', 'Toguro e Yuri 22', 'João Pedro Cruz,Gabriel Menoci,Marcello Silva Junior,Lucas Donadi,Fernando da Silva,Luis Felipe De Almeida,Guilherme Bernardinello,Vitor Ferreira,Gustavo Henrique,Carlos Eduardo José', ''],
-  ['Dendele FC', 'DEN', '#ff6a00', '#111111', 'v', 'Paulinho o Loko e LuquEt4', 'Rubens Magalhães,Guilherme da Silva,Thales Vicente,Gabriel da Silva,Renan Assumpção,Mathias Tintino,Vinicius Souza,Breno Teresin,Michael Santos,Flavio Leandro', ''],
-  ['Capim FC', 'CAP', '#2e8b3e', '#f2e205', 'h', 'Jonvlogs e Luva de Pedreiro', 'Maicon Santos,Gabriel Medeiros,David Lira,Henry Japa,Kleber Barreto,Yan Graça,Joao Vitor Regos,Victor Cucio Esteves,Victor Florio,André Dizotti', 'Lucaneta,Negão,Barata'],
-  ['FC Real Elite', 'RLE', '#1d1d6b', '#d4af37', 's', 'Ludmilla e Allan "Estagiário"', 'Matheus Silva,Marlon Ribas,Gustavo Rocha,João Victor Fenato,Andrey Profeta,Gabriel Lisboa,Eduardo Andrade,Lucas Nascimento Zanizzelo,Isaque Sander,Lucas Ancelotti', 'Juninho Antunes,Wellington Rodrigues (Well),Davi Ilario']
+  ['FURIA F.C.', 'FUR', '#111111', '#ffffff', 'd', 'Neymar e Cris Guedes', 'Clebinho Silva,Victor Hugo,Matheus Dedo,Ruan Major,Rafael Tambinha,Kenu Leandro,Jeffinho Honorato,Jefferson Gegeu,Drope Oliveira,Lipão Pinheiro,Ruan Silvestre,Leleti Garcia', 'Clebinho Silva,Matheus Dedo,Lipão Pinheiro,Leleti Garcia', 'FURIA'],
+  ['Fluxo FC', 'FLX', '#ee3a48', '#ffffff', 's', 'Nobru, Cerol, Toguro e Benja', 'João Pedro,Vinicyus Chacon,Pedro Medina,Paulo Pinguinho,Luiz Felipinho,Cleiton Chupeta,Matheus Chaveirinho,Lucas Samurai,Murilo Oliveira,Gabriel Felipe,Gustavinho Henrique,Patrick Habibi', 'Matheus Chaveirinho', 'Fluxo'],
+  ['LOUD SC', 'LSC', '#12503a', '#c9b26a', 's', 'Coringa e Brabox', 'Esaú Assunção,Arthur Facas,Matheus Biro,Daniel Shiraishi,Caio Felipe,Luis LF8,Gui Marques,Romarinho,Matheusinho Santos,Rafinha Cunha,Felipe Viana,Helber Júnior', 'Felipe Viana,Helber Júnior', 'LOUD'],
+  ['G3X FC', 'G3X', '#ffffff', '#17386b', 'h', 'Gaules e Kelvin Oliveira', 'Josildo Barata,Gabriel Braga,Danilo Silva,Wembley Luiz,Gabriel Messias,Marcelo Vilella,Marquinhos Samora,Andreas Vaz,Thiago TH,Dudu Barbosa,Aleix Martí,Marcos Niniu', 'Andreas Vaz,Wembley Luiz', 'G3X'],
+  ['Nyvelados FC', 'NYV', '#8a2590', '#ffffff', 's', 'Nyvi Estephan e Falcão', 'Ivo Alves,Luizinho Silva,Maicon Macabeu,Luisinho Barreiros,Erick Kaká,Leo Gol,Marcos MV,GB Medeiros,Matheus Scooby,Edipo Brito,Johnny Gomes,Matheus Klynsmann', 'Leo Gol', 'Nyvelados'],
+  ['Podpah Funkbol Clube', 'FNK', '#5a2fb5', '#f3b63a', 's', 'Igão, Michel Elias e MC Hariel', 'LC Paredão,Gustavo Albino,Teteu Luiz,Juninho Maestro,Caio Miranda,Vini Alexandre,Juninho Antunes,Yan Coringa,Murilo Tudisco,William Jesus,João Choco,Thiago Chupeta', 'LC Paredão,João Choco,Yan Coringa,Juninho Maestro', 'Podpah Funkbol'],
+  ['DesimpaiN', 'DEP', '#e4e5ea', '#c8202f', 'd', 'Renatin', 'Kaiky Souza,Gustavo Luiz,Nikxik Ribeiro,Luisinho Alves,Douglinhas Melo,Ryan Lima,Lukinhas Santos,David Brinquinho,Matheus Bueno,Danilo Alemão,Victor Bolt,Wellington Gigante', 'Danilo Alemão,Matheus Bueno', 'DesimpaiN'],
+  ['Dendele FC', 'DDL', '#2465c4', '#f7c81e', 's', 'Paulinho o Loko e LuquEt4', 'Gustavo Húngaro,Júlio Carvalho,Vini Melequinha,Lyncoln Oliveira,Christian Canhoto,Gui Carvalho,Christian Santos,Lucas L7,Nicollas Nascimento,Ryan Soares,Gabriel Repulho,Rubens Tuco', 'Lucas L7,Christian Canhoto,Lyncoln Oliveira', 'Dendele'],
+  ['Capim FC', 'CAP', '#62b43a', '#111111', 's', 'Jon Vlogs, Racha XP e Luva de Pedreiro', 'Marcos Bolívia,Guilherme Ramos,Lucas Caroço,Alex Guti,Breno Arantes,Caio Henrique,Biel Moreira,Wellington Gomes,Lucas Hector,Heltinho Lima,Jader Vozinha,Matheus Gomes', 'Marcos Bolívia,Lucas Hector', 'Capim'],
+  ['Dibrados FC', 'DIB', '#7d2fa8', '#f2ead9', 's', 'Lucas Tylty e Allan Stag', 'Luan Teles,Filipinho Maia,Gutinho Penha,Gabriel Costa,Ton Spider,Daniel Ram,Luan Mestre,Matheus Rufino,Well Andrade,Raphael Augusto,Rodriguinho Rocha,Sidney Pages', 'Matheus Rufino,Well Andrade', 'Dibrados']
 ];
-const KL_R = [[3, 11, 12, 13], [25, 33, 34, 35]];   // por split: 1ª e última rodada do Brasileirão com jornada da Kings League, quartas e Final Four
+const KL_OLD = { 'Funkbol Clube': 5, 'Desimpedidos Goti': 6, 'FC Real Elite': 9 };   // times de saves antigos que mudaram de nome ou de dono da vaga
+// por edição do ano (Split 1, Split 2 e Kings Cup): 1ª e última rodada do calendário com jornada, quartas e Final Four
+const KL_R = [[3, 11, 12, 13], [25, 33, 34, 35], [36, 40, 41, 42]], KL_CUP = 2;
+const klNm = sp => sp === KL_CUP ? 'Kings Cup Brazil' : 'Split ' + (sp + 1), klDo = sp => (sp === KL_CUP ? 'da ' : 'do ') + klNm(sp);
+const klTi = sp => sp === KL_CUP ? klNm(sp) : COMPS.kl.n + ' • ' + klNm(sp);
 const KL_CARDS = [['pen', 'Pênalti'], ['sho', 'Pênalti shootout'], ['sus', 'Suspensão de um rival'], ['dob', 'Gol em dobro'], ['est', 'Jogador estrela'], ['cor', 'Coringa']];
 const KL_STARS = ['Fred', 'Kaká', 'Robinho', 'Adriano', 'Diego Souza', 'Ronaldinho', 'Hulk', 'Dentinho', 'Marcelinho Carioca', 'Edmundo'];
 Object.assign(COMPS, { fem: { n: 'Brasileirão Feminino A1', r: 'FE', t: 'F', ic: '⚽' }, kl: { n: 'Kings League Brasil', r: 'KL', t: 'F', ic: '👑' } });
 Object.assign(COMPS, { fcb: { n: 'Copa do Brasil Feminina', r: 'FE', t: 'F', ic: '🏆' }, flib: { n: 'Libertadores Feminina', r: 'FE', t: 'F', ic: '🌎' }, fmund: { n: 'Mundial de Clubes Feminino', r: 'FE', t: 'F', ic: '🌐' } });
 Object.assign(CONTN, { fem: COMPS.fem.n, kl: COMPS.kl.n, fcb: COMPS.fcb.n, flib: COMPS.flib.n, fmund: COMPS.fmund.n });
-// logos no estilo dos demais: troféu do Brasileirão sobre lilás com o "F"; coroa dourada sobre preto e roxo para a Kings League
+// logos no estilo dos demais: troféu do Brasileirão sobre lilás com o "F"; coroa dourada sobre preto para a Kings League
 LGO.fem = (() => { const c = LGO.liga.split('#009C3B').join('#8E2A8C'); const m = c.match(/>A<\/text>/); return m ? c.replace('>A</text>', '>F</text>').replace('Brasileirão Série A', 'Brasileirão Feminino') : c; })();
-LGO.kl = `<svg class="clg" viewBox="0 0 40 40" role="img" aria-label="Kings League" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="36" height="36" rx="10" fill="#111"/><rect x="4" y="4" width="32" height="32" rx="8" fill="none" stroke="#7B3FE4" stroke-width="2"/><path d="M9 27l-1.5-13 7 6 5.5-10 5.5 10 7-6L31 27z" fill="#F2C230"/><rect x="9" y="28.5" width="22" height="3.5" rx="1.2" fill="#F2C230"/>${[[7.5, 13], [20, 9], [32.5, 13]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9" fill="#fff"/>`).join('')}<text x="20" y="25" font-size="7.5" font-weight="900" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#111">KL</text></svg>`;
+LGO.kl = `<svg class="clg" viewBox="0 0 40 40" role="img" aria-label="Kings League" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="36" height="36" rx="10" fill="#111"/><rect x="4" y="4" width="32" height="32" rx="8" fill="none" stroke="#F2C230" stroke-width="2"/><path d="M9 27l-1.5-13 7 6 5.5-10 5.5 10 7-6L31 27z" fill="#F2C230"/><rect x="9" y="28.5" width="22" height="3.5" rx="1.2" fill="#F2C230"/>${[[7.5, 13], [20, 9], [32.5, 13]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.9" fill="#fff"/>`).join('')}<text x="20" y="25" font-size="7.5" font-weight="900" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#111">KL</text></svg>`;
 COMPS.fem.ic = LGO.fem; COMPS.kl.ic = LGO.kl;
 { const fl = (bg, ring, t, fs) => `<svg class="clg" viewBox="0 0 40 40" role="img" aria-label="Competição feminina" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="18" fill="${bg}" stroke="${ring}" stroke-width="3"/><path d="M12.5 9.5h15c0 7-3 11-7.5 11S12.5 16.5 12.5 9.5z" fill="${ring}"/><path d="M12.8 11c-5 0-5 7 1.5 8M27.2 11c5 0 5 7-1.5 8" fill="none" stroke="${ring}" stroke-width="2.2"/><rect x="18.3" y="20.5" width="3.4" height="3.6" fill="${ring}"/><path d="M14 24.5h12l1.5 4.5h-15z" fill="${ring}"/><text x="20" y="${fs[0]}" font-size="${fs[1]}" font-weight="900" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="${bg}">${t}</text><circle cx="31" cy="9" r="4.2" fill="#E84393" stroke="#fff" stroke-width="1"/><text x="31" y="11.2" font-size="6" font-weight="900" font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#fff">F</text></svg>`;
   LGO.fcb = fl('#0A5A33', '#F2C230', 'CB', [16.2, 6.5]); LGO.flib = fl('#111111', '#E2BC4A', 'LIB', [16.2, 5.6]); LGO.fmund = fl('#0A2A66', '#9FD0FF', 'MUN', [16.2, 5.6]);
@@ -4224,80 +4275,131 @@ function femStep(F, r, quiet) {   // r = rodada do Brasileirão masculino
 }
 
 // ---------- Kings League ----------
-function klInit() {
-  const K = { y: G.year, nid: 0, pl: [], sp: 0, st: {}, fix: [], res: [], po: null, phist: [], champ: null, hist: [], rd: 0 };
+function klSquads(K) {   // elencos da temporada 2026; os destaques entram um pouco mais fortes
+  K.pl = []; K.v = 26;
   KLC.forEach((c, i) => {
-    const base = 66 + R.rnd(-3, 5);
-    c[6].split(',').forEach(n => K.pl.push({ i: ++K.nid, n: n.trim(), c: i, o: base + R.rnd(-7, 6), g: 0, as: 0, gt: 0 }));
-    if (c[7]) c[7].split(',').forEach(n => K.pl.push({ i: ++K.nid, n: n.trim(), c: i, o: base + R.rnd(2, 10), g: 0, as: 0, gt: 0, wc: 1 }));
-    K.pl.filter(p => p.c === i).sort((a, b) => a.o - b.o)[0].gk = 1;   // um goleiro por time (sem posições oficiais no draft)
+    const base = 66 + R.rnd(-3, 5), top = c[7].split(',');
+    c[6].split(',').forEach((n, j) => { const w = top.includes(n), p = { i: ++K.nid, n, c: i, o: base + (w ? R.rnd(3, 10) : R.rnd(-7, 6)), g: 0, as: 0, gt: 0 }; if (w) p.wc = 1; if (j < 2) p.gk = 1; if (j === 1) p.o = Math.min(p.o, K.pl[K.pl.length - 1].o - 2); K.pl.push(p); });
   });
-  return K;
+}
+function klInit() {
+  const K = { y: G.year, nid: 0, pl: [], sp: 0, st: {}, fix: [], res: [], po: null, phist: [], champ: null, hist: [], past: [], rd: 0 };
+  klSquads(K); return K;
+}
+function klMig(g) {   // save antigo: nomes novos dos times, elencos de 2026 e a Kings Cup no calendário da carreira própria
+  const K = g && g.kl; if (!K) return; const nm = n => n in KL_OLD ? KLC[KL_OLD[n]][0] : n;
+  if (K.v !== 26) {
+    (K.hist || []).forEach(h => { h.champ = nm(h.champ); h.vice = nm(h.vice); if (h.art) h.art.club = nm(h.art.club); }); ((g.xt && g.xt.log) || []).forEach(x => { if (x.tag === 'Kings League') { x.h = nm(x.h); x.a = nm(x.a); } });
+    if (!K.rd && !K.po) klSquads(K);   // com uma edição em andamento, a troca fica para o começo da próxima
+  }
+  if (!K.past) K.past = [];
+  if (g.mode === 'kl' && g.md && g.md.q && K.y === g.year && !g.md.q.some(e => e.r >= KL_R[KL_CUP][0])) g.md.q = g.md.q.concat(fkEvents(g.year, 'kl').filter(e => e.r >= KL_R[KL_CUP][0]));
 }
 const klT = i => { const c = KLC[i]; return { name: c[0], short: c[1], c1: c[2], c2: c[3], pat: c[4] }; };
-function klStr(K, i) { const pl = K.pl.filter(p => p.c === i).sort((a, b) => b.o - a.o).slice(0, 7); return pl.reduce((s, p) => s + p.o, 0) / Math.max(1, pl.length); }
+const klBy = (K, i) => K.pl.filter(p => p.c === i).sort((a, b) => b.o - a.o);
+const klXI = (K, i) => { const l = klBy(K, i); return l.filter(p => p.gk).slice(0, 1).concat(l.filter(p => !p.gk).slice(0, 6)); };   // o melhor goleiro e os seis melhores de linha
+function klStr(K, i) { const pl = klXI(K, i); return pl.reduce((s, p) => s + p.o, 0) / Math.max(1, pl.length); }
 function klScorer(K, i, ex) { const pl = K.pl.filter(p => p.c === i && p !== ex && !p.gk), w = p => Math.pow(p.o / 60, 4); let r = Math.random() * pl.reduce((s, p) => s + w(p), 0); for (const p of pl) { r -= w(p); if (r <= 0) return p; } return pl[0]; }
-function klMatch(K, h, a) {   // partida minuto a minuto com as regras especiais
-  const s = [klStr(K, h), klStr(K, a)], side = [h, a], g = [0, 0], x = [], card = [R.pick(KL_CARDS)[0], R.pick(KL_CARDS)[0]], cm = [R.rnd(21, 36), R.rnd(21, 36)];
-  const dice = R.rnd(1, 6), dob = [0, 0], sus = [0, 0], star = [0, 0], pres = Math.random() < .45 ? R.rnd(0, 1) : -1, pm = R.rnd(4, 17); let gold = false, end = false, cur = 0;
+function klMatch(K, h, a, ex) {   // partida minuto a minuto com as regras especiais; ex = times com uma carta extra (Kings Cup)
+  const s = [klStr(K, h), klStr(K, a)], side = [h, a], g = [0, 0], x = [], gk = side.map(c => klXI(K, c)[0]), hit = [0, 0], PP = K.pp = K.pp || {};
+  const cards = side.map(c => { const m = R.rnd(21, 36), l = [[m, R.pick(KL_CARDS)[0]]]; if (ex && ex.includes(c)) l.push([m > 28 ? R.rnd(21, 27) : R.rnd(29, 36), R.pick(KL_CARDS)[0]]); return l; });
+  const dice = R.rnd(1, 6), dob = [0, 0], sus = [0, 0], star = [0, 0], pm = [0, 1].map(() => Math.random() < .8 ? R.rnd(4, 17) : 0); let gold = false, end = false, cur = 0;
   const tl = [], say = s => { x.push(s); tl.push({ m: cur, t: s }); }, xm = xPsHA('kl', h, a, klCmd());   // tl: linha do tempo para a partida ao vivo
   x.push('🎲 Dado no minuto 18: ' + dice + ' contra ' + dice); tl.push({ m: 18, t: '🎲 Dado no minuto 18: ' + dice + ' contra ' + dice });
-  const goal = (t, v, who, how) => { const p = who || klScorer(K, side[t]); if (p.n) { p.g += v; p.gt += v; } g[t] += v; if (how) x.push(how); tl.push({ m: cur, s: t, v, n: p.n || '', t: how || '' }); if (gold) end = true; return p; };
+  const goal = (t, v, who, how, kd) => {   // kd: tipo do gol (pp = pênalti do presidente, p = pênalti, sh = shootout de carta)
+    const p = who || klScorer(K, side[t]); let q = null; if (p.n && !kd) { q = Math.random() < .6 ? klScorer(K, side[t], p) : null; if (q === p || (q && !q.n)) q = null; }
+    if (p.n) { p.g += v; p.gt += v; } if (q) q.as++; g[t] += v; hit[t]++; if (how) x.push(how); tl.push({ m: cur, s: t, v, n: p.n || '', t: how || '', k: kd || '', q: q ? q.n : '', pr: p.pr || '' }); if (gold) end = true; return p; };
+  const miss = t => { const p = gk[1 - t]; if (p) p.df = (p.df || 0) + 1; };
   for (let m = 1; m <= 40 && !end; m++) {
     cur = m;
     const onF = m <= 6 ? m + 1 : (m >= 18 && m <= 20 ? dice + 1 : 7);   // entrada escalonada: 1 jogador por minuto até 7
     for (let t = 0; t < 2 && !end; t++) {
-      if (t === pres && m === pm) { const nm = KLC[side[t]][5].split(/,| e /)[0].trim(); if (Math.random() < .7) goal(t, 1, { n: '' }, '👔 Pênalti do presidente: ' + nm + ' marca para o ' + KLC[side[t]][0]); else say('👔 Pênalti do presidente: ' + nm + ' desperdiça para o ' + KLC[side[t]][0]); }
-      if (m === cm[t]) {   // arma secreta do 2º tempo
-        let c = card[t]; if (c === 'cor') c = R.pick(['pen', 'sho', 'sus', 'dob', 'est']);
+      if (m === pm[t]) { const nm = R.pick(KLC[side[t]][5].split(/, | e /)), pp = PP[side[t]] = PP[side[t]] || [0, 0]; pp[1]++; if (Math.random() < .64) { pp[0]++; goal(t, 1, { n: '', pr: nm }, '👔 Pênalti do presidente: ' + nm + ' marca para o ' + KLC[side[t]][0], 'pp'); } else { miss(t); say('👔 Pênalti do presidente: ' + nm + ' desperdiça para o ' + KLC[side[t]][0]); } }
+      for (const [cm, cd] of cards[t]) if (m === cm && !end) {   // arma secreta do 2º tempo
+        let c = cd; if (c === 'cor') c = R.pick(['pen', 'sho', 'sus', 'dob', 'est']);
         const nm = (KL_CARDS.find(q => q[0] === c) || [0, ''])[1], tm = KLC[side[t]][0];
-        if (c === 'pen') { if (Math.random() < .78) goal(t, 1 + (dob[t] > 0 ? 1 : 0), null, '🃏 ' + tm + ' usa a carta ' + nm + ' e converte'); else say('🃏 ' + tm + ' usa a carta ' + nm + ', mas o goleiro defende'); }
-        else if (c === 'sho') { if (Math.random() < .55) goal(t, 1 + (dob[t] > 0 ? 1 : 0), null, '🃏 ' + tm + ' usa a carta ' + nm + ' e marca'); else say('🃏 ' + tm + ' usa a carta ' + nm + ' e erra'); }
+        if (c === 'pen') { if (Math.random() < .78) goal(t, 1 + (dob[t] > 0 ? 1 : 0), null, '🃏 ' + tm + ' usa a carta ' + nm + ' e converte', 'p'); else { miss(t); say('🃏 ' + tm + ' usa a carta ' + nm + ', mas o goleiro defende'); } }
+        else if (c === 'sho') { if (Math.random() < .55) goal(t, 1 + (dob[t] > 0 ? 1 : 0), null, '🃏 ' + tm + ' usa a carta ' + nm + ' e marca', 'sh'); else say('🃏 ' + tm + ' usa a carta ' + nm + ' e erra'); }
         else if (c === 'sus') { sus[1 - t] = 4; say('🃏 ' + tm + ' usa ' + nm + ': o adversário fica com um a menos por 4 minutos'); }
         else if (c === 'dob') { dob[t] = 4; say('🃏 ' + tm + ' ativa o Gol em dobro por 4 minutos'); }
         else { star[t] = 1; say('🃏 ' + tm + ' coloca em campo o jogador estrela ' + R.pick(KL_STARS)); }
-        if (card[t] === 'cor') { x[x.length - 1] += ' (carta Coringa)'; tl[tl.length - 1].t += ' (carta Coringa)'; }
+        if (cd === 'cor') { x[x.length - 1] += ' (carta Coringa)'; tl[tl.length - 1].t += ' (carta Coringa)'; }
       }
       const fewer = 1 + (7 - onF) * .07, adv = Math.exp(.055 * (s[t] - s[1 - t])) * xm[t] * (sus[t] ? .65 : 1) * (sus[1 - t] ? 1.4 : 1) * (star[t] ? 1.15 : 1);
-      if (Math.random() < .068 * fewer * adv) { const v = (dob[t] > 0 ? 2 : 1) * (m >= 39 && !gold ? 2 : 1); goal(t, v); }
+      if (!end && Math.random() < .068 * fewer * adv) { const v = (dob[t] > 0 ? 2 : 1) * (m >= 39 && !gold ? 2 : 1); goal(t, v); }
     }
     [0, 1].forEach(t => { if (dob[t] > 0) dob[t]--; if (sus[t] > 0) sus[t]--; });
     if (m === 38) { if (g[0] === g[1]) { gold = true; say('🟡 Minuto 38: placar empatado, entra a bola de ouro (quem marcar vence)'); } else say('🔴 Minuto 38: gols valem em dobro até o fim'); }
   }
   let pen = null; if (g[0] === g[1]) { pen = shootout(); x.push('🥅 Empate: decisão em shootout (' + pen[0] + ' a ' + pen[1] + ')'); }
-  const w = pen ? (pen[0] > pen[1] ? h : a) : g[0] > g[1] ? h : a;
-  try { pmFk('kl', K, h, a, g[0], g[1], tl.filter(e => e.n).map(e => (K.pl.find(p => p.c === side[e.s] && p.n === e.n) || {}).i), []); } catch (e) { NWERR.push('notas Kings League: ' + e.message); }
-  return { h, a, hg: g[0], ag: g[1], pen, w, x, tl };
+  const w = pen ? (pen[0] > pen[1] ? h : a) : g[0] > g[1] ? h : a, id = k => tl.filter(e => e[k]).map(e => (K.pl.find(p => p.c === side[e.s] && p.n === e[k]) || {}).i);
+  gk.forEach((p, t) => { if (p) p.df = (p.df || 0) + Math.max(1, R.rnd(3, 7) + Math.round((s[1 - t] - s[t]) * .12 + (p.o - 68) * .12)); });   // defesas do goleiro
+  try { pmFk('kl', K, h, a, g[0], g[1], id('n'), id('q')); } catch (e) { NWERR.push('notas Kings League: ' + e.message); }
+  return { h, a, hg: g[0], ag: g[1], pen, w, x, tl, gs: tl.filter(e => e.s != null).map(e => [e.s, e.m, e.n || e.pr, e.v, e.k]) };
 }
 function klTab(K, m) {
   const S = id => (K.st[id] = K.st[id] || { p: 0, j: 0, v: 0, vs: 0, ds: 0, d: 0, gp: 0, gc: 0 }), x = S(m.h), y = S(m.a);
   x.j++; y.j++; x.gp += m.hg; x.gc += m.ag; y.gp += m.ag; y.gc += m.hg; const W = m.w === m.h ? x : y, L = W === x ? y : x;
   if (m.pen) { W.vs++; W.p += 2; L.ds++; L.p += 1; } else { W.v++; W.p += 3; L.d++; }
 }
-function klStand(K) { const S = id => K.st[id] || { p: 0, v: 0, gp: 0, gc: 0 }; return KLC.map((c, i) => i).sort((a, b) => { const x = S(a), y = S(b); return y.p - x.p || y.v - x.v || (y.gp - y.gc) - (x.gp - x.gc) || y.gp - x.gp || a - b; }); }
+const klS = (K, i) => K.st[i] || { p: 0, j: 0, v: 0, vs: 0, ds: 0, d: 0, gp: 0, gc: 0 }, klW = s => s.v + s.vs, klL = s => s.d + s.ds;
+// vitória vale igual no tempo normal ou no shootout; desempate: confronto direto, vitórias antes do shootout, saldo e gols
+function klRank(K, ids) {
+  const reg = K.res.flat().filter(m => !m.d), win = m => m.pen ? (m.pen[0] > m.pen[1] ? m.h : m.a) : m.hg > m.ag ? m.h : m.a, n = i => klW(klS(K, i)), sg = i => klS(K, i).gp - klS(K, i).gc;
+  return ids.slice().sort((a, b) => { const m = n(a) === n(b) && ids.filter(i => n(i) === n(a)).length === 2 && reg.find(m => (m.h === a && m.a === b) || (m.h === b && m.a === a));
+    return n(b) - n(a) || klL(klS(K, a)) - klL(klS(K, b)) || (m ? (win(m) === a ? -1 : 1) : 0) || klS(K, b).v - klS(K, a).v || sg(b) - sg(a) || klS(K, b).gp - klS(K, a).gp || a - b; });
+}
+const klGrp = (K, g) => klRank(K, K.gr[g]);
+function klStand(K) {   // na Kings Cup: os líderes dos dois grupos, depois os segundos, e assim por diante
+  if (!K.gr) return klRank(K, KLC.map((c, i) => i)); const w = klDsW(K), W = klGrp(K, w), L = klGrp(K, 1 - w); return W.flatMap((t, i) => [t, L[i]]);
+}
+const klPos = (K, i) => (K.gr ? klGrp(K, K.gr[0].includes(i) ? 0 : 1) : klStand(K)).indexOf(i) + 1;
+// Jogo Desafio: em cada jornada da Kings Cup, os dois times de folga nos grupos se enfrentam; o grupo que vencer mais desafios leva vantagem no mata-mata
+const klDs = K => { const n = [0, 0]; (K.dw || []).forEach(t => { n[K.gr[0].includes(t) ? 0 : 1]++; }); return n; };
+const klDsW = K => { const n = klDs(K); return n[1] > n[0] ? 1 : 0; };
+function klSeed(K) {   // { dir: vai direto à semifinal, qf: [[mandante, visitante] x3] }; o vencedor da 3ª quarta pega o dir
+  if (!K.gr) { const s = klStand(K); return { dir: s[0], qf: [[s[1], s[6]], [s[2], s[5]], [s[3], s[4]]] }; }
+  const w = klDsW(K), W = klGrp(K, w), L = klGrp(K, 1 - w); return { dir: W[0], qf: [[W[1], L[2]], [L[0], W[3]], [W[2], L[1]]] };
+}
+function klNext(K, i) {   // próximo jogo do time: { h, a (null se ainda não se sabe), sp, ph: 'rd' | 'qf' | 'sf' | 'f', d: jogo desafio, r: rodada do calendário }
+  const R0 = KL_R[K.sp], sp = K.sp;
+  if (K.rd < K.fix.length) { const m = K.fix[K.rd].find(x => x[0] === i || x[1] === i); return m ? { h: m[0], a: m[1], sp, ph: 'rd', d: !!m[2], n: K.rd + 1, r: R0[0] + K.rd } : null; }
+  if (K.champ != null || !K.fix.length) return null;
+  const S = klSeed(K);
+  if (!K.po) { const q = S.qf.find(x => x.includes(i)); return q ? { h: q[0], a: q[1], sp, ph: 'qf', r: R0[2] } : S.dir === i ? { h: i, a: null, sp, ph: 'sf', r: R0[3] } : null; }
+  const q = K.po.qf.map(x => x.w), sf = [[S.dir, q[2]], [q[0], q[1]]].find(x => x.includes(i)); return sf && !K.po.f ? { h: sf[0], a: sf[1], sp, ph: 'sf', r: R0[3] } : null;
+}
+const KL_PH = { qf: 'Quartas de final', sf: 'Semifinal', f: 'Final' };
+const klSt = n => klNm(n.sp) + ' • ' + (n.ph === 'rd' ? 'Jornada ' + n.n + (n.d ? ' • Jogo Desafio' : '') : KL_PH[n.ph]);
 function klSplit(K, sp) {
-  pmClear(['kl']);
-  K.sp = sp; K.st = {}; K.fix = roundRobin(KLC.map((c, i) => i)).slice(0, KLC.length - 1); K.res = []; K.po = null; K.phist = []; K.champ = null; K.rd = 0;
-  K.pl.forEach(p => { p.g = 0; p.as = 0; });
+  pmClear(['kl']); if (K.v !== 26) klSquads(K);
+  K.sp = sp; K.st = {}; K.res = []; K.po = null; K.phist = []; K.champ = null; K.vice = null; K.rd = 0; K.pp = {}; K.gr = null; K.dw = [];
+  if (sp === KL_CUP) {   // dois grupos de cinco: 4 jogos no grupo e 1 Jogo Desafio para cada time
+    const l = R.shuffle(KLC.map((c, i) => i)); K.gr = [l.slice(0, 5), l.slice(5)];
+    K.fix = [0, 1, 2, 3, 4].map(r => { const q = (g, a, b) => { const x = [K.gr[g][(r + a) % 5], K.gr[g][(r + b) % 5]]; return r % 2 ? x : [x[1], x[0]]; }, by = [K.gr[0][r], K.gr[1][r]]; if (r % 2) by.reverse(); return [q(0, 1, 4), q(0, 2, 3), q(1, 1, 4), q(1, 2, 3), [by[0], by[1], 1]]; });
+  } else K.fix = roundRobin(KLC.map((c, i) => i)).slice(0, KLC.length - 1);
+  K.pl.forEach(p => { p.g = 0; p.as = 0; p.df = 0; });
 }
 function klNewYear(K) { K.y = G.year; K.pl.forEach(p => { p.o = R.clamp(p.o + Math.round(((p.wc ? 74 : 67) - p.o) * .3) + R.rnd(-3, 3), 50, 90); }); K.lst = null; klSplit(K, 0); }
+const klPast = (K, m, ph) => { const P = K.past = K.past || []; P.push([G.year, K.sp, ph, m.h, m.a, m.hg, m.ag].concat(m.pen ? [m.pen] : [])); if (P.length > 900) P.splice(0, P.length - 900); };   // confrontos do save: [ano, edição, fase, mandante, visitante, gols, gols, shootout]
 function klPlayRound(K, quiet) {
-  const rr = K.fix[K.rd].map(([h, a]) => { const m = klMatch(K, h, a); klTab(K, m); xKlPush(K, m, 'Split ' + (K.sp + 1) + ' • Jornada ' + (K.rd + 1), quiet); return m; }); K.res.push(rr.map(m => ({ h: m.h, a: m.a, hg: m.hg, ag: m.ag, pen: m.pen, x: m.x }))); K.rd++;
+  const cup = K.sp === KL_CUP, n = K.rd + 1, rr = K.fix[K.rd].map(([h, a, d]) => { const m = klMatch(K, h, a); if (d) { m.d = 1; K.dw.push(m.w); } else klTab(K, m); klPast(K, m, n); xKlPush(K, m, klSt({ sp: K.sp, ph: 'rd', n, d }), quiet); return m; });
+  K.res.push(rr.map(m => Object.assign({ h: m.h, a: m.a, hg: m.hg, ag: m.ag, pen: m.pen, x: m.x, gs: m.gs }, m.d ? { d: 1 } : {}))); K.rd++;
   if (!quiet) { const m = rr.slice().sort((p, q) => (q.hg + q.ag) - (p.hg + p.ag))[0], W = m.w, L = W === m.h ? m.a : m.h, wg = W === m.h ? m.hg : m.ag, lg = W === m.h ? m.ag : m.hg;
-    nwNow('kl_res', { W: KLC[W][0], L: KLC[L][0], sc: wg + ' a ' + lg + (m.pen ? ' (shootout ' + Math.max(...m.pen) + ' a ' + Math.min(...m.pen) + ')' : ''), sp: K.sp + 1, rd: K.rd, ld: KLC[klStand(K)[0]][0], hi: (m.x.find(s => /🃏|👔/.test(s)) || m.x[0]).replace(/^\S+\s/, '') }, 'kl', [], 0, G.nwd || G.date); }
+    nwNow('kl_res', { W: KLC[W][0], L: KLC[L][0], sc: wg + ' a ' + lg + (m.pen ? ' (shootout ' + Math.max(...m.pen) + ' a ' + Math.min(...m.pen) + ')' : ''), ed: klDo(K.sp), rd: K.rd, ld: cup ? 'Líderes dos grupos: ' + [0, 1].map(g => KLC[klGrp(K, g)[0]][0]).join(' e ') : 'Líder: ' + KLC[klStand(K)[0]][0], hi: (m.x.find(s => /🃏|👔/.test(s)) || m.x[0]).replace(/^\S+\s/, '') }, 'kl', [], 0, G.nwd || G.date); }
 }
 function klPlayoff(K, stage, quiet) {
-  const st = klStand(K), P = K.po || (K.po = { qf: null, sf: null, f: null });
-  const play = (h, a, nm) => { const m = klMatch(K, h, a); xKlPush(K, m, 'Split ' + (K.sp + 1) + ' • ' + nm, quiet); return { h, a, hg: m.hg, ag: m.ag, pen: m.pen, w: m.w, x: m.x }; };
-  if (stage === 0) { P.qf = [[st[1], st[6]], [st[2], st[5]], [st[3], st[4]]].map(([h, a]) => play(h, a, 'Quartas de final')); K.phist.push({ nm: 'Quartas de final', ms: P.qf }); return; }
-  P.sf = [play(st[0], P.qf[2].w, 'Semifinal'), play(P.qf[0].w, P.qf[1].w, 'Semifinal')]; K.phist.push({ nm: 'Semifinais (Final Four)', ms: P.sf });
-  P.f = play(P.sf[0].w, P.sf[1].w, 'Final'); K.phist.push({ nm: 'Final', ms: [P.f] });
-  const c = P.f.w, v = c === P.f.h ? P.f.a : P.f.h; K.champ = c;
-  try { K.vice = v; pmFinish('kl' + (K.sp + 1), pmBuild('kl' + (K.sp + 1)), c, quiet); } catch (e) { NWERR.push('prêmios Kings League: ' + e.message); }
-  const art = K.pl.filter(p => p.g > 0).sort((x, y) => y.g - x.g)[0], sn = K.sp === 0 ? 'Split 1' : 'Split 2';
-  K.hist.push({ y: G.year, sp: K.sp + 1, champ: KLC[c][0], vice: KLC[v][0], art: art ? { name: art.n, club: KLC[art.c][0], g: art.g } : null });
-  if (!quiet) finRec({ k: 'kl', nm: COMPS.kl.n + ' • ' + sn, A: { n: KLC[P.f.h][0], s: klT(P.f.h).short, cr: s => klCr(P.f.h, s) }, B: { n: KLC[P.f.a][0], s: klT(P.f.a).short, cr: s => klCr(P.f.a, s) }, sc: [P.f.hg, P.f.ag], pen: P.f.pen, ch: c === P.f.h ? 'A' : 'B' });
-  if (!quiet) nwNow('kl_champ', { yr: G.year, sn, C: KLC[c][0], V: KLC[v][0], pr: KLC[c][5], sc: (c === P.f.h ? P.f.hg + ' a ' + P.f.ag : P.f.ag + ' a ' + P.f.hg) + (P.f.pen ? ' (shootout)' : ''), art: art ? art.n + ' (' + KLC[art.c][0] + '), ' + art.g + ' gols' : '—' }, 'kl', [], 0, G.nwd || G.date);
+  const S = klSeed(K), cup = K.sp === KL_CUP, P = K.po || (K.po = { qf: null, sf: null, f: null });
+  const play = (h, a, ph) => { const m = klMatch(K, h, a, cup ? K.dw : null); klPast(K, m, ph); xKlPush(K, m, klSt({ sp: K.sp, ph }), quiet); return { h, a, hg: m.hg, ag: m.ag, pen: m.pen, w: m.w, x: m.x, gs: m.gs }; };
+  if (stage === 0) { P.qf = S.qf.map(([h, a]) => play(h, a, 'qf')); K.phist.push({ nm: 'Quartas de final', ms: P.qf }); return; }
+  P.sf = [play(S.dir, P.qf[2].w, 'sf'), play(P.qf[0].w, P.qf[1].w, 'sf')]; K.phist.push({ nm: 'Semifinais (Final Four)', ms: P.sf });
+  P.f = play(P.sf[0].w, P.sf[1].w, 'f'); K.phist.push({ nm: 'Final', ms: [P.f] });
+  const c = P.f.w, v = c === P.f.h ? P.f.a : P.f.h, ed = 'kl' + (K.sp + 1); K.champ = c;
+  try { K.vice = v; pmFinish(ed, pmBuild(ed), c, quiet); } catch (e) { NWERR.push('prêmios Kings League: ' + e.message); }
+  const art = K.pl.filter(p => p.g > 0).sort((x, y) => y.g - x.g)[0], sn = klNm(K.sp), has = (l, i) => l.some(m => m.h === i || m.a === i);
+  K.hist.push({ y: G.year, sp: K.sp + 1, champ: KLC[c][0], vice: KLC[v][0], art: art ? { name: art.n, club: KLC[art.c][0], g: art.g } : null, sc: [P.f.h, P.f.a, P.f.hg, P.f.ag, P.f.pen], ps: KLC.map((t, i) => i === c ? 'C' : i === v ? 'V' : has(P.sf, i) ? 'S' : has(P.qf, i) ? 'Q' : 'G').join('') });   // ps: até onde foi cada time
+  if (!quiet) finRec({ k: 'kl', nm: klTi(K.sp), A: { n: KLC[P.f.h][0], s: klT(P.f.h).short, cr: s => klCr(P.f.h, s) }, B: { n: KLC[P.f.a][0], s: klT(P.f.a).short, cr: s => klCr(P.f.a, s) }, sc: [P.f.hg, P.f.ag], pen: P.f.pen, ch: c === P.f.h ? 'A' : 'B' });
+  if (!quiet) nwNow('kl_champ', { yr: G.year, ed: cup ? 'da Kings Cup Brazil ' + G.year : 'da Kings League Brasil (' + sn + ' ' + G.year + ')', ed2: klDo(K.sp) + (cup ? '' : ' da Kings League'), C: KLC[c][0], V: KLC[v][0], pr: KLC[c][5], sc: (c === P.f.h ? P.f.hg + ' a ' + P.f.ag : P.f.ag + ' a ' + P.f.hg) + (P.f.pen ? ' (shootout)' : ''), art: art ? art.n + ' (' + KLC[art.c][0] + '), ' + art.g + ' gols' : '—' }, 'kl', [], 0, G.nwd || G.date);
 }
 function klStep(K, r, quiet) {
   for (let sp = 0; sp < KL_R.length; sp++) {
@@ -4314,11 +4416,11 @@ function fkSeason() {   // chamada no início de cada temporada (e em saves anti
   if (!G.fem) { G.fem = femInit(); G.fem.y = G.year - 1; G.fem.r = 99; }
   if (!G.kl) { G.kl = klInit(); G.kl.y = G.year - 1; G.kl.r = 99; }
   if (G.fem.y !== G.year) { const r = G.fem.r || 0; for (let i = r; i < 26; i++) femStep(G.fem, i, true); femSeason(G.fem); G.fem.r = 0; }
-  if (G.kl.y !== G.year) { const r = G.kl.r || 0; for (let i = r; i < 38; i++) klStep(G.kl, i, true); klNewYear(G.kl); G.kl.r = 0; }
+  if (G.kl.y !== G.year) { const r = G.kl.r || 0, cp = KL_R[KL_CUP]; for (let i = r; i < (r > cp[0] ? cp[3] + 1 : cp[0]); i++) klStep(G.kl, i, true); klNewYear(G.kl); G.kl.r = 0; }
 }
 function fkRound(ev) {   // a cada rodada do Brasileirão: joga o que estiver pendente até esta rodada
   if (!G.fem || !G.kl || G.fem.y !== G.year || G.kl.y !== G.year) fkSeason();
-  const r = ev.round; [[G.fem, femStep], [G.kl, klStep]].forEach(([S, f]) => { let i = S.r || 0; const late = r - i > 1; for (; i <= r; i++) f(S, i, late && i < r); S.r = r + 1; });
+  const r = ev.round; [[G.fem, femStep], [G.kl, klStep]].forEach(([S, f]) => { let i = S.r || 0; const late = r - i > 1; for (; i <= r; i++) if (S !== G.kl || i < KL_R[KL_CUP][0]) f(S, i, late && i < r); S.r = r + 1; });
   XQUIET = false;
 }
 // ===================== COPAS FEMININAS: Copa do Brasil, Libertadores e Mundial de Clubes =====================
@@ -6674,8 +6776,8 @@ function nwToast() {
 const PM_KL = ['GL', 'J', 'J', 'J', 'J', 'J', 'J'], PMF = { GL: 'G', LD: 'D', ZG: 'D', LE: 'D', VL: 'M', MC: 'M', MD: 'M', AE: 'A', CA: 'A', AD: 'A' };
 const PM_BIG = ['liga', 'copa', 'lib', 'ucl', 'mund'], PMT = ['craque', 'art', 'ast', 'gk', 'rev'];
 let PMR = {};   // notas do evento em andamento: comp -> { jogador: [nota x10, clube, posição, gols, assistências] }
-const pmKind = k => k === 'fem' ? 'fem' : k === 'kl' || k === 'kl1' || k === 'kl2' ? 'kl' : k === 'fcb' || k === 'flib' || k === 'fmund' ? 'fx' : 'm';
-const pmName = k => k === 'kl1' || k === 'kl2' ? CONTN.kl + ' • Split ' + k[2] : k === 'liga' ? 'Brasileirão Série A' : k === 'b' ? 'Brasileirão Série B' : CONTN[k] || k;
+const pmKind = k => k === 'fem' ? 'fem' : /^kl[123]?$/.test(k) ? 'kl' : k === 'fcb' || k === 'flib' || k === 'fmund' ? 'fx' : 'm';
+const pmName = k => /^kl[123]$/.test(k) ? klTi(k[2] - 1) : k === 'liga' ? 'Brasileirão Série A' : k === 'b' ? 'Brasileirão Série B' : CONTN[k] || k;
 const pmLg = k => k === 'liga' || k === 'b' || LGS.includes(k), pmDv = k => k === 'liga' ? 1 : k === 'b' ? 2 : k;
 const pmMine = (k, c) => { const d = pmKind(k); return c == null ? false : d === 'fem' ? femMine(c) : d === 'fx' ? fxMine(c) : d === 'kl' ? klCmd() === c : c === G.me; };
 function pmS() {
@@ -6788,7 +6890,7 @@ const pmU21 = k => pmKind(k) !== 'kl';
 function pmBuild(k) {
   const L = pmCand(k), ok = L.filter(x => x.ok), lg = pmLg(k);
   if (!L.length) { const t = i => { const x = topScorers(k, 1, !!i)[0]; return x ? { id: x[0].id, name: x[0].name, pos: x[0].pos, age: x[0].age, club: x[0].club, ovr: x[0].ovr, g: i ? 0 : x[1], a: i ? x[1] : 0, cs: 0, j: 0, nt: 0 } : null; }; return { art: t(0), ast: t(1), xi: [] }; }
-  const cr = ok.find(x => x.pos !== 'GL'), sh = pmShort(k), out = { craque: pmSnap(cr), art: sh ? null : pmSnap(pmTopG(L, 'g', 'a')), ast: sh || pmKind(k) === 'kl' ? null : pmSnap(pmTopG(L, 'a', 'g')), xi: [] };
+  const cr = ok.find(x => x.pos !== 'GL'), sh = pmShort(k), out = { craque: pmSnap(cr), art: sh ? null : pmSnap(pmTopG(L, 'g', 'a')), ast: sh ? null : pmSnap(pmTopG(L, 'a', 'g')), xi: [] };
   if (L.mx >= 3 && !sh) {
     const gk = ok.find(x => x.pos === 'GL'); out.gk = pmSnap(gk); if (pmU21(k)) out.rev = pmSnap(ok.find(x => x.age <= 21 && x !== cr && x !== gk));
     const M = {}; ok.forEach(x => { M[x.id] = x; });
@@ -7424,6 +7526,7 @@ function save(now) {   // agrupa gravações seguidas (a compressão leva uma fr
 // Só valem campeões do próprio save: tira de saves antigos os campeões reais que vinham de fábrica (Copinha, Brasileirão e
 // Libertadores femininos) e as supercopas europeias decididas antes do início da carreira.
 function histClean() {
+  try { klMig(G); } catch (e) { NWERR.push('Kings League: ' + e.message); }
   const H = G.hist || {}, own = h => h.y >= Y0;
   SUPER2.forEach(k => { const h = (H[k] || []).find(x => x.y === Y0 - 1); if (!h) return; const n = 'Campeão da ' + CONTN[k];
     ((G.coach && G.coach.hist) || []).concat(G.euSnap || []).forEach(x => { const L = x.tl || x.titles; if ((x.year || x.y) !== Y0 || x.club !== h.champ || !Array.isArray(L) || !L.includes(n)) return; L.splice(L.indexOf(n), 1); if (x.tl) x.titles = L.length; }); });
@@ -7633,8 +7736,8 @@ const CRS = {
   'Cametá': ['S', 'v5', '', 'C'], 'Capitão Poço': ['C', 'r', '', 'CP'], 'São Joseense': ['S', 's', '', 'SJ'], 'Paraná': ['S', 'm', '', 'PC'], 'Decisão': ['S', 's', 'star'], 'Atlético-PI': ['S', 'v5', '', 'CAP'], 'Piauí': ['S', 'h5', '', 'P'], 'Ji-Paraná': ['S', 's', '', 'JP'],
   'Rondoniense': ['C', 'r', '', 'R'], 'Guaporé': ['S', 'h5', '', 'G'], 'São Luiz': ['C', 'r', '', 'SL'], 'Baré': ['S', 'v5', '', 'B'], 'União São João': ['S', 'h5', '', 'U'], 'União-TO': ['S', 's', '', 'U'], 'Gurupi': ['C', 'r', '', 'G'],
   // Kings League
-  'FURIA F.C.': ['H', 's', '', 'F'], 'Fluxo FC': ['H', 'r', '', 'FX'], 'LOUD SC': ['H', 's', 'bolt'], 'G3X FC': ['H', 'k', '', 'G3X'], 'Nyvelados FC': ['H', 'r', '', 'N'], 'Funkbol Clube': ['H', 's', 'flame'],
-  'Desimpedidos Goti': ['H', 'r', '', 'DG'], 'Dendele FC': ['H', 'k', '', 'D'], 'Capim FC': ['H', 's', '', 'C'], 'FC Real Elite': ['H', 'r', 'crown']
+  'FURIA F.C.': ['H', 's', '', 'F'], 'Fluxo FC': ['H', 'r', '', 'FX'], 'LOUD SC': ['H', 's', 'bolt'], 'G3X FC': ['H', 'k', '', 'G3X'], 'Nyvelados FC': ['H', 'r', '', 'N'], 'Podpah Funkbol Clube': ['H', 's', 'flame'],
+  'DesimpaiN': ['H', 'r', '', 'DP'], 'Dendele FC': ['H', 'k', '', 'D'], 'Capim FC': ['H', 's', '', 'C'], 'Dibrados FC': ['H', 's', '', 'DIB']
 };
 const _clum = c => { const v = parseInt((c || '#888').slice(1), 16); if (isNaN(v)) return .5; return (.299 * (v >> 16) + .587 * (v >> 8 & 255) + .114 * (v & 255)) / 255; };
 const _hsh = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
@@ -7763,11 +7866,11 @@ const OFC = {
   'Rio Branco-PR': 'ca/a0/EscudoRioBrancoSC.png', 'Hercílio Luz': 'cd/d6/Hercílio_Luz.png', 'Goiatuba': 'pe/ed/Goiatuba_Esporte_Clube_logo.png', 'GAS': 'p6/60/GASampaio_(1).png',
   'Ypiranga-AP': 'p6/62/Ypiranga_Clube_-_logo.png', 'Central': 'p2/2a/CentralSC.png', 'Afogados': 'p1/1a/AfogadosIFC.gif', 'Horizonte': 'ca/a8/Horizonte_Futebol_Clube.png',
   'Juventus-SP': 'ce/e5/Juventus_da_Mooca.svg', 'Kindermann': 'p8/8e/Kindermann.png', 'Rio Preto': 'p4/4f/Rio_Preto_EC.png', 'Taubaté': 'c1/1c/Escudo_do_Esporte_Clube_Taubaté.svg',
-  'Minas Brasília': 'pc/ce/Minas_Brasília_Tênis_Clube.jpg', 'Iranduba': 'p0/0c/ECIrandubaA.png', '3B da Amazônia': 'P1/1d/3B_da_Amazônia.png', 'LOUD SC': 'c9/9f/LOUD_logo.svg',
+  'Minas Brasília': 'pc/ce/Minas_Brasília_Tênis_Clube.jpg', 'Iranduba': 'p0/0c/ECIrandubaA.png', '3B da Amazônia': 'P1/1d/3B_da_Amazônia.png',
   'Gotham FC': 'p0/03/NJ_NY_Gotham_FC_logo.png', 'Orlando Pride': 'P9/93/OrlandoPride_Logo.png', 'AS FAR': 'cc/c5/AS_FAR_logo.png', 'Sousa': 'pb/ba/SousaEC.png',
   'Maricá': 'c1/19/Maricá_Futebol_Clube_logo.png', 'Operário-MS': 'c3/30/Operario_FC_MS.svg', 'Fluminense-PI': 'c8/8a/FluminenseECpiaui.png', 'Barcelona de Ilhéus': 'p6/6d/Barcelona-BA.png',
   'Palmas': 'p8/83/PalmasFutebolRegatas.png', 'Santana': 'c9/99/Santana_EC.png', 'São José': 'c8/85/São_José_Esporte_Clube.svg',
-  'Maringá': 'cb/b0/Escudo_do_Maringá_FC_2026.png', 'FURIA F.C.': 'ea/ad/FURIA_Esports_logo.svg', 'Fluxo FC': 'cc/cd/Escudofluxow7m.png',
+  'Maringá': 'cb/b0/Escudo_do_Maringá_FC_2026.png',
   // clubes que entraram com a Copa do Brasil de 128 (Decisão: sem imagem nas fontes)
   'Paraná': 3453, 'Gurupi': 15556, 'Rondoniense': 18425, 'URT': 18399, 'Santa Cruz-AC': 'p5/5a/Santa_Cruz-AC.png', 'Santos-AP': 'c9/9b/Santos_Futebol_Clube_(Macapá)_logo.png',
   'São José-AP': 'p2/2e/SERSãoJosé.png', 'Oratório': 'cd/d2/OratórioAmapá.png', 'Manauara': 'c9/95/Manauara_EC-AM_(BRA)_logo.png', 'Porto-BA': 'pc/cc/Porto_SC_(Bahia)_escudo.png',
@@ -7955,6 +8058,7 @@ async function ofWarm() {   // ao abrir o jogo: carrega de uma vez o que já est
   } catch (e) { }
 }
 if (OF_LIB) for (const n in OFC) { const f = ofPack(n); if (f && !/[jkKn]/.test(OFX[n] || '')) _ofu[n] = 'esc/' + f; }   // já vem no app: aparece na hora, sem internet
+if (OF_LIB) KLC.forEach(c => { OFC[c[0]] = _ofu[c[0]] = 'kl-' + c[1].toLowerCase() + '.webp'; });   // Kings League: os escudos são arquivos do próprio jogo
 ofCls();
 if (OF_LIB && window.IntersectionObserver && window.MutationObserver) {   // o que aparece na tela vem primeiro
   let tm = 0;
@@ -8132,6 +8236,7 @@ const TH = {
   FRA: { c: ['#2F7DE1', '#FFFFFF', '#E53935'], a: 0, b: 0, g: [2, 0], s: 2 },                     // azul, branco, vermelho
   uSP: { c: ['#FF6A2B', '#1B12D6', '#FFFFFF', '#E0269A'], a: 0, b: 1, g: [3, 0], s: 3 },         // laranja, azul, branco, rosa (Paulistão)
   // sem cores pedidas: escolhidas para combinar com o torneio
+  kl: { c: ['#F3B63A', '#0A0A0A', '#FFFFFF', '#8A6420'], a: 0, b: 0, g: [3, 0], s: 0, sat: .3 },         // dourado e preto (Kings League)
   ucl: { c: ['#5B7BFF', '#0A14C8', '#FFFFFF', '#6DF3FF'], a: 0, b: 1, g: [3, 0], s: 3, sat: .74 },         // azul, azul-royal, branco, ciano
   uel: { c: ['#F28A1C', '#0B1A4A', '#FFFFFF', '#8C929B'], a: 0, b: 1, g: [0, 3], s: 3 },         // laranja, azul-marinho, branco, cinza
   mund: { c: ['#D9A93A', '#0B0804', '#FFFFFF', '#F3CB6B'], a: 0, b: 1, g: [3, 0], s: 3 },        // dourado, preto, branco, dourado claro
@@ -8315,7 +8420,8 @@ function dlBlocks(k) {   // campeonato em blocos: t = título do bloco, r = linh
     return [{ t: 'Rodada ' + F.res.length, r: femStand(F).map((i, p) => row(p, femCr(i, 22), nm(i), S(F.st[i]), femMine(i), p < 8)) }]; }
   if (k === 'kl') { const K = G.kl; if (!fkOn('kl')) return []; const nm = i => KLC[i][0], me_ = i => klCmd() === i;
     if (K.phist.length) return K.phist.slice().reverse().map(p => ({ t: p.nm, k: 1, r: p.ms.map(m => fx(m.h, m.a, Object.assign({}, m, { w: m.w != null ? m.w : (m.pen ? m.pen[0] > m.pen[1] : m.hg > m.ag) ? m.h : m.a }), nm, klCr, me_)) }));
-    return K.res.length ? [{ t: 'Split ' + (K.sp + 1), r: klStand(K).map((i, p) => row(p, klCr(i, 22), nm(i), S(K.st[i]), me_(i), p < 7)) }] : []; }
+    const sw = i => { const s = klS(K, i); return { j: s.j, p: klW(s), sg: s.gp - s.gc }; }, ln = (l, q) => l.map((i, p) => row(p, klCr(i, 22), nm(i), sw(i), me_(i), p < q));
+    return !K.res.length ? [] : K.gr ? [0, 1].map(g => ({ t: 'Kings Cup • Grupo ' + 'AB'[g], r: ln(klGrp(K, g), 3) })) : [{ t: klNm(K.sp), r: ln(klStand(K), 7) }]; }
   if (FXK.includes(k)) { const X = fxS(k); if (!X) return [];
     if (X.stage === 'g') return X.groups.map((g, i) => ({ t: 'Grupo ' + L[i], r: fxGS(X, i).map((x, p) => row(p, fxCr(x, 22), fxNm(x), S(X.st[x]), fxMine(x), p < 2)) }));
     const h = X.hist[X.hist.length - 1], p = X.champ != null && h ? h : { nm: X.ko[X.stage], ties: X.ties }; return p.ties && p.ties.length ? [{ t: p.nm, k: 1, r: p.ties.map(t => fx(t.h, t.a, t, fxNm, fxCr, fxMine)) }] : []; }
@@ -8837,7 +8943,7 @@ const calMin = (k, ev) => {   // o seu clube está neste evento?
 function calAll() {   // { competição: [{ n: fase, d: [datas] }] }
   const M = {}, fkN = (w, r) => {
     if (w === 'fem') { if (r < 17) return '1ª fase (17 rodadas)'; const s = FEM_KR.findIndex(x => x.includes(r)); return ['Quartas de Final', 'Semifinal', 'Final'][s]; }
-    if (w === 'kl') { const s = r <= KL_R[0][3] ? 0 : 1, x = KL_R[s]; return 'Split ' + (s + 1) + (r <= x[1] ? ' • fase de liga' : ' • playoffs'); }
+    if (w === 'kl') { const s = KL_R.findIndex(x => r <= x[3]), x = KL_R[s]; return klNm(s) + (r <= x[1] ? (s === KL_CUP ? ' • fase de grupos' : ' • fase de liga') : ' • playoffs'); }
     const S = G.fx && G.fx[w], g = { lib: [28, 29, 30], mund: [1, 2, 3] }[w], k = { lib: [32, 33, 35], mund: [4, 5, 6] }[w];
     if (w === 'cb') { const s = FX_R.cb.findIndex(x => x.includes(r)); return s < 0 ? 'Sorteio' : ['1ª fase', '2ª fase', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'][s]; }
     return g.includes(r) ? 'Fase de grupos' : k.includes(r) ? ['Quartas de Final', 'Semifinal', 'Final'][k.indexOf(r)] : w === 'mund' ? 'Play-in' : 'Sorteio'; };
@@ -10868,11 +10974,11 @@ Object.assign(NWTP, {
   fem_mkt: [
     ['bq', 'Mercado do futebol feminino agita a pré-temporada {yr}', 'Transferências de destaque: {list}.']],
   kl_res: [
-    ['bq', 'Kings League: {W} vence {L} por {sc}', 'Jornada {rd} do Split {sp}. Lance da partida: {hi}. Líder: {ld}.'],
-    ['rf', 'Caos na Kings League: {W} {sc} {L}', 'Na jornada {rd} do Split {sp}, {hi}. {ld} lidera a tabela.']],
+    ['bq', 'Kings League: {W} vence {L} por {sc}', 'Jornada {rd} {ed}. Lance da partida: {hi}. {ld}.'],
+    ['rf', 'Caos na Kings League: {W} {sc} {L}', 'Na jornada {rd} {ed}, {hi}. {ld}.']],
   kl_champ: [
-    ['bq', '{C} é campeão da Kings League Brasil ({sn} {yr})!', 'Na final, {C} venceu {V} por {sc}. Festa dos presidentes {pr}. Artilheiro do split: {art}.'],
-    ['rf', 'Deu {C}! Título do {sn} da Kings League', '{C} superou {V} na grande final ({sc}). Artilheiro: {art}.']]
+    ['bq', '{C} é campeão {ed}!', 'Na final, {C} venceu {V} por {sc}. Festa dos presidentes {pr}. Artilheiro: {art}.'],
+    ['rf', 'Deu {C}! Título {ed2}', '{C} superou {V} na grande final ({sc}). Artilheiro: {art}.']]
 });
 REGS.splice(REGS.findIndex(r => r[0] === 'PR'), 0, ['FE', 'Feminino'], ['KL', 'Kings League'], ['SE', 'Seleções']);
 Object.assign(TC, { fem_res: 'pos', kl_res: 'pos', fem_mkt: 'tra' }); Object.assign(TI, { fem_champ: 4, kl_champ: 3 });   // categorias do portal de notícias
@@ -10883,9 +10989,10 @@ const KL_REG = [
   ['🃏', 'Armas secretas: cada presidente escolhe uma carta para o 2º tempo: Pênalti, Pênalti shootout (sai do meio-campo e tem 5 segundos para finalizar), Suspensão de um rival (4 minutos), Gol em dobro (4 minutos), Jogador estrela (ex-profissional entra em campo) ou Coringa (vale qualquer uma).'],
   ['👔', 'Pênalti do presidente: o dono do time desce ao campo para bater um pênalti.'],
   ['🔴', 'Minuto 38: se o jogo estiver empatado entra a bola de ouro (quem marcar vence); se não, os gols valem em dobro até o fim.'],
-  ['🥅', 'Não existe empate: o jogo vai para o shootout. Pontos: vitória no tempo normal 3, vitória no shootout 2, derrota no shootout 1, derrota 0.'],
-  ['🏆', 'Dois splits por temporada, com 10 times em turno único (9 jornadas). Playoffs em jogo único: o 1º vai direto à semifinal; 2º x 7º, 3º x 6º e 4º x 5º nas quartas; semifinais e final no mesmo dia (Final Four).'],
-  ['ℹ️', 'Elencos do draft da Kings League Brasil (mais os curingas). Simulada automaticamente; o seu clube não participa.']
+  ['🥅', 'Não existe empate: o jogo vai para o shootout. A classificação conta vitórias e derrotas, e vencer no shootout vale o mesmo. Desempate: confronto direto, vitórias antes do shootout, saldo e gols.'],
+  ['🏆', 'Splits 1 e 2 (março a maio e agosto a outubro): 10 times em turno único (9 jornadas). Playoffs em jogo único: o 1º vai direto à semifinal; 2º x 7º, 3º x 6º e 4º x 5º nas quartas; semifinais e final no mesmo dia (Final Four).'],
+  ['👑', 'Kings Cup Brazil (novembro): dois grupos de 5, sorteados a cada ano. Em cada jornada, os dois times que folgam nos grupos fazem o Jogo Desafio, que não conta na tabela. O grupo com mais desafios vencidos leva o 1º direto à semifinal e ainda classifica o 4º; do outro passam três. Quem venceu o seu desafio tem uma carta secreta a mais nos playoffs.'],
+  ['ℹ️', 'Times, presidentes e elencos da temporada 2026. Na carreira principal a disputa é simulada; para comandar um time, abra a carreira própria na tela inicial.']
 ];
 const femCr = (i, s) => { const t = femCl(i); return crest(t || femT(i), s); };
 const klCr = (i, s) => crest(klT(i), s);
@@ -10894,9 +11001,9 @@ function fkStatus(k) {
   if (FXK.includes(k)) return fxStatus(k);
   if (!fkOn(k)) return k === 'fem' ? 'Começa em fevereiro' : 'Começa em março';
   if (k === 'fem') { const F = G.fem; if (F.champ != null) return '🏆 ' + FEMC[F.champ][0]; if (F.ko) return F.ko.nm; return F.res.length ? 'Rodada ' + F.res.length + ' • líder ' + FEMC[femStand(F)[0]][1] : 'Não iniciado'; }
-  const K = G.kl, h = K.hist.filter(x => x.y === G.year), sn = 'Split ' + (K.sp + 1);
+  const K = G.kl, h = K.hist.filter(x => x.y === G.year), sn = klNm(K.sp);
   if (K.champ != null && h.length) return '🏆 ' + h[h.length - 1].champ + ' (' + sn + ')';
-  if (K.po) return sn + ' • Playoffs'; return K.rd ? sn + ' • jornada ' + K.rd : (h.length ? '🏆 ' + h[h.length - 1].champ + ' (Split ' + h[h.length - 1].sp + ')' : 'Não iniciado');
+  if (K.po) return sn + ' • Playoffs'; return K.rd ? sn + ' • jornada ' + K.rd : (h.length ? '🏆 ' + h[h.length - 1].champ + ' (' + klNm(h[h.length - 1].sp - 1) + ')' : 'Não iniciado');
 }
 const fkRow = (cr, name, mine, cells, col) => `<tr class="${mine ? 'me' : ''}"><td style="border-left:3px solid ${col || 'transparent'}">${cells[0]}</td><td class="l"><div class="cl">${cr}<span class="n">${nwe(name)}</span></div></td>${cells.slice(1).map((c, i) => `<td>${i === 0 ? '<b>' + c + '</b>' : c}</td>`).join('')}</tr>`;
 function femHead() {
@@ -10925,7 +11032,7 @@ function femKOView() {
 function fkScorers(k) {
   const S = k === 'fem' ? G.fem : G.kl, l = S.pl.filter(p => p.g > 0).sort((a, b) => b.g - a.g || a.n.localeCompare(b.n)).slice(0, 20);
   const nm = i => k === 'fem' ? FEMC[i][0] : KLC[i][0], c = (i, s) => k === 'fem' ? femCr(i, s) : klCr(i, s);
-  return panelNP(k === 'fem' ? 'Artilharia' : 'Artilharia do split', '⚽', `<table class="tbl"><tr><th>#</th><th class="l">${k === 'fem' ? 'Jogadora' : 'Jogador'}</th><th>Clube</th><th>Gols</th>${k === 'fem' ? '<th>Assist.</th>' : ''}</tr>${l.map((p, i) => `<tr class="${k === 'fem' ? (femMine(p.c) ? 'me' : '') : klCmd() === p.c ? 'me' : ''}"><td>${i + 1}</td><td class="l n">${nwe(p.n)}<div class="mu" style="font-size:11px">${nwe(nm(p.c))}</div></td><td>${c(p.c, 20)}</td><td><b>${p.g}</b></td>${k === 'fem' ? '<td>' + p.as + '</td>' : ''}</tr>`).join('') || '<tr><td colspan=5 class="mu">Sem gols ainda.</td></tr>'}</table>`);
+  return panelNP(k === 'fem' ? 'Artilharia' : 'Artilharia ' + klDo(G.kl.sp), '⚽', `<table class="tbl"><tr><th>#</th><th class="l">${k === 'fem' ? 'Jogadora' : 'Jogador'}</th><th>Clube</th><th>Gols</th><th>Assist.</th></tr>${l.map((p, i) => `<tr class="${k === 'fem' ? (femMine(p.c) ? 'me' : '') : klCmd() === p.c ? 'me' : ''}"><td>${i + 1}</td><td class="l n">${nwe(p.n)}<div class="mu" style="font-size:11px">${nwe(nm(p.c))}</div></td><td>${c(p.c, 20)}</td><td><b>${p.g}</b></td><td>${p.as}</td></tr>`).join('') || '<tr><td colspan=5 class="mu">Sem gols ainda.</td></tr>'}</table>`);
 }
 function femSquads() {
   const F = G.fem, list = F.a1.slice().sort((a, b) => FEMC[a][0].localeCompare(FEMC[b][0])), mi = F.a1.find(i => femMine(i));
@@ -10940,41 +11047,39 @@ function fkHist(k) {
   const rk = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const ci = n => k === 'fem' ? FEMC.findIndex(c => c[0] === n) : KLC.findIndex(c => c[0] === n), cc = n => { const i = ci(n); return i < 0 ? '' : k === 'fem' ? femCr(i, 20) : klCr(i, 20); };
   return (rk.length ? panelNP('Maiores campeões', '🏆', `<table class="tbl">${rk.map(([n, c], i) => `<tr><td>${i + 1}</td><td class="l"><div class="cl">${cc(n)}<span class="n">${nwe(n)}</span></div></td><td><b>${c}</b> título${c > 1 ? 's' : ''}</td></tr>`).join('')}</table>`) : '') +
-    panelNP('Histórico de campeões', '📜', `<table class="tbl"><tr><th>${k === 'fem' ? 'Ano' : 'Edição'}</th><th class="l">Campeão</th><th class="l">Vice</th><th class="l">Artilharia</th></tr>${h.map(x => `<tr><td>${x.y}${x.sp ? '<div class="mu" style="font-size:10px">Split ' + x.sp + '</div>' : ''}</td><td class="l"><div class="cl">${cc(x.champ)}<span class="n">${nwe(x.champ)}</span></div></td><td class="l n" style="font-size:12px">${nwe(x.vice || '—')}</td><td class="l n" style="font-size:12px">${x.art ? nwe(x.art.name) + ' (' + x.art.g + ')' : '—'}</td></tr>`).join('') || '<tr><td colspan=4 class="mu">Nenhuma edição concluída ainda.</td></tr>'}</table>`);
+    panelNP('Histórico de campeões', '📜', `<table class="tbl"><tr><th>${k === 'fem' ? 'Ano' : 'Edição'}</th><th class="l">Campeão</th><th class="l">Vice</th><th class="l">Artilharia</th></tr>${h.map(x => `<tr><td>${x.y}${x.sp ? '<div class="mu" style="font-size:10px">' + klNm(x.sp - 1) + '</div>' : ''}</td><td class="l"><div class="cl">${cc(x.champ)}<span class="n">${nwe(x.champ)}</span></div></td><td class="l n" style="font-size:12px">${nwe(x.vice || '—')}</td><td class="l n" style="font-size:12px">${x.art ? nwe(x.art.name) + ' (' + x.art.g + ')' : '—'}</td></tr>`).join('') || '<tr><td colspan=4 class="mu">Nenhuma edição concluída ainda.</td></tr>'}</table>`);
 }
-function klHead() {
-  const K = G.kl, h = fkOn('kl') ? K.hist.filter(x => x.y === G.year) : [];
-  const ch = h.map(x => `<div class="cl" style="justify-content:center;margin:6px 0">${klCr(KLC.findIndex(c => c[0] === x.champ), 40)}<div><b class="gold">${nwe(x.champ)}</b><div class="mu" style="font-size:12px">Campeão do Split ${x.sp} • Vice: ${nwe(x.vice)}</div></div></div>`).join('');
-  return panel('Kings League Brasil ' + G.year + (fkOn('kl') ? ' • Split ' + (K.sp + 1) : ''), cIcon('kl'), ch + `<div class="mu" style="font-size:12px">Futebol 7 com regras próprias: dado no minuto 18, armas secretas, pênalti do presidente e shootout no empate. 10 times de criadores de conteúdo, dois splits por temporada (março a maio e agosto a outubro), sempre com playoffs e Final Four.</div><div class="mu" style="font-size:12px;margin-top:8px">Onde assistir</div><div class="bcw" style="margin-top:4px">${bcChips(['CazéTV', 'YouTube', 'Twitch'])}</div>`);
+function klTable() {   // na Kings Cup, uma tabela por grupo
+  const K = G.kl, S = i => klS(K, i), row = (i, k, col) => { const s = S(i); return fkRow(klCr(i, 24), KLC[i][8], klCmd() === i, [k + 1, klW(s) + '-' + klL(s), s.vs, s.gp, s.gp - s.gc], col); };
+  const th = '<tr><th>#</th><th class="l">Time</th><th>V-D</th><th title="Vitórias no shootout">VS</th><th>GP</th><th>SG</th></tr>', note = t => `<div class="pb mu" style="font-size:11px">${t} • V-D: vitórias e derrotas • VS: vitórias no shootout</div>`;
+  if (!K.gr) return panelNP('Classificação • ' + klNm(K.sp), LGO.kl, `<table class="tbl">${th}${klStand(K).map((i, k) => row(i, k, k === 0 ? '#F3B63A' : k < 7 ? '#fff' : '')).join('')}</table>` + note('Dourado: direto na semifinal • Branco: quartas de final'));
+  const n = klDs(K), w = klDsW(K), any = n[0] + n[1] > 0;
+  return [0, 1].map(g => panelNP('Kings Cup • Grupo ' + 'AB'[g], LGO.kl, `<table class="tbl">${th}${klGrp(K, g).map((i, k) => row(i, k, any && w === g && k === 0 ? '#F3B63A' : k < (any && w === g ? 4 : 3) ? '#fff' : '')).join('')}</table>` + (g ? note(`Jogo Desafio: Grupo A ${n[0]}, Grupo B ${n[1]}. O grupo com mais desafios leva o 1º direto à semifinal e classifica o 4º`) : ''))).join('');
 }
-function klTable() {
-  const K = G.kl, st = klStand(K), S = i => K.st[i] || { p: 0, j: 0, v: 0, vs: 0, ds: 0, d: 0, gp: 0, gc: 0 };
-  return panelNP('Classificação • Split ' + (K.sp + 1), '📋', `<table class="tbl"><tr><th>#</th><th class="l">Time</th><th>P</th><th>J</th><th>V</th><th>VS</th><th>DS</th><th>SG</th></tr>${st.map((i, k) => { const s = S(i); return fkRow(klCr(i, 20), KLC[i][0], klCmd() === i, [k + 1, s.p, s.j, s.v, s.vs, s.ds, s.gp - s.gc], k === 0 ? '#F0BE4B' : k < 7 ? '#2DD36F' : ''); }).join('')}</table><div class="pb mu" style="font-size:11px">🟨 Direto na semifinal • 🟩 Quartas de final • V: vitória (3 pts) • VS: vitória no shootout (2) • DS: derrota no shootout (1)</div>`);
-}
-const klLine = m => `<tr><td class="l" style="text-align:right">${nwe(KLC[m.h][0])}</td><td>${klCr(m.h, 20)}</td><td class="num" style="font-size:17px;width:66px"><b>${m.hg} - ${m.ag}</b>${m.pen ? `<div style="font-size:10px" class="mu">shootout ${m.pen[0]}-${m.pen[1]}</div>` : ''}</td><td>${klCr(m.a, 20)}</td><td class="l">${nwe(KLC[m.a][0])}</td></tr><tr><td colspan=5 class="l mu" style="font-size:11px;padding-top:0">${(m.x || []).map(nwe).join('<br>')}</td></tr>`;
+const klLine = m => `<tr><td class="l" style="text-align:right">${nwe(KLC[m.h][0])}</td><td>${klCr(m.h, 20)}</td><td class="num" style="font-size:17px;width:66px"><b>${m.hg} - ${m.ag}</b>${m.d ? '<div style="font-size:10px" class="gold">Jogo Desafio</div>' : ''}${m.pen ? `<div style="font-size:10px" class="mu">shootout ${m.pen[0]}-${m.pen[1]}</div>` : ''}</td><td>${klCr(m.a, 20)}</td><td class="l">${nwe(KLC[m.a][0])}</td></tr><tr><td colspan=5 class="l mu" style="font-size:11px;padding-top:0">${(m.x || []).map(nwe).join('<br>')}</td></tr>`;
 function klRounds() {
-  const K = G.kl, n = K.res.length; if (!n) return panel('Jornadas', '🗓️', '<span class="mu">Nenhuma jornada disputada neste split.</span>');
+  const K = G.kl, n = K.res.length; if (!n) return panel('Jornadas', '🗓️', '<span class="mu">A primeira jornada ainda não foi disputada.</span>');
   const r = ui().fkrd != null ? R.clamp(ui().fkrd, 0, n - 1) : n - 1;
   return panelNP('Jornadas', '🗓️', `<div style="padding:8px 10px"><select class="sel" data-c="fkrd">${K.res.map((x, i) => `<option value="${i}" ${i === r ? 'selected' : ''}>Jornada ${i + 1}</option>`).join('')}</select></div><table class="tbl">${K.res[r].map(klLine).join('')}</table>`);
 }
 function klPO() {
-  const K = G.kl; if (!K.phist.length) return panel('Playoffs', '🥇', '<span class="mu">Os playoffs começam depois da 9ª jornada: o líder vai direto à semifinal e do 2º ao 7º disputam as quartas.</span>');
-  return K.phist.map(p => panelNP(p.nm, '🥇', `<table class="tbl">${p.ms.map(klLine).join('')}</table>`)).join('');
+  const K = G.kl, cup = K.sp === KL_CUP;
+  return kgBrk() + (K.phist.length ? K.phist.map(p => panelNP(p.nm, '🥇', `<table class="tbl">${p.ms.map(klLine).join('')}</table>`)).join('') : panel('Playoffs', '🥇', `<span class="mu">${cup ? 'Começam depois da 5ª jornada. O grupo que vencer mais Jogos Desafio leva o 1º direto à semifinal.' : 'Começam depois da 9ª jornada: o líder vai direto à semifinal e do 2º ao 7º disputam as quartas.'}</span>`));
 }
 function klTeams() {
   const K = G.kl;
-  return KLC.map((c, i) => { const pl = K.pl.filter(p => p.c === i).sort((a, b) => b.o - a.o); return panelNP(c[0], '👑', `<div class="cl" style="padding:8px 10px">${klCr(i, 34)}<div><div class="mu" style="font-size:12px">Presidência</div><b>${nwe(c[5])}</b></div></div><table class="tbl">${pl.map(p => `<tr><td class="l n">${nwe(p.n)}${p.wc ? ' <span class="badge" style="font-size:10px">curinga</span>' : ''}${p.gk ? ' <span class="mu" style="font-size:10px">(goleiro)</span>' : ''}</td><td>${p.g ? p.g + ' gols' : ''}</td><td>${ov(p.o)}</td></tr>`).join('')}</table>`); }).join('');
+  return KLC.map((c, i) => { const pl = klBy(K, i).sort((a, b) => !!b.gk - !!a.gk); return panelNP(c[0], '👑', `<div class="cl" style="padding:8px 10px">${klCr(i, 34)}<div><div class="mu" style="font-size:12px">Presidência</div><b>${nwe(c[5])}</b></div></div><table class="tbl">${pl.map(p => `<tr><td class="l n">${nwe(p.n)}${p.wc ? ' <span class="badge" style="font-size:10px">destaque</span>' : ''}${p.gk ? ' <span class="mu" style="font-size:10px">(goleiro)</span>' : ''}</td><td>${p.gk ? (p.df ? p.df + (p.df === 1 ? ' defesa' : ' defesas') : '') : p.g ? p.g + (p.g === 1 ? ' gol' : ' gols') : ''}</td><td>${ov(p.o)}</td></tr>`).join('')}</table>`); }).join('');
 }
 function fkView(k) {
   if (FXK.includes(k)) return fxView(k);
   if (k === 'fem' ? !G.fem : !G.kl) return panel(cName(k), cIcon(k), '<span class="mu">Começa na primeira rodada do Brasileirão.</span>');
-  const u = ui(), tabs = k === 'fem' ? [['tab', 'Classificação'], ['rd', 'Rodadas'], ['ko', 'Mata-mata'], ['art', 'Artilharia'], ['aw', 'Prêmios'], ['el', 'Elencos'], ['hist', 'Campeãs']] : [['tab', 'Classificação'], ['rd', 'Jornadas'], ['ko', 'Playoffs'], ['art', 'Artilharia'], ['aw', 'Prêmios'], ['el', 'Times'], ['hist', 'Campeões'], ['reg', 'Regras']];
+  const u = ui(), tabs = k === 'fem' ? [['tab', 'Classificação'], ['rd', 'Rodadas'], ['ko', 'Mata-mata'], ['art', 'Artilharia'], ['aw', 'Prêmios'], ['el', 'Elencos'], ['hist', 'Campeãs']] : [['tab', 'Classificação'], ['at', 'Artes'], ['rd', 'Jornadas'], ['ko', 'Playoffs'], ['art', 'Artilharia'], ['aw', 'Prêmios'], ['el', 'Times'], ['hist', 'Campeões'], ['reg', 'Regras']];
   let sb = u.sub.fsub; if (!tabs.some(x => x[0] === sb)) sb = tabs[0][0];
   let body;
   if (sb === 'aw') body = pmTab(k);
   else if (k === 'fem') body = sb === 'tab' ? femTable() : sb === 'rd' ? femRounds() : sb === 'ko' ? femKOView() : sb === 'art' ? fkScorers('fem') : sb === 'el' ? femSquads() : fkHist('fem');
-  else body = sb === 'tab' ? klTable() : sb === 'rd' ? klRounds() : sb === 'ko' ? klPO() : sb === 'art' ? fkScorers('kl') : sb === 'el' ? klTeams() : sb === 'hist' ? fkHist('kl') : panelNP('Regras da Kings League', '📘', `<table class="tbl">${KL_REG.map(([i, t]) => `<tr><td style="font-size:18px">${i}</td><td class="l" style="font-size:13px">${t}</td></tr>`).join('')}</table>`);
-  return (k === 'fem' ? femHead() : klHead()) + xtPanel(k) + subs(tabs, sb, 'fsub') + body;
+  else body = sb === 'tab' ? klTable() : sb === 'at' ? kgArt() : sb === 'rd' ? klRounds() : sb === 'ko' ? klPO() : sb === 'art' ? fkScorers('kl') : sb === 'el' ? klTeams() : sb === 'hist' ? fkHist('kl') : panelNP('Regras da Kings League', '📘', `<table class="tbl">${KL_REG.map(([i, t]) => `<tr><td style="font-size:18px">${i}</td><td class="l" style="font-size:13px">${t}</td></tr>`).join('')}</table>`);
+  return (k === 'fem' ? femHead() : kgHead()) + xtPanel(k) + subs(tabs, sb, 'fsub') + body;
 }
 C.fkrd = v => { ui().fkrd = +v; render(); };
 C.fkcl = v => { ui().fkcl = +v; render(); };
@@ -11334,8 +11439,9 @@ function xFxPush(k, h, a, hg, ag, nms, neu) {
 }
 function xKlPush(K, m, round, quiet) {
   const c = klCmd(); if (quiet || c < 0 || (m.h !== c && m.a !== c)) return;
+  const cup = K.sp === KL_CUP, po = round.split(' • ').pop(); if (cup) round = round.replace(klNm(K.sp) + ' • ', '');
   const T2 = i => { const t = klT(i); return { n: KLC[i][0], s: t.short, c1: t.c1, c2: t.c2, cr: s => klCr(i, s) }; };
-  xPush({ ns: 'kl', hid: m.h, aid: m.a, tag: 'Kings League', ck: 'kl', comp: COMPS.kl.n, round, H: T2(m.h), A: T2(m.a), side: m.h === c ? 0 : 1, hg: m.hg, ag: m.ag, pen: m.pen, ev: varDeco((m.tl || []).slice().sort((a, b) => a.m - b.m), 38, s => (klScorer(K, s ? m.a : m.h) || {}).n || '', 1), pub: { n: R.rnd(1400, 3200), neu: 1 }, ind: 1, dur: 40 });
+  xPush({ ns: 'kl', hid: m.h, aid: m.a, tag: 'Kings League', ck: 'kl', comp: cup ? klNm(K.sp) : COMPS.kl.n, round, ph: Object.values(KL_PH).includes(po) ? po : '', H: T2(m.h), A: T2(m.a), side: m.h === c ? 0 : 1, hg: m.hg, ag: m.ag, pen: m.pen, ev: varDeco((m.tl || []).slice().sort((a, b) => a.m - b.m), 38, s => (klScorer(K, s ? m.a : m.h) || {}).n || '', 1), pub: { n: R.rnd(1400, 3200), neu: 1 }, ind: 1, dur: 40 });
 }
 function selNames(u23) {
   if (G.mode === 'sel') return u23 ? G.selP.u : G.selP.a;
@@ -11380,7 +11486,7 @@ function xQueue(quick) {   // depois do evento: as partidas dos times extras ent
   L.reverse().forEach(x => { const f = () => xLive(x); f.xl = 1; queue.unshift(f); }); return L.length;
 }
 function xLive(x) {
-  const dur = x.dur || 90, evs = (x.ev || []).slice().sort((a, b) => a.m - b.m), T2 = [x.H, x.A], ko = koX(x), nK = [x.H.n, x.A.n], r = xRes(ko ? Object.assign({}, x, { pen: null }) : x), dz = dzMake({ T: T2, my: x.side, rd: x.round, comp: x.comp, ko, one: !!x.pen, venue: x.venue, pub: x.pub, ck: x.ck, ns: x.ns }); let min = 0, sh = 0, sa = 0, ei = 0, speed = 1, dzw = false, dzp = 0;
+  const dur = x.dur || 90, evs = (x.ev || []).slice().sort((a, b) => a.m - b.m), T2 = [x.H, x.A], ko = koX(x), nK = [x.H.n, x.A.n], r = xRes(ko ? Object.assign({}, x, { pen: null }) : x), dz = dzMake({ T: T2, my: x.side, rd: x.round, comp: x.comp, ko, one: !!x.pen, venue: x.venue, pub: x.pub, ck: x.ck, ns: x.ns, ...(x.ph ? { ph: x.ph } : {}) }); let min = 0, sh = 0, sa = 0, ei = 0, speed = 1, dzw = false, dzp = 0;
   const tx = e => e.s == null ? e.t : (e.t ? e.t + ' • ' : '') + `⚽ <b>${e.v > 1 ? 'GOL VALENDO ' + e.v + '!' : 'GOL!'}</b> ${e.n ? e.n + ' (' + T2[e.s].s + ')' : T2[e.s].n}`;
   openModal(`<div class="lvh">${dz ? dzBan(dz) : `<div class="fbn" style="background:linear-gradient(90deg,#1E6B3F,#2DD36F,#1E6B3F);color:#06140c">${x.tag.toUpperCase()}</div>`}<div class="mu lvcp">${x.comp}${x.round && !dz ? ' • ' + x.round : ''}${x.venue ? ' • ' + x.venue : ''}</div>
   <div class="scoreb"><div>${x.H.cr(60)}<div class="tn num">${x.H.n}</div></div><div><div class="sc"><span id="sh">0</span> - <span id="sa">0</span></div><div class="gold" id="mn" style="font-weight:700">0'</div></div><div>${x.A.cr(60)}<div class="tn num">${x.A.n}</div></div></div>
@@ -11759,9 +11865,9 @@ function mdLoad(k) {
 }
 function mdStep() {   // uma rodada do calendário de referência (as mesmas datas da carreira principal)
   const r = G.md.r; G.date = mdDate(r); XC = {}; PMR = {};
-  if (G.md.q) { const e = G.md.q[r]; fkEv(e); if (e.w === 'kl') KL_R.forEach((x, sp) => { if (e.r === x[3]) G.md.sp[sp] = klStand(G.kl).indexOf(mdMe()) + 1; }); }
+  if (G.md.q) { const e = G.md.q[r]; fkEv(e); if (e.w === 'kl') KL_R.forEach((x, sp) => { if (e.r === x[3]) G.md.sp[sp] = klPos(G.kl, mdMe()); }); }
   else if (G.mode === 'fem') { femStep(G.fem, r, false); fxStep(r, false); G.fem.r = G.fx.r = r + 1; }
-  else { klStep(G.kl, r, false); KL_R.forEach((x, sp) => { if (r === x[3]) G.md.sp[sp] = klStand(G.kl).indexOf(mdMe()) + 1; }); }
+  else { klStep(G.kl, r, false); KL_R.forEach((x, sp) => { if (r === x[3]) G.md.sp[sp] = klPos(G.kl, mdMe()); }); }
   G.md.r = r + 1; XQUIET = false;
   try { pmEnd({ type: 'md' }); } catch (e) { NWERR.push('prêmios: ' + e.message); }
   try { mdCdTick(); } catch (e) { NWERR.push('candidatura: ' + e.message); }
@@ -11786,7 +11892,7 @@ function mdNext() {
     if (F.ko && F.champ == null) { const t = F.ko.ties.find(t => t.h === i || t.a === i); if (t && t.w == null) { const v = !!t.l1; return { h: v ? t.h : t.a, a: v ? t.a : t.h, comp: COMPS.fem.n, st: F.ko.nm + (v ? ' (volta)' : ' (ida)') }; } }
     return null;
   }
-  const K = G.kl; if (K.rd < K.fix.length && (G.md.q || G.md.r <= KL_R[K.sp][1])) { const m = K.fix[K.rd].find(x => x.includes(i)); if (m) return { h: m[0], a: m[1], comp: COMPS.kl.n, st: 'Split ' + (K.sp + 1) + ' • Jornada ' + (K.rd + 1) }; }
+  const n = G.md.q || G.md.r <= KL_R[G.kl.sp][1] ? klNext(G.kl, i) : null; if (n && n.a != null) return { h: n.h, a: n.a, comp: n.sp === KL_CUP ? klNm(n.sp) : COMPS.kl.n, st: n.sp === KL_CUP ? klSt(n).split(' • ').slice(1).join(' • ') : klSt(n) };
   return null;
 }
 function mdSum() {   // resumo da temporada que terminou
@@ -11801,8 +11907,8 @@ function mdSum() {   // resumo da temporada que terminou
     return { y, pos, fase, cups, tl };
   }
   const K = G.kl, h = K.hist.filter(x => x.y === y), n = KLC[i][0];
-  h.forEach(x => { if (x.champ === n) tl.push(COMPS.kl.n + ' • Split ' + x.sp); });
-  const fase = [0, 1].map(sp => { const x = h.find(q => q.sp === sp + 1), p = G.md.sp[sp]; return 'Split ' + (sp + 1) + ': ' + (x && x.champ === n ? 'campeão' : x && x.vice === n ? 'vice' : p ? p + 'º lugar' : '—'); }).join(' • ');
+  h.forEach(x => { if (x.champ === n) tl.push(klTi(x.sp - 1)); });
+  const fase = KL_R.map((q, sp) => { const x = h.find(q => q.sp === sp + 1), p = G.md.sp[sp], e = x && x.ps ? { C: 'campeão', V: 'vice', S: 'semifinal', Q: 'quartas de final' }[x.ps[i]] : x && x.champ === n ? 'campeão' : x && x.vice === n ? 'vice' : ''; return x || sp < KL_CUP ? klNm(sp) + ': ' + (e || (p ? p + 'º ' + (sp === KL_CUP ? 'no grupo' : 'lugar') : '—')) : ''; }).filter(Boolean).join(' • ');
   return { y, pos: null, fase, cups: [], tl };
 }
 function mdNextSeason() {
@@ -11844,7 +11950,7 @@ function mdAct() {
 }
 function mdStatRow(k, i) {
   if (k === 'fem') { const F = G.fem, s = F.st[i], p = femStand(F).indexOf(i) + 1; return s ? `${p}º lugar • ${s.p} pontos • ${s.v}V ${s.e}E ${s.d}D • saldo ${s.gp - s.gc}` : (p ? 'Ainda sem jogos nesta temporada' : 'Fora da Série A1'); }
-  const K = G.kl, s = K.st[i]; return s ? `Split ${K.sp + 1}: ${klStand(K).indexOf(i) + 1}º lugar • ${s.p} pontos • ${s.v + s.vs}V ${s.d + s.ds}D • saldo ${s.gp - s.gc}` : 'Split ' + (K.sp + 1) + ': ainda sem jogos';
+  const K = G.kl, s = K.st[i]; return s ? `${klNm(K.sp)}: ${klPos(K, i)}º ${K.gr ? 'no grupo' : 'lugar'} • ${atPl(klW(s), 'vitória')} e ${atPl(klL(s), 'derrota')} • saldo ${s.gp - s.gc}` : klNm(K.sp) + ': ainda sem jogos';
 }
 function mdNxP(k, n, body) {   // quadro do próximo jogo do feminino e da Kings League, com os mesmos cartões especiais do clube
   let J = null;
@@ -11866,7 +11972,7 @@ function mdHome() {
   const sl = mdSackLevel(), cof = (G.md.cand && G.md.cand.of || []).length;
   return (cof && !G.md.fired ? `<div class="msg ok" data-a="mdnav" data-p="prof" style="cursor:pointer;margin:10px 16px 0">💼 ${cof} time(s) querem você. Toque para ver em Perfil.</div>` : '')
     + (G.md.fired ? '' : `<div class="msg ${sl[1] === 'red' ? 'err' : ''}" style="margin:10px 16px 0;font-size:13px">🪑 Situação no cargo: <b class="${sl[1]}">${sl[0]}</b> <span class="mu">• ${sl[2]}</span></div>`)
-    + `<div class="g2"><div class="gc">` + mdNxP(k, n, nx + `<div class="mu" style="font-size:12px;margin-top:8px">${mdStatRow(k, i)}</div>`)
+    + `<div class="g2"><div class="gc">` + (k === 'kl' && G.md.r < mdLen() ? kgNext(i) : mdNxP(k, n, nx + `<div class="mu" style="font-size:12px;margin-top:8px">${mdStatRow(k, i)}</div>`))
     + (nw ? panel('Notícias', '📰', nw) : '') + '</div><div class="gc">'
     + (k === 'fem' ? femTable() : klTable())
     + panel('Últimos jogos', '🕑', xLogRows()) + '</div></div>';
@@ -11879,9 +11985,9 @@ function mdSquad() {
     return panel('Escalação automática', '🤖', `<div class="mu" style="font-size:13px">O time entra sempre com as 11 melhores por posição: 1 goleira, 4 defensoras, 3 meias e 3 atacantes. Força do time: <b>${Math.round(femStr(F, i))}</b>. Você só escolhe a postura (em Config.).</div>`)
       + panelNP('Elenco', '👥', `<table class="tbl"><tr><th class="l">Pos</th><th class="l">Jogadora</th><th>Idade</th><th>Overall</th><th>Gols</th><th>Assist.</th></tr>${pl.sort((a, b) => ord[a.p] - ord[b.p] || b.o - a.o).map(p => `<tr><td class="l">${PN[p.p]}</td><td class="l n">${nwe(p.n)}${xi.has(p) ? ' <span class="badge b-c">titular</span>' : ''}</td><td>${p.a}</td><td>${ov(p.o)}</td><td>${p.g}</td><td>${p.as}</td></tr>`).join('')}</table>`);
   }
-  const K = G.kl, pl = K.pl.filter(p => p.c === i).sort((a, b) => b.o - a.o), xi = new Set(pl.slice(0, 7));
-  return panel('Escalação automática', '🤖', `<div class="mu" style="font-size:13px">Os 7 melhores do elenco começam jogando (um deles no gol). Força do time: <b>${Math.round(klStr(K, i))}</b>. Presidência: <b>${nwe(KLC[i][5])}</b>. Você só escolhe a postura (em Config.).</div>`)
-    + panelNP('Elenco', '👥', `<table class="tbl"><tr><th class="l">Jogador</th><th>Overall</th><th>Gols</th></tr>${pl.map(p => `<tr><td class="l n">${nwe(p.n)}${p.gk ? ' <span class="mu" style="font-size:11px">goleiro</span>' : ''}${p.wc ? ' <span class="badge" style="font-size:10px">curinga</span>' : ''}${xi.has(p) ? ' <span class="badge b-c">titular</span>' : ''}</td><td>${ov(p.o)}</td><td>${p.g}</td></tr>`).join('')}</table>`);
+  const K = G.kl, pl = klBy(K, i).sort((a, b) => !!b.gk - !!a.gk), xi = new Set(klXI(K, i));
+  return panel('Escalação automática', '🤖', `<div class="mu" style="font-size:13px">O melhor goleiro e os 6 melhores de linha começam jogando. Força do time: <b>${Math.round(klStr(K, i))}</b>. Presidência: <b>${nwe(KLC[i][5])}</b>. Você só escolhe a postura (em Config.).</div>`)
+    + panelNP('Elenco', '👥', `<table class="tbl"><tr><th class="l">Jogador</th><th>Overall</th><th>Gols</th><th>Assist.</th><th>Defesas</th></tr>${pl.map(p => `<tr><td class="l n">${nwe(p.n)}${p.gk ? ' <span class="mu" style="font-size:11px">goleiro</span>' : ''}${p.wc ? ' <span class="badge" style="font-size:10px">destaque</span>' : ''}${xi.has(p) ? ' <span class="badge b-c">titular</span>' : ''}</td><td>${ov(p.o)}</td><td>${p.g}</td><td>${p.as || 0}</td><td>${p.gk ? p.df || 0 : '—'}</td></tr>`).join('')}</table>`);
 }
 function mdProf() {
   const c = G.md.cs, k = G.mode, ap = c.j ? Math.round((c.v * 3 + c.e) / (c.j * 3) * 100) : 0;
@@ -11922,7 +12028,7 @@ function mdCards() {
 function mdPickModal(k, over) {
   const l = k === 'fem' ? FEMC.map((c, i) => i).slice(0, FEM_A1).sort((a, b) => FEMC[b][6] - FEMC[a][6]) : KLC.map((c, i) => i);
   const sub = i => k === 'fem' ? FEMC[i][2] + ' • ' + '★'.repeat(Math.max(1, Math.min(5, Math.round((FEMC[i][6] - 50) / 7)))) : 'Presidência: ' + nwe(KLC[i][5]);
-  openModal(`${X()}<h3>${MDN[k]}: escolha seu time</h3><div class="mu" style="margin-bottom:8px">${k === 'fem' ? 'Série A1 com elencos reais, Copa do Brasil Feminina, Libertadores Feminina e Mundial de Clubes.' : 'Futebol 7 com as regras da Kings League: dois splits por temporada, playoffs e Final Four.'} A escalação é automática: você escolhe a postura e joga as partidas ao vivo.${over ? ' <b class="red">A carreira anterior deste modo será substituída.</b>' : ''}</div>${l.map(i => `<div class="rowb" data-a="mdstart" data-k="${k}" data-i="${i}">${mdCr(k, i, 30)}<div class="g"><b>${nwe(mdTm(k, i))}</b><div><small>${sub(i)}</small></div></div><span class="gold">›</span></div>`).join('')}`, k);
+  openModal(`${X()}<h3>${MDN[k]}: escolha seu time</h3><div class="mu" style="margin-bottom:8px">${k === 'fem' ? 'Série A1 com elencos reais, Copa do Brasil Feminina, Libertadores Feminina e Mundial de Clubes.' : 'Futebol 7 com as regras da Kings League: dois splits e a Kings Cup por temporada, sempre com Final Four.'} A escalação é automática: você escolhe a postura e joga as partidas ao vivo.${over ? ' <b class="red">A carreira anterior deste modo será substituída.</b>' : ''}</div>${l.map(i => `<div class="rowb" data-a="mdstart" data-k="${k}" data-i="${i}">${mdCr(k, i, 30)}<div class="g"><b>${nwe(mdTm(k, i))}</b><div><small>${sub(i)}</small></div></div><span class="gold">›</span></div>`).join('')}`, k);
 }
 Object.assign(A, {
   mdopen(d) { const k = d.k, s = mdInfo(k); if (!s) { mdPickModal(k); return; }
@@ -12251,11 +12357,11 @@ function pmRecH(k, a, y) {   // prêmios entregues
 }
 const pmOf = (r, k) => k === 'liga' ? r.d && r.d[1] : k === 'b' ? r.d && r.d[2] : r.k && r.k[k];
 function pmPast(k) {   // galeria de premiados
-  const ks = k === 'kl' ? ['kl2', 'kl1'] : [k], M = pmS(), L = [];
+  const ks = k === 'kl' ? ['kl3', 'kl2', 'kl1'] : [k], M = pmS(), L = [];
   ks.forEach(q => { if (M.now[q]) L.push([G.year, q, M.now[q]]); }); (G.aw || []).slice().reverse().forEach(r => ks.forEach(q => { const a = pmOf(r, q); if (a) L.push([r.y, q, a]); }));
   if (!L.length) return '';
   const c = (q, s, v) => s ? `<div class="n">${nwe(s.name)}</div><small class="mu">${nwe(pmCn(q, s.club))}${v ? ' • ' + v : ''}</small>` : '<span class="mu">—</span>';
-  return panelNP('Galeria de premiados', '📜', `<table class="tbl"><tr><th>Ano</th><th class="l">Craque</th><th class="l">${pmLab('art', k)}</th></tr>${L.slice(0, 40).map(([y, q, a]) => `<tr><td>${y}${k === 'kl' ? '<br><small class="mu">Split ' + q[2] + '</small>' : ''}</td><td class="l">${c(q, a.craque)}</td><td class="l">${c(q, a.art, a.art && pmPl(a.art.g, 'gol', 'gols'))}</td></tr>`).join('')}</table>`);
+  return panelNP('Galeria de premiados', '📜', `<table class="tbl"><tr><th>Ano</th><th class="l">Craque</th><th class="l">${pmLab('art', k)}</th></tr>${L.slice(0, 40).map(([y, q, a]) => `<tr><td>${y}${k === 'kl' ? '<br><small class="mu">' + klNm(q[2] - 1) + '</small>' : ''}</td><td class="l">${c(q, a.craque)}</td><td class="l">${c(q, a.art, a.art && pmPl(a.art.g, 'gol', 'gols'))}</td></tr>`).join('')}</table>`);
 }
 function pmTab(k) {   // aba Prêmios dentro de cada competição
   if (YOUTH.includes(k)) {
@@ -12330,9 +12436,9 @@ function pmModal(k, y) {
   const r = (G.aw || []).find(x => x.y === y), a = k === 'gala' ? r && r.w : (y === G.year && pmS().now[k]) || (r && pmOf(r, k)); if (!a) { closeModal(); return; }
   const gala = k === 'gala', kk = gala ? 'liga' : k, s = gala ? a.ball : a.craque; if (!s) { closeModal(); return; }
   const rows = gala ? ['shoe', 'wgk'].map(t => pmRow(t, kk, a[t], pmLab(t, ''))).join('') + (a.fball ? pmRow('fball', 'fem', a.fball, pmLab('fball', '')) : '') : PMT.slice(1).map(t => pmRow(t, k, a[t])).join('') + pmCoach(k, a.coach);
-  openModal(`${X()}<div class="pmcer"><div class="pmk">${gala ? '🏅' : compLogo(k === 'kl1' || k === 'kl2' ? 'kl' : k, pmName(k)) || '🏅'}<div><b>${gala ? 'GALA DA BOLA DE OURO' : 'PREMIAÇÃO OFICIAL'}</b><small>${gala ? 'Temporada ' + y : nwe(pmName(k)) + ' ' + y}</small></div></div>
+  openModal(`${X()}<div class="pmcer"><div class="pmk">${gala ? '🏅' : compLogo(/^kl[123]$/.test(k) ? 'kl' : k, pmName(k)) || '🏅'}<div><b>${gala ? 'GALA DA BOLA DE OURO' : 'PREMIAÇÃO OFICIAL'}</b><small>${gala ? 'Temporada ' + y : nwe(pmName(k)) + ' ' + y}</small></div></div>
     ${gala ? boPoster(s, 0, y) + (a.young ? boPoster(a.young, 1, y) : '') : `<div class="pmw"><div class="pmcr">${pmCr(kk, s.club, 72)}</div><small>${pmLab('craque', k)}</small><h3 class="gold">${nwe(s.name)}</h3><div class="mu">${nwe(pmCn(kk, s.club))} • ${pmStat('craque', s)}</div></div>`}
-    ${rows}${gala && a.rk && a.rk.length > 2 ? `<div class="msg">🥈 ${nwe(a.rk[1].name)} (${a.rk[1].pt} pontos) &nbsp; 🥉 ${nwe(a.rk[2].name)} (${a.rk[2].pt} pontos)</div>` : ''}${a.xi && a.xi.length ? `<div class="lab">${gala ? 'Seleção do Mundo' : pmLab('xi', k)}</div>${pmPitch(kk, a.xi)}` : ''}<div class="sp"></div><button class="btn gold" style="width:100%" data-a="close">Continuar</button></div>`, gala ? null : k === 'kl1' || k === 'kl2' ? 'kl' : k);
+    ${rows}${gala && a.rk && a.rk.length > 2 ? `<div class="msg">🥈 ${nwe(a.rk[1].name)} (${a.rk[1].pt} pontos) &nbsp; 🥉 ${nwe(a.rk[2].name)} (${a.rk[2].pt} pontos)</div>` : ''}${a.xi && a.xi.length ? `<div class="lab">${gala ? 'Seleção do Mundo' : pmLab('xi', k)}</div>${pmPitch(kk, a.xi)}` : ''}<div class="sp"></div><button class="btn gold" style="width:100%" data-a="close">Continuar</button></div>`, gala ? null : /^kl[123]$/.test(k) ? 'kl' : k);
 }
 function pmQueue(max) {   // chamado depois de avançar: no máximo duas cerimônias por vez, mais a gala do fim do ano
   const M = pmS(), q = M.q.splice(0); if (!M.on || G.fired) return; const L = q.filter(x => x[0] !== 'gala' && (x[1] || M.on === 2)).sort((a, b) => b[1] - a[1]).slice(0, max || 2);
@@ -12354,5 +12460,6 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="premier.js"></script>
 <script src="supercopa.js"></script>
 <script src="espanha.js"></script>
+<script src="kings.js"></script>
 <script src="pwa.js" defer></script>
 </body></html>
