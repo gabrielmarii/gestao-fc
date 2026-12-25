@@ -177,5 +177,5 @@ function spCamp() {   // campeões deste save em papel claro; a próxima ediçã
   const h = atHist('sesp').slice(-44), y0 = h.length ? h[h.length - 1].y + 1 : G.year + (getC('sesp') ? 0 : 1), n = Math.max(1, 12 - h.length % 6 - (h.length > 6 ? 6 : 0));
   return atBox('sesp', 'sp-g2', `<div class="t"><div><h2>Campeões</h2><p>da Supercopa da Espanha neste save</p></div>${esMk('sup', 74, '#14151f')}</div><div class="g">${h.map(x => `<span class="${atMe(x.champ)}" title="${nwe(tn(x.champ))}">${atC(x.champ, 40)}<b>${x.y}</b></span>`).join('')}<span class="q"><i>?</i><b>${y0}</b></span>${Array.from({ length: Math.max(0, n - 1) }, (_, i) => `<span class="z"><i></i><b>${y0 + 1 + i}</b></span>`).join('')}</div>`);
 }
-const AT_S = [['duelo', 'Final', spFinal], ['cart', 'Semifinais e final', spCartaz], ['chave', 'Chaveamento', spChave], ['sede', 'Sede', spSede], ['esc', 'Escalações', atEsc], ['fim', 'Placar da final', atFim], ['gal', 'Campeões', spCamp], ['patch', 'Atual campeão', atPatch], ['fins', 'Todas as finais', atFinais]];
-const AT_ES = { ESP: AT_E, cdr: AT_R, sesp: AT_S };
+const AT_SE = [['duelo', 'Final', spFinal], ['cart', 'Semifinais e final', spCartaz], ['chave', 'Chaveamento', spChave], ['sede', 'Sede', spSede], ['esc', 'Escalações', atEsc], ['fim', 'Placar da final', atFim], ['gal', 'Campeões', spCamp], ['patch', 'Atual campeão', atPatch], ['fins', 'Todas as finais', atFinais]];
+const AT_ES = { ESP: AT_E, cdr: AT_R, sesp: AT_SE };
