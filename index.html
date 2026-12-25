@@ -491,7 +491,7 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 @keyframes dzti{from{opacity:0;transform:scale(1.5)}}
 .dzpt{font:700 26px/1 var(--disp)}.dzfm .dzt{padding-top:3vh}.dzwin .dzt h2{font-size:clamp(46px,14vw,96px);animation:dzti .6s .15s cubic-bezier(.2,.9,.2,1.1) both}.dzlose .dzt h2{color:#dfe6ee;font-size:clamp(40px,12vw,76px)}.dzlose>canvas{filter:grayscale(.85) brightness(.75)}
 .dzq h2{margin:0 0 6px;font:700 24px/1 var(--disp);color:var(--dz)}.dzr{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;gap:12px;align-items:center;padding:3px 10px;background:rgba(5,9,13,.72)}.dzr>span:first-child{display:flex;align-items:center;gap:8px;min-width:0;text-align:left}.dzr b{font:700 17px var(--disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dzr strong{font:700 24px/1 var(--disp);text-align:right}
-.dzo .ddpk{display:inline-flex;gap:6px}.dzo .ddpk i{width:15px;height:15px;border:2px solid #8d9aa8;border-radius:50%}.dzo .ddpk .g{background:#2dd36f;border-color:#2dd36f}.dzo .ddpk .e{background:#ef5b5b;border-color:#ef5b5b;position:relative}.dzo .ddpk .e::after{content:'';position:absolute;inset:4px -1px;background:#fff;height:2px;top:50%;margin-top:-1px;transform:rotate(-45deg)}
+.dzo .ddpk{display:inline-flex;gap:6px}.dzo .ddpk i{width:15px;height:15px;border:2px solid #8d9aa8;border-radius:50%}.dzo .ddpk.mn{gap:3px}.ddpk.mn i{width:9px;height:9px;border-width:1.5px}.ddpk.mn .e::after{inset:2px -1px;top:50%}.ddpk .g{background:#2dd36f;border-color:#2dd36f}.dzo .ddpk .e{background:#ef5b5b;border-color:#ef5b5b;position:relative}.dzo .ddpk .e::after{content:'';position:absolute;inset:4px -1px;background:#fff;height:2px;top:50%;margin-top:-1px;transform:rotate(-45deg)}
 .dzpk .dzk{min-height:46px;font-size:16.5px}.dzw{display:block;color:var(--dz);font-weight:700}.dzpk #dzo{width:100%}.dzc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dzc button{min-height:54px;padding:4px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(14,22,30,.92);color:#fff;font:700 16px/1.1 var(--disp);cursor:pointer}.dzc button:active,.dzc button:hover{background:var(--dz);color:var(--dzk);border-color:var(--dz)}.dzc kbd{display:none;margin-right:6px}.dzpk .lvt{margin:8px 0 4px}.dzpk .lvt i{background:var(--dz)}
 .dzok::after,.dzno::after{content:'';position:absolute;inset:0;pointer-events:none;animation:dzfl .7s ease-out both}.dzok::after{background:#2dd36f}.dzno::after{background:#ef5b5b}@keyframes dzfl{from{opacity:.4}to{opacity:0}}
 @media (min-width:900px) and (hover:hover) and (pointer:fine){.dzc kbd{display:inline-block}}
@@ -2266,6 +2266,7 @@ function userResult(res, compName, round, div, fr) {
   G.board.fans = R.clamp(G.board.fans + (r === 'V' ? 2.8 : r === 'E' ? -.6 : -3.4) + surprise, 0, 100);
   me.pop = R.clamp(me.pop + (r === 'V' ? .15 : r === 'D' ? -.1 : 0), 10, 99);
   moraleMatch(r, gf, gc); stMatch(r, gf, gc);
+  res.ev.filter(e => e.t === 'pp').forEach(e => pushNews(`${e.name} (${T(e.team).name}) perdeu um pênalti aos ${e.m}' em ${T(res.h).name} x ${T(res.a).name}: ${e.w === 'sv' ? 'o goleiro defendeu' : 'a bola foi para fora'}.`, 'result'));
   res.ev.filter(e => e.vk === 'an' || e.vk === 'pen' || e.vk === 'pm').slice(0, 2).forEach(e => pushNews('VAR em ' + T(res.h).name + ' x ' + T(res.a).name + ': ' + (e.vk === 'an' ? 'gol de ' + e.name + ' (' + T(e.team).name + ') anulado por ' + e.why : 'pênalti para o ' + T(e.team).name + ' por ' + e.why + (e.vk === 'pen' ? ', convertido por ' : ', perdido por ') + e.name) + ', aos ' + e.m + "'.", 'result'));
   // finanças da partida
   if (home && !res.neu) {
@@ -3110,7 +3111,8 @@ function topYouth(k, n, ast) {
 function shootout(h, a) {   // h, a: ids, para usar a disputa que os dois técnicos já jogaram no confronto online
   const k = LVP && LVP.pk; if (k && h != null && (k.h === h && k.a === a || k.h === a && k.a === h)) { delete LVP.pk; return k.h === h ? k.p.slice() : [k.p[1], k.p[0]]; }
   const L = LVP && LVP.pks, i = L && h != null ? L.findIndex(z => z.h === h && z.a === a || z.h === a && z.a === h) : -1; if (i >= 0) { const z = L.splice(i, 1)[0]; return z.h === h ? z.p.slice() : [z.p[1], z.p[0]]; }   // disputa jogada na partida ao vivo
-  let ph = 0, pa = 0; for (let i = 0; i < 5; i++) { if (Math.random() < .76) ph++; if (Math.random() < .76) pa++; } while (ph === pa) { if (Math.random() < .76) ph++; if (Math.random() < .76) pa++; } return [ph, pa]; }
+  const K = { sc: [0, 0], k: [[], []] }, f = Math.random() < .5 ? 0 : 1; while (!ddPkEnd(K)) { const s = K.k[0].length === K.k[1].length ? f : 1 - f, v = Math.random() < .76 ? 1 : 0; K.k[s].push(v); K.sc[s] += v; } return K.sc;   // para quando já está decidido, como na regra
+}
 function topScorers(k, n, ast) {   // ast = true: líderes de assistências
   let l;
   if (YOUTH.includes(k)) return topYouth(k, n, ast);
@@ -6160,6 +6162,7 @@ function nwMvp(res) {
   res.ev.forEach(e => {
     if (e.t === 'g' && sc[e.pid] != null) { sc[e.pid] += 3; g[e.pid] = (g[e.pid] || 0) + 1; if (e.ast && sc[e.ast] != null) { sc[e.ast] += 1.5; a[e.ast] = (a[e.ast] || 0) + 1; } }
     else if (e.t === 'r' && sc[e.pid] != null) sc[e.pid] -= 2;
+    else if ((e.t === 'pp' || e.vk === 'pm') && sc[e.pid] != null) { sc[e.pid] -= 1.5; if (e.w !== 'wd') { const k = Object.keys(info).find(i => info[i].tid !== e.team && info[i].slot === 'GL'); if (k) sc[k] += 1.5; } }   // pênalti perdido pesa para quem bateu e conta para o goleiro que pegou
   });
   let best = null; for (const id in sc) if (best == null || sc[id] > sc[best]) best = id;
   let why = '';
@@ -9995,21 +9998,21 @@ function liveCoach(it) {
   // ---------- lances decisivos ----------
   const mkAsk = (s, ty, vr) => {
     const mine = s === my, p = pick(s), q = LV_Q[ty], a = { ty, s, p, vr };
-    if (q.k === 'pen') { const g = Math.random(), side = g < .36 ? 0 : g < .64 ? 1 : 2; a.side = side; const tru = Math.random() < .55 ? side : R.pick([0, 1, 2]);
+    if (q.k === 'pen') { const g = Math.random(), side = g < .36 ? 0 : g < .64 ? 1 : 2; a.side = side; const tru = Math.random() < .15 ? side : R.pick([0, 1, 2]);
       const kn = ['para a esquerda', 'para o meio', 'para a direita'][tru]; a.tx = mine ? `${nwe(p.name) || 'Seu cobrador'} ajeita a bola. O goleiro parece querer ${['pular para a esquerda', 'ficar no meio', 'pular para a direita'][tru]}.` : `${nwe(p.name) || 'O cobrador deles'} olhou rápido ${kn}.`; }
     else { const k = R.pick(q.c); a.g = k[1]; a.tx = (mine && p.name ? '<b>' + nwe(p.name) + '</b> está com a bola. ' : '') + k[0]; }
     return a;
   };
   const askP = (a, i) => {   // chance de sair o gol com a escolha i
     const q = LV_Q[a.ty], mine = a.s === my, d = club ? R.clamp((teamLv(a.s) - teamLv(1 - a.s)) / 260, -.05, .05) : 0;
-    if (q.k === 'pen') return mine ? (i === a.side ? .4 : .9) : (i === a.side ? .42 : .92);
+    if (q.k === 'pen') return i === a.side ? 0 : .95;   // goleiro no canto da bola sempre defende
     return R.clamp((mine ? (i === a.g ? .44 : .225) : (i === a.g ? .25 : .44)) + d, .08, .6);
   };
   const teamLv = s => { const l = lu[s].map(P).filter(Boolean); return l.reduce((x, p) => x + p.ovr, 0) / (l.length || 1); };
   const answer = (a, i, auto) => {
     const q = LV_Q[a.ty], mine = a.s === my, pen = q.k === 'pen', ok = Math.random() < askP(a, i), good = pen ? (mine ? i !== a.side : i === a.side) : i === a.g, lab = q.o[i].replace(/^\S+\uFE0F? (?=Bater|Goleiro)/, '').toLowerCase();
     log(min, `🎯 ${auto ? 'O auxiliar decide' : 'Você decide'}: ${lab}`);
-    st.sh[a.s]++; if (ok) st.on[a.s]++; const w = !ok && Math.random() < .55 ? 'sv' : 'wd'; if (!ok && w === 'sv') st.on[a.s]++; if (!ok) act.push([min, a.s, w]);
+    st.sh[a.s]++; if (ok) st.on[a.s]++; const w = !ok && (pen ? i === a.side : Math.random() < .55) ? 'sv' : 'wd'; if (!ok && w === 'sv') st.on[a.s]++; if (!ok) act.push([min, a.s, w]); if (pen && !ok) rec({ m: min, t: 'pp', team: u ? tms[a.s].id : 0, s: a.s, pid: a.p.pid, name: a.p.name, w });
     const cut = !mine && !pen && !ok && good, e = ok ? mkGoal(a.s, a.p, pen) : null;
     const hit = () => { if (e) { apply(e, pen ? ' de pênalti' : ''); } };
     const end = () => { if (!ok) log(min, mine ? (w === 'sv' ? '🧤 O goleiro defende' : '😱 Pra fora') + (good ? '. A escolha foi boa, faltou capricho' : '. Havia opção melhor') : (pen ? '🧤 ' + (w === 'sv' ? 'Seu goleiro pega o pênalti!' : 'O rival manda para fora!') : cut ? '💪 Boa leitura: a defesa resolve o lance' : '😮‍💨 O rival desperdiça')); else if (!mine && !good && !pen) log(min, '⚠️ A defesa foi na opção errada');
@@ -10138,7 +10141,8 @@ function lvMom(act, H, A) {   // pressão minuto a minuto: mandante para cima, v
 }
 function lvGoals(ev, sd) {   // quem marcou, um lado de cada time; sd(e) = 0 mandante, 1 visitante
   const L = [{}, {}]; ev.forEach(e => { if (e.t === 'g') { const o = L[sd(e)], n = e.name || 'Gol'; (o[n] = o[n] || []).push(e.m); } });
-  const h = L.map(o => Object.keys(o).map(n => `${nwe(n)} <b>${o[n].map(m => m + "'").join(', ')}</b>`).join('<br>')); return h[0] || h[1] ? `<div class="lvgl"><div>${h[0]}</div><span>⚽</span><div>${h[1]}</div></div>` : '';
+  const pp = s => ev.filter(e => (e.t === 'pp' || e.vk === 'pm') && sd(e) === s).map(e => `<span class="mu">${e.name ? nwe(e.name) + ' perdeu pênalti' : 'Pênalti perdido'}</span> <b>${e.m}'</b>`);
+  const h = L.map((o, s) => Object.keys(o).map(n => `${nwe(n)} <b>${o[n].map(m => m + "'").join(', ')}</b>`).concat(pp(s)).join('<br>')); return h[0] || h[1] ? `<div class="lvgl"><div>${h[0]}</div><span>⚽</span><div>${h[1]}</div></div>` : '';
 }
 const lvCards = (ev, sd) => ev.reduce((a, e) => { if (e.t === 'y' || e.t === 'r') a[sd(e)]++; return a; }, [0, 0]);
 const lvStats = L => `<div class="lvst">${L.map(([a, b, n]) => `<div class="st"><b>${a}</b><span class="mu">${n}</span><b>${b}</b><div class="bb"><i style="width:${a + b ? a / (a + b) * 100 : 50}%"></i><u></u></div></div>`).join('')}</div>`;
