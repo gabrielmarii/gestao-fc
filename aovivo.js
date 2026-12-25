@@ -111,7 +111,7 @@ function alDo(o) {
   // faixa de cima: marca (ou a taça, quando ela está em jogo), o nome do jogo e o que falta saber
   const big = im === 'fin' || im === 'liga', logo = big ? arCupSvg(cup, 46) : k === 'ESP' ? `<em class="alq">${esMk('ll', 17, '#fff')}</em>` : fr ? '' : compLogo(k, o.comp) || '';
   const ban = hd.querySelector('.dzb,.fbn'), cp = hd.querySelector('.lvcp'), sb = hd.querySelector('.scoreb'); if (ban) ban.remove();
-  const tit = cl && esR && ofOn() ? esMk('clas', 23, '#ece0a4') : `<b${tt.length > 22 ? ' class="m"' : ''}>${nwe(tt)}</b>`;
+  const tit = cl && esR && ofOn() ? esMk('clas', 20, '#ece0a4') : `<b${tt.length > 22 ? ' class="m"' : ''}>${nwe(tt)}</b>`;
   const top = document.createElement('div'); top.className = 'alt'; top.innerHTML = EI(`${logo ? `<i>${logo}</i>` : ''}<p>${tit}<span>${sub.map(nwe).join(' • ')}</span></p>`); if (cp) cp.replaceWith(top); else hd.prepend(top);
   if (sb) { const c = [...sb.children]; [0, 2].forEach(i => { const e = c[i] && c[i].firstElementChild; if (e && !e.classList.contains('tn')) { const w = document.createElement('span'); w.className = 'alx'; e.replaceWith(w); w.append(e); } }); c[1].classList.add('alm'); }
   hd.insertAdjacentHTML('afterbegin', (split || !F.o ? '' : alOrn(...F.o)) + (big || im === 'ko' ? '<div class="all" aria-hidden="true"></div>' : ''));
