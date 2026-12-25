@@ -31,7 +31,7 @@ jobs:
         run: |
           W=android/app/src/main/assets/www
           mkdir -p "$W"
-          cp index.html temporada.js campeonato.js avulso.js ligas-dados.js ligas.js decisao.js arte.js artes.js paulistao.js fonte-paulistao.woff2 taca-paulistao.png champions.js europa.js fonte-europa.woff2 arte-europa.webp poster-europa.webp supercopa.js fonte-supercopa.woff2 coroa-supercopa.webp espanha.js fonte-laliga.woff2 fonte-rey.woff2 fonte-rfef.woff2 taca-laliga.png taca-rey.png taca-supercopa-espanha.png fonte-champions.woff2 fonte-ouro.woff2 taca-champions.png taca-europa.png taca-conference.png taca-copa.png taca-brasileirao.png taca-recopa.png taca-supercopa.png taca-mundial.png manifest.webmanifest favicon.png icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png "$W"/
+          cp index.html temporada.js campeonato.js avulso.js ligas-dados.js ligas.js decisao.js arte.js artes.js paulistao.js fonte-paulistao.woff2 taca-paulistao.png champions.js europa.js fonte-europa.woff2 arte-europa.webp poster-europa.webp supercopa.js fonte-supercopa.woff2 coroa-supercopa.webp espanha.js fonte-laliga.woff2 fonte-rey.woff2 fonte-rfef.woff2 taca-laliga.png taca-rey.png taca-supercopa-espanha.png fonte-champions.woff2 fonte-ouro.woff2 taca-champions.png taca-europa.png taca-conference.png premier.js fonte-premier.woff2 fonte-festa.woff2 taca-premier.png taca-copa.png taca-brasileirao.png taca-recopa.png taca-supercopa.png taca-mundial.png manifest.webmanifest favicon.png icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png "$W"/
           # No app não há instalação nem service worker: remove o pwa.js.
           sed -i 's#<script src="pwa.js" defer></script>##' "$W/index.html"
           ! grep -q 'pwa.js' "$W/index.html"
