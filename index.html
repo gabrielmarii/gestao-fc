@@ -833,8 +833,8 @@ i.cr{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;pla
 'use strict';
 // ===================== MOTOR DO JOGO =====================
 let G = null;
-// Temporada online com amigo (temporada.js): G.on existe só nesse modo. hum(id) = clube comandado por uma pessoa (o seu ou o do amigo).
-// Tudo o que mexe no mundo dos dois precisa usar hum() no lugar de G.me; o que é só da sua tela continua com G.me.
+// Temporada online com amigo (temporada.js): G.on existe só nesse modo. hum(id) = clube comandado por uma pessoa (o seu ou o de um amigo).
+// Tudo o que mexe no mundo da sala precisa usar hum() no lugar de G.me; o que é só da sua tela continua com G.me.
 let AVB = null;   // campeonato avulso que está sendo criado (avulso.js; lida por newGame)
 let ONB = null;   // sala da carreira que está sendo criada (lida por newGame)
 const humT = () => G.on ? G.on.ids.map(T) : [T(G.me)];   // clubes comandados por pessoas
@@ -8101,7 +8101,7 @@ const stBadge = p => fgBadge(p) + (p.inj ? `<span class="badge b-i">🏥 ${p.inj
 
 // ---------- INÍCIO ----------
 function pHome() {
-  const u = ui(); const tabs = [['next', 'Painel'], ['match', '⚽ Próximo Jogo'], ['h2h', '📊 Confrontos'], ['camp', '🏆 Campeões'], ['stats', '📈 Estatísticas'], ['news', '📰 Notícias' + nwBadge()], ['career', 'Meu Perfil'], G.on ? ['on', '👥 Duelo'] : ['jobs', '💼 Propostas' + ((G.jobs || []).length + (G.selInv ? 1 : 0) ? ' (' + ((G.jobs || []).length + (G.selInv ? 1 : 0)) + ')' : '')], ['ach', '🏅 Conquistas']];
+  const u = ui(); const tabs = [['next', 'Painel'], ['match', '⚽ Próximo Jogo'], ['h2h', '📊 Confrontos'], ['camp', '🏆 Campeões'], ['stats', '📈 Estatísticas'], ['news', '📰 Notícias' + nwBadge()], ['career', 'Meu Perfil'], G.on ? ['on', G.on.ids.length > 2 ? '👥 Disputa' : '👥 Duelo'] : ['jobs', '💼 Propostas' + ((G.jobs || []).length + (G.selInv ? 1 : 0) ? ' (' + ((G.jobs || []).length + (G.selInv ? 1 : 0)) + ')' : '')], ['ach', '🏅 Conquistas']];
   let b = '';
   if (u.tab === 'next') b = tDash(); else if (u.tab === 'match') b = tNext(); else if (u.tab === 'h2h') b = tH2H(); else if (u.tab === 'camp') b = tCamp(); else if (u.tab === 'stats') b = tStats(); else if (u.tab === 'news') b = tNews(); else if (u.tab === 'on' && G.on) b = onTab(); else if (u.tab === 'jobs') b = tJobs(); else if (u.tab === 'ach') b = tAch(); else b = tCareer();
   return `<div class="tabs">${tabs.map(([k, l]) => `<div class="tab ${u.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${l}</div>`).join('')}</div>` + b;
@@ -8322,7 +8322,7 @@ function jkOf(ev, m) {
   }
   const lg = jkLiga(ev, m);
   if (rv) return { k: 'riv', t: rv, s: lg ? lg.t + '. ' + lg.s : '', tag: rv, tb: lg && lg.tb };
-  if (G.on && hum(o.id)) return { k: 'big', t: 'Confronto direto da sala', s: 'Você contra o seu amigo.', tag: 'Você x amigo' };
+  if (G.on && hum(o.id)) return { k: 'big', t: 'Confronto direto da sala', s: 'Você contra ' + nwe(G.on.nicks[G.on.ids.indexOf(o.id)]) + '.', tag: 'Você x amigo' };
   if (lg) return lg;
   if (ev.phase === 'g' && C && C.fix && C.groups && ev.md === C.fix.length - 1) {
     const gi = C.groups.findIndex(g => g.includes(G.me)), me1 = C.st && C.st[G.me], now = me1 && me1.j >= ev.md;
@@ -11967,7 +11967,7 @@ function toastAb() { try { queue.push(() => alert2('Escalação automática desl
 // ---------- COMPUTADOR: teclado, arrastar e soltar, tela cheia ----------
 const PC_TH = { J: 'Jogos', V: 'Vitórias', E: 'Empates', D: 'Derrotas', P: 'Pontos', PTS: 'Pontos', SG: 'Saldo de gols', GP: 'Gols pró', GC: 'Gols contra', POS: 'Posição', ID: 'Idade', OVR: 'Overall', POT: 'Potencial', CTR: 'Contrato (anos)', 'G/A': 'Gols e assistências', '#': 'Colocação', 'V-E-D': 'Vitórias, empates e derrotas', 'APROV.': 'Aproveitamento' };
 // partida rolando no computador: clique fora da janela não fecha o jogo sem querer
-const pcKeepModal = () => !!LVS || !!(G && G.on && G.on.duel) || PC_FINE.matches && !!document.querySelector('#ctl [data-a=skip]');
+const pcKeepModal = () => !!LVS || !!(G && G.on && G.on.duel && G.on.duel.ids.includes(G.me)) || PC_FINE.matches && !!document.querySelector('#ctl [data-a=skip]');
 function pcFull() {
   const d = document;
   try { const p = d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => nwFlash('O navegador não liberou a tela cheia.')); } catch (e) { nwFlash('O navegador não liberou a tela cheia.'); }
