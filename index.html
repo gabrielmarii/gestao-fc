@@ -2266,7 +2266,8 @@ function pubOf(h, a, wx, prev) {   // público do clube mandante; prev = previs�
   const n = Math.round(h.cap * fill); return { n, f: Math.round(fill * 100), pts: ambOn('c') ? pubPts(fill, n) - (boo ? 1.2 : 0) : 0, boo };
 }
 function ambMatch(h, a, opt) {   // condições de uma partida entre clubes (simMatch)
-  const u = JUR.um, mine = u && u.h === h.id && u.a === a.id, loc = (mine && u.arena && vLoc(u.arena)) || (opt.neu && !opt.pmd && !mine ? null : locOf(h)), wx = wxAt(loc, ambDate()), P0 = wxP(wx);
+  const u = JUR.um, mine = !G.on && u && u.h === h.id && u.a === a.id,   // online a conta não pode depender de quem está olhando
+    loc = (mine && u.arena && vLoc(u.arena)) || (opt.neu && !opt.pmd && !mine ? null : locOf(h)), wx = wxAt(loc, ambDate()), P0 = wxP(wx);
   const pub = opt.pmd ? { cl: 1, pts: 0 } : opt.neu ? { neu: 1, pts: 0 } : pubOf(h, a, wx);
   return { wx, pub, g: P0.g, eq: P0.eq, y: P0.y, inj: P0.inj, hot: wx && wx.k === 'cal' };
 }
@@ -2948,6 +2949,7 @@ function playV2(k, ev, out) {
       const res = simC(k, T(h), T(a), { nl: true, neu: C.neu }); if (C.neu && C.venue) res.arena = cArena(C, h, a, 'g', ev.md);
       [[h, res.hg, res.ag], [a, res.ag, res.hg]].forEach(([id, gf, gc]) => { const s = C.st[id]; s.j++; s.gp += gf; s.gc += gc; if (gf > gc) { s.v++; s.p += 3; } else if (gf === gc) { s.e++; s.p++; } else s.d++; });
       rr.push(uclGs(k, 'gs', { h, a, hg: res.hg, ag: res.ag }, res));
+      rvPay(h, res.hg > res.ag ? pz[0] : res.hg === res.ag ? pz[1] : 0, k); rvPay(a, res.ag > res.hg ? pz[0] : res.hg === res.ag ? pz[1] : 0, k);
       if (h === G.me || a === G.me) { const gf = h === G.me ? res.hg : res.ag, gc = h === G.me ? res.ag : res.hg; fin('prem', gf > gc ? pz[0] || 0 : gf === gc ? pz[1] || 0 : 0); if (!YOUTH.includes(k)) out.user = { res, m: userResult(res, nmk, lab, 0) }; else if (res.ym) { res.ym.round = lab; yLog(res.ym); if (!yAuto()) out.user = { res, m: res.ym }; } }
     });
     C.res[ev.md] = rr;
@@ -2995,6 +2997,7 @@ function koRun2(k, C, ev, out, rr) {
     if (last) { C.done = 1; C.stage = 'fim'; C.ties = []; } else { C.ties = nextTies2(C, w, st); C.stage = st + 1; }
     return;
   }
+  w.forEach(id => rvPay(id, pz[3 + st], k));
   if (w.includes(G.me)) {
     const pr = pz[3 + st] || 0; if (pr) fin('prem', pr); G.contOut[k] = last ? 'Campeão' : C.ko[st + 1];
     pushNews((last ? 'CAMPEÃO ' + DA(k) + nmk + '!' : 'Classificado ' + NA(k) + nmk + ' (' + C.ko[st + 1] + ').') + (pr ? ' Premiação ' + money(pr) + '.' : ''), last ? 'title' : 'result');
@@ -3035,6 +3038,7 @@ function gEnd(k, C) {
     case 'mund': { q = W.concat(Rr); const t = []; for (let g = 0; g + 1 < W.length; g += 2) { t.push(newTie(W[g], Rr[g + 1])); t.push(newTie(W[g + 1], Rr[g])); } C.ties = t; break; }
   }
   C.q = q; C.stage = 0; try { nwGroups(k, C); } catch (e) { NWERR.push('grupos: ' + e.message); }
+  q.forEach(id => rvPay(id, pz[2], k));
   if (q.includes(me)) { if (pz[2]) fin('prem', pz[2]); G.contOut[k] = first; pushNews('Classificado ' + NA(k) + nmk + ' (' + first.toLowerCase() + ')!' + (pz[2] ? ' Premiação ' + money(pz[2]) + '.' : ''), 'result'); }
   else if (C.teams.includes(me) && !(C.adv === 'sula' && C.ties.some(t => t.h === me || t.a === me))) { G.contOut[k] = C.lp ? 'Eliminado na fase de liga' : 'Eliminado na fase de grupos'; pushNews('Eliminado ' + DA(k) + nmk + (C.lp ? ' na fase de liga.' : ' na fase de grupos.'), 'result'); }
 }
@@ -3598,6 +3602,7 @@ function koRun(k, C, ev, out, rr) {
   C.hist.push({ name: nm, ties: C.ties.map(t => Object.assign({}, t)) });
   nwKO(k, C.ties, nm, last, !!C.two);
   const w = C.ties.map(t => t.w);
+  w.forEach(id => rvPay(id, pz[3 + ev.stage], k));
   if (w.includes(G.me)) {
     const pr = pz[3 + ev.stage] || 0; if (pr) fin('prem', pr); G.contOut[k] = last ? 'Campeão' : C.ko[ev.stage + 1];
     pushNews((last ? 'CAMPEÃO ' + DA(k) + nmk + '!' : 'Classificado ' + NA(k) + nmk + ' (' + C.ko[ev.stage + 1] + ').') + (pr ? ' Premiação ' + money(pr) + '.' : ''), last ? 'title' : 'result');
@@ -3617,6 +3622,7 @@ function playGK(k, ev, out) {
       const res = simC(k, T(h), T(a), { nl: true });
       [[h, res.hg, res.ag], [a, res.ag, res.hg]].forEach(([id, gf, gc]) => { const s = C.st[id]; s.j++; s.gp += gf; s.gc += gc; if (gf > gc) { s.v++; s.p += 3; } else if (gf === gc) { s.e++; s.p++; } else s.d++; });
       rr.push({ h, a, hg: res.hg, ag: res.ag });
+      rvPay(h, res.hg > res.ag ? pz[0] : res.hg === res.ag ? pz[1] : 0, k); rvPay(a, res.ag > res.hg ? pz[0] : res.hg === res.ag ? pz[1] : 0, k);
       if (h === G.me || a === G.me) { const gf = h === G.me ? res.hg : res.ag, gc = h === G.me ? res.ag : res.hg; fin('prem', gf > gc ? pz[0] : gf === gc ? pz[1] : 0); if (!YOUTH.includes(k)) out.user = { res, m: userResult(res, nmk, 'Grupos • Jogo ' + (ev.md + 1), 0) }; else if (res.ym) { res.ym.round = 'Grupos • Jogo ' + (ev.md + 1); yLog(res.ym); if (!yAuto()) out.user = { res, m: res.ym }; } }
     });
     C.res[ev.md] = rr;
@@ -3624,6 +3630,7 @@ function playGK(k, ev, out) {
       const W = [], Rr = []; for (let g = 0; g < 4; g++) { const t = contGroup(C, g); W.push(t[0]); Rr.push(t[1]); }
       C.q = W.concat(Rr);
       C.ties = [newTie(W[0], Rr[1]), newTie(W[1], Rr[0]), newTie(W[2], Rr[3]), newTie(W[3], Rr[2])]; C.stage = 0; nwGroups(k, C);
+      C.q.forEach(id => rvPay(id, pz[2], k));
       if (C.q.includes(G.me)) { fin('prem', pz[2]); G.contOut[k] = C.ko[0]; pushNews('Classificado para as quartas ' + DA(k) + nmk + '! Premiação ' + money(pz[2]) + '.', 'result'); }
       else if (C.teams.includes(G.me)) { G.contOut[k] = 'Eliminado na fase de grupos'; pushNews('Eliminado ' + DA(k) + nmk + ' na fase de grupos.', 'result'); }
     }
@@ -3723,6 +3730,7 @@ function playLowG(k, ev, out) {
     const res = simC(k, T(h), T(a), { nl: true });
     [[h, res.hg, res.ag], [a, res.ag, res.hg]].forEach(([id, gf, gc]) => { const s = C.st[id]; s.j++; s.gp += gf; s.gc += gc; if (gf > gc) { s.v++; s.p += 3; } else if (gf === gc) { s.e++; s.p++; } else s.d++; });
     rr.push({ h, a, hg: res.hg, ag: res.ag });
+    rvPay(h, res.hg > res.ag ? pz[0] : res.hg === res.ag ? pz[1] : 0, k); rvPay(a, res.ag > res.hg ? pz[0] : res.hg === res.ag ? pz[1] : 0, k);
     if (h === G.me || a === G.me) { const gf = h === G.me ? res.hg : res.ag, gc = h === G.me ? res.ag : res.hg; fin('prem', gf > gc ? pz[0] : gf === gc ? pz[1] : 0); out.user = { res, m: userResult(res, nmk, 'Quadrangular • Jogo ' + (ev.md + 1), 0) }; }
   });
   C.res[ev.md] = rr;
@@ -4021,7 +4029,7 @@ function ligaRun(ev, out) {
   });
   if (ev.adj) return;
   if (l === 1) {
-    fin('sal', -payroll(me) / 38); fin('spon', me.spon.val / 38); fin('tv', tvRights(me) / 38);
+    fin('sal', -payroll(me) / 38); fin('spon', me.spon.val / 38); fin('tv', tvRights(me) / 38); rvRound();
     if (ev.round === 29) { const ex = me.squad.map(P).filter(p => p.contract <= 1 && !p.loan); if (ex.length) pushNews('Contratos terminando: ' + ex.slice(0, 4).map(p => p.name).join(', ') + (ex.length > 4 ? ' e outros' : '') + '. Renove antes do fim da temporada!', 'market'); }
   } else if (l === 2 && ev.round === G.fix[2].length - 1) bpoBuild();
   else if (l === 3 && ev.round === G.lowf.cL - 1) endC2();
@@ -4077,6 +4085,7 @@ function euTurn(ev) {   // junho: fecha a temporada europeia, define vagas, aces
   LGS.forEach(l => { const st = standings(l); H(l, st[0].id, st[1].id, { pts: st[0].s.p, gp: st[0].s.gp, gc: st[0].s.gc }); (T(st[0].id).tl = T(st[0].id).tl || []).push([y, l]); });
   EUK.forEach(k => { const C = getC(k), s2 = SUPER2.includes(k); if (C && !(s2 && (G.eu.boot || y - 1 < Y0))) H(k, C.champ, C.vice, null, s2 ? y - 1 : y); });
   G.euRec = { y, r: Object.fromEntries(Object.entries(R0).filter(([k]) => !SUPER2.includes(k))) }; G.euW = { ucl: R0.ucl, uel: R0.uel, uecl: R0.uecl };
+  LGS.forEach(l => rvPrizes(standings(l), RVPZ[1], 1.15));
   if (my) {   // balanço do seu clube europeu
     const st = standings(my), pos = st.indexOf(me) + 1, exp = st.slice().sort((a, b) => b.rep - a.rep).indexOf(me) + 1, titles = Object.keys(R0).filter(k => R0[k] === G.me && k !== 'uyl').map(k => 'Campeão da ' + CONTN[k]);
     const pz = [40, 30, 25, 20, 18, 16, 14, 12, 10, 9, 8, 7, 6, 5, 4.5, 4, 3.5, 3, 2.5, 2][pos - 1] * 1.15; fin('prem', pz + (pos === 1 ? me.spon.bonus : 0));
@@ -4192,7 +4201,7 @@ function runEv0(ev, out) {
     lowLeagues(ev, out);
     try { fkRound(ev); } catch (e) { NWERR.push('feminino/kings: ' + e.message); }
     try { fxRound(ev); } catch (e) { NWERR.push('copas femininas: ' + e.message + ' @' + (e.stack || '').split('\n')[1]); }
-    fin('sal', -payroll(me) / 38); fin('spon', me.spon.val / 38); fin('tv', tvRights(me) / 38);
+    fin('sal', -payroll(me) / 38); fin('spon', me.spon.val / 38); fin('tv', tvRights(me) / 38); rvRound();
     if (ev.round === 29) { const ex = me.squad.map(P).filter(p => p.contract <= 1 && !p.loan); if (ex.length) pushNews('Contratos terminando: ' + ex.slice(0, 4).map(p => p.name).join(', ') + (ex.length > 4 ? ' e outros' : '') + '. Renove antes do fim da temporada!', 'market'); }
   } else if (ev.type === 'cont') { GK.forEach(k => { if (G.cont[k]) playGK(k, ev, out); });
   } else if (ev.type === 'oly') { olyPlay(ev);
@@ -4200,6 +4209,7 @@ function runEv0(ev, out) {
   } else if (ev.type === 'x') { playX(ev, out);
   } else {
     const c = G.cup, rr = [], leg = ev.leg, F = cupF(), nm = cupNm(c.stage), fin1 = c.stage === F;   // leg: 0 = ida, 1 = volta, indefinido = jogo único (1ª à 4ª fase e final, esta em campo neutro)
+    if (c.r9 && leg !== 1 && !fin1) c.ties.forEach(t => { if (t.w == null) [t.h, t.a].forEach(id => rvPay(id, cupQuota(c.stage, T(id)))); });
     if (c.r9 && leg !== 1 && !fin1 && c.ties.some(t => t.w == null && (t.h === G.me || t.a === G.me))) { const pr = cupQuota(c.stage, me); fin('prem', pr); pushNews('Copa do Brasil: cota de ' + money(pr) + ' por disputar a ' + (c.stage < 5 ? nm : 'fase: ' + nm) + '.', 'result'); }
     c.ties.forEach(t => {
       if (t.w != null) return;
@@ -4226,7 +4236,7 @@ function runEv0(ev, out) {
     if (leg === 0) { out.results.push({ cup: true, rr }); return; }
     c.hist.push({ name: nm + (fin1 ? ' • ' + venueStr((G.venues || {}).copa) : ''), ties: c.ties.map(t => Object.assign({}, t)) });
     nwKO('copa', c.ties, nm, fin1, false, c.r9 && c.stage < 4 ? .5 : 1);
-    c.alive = c.ties.map(t => t.w);
+    c.alive = c.ties.map(t => t.w); if (fin1 && c.r9) c.ties.forEach(t => { rvPay(t.w, CBPF[1]); rvPay(t.w === t.h ? t.a : t.h, CBPF[0]); });
     const mt = c.ties.find(t => t.h === G.me || t.a === G.me);
     if (mt && c.r9) {
       if (fin1) { const pr = CBPF[mt.w === G.me ? 1 : 0]; fin('prem', pr); G.cupOut = mt.w === G.me ? 'Campeão' : 'Vice-campeão'; pushNews('Copa do Brasil: ' + G.cupOut.toLowerCase() + '! Premiação de ' + money(pr) + '.', 'result'); }
@@ -5728,9 +5738,10 @@ function marketTick() {
     if (G.offers.some(o => o.pid === p.id) || p.loan) return;
     const pr = p.listed ? .35 : (p.ovr >= 70 ? .02 : 0);
     if (Math.random() < pr && me.squad.length > 16 && jurOpen()) {   // janela fechada: ninguém consegue registrar o atleta no BID
-      const buyers = G.teams.filter(t => !hum(t.id) && !outMkt(t) && t.rep >= me.rep - 15 && t.money > 5 && !tbOn(t.id));
-      if (!buyers.length) return; const b = R.pick(buyers);
-      const o = { id: G.nid++, pid: p.id, club: b.id, fee: +(plVal(p) * R.f(.9, 1.4)).toFixed(2), exp: G.ci + 4 };
+      const x = rvOn() ? rvOffer(p, me) : null; if (rvOn() && !x) return;
+      const buyers = x ? [x[0]] : G.teams.filter(t => !hum(t.id) && !outMkt(t) && t.rep >= me.rep - 15 && t.money > 5 && !tbOn(t.id));
+      if (!buyers.length) return; const b = x ? x[0] : R.pick(buyers);
+      const o = { id: G.nid++, pid: p.id, club: b.id, fee: x ? x[1] : +(plVal(p) * R.f(.9, 1.4)).toFixed(2), exp: G.ci + 4 };
       G.offers.push(o); pushNews(b.name + ' fez proposta de ' + money(o.fee) + ' por ' + p.name + '.', 'market');
       nwNow('uoffer', { A: tmv(me), B: tmv(b), P: p.name, pos: NPOS[p.pos], fee: money(o.fee) }, 'mercado', [G.me, b.id], 1, G.nwd);
     }
@@ -6386,6 +6397,7 @@ function nwPreview(skipMkt) {
 }
 // ---- mercado entre clubes de IA: movimentos reais nos elencos ----
 function nwWindow0(win, d) {
+  if (rvOn()) return rvWindow(win, d);   // rivais.js; o que segue vale só nos modos sem caixa
   const pool = G.teams.filter(t => !t.ext && !hum(t.id)), eu = G.teams.filter(t => t.ext && t.conf === 'EU' && t.rep >= 72);
   let n = win === 'pre' ? 6 : 4, tries = 0, ex = 0; const done = [];
   const fill = (t, pos) => { if (t.squad.filter(i => P(i) && P(i).pos === pos).length < COMP[pos]) t.squad.push(mkPlayer(pos, Math.max(40, bov(t) + R.rnd(-4, 2)), R.rnd(19, 29), t.id, { name: nameFor(t) }).id); };
@@ -6770,7 +6782,7 @@ function nwNegStart(win) {
     const a = R.pick(pool), p = a.squad.map(P).filter(p => p && p.ovr >= 68 && p.age <= 31 && !p.loan && !ng.some(n => n.pid === p.id)).sort((x, y) => y.ovr - x.ovr)[R.rnd(0, 2)]; if (!p) continue;
     const bs = pool.filter(b => b.id !== a.id && b.rep >= a.rep - 4 && b.squad.length < 29); if (!bs.length) continue;
     const b = R.pick(bs), c = Math.random() < .3 ? R.pick(bs.filter(x => x.id !== b.id)) : null;
-    const r = win === 'mid' ? [3, 8, 12] : [22, 27, 31]; ng.push({ pid: p.id, a: a.id, b: b.id, c: c ? c.id : 0, w: win, r1: r[0], r2: r[1], r3: r[2], fee: money(plVal(p) * R.f(1, 1.3)) }); made++;
+    const r = win === 'mid' ? [3, 8, 12] : [22, 27, 31]; ng.push({ pid: p.id, a: a.id, b: b.id, c: c ? c.id : 0, w: win, r1: r[0], r2: r[1], r3: r[2], fee: '' }); { const n = ng[ng.length - 1]; n.fv = Math.round(plVal(p) * R.f(1, 1.3) * 100) / 100; n.fee = money(n.fv); } made++;
   }
 }
 function nwPipe(ev, rd) {
@@ -6787,8 +6799,8 @@ function nwPipeResolve(win, d) {
   ng.forEach(n => {
     if (n.done || n.w !== win) return; n.done = 1; const p = P(n.pid), a = T(n.a); if (!p || p.club !== n.a) return;
     const b = T(n.c && Math.random() < .5 ? n.c : n.b), v = { P: p.name, pos: NPOS[p.pos], age: p.age, A: tmv(a), B: tmv(b), fee: n.fee }, evk = 'n' + p.id + ':4:' + G.year;
-    if (Math.random() < .68 && b.squad.length < 29) {
-      const yrs = R.rnd(2, 4); transfer(p, b.id, yrs, wageOf(p)); fill(a, p.pos);
+    if (Math.random() < .68 && b.squad.length < 29 && !(rvOn() && (b.money < (n.fv || 0) || tbOn(b.id)))) {
+      const yrs = R.rnd(2, 4); if (rvOn()) rvDeal(p, b, n.fv || plVal(p), yrs, win, d, 'transf'); else transfer(p, b.id, yrs, wageOf(p)); fill(a, p.pos);
       while (b.squad.length > 27) { const w = dropCand(b); if (!w) break; transfer(w, null, 0); G.free.push(w.id); }
       nwNow('transf', Object.assign({}, v, { end: String(G.year + yrs), $x: { pl: p.id, ev: evk, imp: p.ovr >= 76 ? 4 : 3 } }), 'mercado', [a.id, b.id], 0, d);
       (G.nwapr = G.nwapr || []).push({ pid: p.id, club: b.id, due: G.ci + 1 });
@@ -7170,6 +7182,7 @@ function endSeason() {
   const prizes1 = [40, 30, 25, 20, 18, 16, 14, 12, 10, 9, 8, 7, 6, 5, 4.5, 4, 3.5, 3, 2.5, 2], prizes2 = [10, 7, 6, 5, 4.5, 4, 3.5, 3, 2.8, 2.5, 2.3, 2, 1.8, 1.6, 1.4, 1.2, 1, .9, .8, .7];
   const prizes3 = PRZ3, prizes4 = PRZ4;
   const prArr = me.lg ? prizes1.map(v => v * 1.15) : ([prizes1, prizes2, prizes3, prizes4][me.div - 1] || [0]); const prize = euU ? 0 : prArr[pos - 1] || 0; if (prize) fin('prem', prize);
+  Object.keys(G.div).forEach(q => { const l = standings(q); if (l[0] && l[0].div) rvPrizes(l, RVPZ[l[0].div] || []); });
   sum.lines.push([DN[dv(me)] + (me.div === 4 ? ' • ' + grpN(me.grp) : '') + ': ' + pos + 'º lugar', euP ? 'Temporada ' + euP.sn : euU ? 'Temporada em andamento' : 'Premiação ' + money(prize)]);
   const titles = euP ? euP.titles.slice() : [];
   if (!euU) { const cp = me.lg ? standings(me.lg)[0] : me.div === 1 ? s1[0] : me.div === 2 ? s2[0] : (G.cx[DK[me.div]] && G.cx[DK[me.div]].champ ? T(G.cx[DK[me.div]].champ) : null); if (cp === me) { titles.push((me.lg ? 'Campeão da ' : 'Campeão ') + DNF[dv(me)].replace('Brasileirão', 'Brasileiro')); fin('prem', me.spon.bonus); } }
@@ -7260,12 +7273,13 @@ function endSeason() {
     try { nwLowRel('Série B', 'Série C', dB); nwLowRel('Série C', 'Série D', dC); } catch (e) { NWERR.push('rebaixamentos C/D: ' + e.message); }
     if (G.lowf) resizeLow(y + 1);
   }
-  // reposição dos clubes de IA
+  // reposição dos clubes de IA (a estrutura do clube melhora os jovens que sobem)
+  rvSeason();
   G.teams.forEach(t => {
     if (hum(t.id)) return;
     const cnt = {}; t.squad.forEach(id => cnt[P(id).pos] = (cnt[P(id).pos] || 0) + 1);
     const cm = cmpOf(t), full = Object.values(cm).reduce((a, b) => a + b, 0); for (const pos in cm) while ((cnt[pos] || 0) < cm[pos] && (t.squad.length < full || (cnt[pos] || 0) < (pos === 'GL' ? 2 : 1))) { t.squad.push(mkPlayer(pos, bov(t) + R.rnd(-12, 3), R.rnd(18, 30), t.id, { name: nameFor(t) }).id); cnt[pos] = (cnt[pos] || 0) + 1; }
-    for (let i = 0; i < (t.lite ? 1 : 2); i++) t.squad.push(mkPlayer(R.pick(POS), bov(t) - 8, R.rnd(17, 19), t.id, { pot: Math.min(99, Math.max(R.rnd(60, 88), Math.round(bov(t) - 8) + R.rnd(2, 12))), name: nameFor(t) }).id);
+    for (let i = 0; i < (t.lite ? 1 : 2); i++) t.squad.push(mkPlayer(R.pick(POS), bov(t) - 8 + rvYb(t), R.rnd(17, 19), t.id, { pot: Math.min(99, Math.max(R.rnd(60, 88), Math.round(bov(t) - 8) + R.rnd(2, 12)) + rvYb(t)), name: nameFor(t) }).id);
     while (t.squad.length > (t.lite ? 18 : 27)) {   // corte do elenco: nunca tira quem deixa o clube sem goleiro/posição (primeiro o excedente da cota, depois o mínimo)
       const w = dropCand(t); if (!w) break;
       t.squad = t.squad.filter(i => i !== w.id); hofAdd(w); gone(w);
@@ -7320,14 +7334,14 @@ function tryBuy(pid, offer, years, loan) {
     fin('comp', -fee); T(from).money += fee; transfer(p, G.me, 1); p.loan = { from }; p.wage = wageOf(p);
     pushNews(p.name + ' chega por empréstimo (' + money(fee) + ').', 'market'); nwNow('uloanin', { A: tmv(me), B: tmv(T(from)), P: p.name, pos: NPOS[p.pos], age: p.age, fee: money(fee) }, 'mercado', [G.me, from], 1); return { st: 'ok', msg: p.name + ' emprestado até o fim da temporada.' };
   }
-  const ask = p.club ? val * 1.15 : 0;
+  const ask = askOf(p);
   if (offer > me.money) return { st: 'err', msg: 'Orçamento insuficiente.' };
   if (p.ovr > teamOvr(me) + 14 && me.rep < 65 && Math.random() < .5) return { st: 'rej', msg: p.name + ' recusou: quer um clube maior.' };
   if (p.club) {
     const r = offer / ask;
     if (r < .85) { try { nwNow('urefuse', { A: tmv(me), B: tmv(T(p.club)), P: p.name, pos: NPOS[p.pos], fee: money(offer), $x: { pl: p.id } }, 'mercado', [G.me, p.club], 1); } catch (e) { } return { st: 'rej', msg: T(p.club).name + ' recusou a proposta.' }; }
     if (r < 1) { try { nwNow('ucounter', { A: tmv(me), B: tmv(T(p.club)), P: p.name, pos: NPOS[p.pos], ask: money(ask), $x: { pl: p.id } }, 'mercado', [G.me, p.club], 1); } catch (e) { } return { st: 'counter', ask, msg: T(p.club).name + ' pede ' + money(ask) + '.' }; }
-    fin('comp', -offer); T(p.club).money += offer;
+    fin('comp', -offer); T(p.club).money += offer; if (rvOn() && rvAi(T(p.club))) { const z = rvFz(T(p.club)); z.v += offer; z.nv++; }
   }
   const w = wageOf(p) * 1.15; transfer(p, G.me, years, w);
   pushNews('Contratação: ' + p.name + (offer ? ' por ' + money(offer) : ' (livre)') + '.', 'market');
@@ -7340,7 +7354,8 @@ function acceptOffer(oid) {
   if (me.squad.length <= 15) return 'Elenco mínimo de 15 jogadores.';
   if (p.club !== G.me || p.loan) return 'Proposta expirada.';
   if (p.pos === 'GL' && me.squad.filter(i => P(i).pos === 'GL').length <= 2) return 'Mantenha ao menos 2 goleiros no elenco.';
-  fin('vend', o.fee); T(o.club).money -= o.fee; transfer(p, o.club, R.rnd(2, 4)); G.offers = G.offers.filter(x => x.id !== oid);
+  if (rvOn() && T(o.club).money < o.fee) { G.offers = G.offers.filter(x => x.id !== oid); return 'O ' + T(o.club).name + ' gastou o dinheiro em outro reforço e retirou a proposta.'; }
+  fin('vend', o.fee); T(o.club).money -= o.fee; if (rvOn() && rvAi(T(o.club))) { const z = rvFz(T(o.club)); z.c += o.fee; z.nc++; } transfer(p, o.club, R.rnd(2, 4)); G.offers = G.offers.filter(x => x.id !== oid);
   me.lineup = me.lineup && me.lineup.map(id => id === p.id ? null : id).some(x => x === null) ? autoLineup(me, me.form) : me.lineup;
   pushNews(p.name + ' vendido ao ' + T(o.club).name + ' por ' + money(o.fee) + '.', 'market');
   nwNow('usell', { A: tmv(me), B: tmv(T(o.club)), P: p.name, pos: NPOS[p.pos], fee: money(o.fee), yrs: p.contract }, 'mercado', [G.me, o.club], 1); return null;
@@ -7422,7 +7437,7 @@ function jurBid(p, fromId, toId, ty, yrs) {
   if (!mine && !(to && brClub(to)) && !(ty === 'res' && fr && brClub(fr))) return null;
   if (ty === 'res' && !mine) return null;   // rescisões de clubes da IA não entram (seriam centenas)
   const e = { n: ++J.bn, d: G.date, p: p.id, nm: p.name, pos: p.pos, age: p.age, c: toId != null ? toId : fromId, f: fr ? fr.name : null, fi: fromId != null ? fromId : null, ty, y: yrs || p.contract || 0 };
-  J.bid.unshift(e); if (J.bid.length > 220) J.bid.length = 220;
+  J.bid.unshift(e); if (J.bid.length > 420) { let i = J.bid.length - 1; while (i > 200 && (hum(J.bid[i].c) || hum(J.bid[i].fi))) i--; J.bid.splice(i, 1); }
   if (ty !== 'res' && toId != null) p.bidd = G.date;   // apto só nas partidas depois do dia da publicação
   if (toId === G.me && ty !== 'res' && ty !== 'ren') pushNews('BID: ' + p.name + ' publicado em ' + fd(G.date) + ' (' + BIDT[ty].toLowerCase() + '). Pode jogar a partir do dia seguinte.', 'club');
   return e;
@@ -8466,7 +8481,7 @@ const pcK = n => `<kbd>${n + 1}</kbd>`;
 const PCKH = `<div class="pck"><span class="kx"><kbd>Espaço</kbd> Continuar</span><span class="kx"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Abas</span>${document.fullscreenEnabled ? '<span data-a="pcfull"><kbd>F</kbd> Tela cheia</span>' : ''}<span data-a="pckeys"><kbd>?</kbd> Atalhos</span></div>`;
 // colunas ordenáveis: chave -> [rótulo, valor, ordem natural (1 = crescente)]
 const SQS = { ovr: ['Overall', p => p.ovr], pos: ['Posição', p => POS.indexOf(p.pos), 1], pot: ['Potencial', p => p.pot], age: ['Idade', p => p.age, 1], wage: ['Salário', p => p.wage], val: ['Valor', p => plVal(p)], g: ['Gols', p => p.g || 0], as: ['Assistências', p => p.as || 0], ctr: ['Contrato', p => p.contract, 1], name: ['Nome', p => p.name, 1] };
-const MKS = { ovr: SQS.ovr, pos: SQS.pos, pot: SQS.pot, age: SQS.age, wage: SQS.wage, name: SQS.name, value: ['Valor', p => p.club ? plVal(p) * 1.15 : 0, 1] };
+const MKS = { ovr: SQS.ovr, pos: SQS.pos, pot: SQS.pot, age: SQS.age, wage: SQS.wage, name: SQS.name, value: ['Valor', p => askOf(p), 1] };
 function sqCmp(k, d, S) {   // d = 1 inverte a ordem natural da coluna; empate decide pelo overall
   const [, v, up] = (S || SQS)[k], sg = (up ? 1 : -1) * (d ? -1 : 1);
   return (a, b) => { const x = v(a), y = v(b); return (typeof x === 'string' ? x.localeCompare(y, 'pt-BR') : x - y) * sg || b.ovr - a.ovr; };
@@ -9709,12 +9724,12 @@ function marketList() {
 }
 function mkTable() {
   const f = ui().mk, l = marketList(), th = (k, lb, c) => sortTh('mks', k, lb, f.sort, f.d, MKS, c);
-  return `<table class="tbl"><tr>${th('pos', 'Pos', 'l')}${th('name', 'Nome', 'l')}${th('age', 'Id')}${th('ovr', 'Ovr')}${th('pot', 'Pot')}${th('wage', 'Salário', 'pcx')}${th('value', 'Valor')}</tr>${l.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}<div class="mu" style="font-size:11px">${p.club ? T(p.club).name : 'Livre'}</div></td><td>${p.age}</td><td>${ov(p.ovr)}</td><td class="mu">${p.pot}</td><td class="pcx" style="font-size:12px">${money(p.wage)}</td><td style="font-size:12px">${p.club ? money(plVal(p) * 1.15) : 'Grátis'}</td></tr>`).join('') || '<tr><td colspan="7" class="mu">Nada encontrado.</td></tr>'}</table>`;
+  return `<table class="tbl"><tr>${th('pos', 'Pos', 'l')}${th('name', 'Nome', 'l')}${th('age', 'Id')}${th('ovr', 'Ovr')}${th('pot', 'Pot')}${th('wage', 'Salário', 'pcx')}${th('value', 'Valor')}</tr>${l.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}<div class="mu" style="font-size:11px">${p.club ? T(p.club).name : 'Livre'}</div></td><td>${p.age}</td><td>${ov(p.ovr)}</td><td class="mu">${p.pot}</td><td class="pcx" style="font-size:12px">${money(p.wage)}</td><td style="font-size:12px">${p.club ? money(askOf(p)) : 'Grátis'}</td></tr>`).join('') || '<tr><td colspan="7" class="mu">Nada encontrado.</td></tr>'}</table>`;
 }
 function pMarket() {
-  const f = ui().mk;
+  const f = ui().mk, rv = rvOn() ? subs([['pl', '🔎 Jogadores'], ['rv', '💰 Rivais']], ui().sub.mkv === 'rv' ? 'rv' : 'pl', 'mkv') : ''; if (rv && ui().sub.mkv === 'rv') return rv + rvPanel();
   const sel = (k, opts) => `<select class="sel" data-c="mk" data-k="${k}" style="max-width:48%">${opts.map(([v, lb]) => `<option value="${v}" ${String(f[k]) === String(v) ? 'selected' : ''}>${lb}</option>`).join('')}</select>`;
-  return panelNP('Mercado de Transferências', '🔁', `<div class="srch" style="margin:0 10px"><input type="text" id="mkq" placeholder="Buscar jogador ou clube" value="${nwe(f.q || '')}" autocomplete="off"></div><div style="padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap">${sel('g', [['all', 'Todas posições'], ['G', 'Goleiros'], ['D', 'Defensores'], ['M', 'Meio-campo'], ['A', 'Atacantes']])}${sel('src', [['all', 'Todos'], ['free', 'Livres'], ['club', 'De clubes']])}${sel('ovr', [[0, 'Qualquer overall'], [50, 'Overall 50+'], [60, 'Overall 60+'], [70, 'Overall 70+'], [80, 'Overall 80+']])}${sel('age', [[40, 'Qualquer idade'], [23, 'Até 23 anos'], [28, 'Até 28 anos'], [33, 'Até 33 anos']])}${sel('sort', [['ovr', 'Maior overall'], ['pot', 'Maior potencial'], ['value', 'Menor valor'], ['age', 'Mais jovens'], ['wage', 'Maior salário'], ['name', 'Nome (A a Z)'], ['pos', 'Posição']])}</div>
+  return rv + panelNP('Mercado de Transferências', '🔁', `<div class="srch" style="margin:0 10px"><input type="text" id="mkq" placeholder="Buscar jogador ou clube" value="${nwe(f.q || '')}" autocomplete="off"></div><div style="padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap">${sel('g', [['all', 'Todas posições'], ['G', 'Goleiros'], ['D', 'Defensores'], ['M', 'Meio-campo'], ['A', 'Atacantes']])}${sel('src', [['all', 'Todos'], ['free', 'Livres'], ['club', 'De clubes']])}${sel('ovr', [[0, 'Qualquer overall'], [50, 'Overall 50+'], [60, 'Overall 60+'], [70, 'Overall 70+'], [80, 'Overall 80+']])}${sel('age', [[40, 'Qualquer idade'], [23, 'Até 23 anos'], [28, 'Até 28 anos'], [33, 'Até 33 anos']])}${sel('sort', [['ovr', 'Maior overall'], ['pot', 'Maior potencial'], ['value', 'Menor valor'], ['age', 'Mais jovens'], ['wage', 'Maior salário'], ['name', 'Nome (A a Z)'], ['pos', 'Posição']])}</div>
   <div id="mkl">${mkTable()}</div>`);
 }
 function pOffers() {
@@ -9890,7 +9905,7 @@ function playerModal(id) {
   else if (mine && p.loan) act = `<div class="msg">Emprestado por ${T(p.loan.from).name}: volta ao clube de origem no fim da temporada.</div>`;
   else if (mine) act = `<div class="grid2">${p.contract <= 3 ? `<button class="btn sm" data-a="renewui" data-id="${p.id}">✍️ Renovar</button>` : ''}<button class="btn sm ghost" data-a="list" data-id="${p.id}">${p.listed ? 'Tirar da lista' : '🏷️ Listar p/ venda'}</button>${p.loan ? '' : `<button class="btn sm ghost" data-a="loanout" data-id="${p.id}">↗ Emprestar</button>`}<button class="btn sm red" data-a="release" data-id="${p.id}">Dispensar</button></div>`;
   else if (outMkt(t)) act = '<div class="msg">Jogador de clube convidado ou estrangeiro: apenas visualização (fora do mercado).</div>';
-  else { const ask = p.club ? plVal(p) * 1.15 : 0; act = `<div class="lab">Proposta (R$ milhões) ${p.club ? '• pedida ~' + money(ask) : '• jogador livre'}</div><div class="grid2"><input type="number" step="0.1" id="off" value="${p.club ? (Math.ceil(ask * 10) / 10) : 0}" ${p.club ? '' : 'disabled'}><select class="sel" id="yrs" style="max-width:100%"><option value="1">1 ano</option><option value="2">2 anos</option><option value="3" selected>3 anos</option><option value="4">4 anos</option></select></div><div class="sp"></div><div class="grid2"><button class="btn" data-a="buy" data-id="${p.id}">${p.club && hum(p.club) ? '📨 Mandar proposta' : '💼 Contratar'}</button>${p.club && !hum(p.club) ? `<button class="btn ghost" data-a="loanin" data-id="${p.id}">🔁 Empréstimo (${money(plVal(p) * .1)})</button>` : ''}</div><div id="msg"></div>`; }
+  else { const ask = askOf(p); act = `<div class="lab">Proposta (R$ milhões) ${p.club ? '• pedida ~' + money(ask) : '• jogador livre'}</div><div class="grid2"><input type="number" step="0.1" id="off" value="${p.club ? (Math.ceil(ask * 10) / 10) : 0}" ${p.club ? '' : 'disabled'}><select class="sel" id="yrs" style="max-width:100%"><option value="1">1 ano</option><option value="2">2 anos</option><option value="3" selected>3 anos</option><option value="4">4 anos</option></select></div><div class="sp"></div><div class="grid2"><button class="btn" data-a="buy" data-id="${p.id}">${p.club && hum(p.club) ? '📨 Mandar proposta' : '💼 Contratar'}</button>${p.club && !hum(p.club) ? `<button class="btn ghost" data-a="loanin" data-id="${p.id}">🔁 Empréstimo (${money(plVal(p) * .1)})</button>` : ''}</div><div id="msg"></div>`; }
   openModal(`${X()}<div class="cl">${t ? crest(t, 46) : '<div style="font-size:34px">🆓</div>'}<div><h3>${p.name}</h3><div class="mu">${POSN[p.pos]} • ${p.age} anos • ${t ? t.name : 'Sem clube'}${p.cp ? ' • ⭐ Seu jogador' : ''}</div></div></div>
   <div class="grid3" style="margin:12px 0"><div class="tile"><b>${ov(p.ovr)}</b><span>Overall</span></div><div class="tile"><b class="gold">${p.pot}</b><span>Potencial</span></div><div class="tile"><b>${money(plVal(p))}</b><span>Valor</span></div><div class="tile"><b>${money(p.wage)}</b><span>Salário/ano</span></div><div class="tile"><b>${p.club ? p.contract + 'a' : '—'}</b><span>Contrato</span></div><div class="tile"><b>${p.inj ? '🏥 ' + p.inj + 's' : p.susp ? '🟥' : '✅'}</b><span>Situação</span></div></div>
   <div class="grid3" style="margin-bottom:8px"><div class="tile"><b>${p.a}</b><span>Jogos (temp.)</span></div><div class="tile"><b>${p.g}</b><span>Gols (temp.)</span></div><div class="tile"><b>${p.cg}</b><span>Gols (carreira)</span></div></div>
@@ -9900,7 +9915,7 @@ function clubModal(id) {
   const t = T(id), c = titlesOf(t); const xt = KEYS.filter(k => !['lib', 'sula', 'liga', 'copa', 'est', 'b'].includes(k) && c[k].length).map(k => ' • ' + ICON[k] + ' ' + c[k].length + ' ' + CN[k]).join(''); const top = t.squad.map(P).sort((a, b) => b.ovr - a.ovr).slice(0, 5); const h = me().h2h[id];
   openModal(`${X()}<div class="cl">${crest(t, 56)}<div><h3>${t.name}</h3><div class="mu">${t.uf} • ${clubKind(t)} • ${t.arena} (${(t.cap / 1000).toFixed(1).replace('.', ',')}k)</div></div></div>
   <div class="grid3" style="margin:12px 0"><div class="tile"><b>${Math.round(teamOvr(t))}</b><span>Força</span></div><div class="tile"><b>${Math.round(t.rep)}</b><span>Reputação</span></div><div class="tile"><b>${t.s.p}</b><span>Pontos</span></div></div>
-  <div class="mu" style="margin-bottom:8px">${LGO.lib} ${c.lib.length} Libertadores • ${LGO.sula} ${c.sula.length} Sul-Americana • ${LGO.liga} ${c.liga.length} Brasileiro • ${LGO.copa} ${c.copa.length} Copa do Brasil ${c.b.length ? '• ' + LGO.b + ' ' + c.b.length + ' Série B' : ''}${xt}</div>${h && id !== G.me ? `<div class="msg">Confrontos: <b class="neon">${h.w}V</b> ${h.d}E <b class="red">${h.l}D</b> (${h.w + h.d + h.l} jogos)</div>` : ''}
+  <div class="mu" style="margin-bottom:8px">${LGO.lib} ${c.lib.length} Libertadores • ${LGO.sula} ${c.sula.length} Sul-Americana • ${LGO.liga} ${c.liga.length} Brasileiro • ${LGO.copa} ${c.copa.length} Copa do Brasil ${c.b.length ? '• ' + LGO.b + ' ' + c.b.length + ' Série B' : ''}${xt}</div>${h && id !== G.me ? `<div class="msg">Confrontos: <b class="neon">${h.w}V</b> ${h.d}E <b class="red">${h.l}D</b> (${h.w + h.d + h.l} jogos)</div>` : ''}${rvClub(t)}
   <div class="lab">Principais jogadores</div><table class="tbl">${top.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l">${p.name}</td><td>${p.age}</td><td>${ov(p.ovr)}</td></tr>`).join('')}</table>`);
 }
 function slotModal(i) {
@@ -11978,7 +11993,7 @@ function sqScan() {
 function sqPool() { const L = []; G.teams.forEach(t => { if (t.id !== G.me && !outMkt(t)) t.squad.forEach(id => L.push(P(id))); }); G.free.forEach(id => L.push(P(id))); return L.filter(p => p && !p.loan && !(p.inj >= 4)); }
 function sqTargets(n, pool, used) {   // até 3 reforços para a carência n: melhora real, dentro do caixa e possível de contratar
   const t = me(), cash = t.money, max = t.rep >= 65 ? 99 : teamOvr(t) + 14, shut = !!jurCanBuy({ club: 1 }, false), go = base => pool.filter(p => !used.has(p.id) && fit(p.pos, n.pos) >= .9 && p.ovr <= max && p.ovr * fit(p.pos, n.pos) >= base + 1).map(p => {
-    const v = plVal(p), ask = p.club ? v * 1.15 : 0, how = !p.club ? 'livre' : ask <= cash ? 'compra' : v * .1 <= cash ? 'emp' : ''; if (!how) return null;
+    const v = plVal(p), ask = askOf(p), how = !p.club ? 'livre' : ask <= cash ? 'compra' : v * .1 <= cash ? 'emp' : ''; if (!how) return null;
     const cost = how === 'emp' ? v * .1 : ask, gain = p.ovr * fit(p.pos, n.pos) - base;
     return { p, how, cost, gain, s: Math.min(gain, 12) * 2 + (p.age <= 24 && how !== 'emp' ? (p.pot - p.ovr) * .3 : 0) - Math.max(0, p.age - 30) * 1.5 - cost / Math.max(cash, .1) * 8 - (how === 'emp' ? 3 : 0) + (shut && !p.club ? 8 : 0) };
   }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 3);
@@ -12625,6 +12640,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="avulso.js"></script>
 <script src="ligas-dados.js"></script>
 <script src="ligas.js"></script>
+<script src="rivais.js"></script>
 <script src="temporada.js"></script>
 <script src="decisao.js"></script>
 <script src="arte.js"></script>
