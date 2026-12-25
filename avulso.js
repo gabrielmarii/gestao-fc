@@ -367,7 +367,7 @@ function avGo(quick) {
   const v = G.av; if (!v || v.done || v.auto || !avF().rdy()) return;
   if (v.f === 'l') { lxGo(quick); return; }
   if (v.f !== 'c') { avGoX(quick); return; }
-  const m = avMine(); if (m && !quick && finGate()) return;
+  const m = avMine(); if (m && !quick && finGate()) return; if (m && !quick) alPre();
   if (m && !quick && lvStart(avRunC, r => { avAfter(r); return { user: r.user, results: r.results, xs: [] }; })) return;
   const out = avRunC(); avAfter(out); render(); if (!quick && out.user) liveMatch(out); else avResModal(out);
 }
