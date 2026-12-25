@@ -1,12 +1,12 @@
 /* Gestão FC — service worker (modo offline). A versão é preenchida no build. */
 'use strict';
-const VERSION = 'penaltis-perdidos-2026-12-24-v70';
+const VERSION = 'paulistao-2026-12-24-v71';
 const CACHE = 'gestaofc-app-' + VERSION;
 const FONTS = 'gestaofc-fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const CRESTS = 'gfc-escudos-v1';   // o mesmo cache do jogo (OF_CACHE)
-const CORE = ['./', './index.html', './manifest.webmanifest', './pwa.js', './temporada.js', './campeonato.js', './avulso.js', './ligas-dados.js', './ligas.js', './decisao.js', './arte.js', './artes.js', './taca-brasileirao.png', './taca-recopa.png', './taca-supercopa.png', './taca-copa.png', './taca-mundial.png',
+const CORE = ['./', './index.html', './manifest.webmanifest', './pwa.js', './temporada.js', './campeonato.js', './avulso.js', './ligas-dados.js', './ligas.js', './decisao.js', './arte.js', './artes.js', './paulistao.js', './fonte-paulistao.woff2', './taca-paulistao.png', './taca-brasileirao.png', './taca-recopa.png', './taca-supercopa.png', './taca-copa.png', './taca-mundial.png',
   './favicon.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 async function cacheFonts() {
