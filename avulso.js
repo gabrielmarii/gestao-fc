@@ -387,12 +387,12 @@ function avScreen() {   // lista de campeonatos, espera e escolha do time
 const avIcoB = (k, s) => `<span class="avi" style="--z:${s}px">${cIcon(k)}</span>`;
 function avHub() {
   const l = avList(), g = AVG.find(x => x[0] === AVU.g) || AVG[0], has = k => l.find(x => x.k === k);
-  const row = x => `<div class="cont" data-a="avopen" data-k="${x.k}" style="margin-bottom:8px">${avIcoB(x.k, 34)}<div class="g"><b>${avNm(x.k)} ${x.y}</b><div class="mu cl" style="font-size:12px;gap:6px">${avRefCr(x.k, x.my, 16)}<span>${nwe(x.my.name || x.my.n)}</span></div><div class="mu" style="font-size:12px">${nwe(x.st)}${x.n ? ' • ' + avPlural(x.n) : ''}${x.win ? ' • ' + x.win + (x.win === 1 ? ' título' : ' títulos') : ''}</div></div><button class="btn ghost sm" data-a="avdel" data-k="${x.k}" aria-label="Apagar ${avNm(x.k)}" style="padding:6px 10px">🗑️</button></div>`;
+  const row = x => `<div class="cont${mnCd(x.k)[0]}" data-a="avopen" data-k="${x.k}" style="${mnCd(x.k)[1]}margin-bottom:8px">${avIcoB(x.k, 34)}<div class="g"><b>${avNm(x.k)} ${x.y}</b><div class="mu cl" style="font-size:12px;gap:6px">${avRefCr(x.k, x.my, 16)}<span>${nwe(x.my.name || x.my.n)}</span></div><div class="mu" style="font-size:12px">${nwe(x.st)}${x.n ? ' • ' + avPlural(x.n) : ''}${x.win ? ' • ' + x.win + (x.win === 1 ? ' título' : ' títulos') : ''}</div></div><button class="btn ghost sm" data-a="avdel" data-k="${x.k}" aria-label="Apagar ${avNm(x.k)}" style="padding:6px 10px">🗑️</button></div>`;
   return `<div class="start"><button class="btn ghost sm" data-a="avback">‹ ${avBack ? 'Voltar à carreira' : 'Tela inicial'}</button><h1 style="font-size:32px;margin-top:14px">JOGAR UM CAMPEONATO</h1><div class="sub">Escolha uma competição e jogue só ela, com qualquer participante</div>
   ${AVU.err ? '<div class="msg err">Não consegui abrir esse campeonato. Tente de novo.</div>' : ''}
   ${l.length ? `<div class="stit">Continuar<i></i></div>${l.map(row).join('')}` : ''}
   <div class="stit">Todos os campeonatos<i></i></div><div class="subs" style="padding:0 0 10px;flex-wrap:wrap">${AVG.map(x => `<div class="chip ${x === g ? 'on' : ''}" data-a="avgrp" data-v="${x[0]}" role="button">${x[1]}</div>`).join('')}</div>
-  <div class="avg">${g[2].map(k => { const s = has(k); return `<div data-a="avopen" data-k="${k}" role="button">${avIcoB(k, 40)}<b>${avNm(k)}</b><small>${k === 'kl' ? 'Carreira própria' : s ? 'Em andamento' : 'Começa em ' + (AVY[k] || 2027)}</small></div>`; }).join('')}</div>
+  <div class="avg">${g[2].map(k => { const s = has(k); return `<div class="${mnCd(k, 1)[0]}" style="${mnCd(k, 1)[1]}" data-a="avopen" data-k="${k}" role="button">${avIcoB(k, 40)}<b>${avNm(k)}</b><small>${k === 'kl' ? 'Carreira própria' : s ? 'Em andamento' : 'Começa em ' + (AVY[k] || 2027)}</small></div>`; }).join('')}</div>
   <div class="mu" style="font-size:12px;margin-top:12px">Cada campeonato tem o próprio save neste aparelho e não muda nada na sua carreira. Não há mercado, finanças nem demissão: é só futebol.</div></div>`;
 }
 function avLoadScr() {
@@ -468,7 +468,7 @@ function avRender() {   // chamada por render() quando G.av existe
   if (G.av.f === 'c') avAs('me');
   const v = G.av, u = ui(), p = u.avp || 'home', y = window.scrollY, nv = [['home', '🏠', 'Início'], ['comp', '🏆', 'Tabela'], ['team', '👥', 'Meu time'], ['hist', '📜', 'Histórico'], ['set', '⚙️', 'Config.']];
   APP().className = 'game';
-  APP().innerHTML = EI(`<div class="hd"><div class="top">${avCr(v.my, 68)}<div class="idt"><h1>${avTn(v.my)}</h1><div class="coach">${nwe(G.coach.name)} <i>•</i> <span>📅 ${fd(G.date)}</span></div><div class="cmp" data-a="avnav" data-p="comp">${cIcon(v.k)} ${avNm(v.k)} ${avYr()}</div></div></div></div><main class="pg pg-md">${{ home: avHome, comp: () => avF().view(), team: () => avF().team(), hist: avHist, set: avSet }[p]()}</main>` + avAct()
+  APP().innerHTML = EI(`<div class="hd"><div class="top">${avCr(v.my, 68)}<div class="idt"><h1>${avTn(v.my)}</h1><div class="coach">${nwe(G.coach.name)} <i>•</i> <span>📅 ${fd(G.date)}</span></div></div></div>${mnAv()}</div><main class="pg pg-md">${{ home: avHome, comp: () => avF().view(), team: () => avF().team(), hist: avHist, set: avSet }[p]()}</main>` + avAct()
     + `<div class="nav n5">${nv.map(([q, i, l]) => `<div class="${p === q ? 'on' : ''}" data-a="avnav" data-p="${q}"><b>${i}</b>${l}</div>`).join('')}</div>`);
   applyTheme(avThm()); if (lastPage !== 'av' + p) { window.scrollTo(0, 0); lastPage = 'av' + p; } else window.scrollTo(0, y);
   if (!avF().rdy() && !avT) avSettle();
