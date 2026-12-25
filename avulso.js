@@ -461,8 +461,8 @@ function avAct() {
   if (v.done) return `<div class="act"><div class="t"><b>${v.done.win ? 'Você é campeão!' : nwe(v.done.cn || 'Edição encerrada')}</b><span class="mu">${avNm(v.k)} ${v.done.y}</span></div><button class="btn gold" data-a="avnext">▶ Próxima edição</button>${PCKH}</div>`;
   if (!F.rdy()) return `<div class="act"><div class="t"><b>Avançando o calendário</b><span class="mu">${fd(G.date)}</span></div><button class="btn gold" disabled>Aguarde</button>${PCKH}</div>`;
   const m = F.mine();
-  if (m) { const o = m.h === v.my ? m.a : m.h; return `<div class="act">${avCr(o, 30)}<div class="t"><b>${m.h === v.my ? 'vs' : '@'} ${avTn(o)}</b><span class="mu">${m.lb} • ${fd(m.d)}</span></div><button class="btn ghost" data-a="avsim" title="Simular sem assistir" aria-label="Simular sem assistir" style="margin-right:6px">⏩</button><button class="btn gold" data-a="avplay">▶ Jogar</button>${PCKH}</div>`; }
-  return `<div class="act"><div class="t"><b>${F.lb()}</b><span class="mu">Sem jogo do seu time</span></div><button class="btn ghost" data-a="avsim" style="margin-right:6px">⏩ Rodada</button><button class="btn gold" data-a="avskip">⏭ ${F.alive() ? 'Meu jogo' : 'Até o fim'}</button>${PCKH}</div>`;
+  if (m) { const o = m.h === v.my ? m.a : m.h; return `<div ${bjA(v.k)}>${avCr(o, 30)}<div class="t"><b>${bjV(m.h === v.my)}${avTn(o)}</b><span class="mu">${m.lb} • ${bjD(m.d)}</span></div>${bjCup(v.k)}<button class="btn ghost" data-a="avsim" title="Simular sem assistir" aria-label="Simular sem assistir" style="margin-right:6px">⏩</button><button class="btn gold" data-a="avplay">▶ Jogar</button>${PCKH}</div>`; }
+  return `<div ${bjA(v.k)}><div class="t"><b>${F.lb()}</b><span class="mu">Sem jogo do seu time</span></div>${bjCup(v.k)}<button class="btn ghost" data-a="avsim" style="margin-right:6px">⏩ Rodada</button><button class="btn gold" data-a="avskip">⏭ ${F.alive() ? 'Meu jogo' : 'Até o fim'}</button>${PCKH}</div>`;
 }
 function avRender() {   // chamada por render() quando G.av existe
   if (G.av.f === 'c') avAs('me');

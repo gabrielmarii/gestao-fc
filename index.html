@@ -540,6 +540,20 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 .atpt{display:grid;gap:9px;margin-top:14px}.atpt>div{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;padding:9px 6px;background:color-mix(in srgb,var(--ark) 52%,transparent)}.atpt .n{display:flex;align-items:flex-end;justify-content:center;gap:4px}.atpt .n b{font:700 40px/1 var(--disp)}.atpt p{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 0}.atpt span{display:flex;flex-direction:column;align-items:center;font-size:11px}
 .atsh{display:flex;justify-content:center;gap:26px;margin:14px 0 -34px}.atsh>div{position:relative;width:118px;height:142px;display:grid;place-items:center;transform:rotate(-5deg)}.atsh>div:last-child{transform:rotate(5deg)}.atsh svg:first-child{position:absolute;inset:0;width:100%;height:100%}.atsh>div>svg:first-child path{fill:color-mix(in srgb,var(--ark) 88%,#fff);stroke:var(--ara);stroke-width:3}.atsh .arcup{position:relative;margin-top:-10px}.atsh p{position:relative;margin:-14px 0 0;font:700 21px/1.02 var(--disp);color:var(--ara)}.atph .atbig{position:relative;margin-top:0}
 @media (max-width:359px){.art>svg,.art>img{width:66px;height:66px}}
+/* ----- barra do próximo jogo com a cara do campeonato (barra.js) ----- */
+#app .act.bj{background:var(--b0);border-color:var(--bl);isolation:isolate}
+:where(.act.bj){--bf:var(--disp);--bs:16px;--br:12px;--bc:none;--bw:700}.act.bj .t{color:var(--b2)}.act.bj .t .mu{color:inherit;font-weight:500;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.act.bj .t b{font:var(--bw) var(--bn,16px)/1.2 var(--bf);color:var(--b1)}.act.bj .t b i{font:700 .94em var(--disp);text-transform:none}.act.bj>svg,.act.bj>img{flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.bjc{flex:none;display:grid;place-items:center;height:40px;margin:0 -4px 0 -6px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.5))}.bjc .arcup{display:block;width:auto;height:54px;max-width:46px;object-fit:contain}
+.bj-sula .bjc::before{content:"";grid-area:1/1;width:64px;height:64px;margin:-6px -12px;z-index:-1;background:linear-gradient(135deg,#fff0b8,#c98a1c);clip-path:polygon(50% 0,62% 35%,98% 35%,69% 57%,79% 91%,50% 70%,21% 91%,31% 57%,2% 35%,38% 35%)}.bj-sula .bjc .arcup{grid-area:1/1}
+.act.bj .btn{position:relative;isolation:isolate}.act.bj .btn.gold{background:none;border-color:transparent;color:var(--bt);font:var(--bw) var(--bs)/1 var(--bf)}.act.bj .btn.gold::before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--bb);border-radius:var(--br);clip-path:var(--bc)}.act.bj .btn.gold:hover::before{filter:brightness(1.1)}
+.act.bj .btn.ghost{background:color-mix(in srgb,var(--bt) 60%,transparent);border-color:color-mix(in srgb,var(--b1) 45%,transparent);color:var(--b1)}
+:is(.bj-pau,.bj-ucl,.bj-uel,.bj-sup,.bj-kl){--bw:400}.bj-pau{--bf:Gasoek,Archivo,var(--disp);--bs:14px;--bn:14px;--br:99px}.bj-ucl{--bf:Noite,'Arial Narrow',var(--disp);--bs:21px;--bn:20px;--br:0;--bc:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}.bj-uel{--bf:Faixa,'Arial Narrow',var(--disp);--bs:21px;--bn:20px;--br:0;--bc:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.bj-epl{--bf:Premier,Inter,sans-serif;--br:9px}.bj-esp{--bf:Liga,'Arial Narrow',var(--disp);--bs:20px;--bn:20px;--br:6px}.bj-rey{--bf:Rey,'Arial Narrow',var(--disp);--bn:17px;--br:4px}.bj-spe{--bf:Rfef,Archivo,var(--disp);--bs:13px;--bn:13px;--br:0}.bj-sup{--bf:Rei,Archivo,var(--disp);--br:3px}
+.bj-kl{--bf:Noite,Anton,'Arial Narrow',var(--disp);--bs:20px;--bn:20px;--br:0;--bc:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}.bj-liga{--br:0;--bc:polygon(11px 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,11px 100%,0 50%)}.bj-copa{--br:99px}.bj-wc{--bf:Mundo,Archivo,var(--disp);--bw:900;--bs:15px;--bn:15px;--br:14px 14px 0 14px}
+:is(.bj-pau,.bj-ucl,.bj-uel,.bj-sup,.bj-kl) :is(.t b,.btn.gold){text-transform:uppercase}
+.act.bj:not(.bj-copa,.bj-x) .t{text-shadow:0 1px 3px rgba(0,0,0,.55)}.act.bj .pck{color:var(--b2)!important}
+:is(.bj-x,.bj-esp) .btn.gold::before{box-shadow:0 0 0 3px var(--bt)}.bj-spe .btn.gold::before{box-shadow:0 0 0 3px #14151f}
+@media (max-width:379px){.bjc{display:none}#app .act.bj .t{font-size:11.5px;letter-spacing:-.01em}}@media (max-width:899px){.act.bj .bjs{display:none}.act.bj .btn.ghost{padding:0 12px;margin-right:0!important}#app .act.bj{gap:9px;padding-left:12px}.act.bj .btn.gold{padding:0 14px}.act.bj .btn.gold svg{margin:0 -2px}}
 /* ----- Paulistão (paulistao.js): azul com manchas rosa e laranja, vidro lilás e pílula em degradê ----- */
 @font-face{font-family:Gasoek;src:url(fonte-paulistao.woff2) format('woff2');font-display:swap}
 .ar-pau{--gl:linear-gradient(100deg,rgba(150,140,255,.34),rgba(120,110,240,.22));--gb:rgba(200,190,255,.3);--pg:linear-gradient(95deg,#ff2d78,#ff5a12);isolation:isolate}.ar-pau>*{position:relative}.at.ar-pau{padding:20px 14px 18px}
@@ -8401,11 +8415,11 @@ function navBar() {
 }
 function actBar() {
   if (G.fired) return `<div class="act"><div class="t"><b class="red">Você foi demitido</b><span class="mu">${(G.jobs || []).length ? 'Há clubes interessados em você' : 'Ofereça-se a outro clube'}</span></div><button class="btn gold" data-a="firedinfo">Propostas</button>${PCKH}</div>`;
-  const nm = nextUserMatch(), ev = G.cal[G.ci]; let t1, t2, bt;
-  if (nm && nm.idx === G.ci) { const o = nm.h === G.me ? nm.a : nm.h; t1 = (nm.h === G.me ? 'vs ' : '@ ') + tn(o); t2 = (compLogo(nm.k, nm.comp) ? compLogo(nm.k, nm.comp) + ' ' : '') + (koIdaTx(ev, nm) || nm.comp + ' • ' + fd(ev.date)); bt = '▶ Jogar'; }
-  else { const xm = xMatchOf(ev); if (xm) { t1 = xm.tag + ': ' + xm.a + (xm.b ? ' x ' + xm.b : ''); t2 = xm.comp + ' • ' + fd(ev.date); bt = '▶ Jogar'; } else if (wwStop(ev)) { const o = wwBrOn(ntCur('wwc'), ev); t1 = o ? 'Seleção Feminina: Brasil x ' + o : 'Final da Copa Feminina'; t2 = compLogo('wwc') + ' ' + evInfo(ev).st + ' • ' + fd(ev.date); bt = '⏩ Simular'; } else { t1 = 'Rodada sem jogo do seu clube'; t2 = evInfo(ev).n + ' • ' + fd(ev.date); bt = '⏩ Simular'; } }
-  const yq = nm && nm.idx === G.ci && YOUTH.includes(nm.k) ? '<button class="btn ghost" data-a="playq" style="margin-right:6px">⏩ Simular</button>' : '';
-  return `<div class="act">${nm && nm.idx === G.ci ? crest(T(nm.h === G.me ? nm.a : nm.h), 30) : ''}<div class="t"><b>${t1}</b><span class="mu">${t2}</span></div>${yq}<button class="btn gold" data-a="play">${bt}</button>${PCKH}</div>`;
+  const nm = nextUserMatch(), ev = G.cal[G.ci]; let t1, t2, bt, bk = null;   // bk: competição que veste a barra (barra.js)
+  if (nm && nm.idx === G.ci) { const o = nm.h === G.me ? nm.a : nm.h; bk = nm.k; t1 = bjV(nm.h === G.me) + tn(o); t2 = (compLogo(nm.k, nm.comp) ? compLogo(nm.k, nm.comp) + ' ' : '') + (koIdaTx(ev, nm) || bjCn(nm.comp) + ' • ' + bjD(ev.date)); bt = '▶ Jogar'; }
+  else { const xm = xMatchOf(ev); bk = bjEv(ev, xm); if (xm) { t1 = xm.tag + ': ' + xm.a + (xm.b ? ' x ' + xm.b : ''); t2 = bjCn(xm.comp) + ' • ' + bjD(ev.date); bt = '▶ Jogar'; } else if (wwStop(ev)) { const o = wwBrOn(ntCur('wwc'), ev); t1 = o ? 'Seleção Feminina: Brasil x ' + o : 'Final da Copa Feminina'; t2 = compLogo('wwc') + ' ' + evInfo(ev).st + ' • ' + bjD(ev.date); bt = '⏩ Simular'; } else { t1 = 'Rodada sem jogo do seu clube'; t2 = (bjTem(bk) && compLogo(bk) ? compLogo(bk) + ' ' : '') + evInfo(ev).n + ' • ' + bjD(ev.date); bt = '⏩ Simular'; } }
+  const yq = nm && nm.idx === G.ci && YOUTH.includes(nm.k) ? '<button class="btn ghost" data-a="playq" title="Simular sem assistir" aria-label="Simular sem assistir" style="margin-right:6px">⏩<span class="bjs">Simular</span></button>' : '';
+  return `<div ${bjA(bk)}>${nm && nm.idx === G.ci ? crest(T(nm.h === G.me ? nm.a : nm.h), 30) : ''}<div class="t"><b>${t1}</b><span class="mu">${t2}</span></div>${bjCup(bk)}${yq}<button class="btn gold" data-a="play">${bt}</button>${PCKH}</div>`;
 }
 function render() {
   if (AVU) { avScreen(); return; }   // campeonatos avulsos (avulso.js)
@@ -12018,8 +12032,8 @@ function mdAct() {
   if (G.md.fired) return `<div class="act"><div class="t"><b class="red">Você foi demitido</b><span class="mu">Escolha um novo time</span></div><button class="btn gold" data-a="mdfired">Propostas</button>${PCKH}</div>`;
   if (G.md.r >= mdLen()) return `<div class="act"><div class="t"><b>Fim da temporada ${G.year}</b><span class="mu">Veja o resumo e comece a próxima</span></div><button class="btn gold" data-a="mdend">🏁 Resumo</button>${PCKH}</div>`;
   const n = mdNext(), i = mdMe(); let t1 = 'Próxima rodada', t2 = 'Os próximos jogos dependem da classificação', cr = '';
-  if (n) { const o = n.h === i ? n.a : n.h; t1 = (n.h === i ? 'vs ' : '@ ') + mdTm(k, o); t2 = n.comp + ' • ' + n.st; cr = mdCr(k, o, 30); }
-  return `<div class="act">${cr}<div class="t"><b>${nwe(t1)}</b><span class="mu">${t2}</span></div><button class="btn ghost" data-a="mdsim" title="Simular sem assistir" style="margin-right:6px">⏩</button><button class="btn gold" data-a="mdplay">▶ Jogar</button>${PCKH}</div>`;
+  if (n) { const o = n.h === i ? n.a : n.h; t1 = bjV(n.h === i) + nwe(mdTm(k, o)); t2 = n.comp + ' • ' + n.st; cr = mdCr(k, o, 30); }
+  return `<div ${bjA(k)}>${cr}<div class="t"><b>${t1}</b><span class="mu">${t2}</span></div>${bjCup(k)}<button class="btn ghost" data-a="mdsim" title="Simular sem assistir" style="margin-right:6px">⏩</button><button class="btn gold" data-a="mdplay">▶ Jogar</button>${PCKH}</div>`;
 }
 function mdStatRow(k, i) {
   if (k === 'fem') { const F = G.fem, s = F.st[i], p = femStand(F).indexOf(i) + 1; return s ? `${p}º lugar • ${s.p} pontos • ${s.v}V ${s.e}E ${s.d}D • saldo ${s.gp - s.gc}` : (p ? 'Ainda sem jogos nesta temporada' : 'Fora da Série A1'); }
@@ -12536,5 +12550,6 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="espanha.js"></script>
 <script src="kings.js"></script>
 <script src="mundo.js"></script>
+<script src="barra.js"></script>
 <script src="pwa.js" defer></script>
 </body></html>
