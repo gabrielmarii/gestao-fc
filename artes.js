@@ -2,12 +2,12 @@
    Ligas: agenda, giro da rodada, classificação, públicos, confrontos, seleção, destaques, G5. Copas: duelo, final, confrontos da fase, chave, grupos, campanhas, países.
    Cada arte devolve o HTML do cartaz, ou '' quando ainda não há o que mostrar. Campeões e finais: só os deste save. */
 'use strict';
-const AT_NM = { liga: 'Brasileirão', b: 'Série B', c: 'Série C', d: 'Série D', copa: 'Copa do Brasil', sup: 'Supercopa Rei', rec: 'Recopa', lib: 'Libertadores', sula: 'Sul-Americana', inter: 'Intercontinental', mund: 'Mundial de Clubes', ucl: 'Champions League' };
+const AT_NM = { liga: 'Brasileirão', b: 'Série B', c: 'Série C', d: 'Série D', copa: 'Copa do Brasil', sup: 'Supercopa Rei', rec: 'Recopa', lib: 'Libertadores', sula: 'Sul-Americana', inter: 'Intercontinental', mund: 'Mundial de Clubes', ucl: 'Champions League', ENG: 'Premier League' };
 const atNm = k => isSP(k) ? 'Paulistão' : AT_NM[k] || (COMPS[k] || {}).n || '';
 const atPl = (n, a, b) => n + ' ' + (n === 1 ? a : b || a + 's');
 // fundo dos cartazes: estica com a altura (listas longas); a Copa do Brasil usa a versão azul
 function atBox(k, cls, h) {
-  const a = arOf(k === 'copa' ? 'copaz' : k), lg = a.fam === 'br', bg = lg ? a.bg : a.bg.replace('xMidYMid%20slice', 'none').replace('center/cover', 'center/100% 100%').replace('g%20opacity%3D%22.9%22', 'g%20opacity%3D%22.3%22');
+  const a = arOf(k === 'copa' ? 'copaz' : k), lg = a.fam === 'br', bg = lg ? a.bg : a.bg.replace('xMidYMid%20slice', 'none').replace('center/cover', 'center/100% 100%').replace('g%20opacity%3D%22.9%22', 'g%20opacity%3D%22.3%22').replace(/64px/g, '40px');
   return `<div class="ar at ar-${a.fam} ${cls || ''}"${lg ? ` data-n="${nwe((atNm(k) + '   ').repeat(40))}"` : ''} style="${a.css}background:${bg};">${h}${a.fam === 'pau' ? pauFoot() : ''}</div>`;
 }
 const atHd = (k, t, sub) => arHead(k, '', t, sub);
@@ -177,7 +177,7 @@ const AT_L = [['agenda', 'Agenda', atAgenda], ['giro', 'Giro da rodada', atGiro,
 const AT_K = [['duelo', 'Final', atDuelo], ['cls', 'Classificado', atClass], ['fase', 'Confrontos da fase', atFase], ['chave', 'Chaveamento', atChv], ['grp', 'Grupos', atGrupos], ['camp', 'Campanhas', atCamp], ['esc', 'Escalações', atEsc], ['pais', 'Por país', atPaises], ['rank', 'Top 30', atRank], ['fim', 'Placar da final', atFim], ['fins', 'Todas as finais', atFinais], ['pt', 'Títulos por país', atPaisT]];
 const AT_F = [['patch', 'Atual campeão', atPatch], ['gal', 'Campeões', atGal]];
 const atLigaK = k => COMPS[k].t === 'L' || ((k === 'c' || k === 'd') && !(getC(k) && getC(k).ties && getC(k).ties.length));   // Séries C e D: artes de rodada até o mata-mata
-function atList(k) { return (k === 'ucl' ? AT_U : (pauC(k) ? AT_P : atLigaK(k) ? AT_L : AT_K).concat(AT_F)).map(([id, l, f, r]) => { let h = ''; try { h = f(k); } catch (e) { NWERR.push('arte ' + id + ' ' + k + ': ' + e.message); } return h ? { id, l, h, r } : null; }).filter(Boolean); }
+function atList(k) { return (k === 'ucl' ? AT_U : (k === 'ENG' ? AT_E : pauC(k) ? AT_P : atLigaK(k) ? AT_L : AT_K).concat(AT_F)).map(([id, l, f, r]) => { let h = ''; try { h = f(k); } catch (e) { NWERR.push('arte ' + id + ' ' + k + ': ' + e.message); } return h ? { id, l, h, r } : null; }).filter(Boolean); }
 function viewArt(k) {
   const L = atList(k), u = ui(), S = pauC(k) ? pauLg(k) : k === 'ucl' ? uclLg() : atLigaK(k) && atLg(k), n = S ? S.n : 0, r = n ? atRd(S) : 0, sel = n > 1 ? `<div class="atrd"><select class="sel" data-c="rnd" aria-label="Rodada das artes">${Array.from({ length: n }, (_, i) => `<option value="${i}" ${i === r ? 'selected' : ''}>Rodada ${i + 1}</option>`).join('')}</select></div>` : '';
   if (pcWide()) return '<div id="atw"></div>' + sel + `<div class="atall">${L.map(x => x.h).join('')}</div>`;
