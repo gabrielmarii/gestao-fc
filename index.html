@@ -4428,7 +4428,7 @@ function klPlayRound(K, quiet) {
   const cup = K.sp === KL_CUP, n = K.rd + 1, rr = K.fix[K.rd].map(([h, a, d]) => { const m = klMatch(K, h, a); if (d) { m.d = 1; K.dw.push(m.w); } else klTab(K, m); klPast(K, m, n); xKlPush(K, m, klSt({ sp: K.sp, ph: 'rd', n, d }), quiet); return m; });
   K.res.push(rr.map(m => Object.assign({ h: m.h, a: m.a, hg: m.hg, ag: m.ag, pen: m.pen, x: m.x, gs: m.gs }, m.d ? { d: 1 } : {}))); K.rd++;
   if (!quiet) { const m = rr.slice().sort((p, q) => (q.hg + q.ag) - (p.hg + p.ag))[0], W = m.w, L = W === m.h ? m.a : m.h, wg = W === m.h ? m.hg : m.ag, lg = W === m.h ? m.ag : m.hg;
-    nwNow('kl_res', { W: KLC[W][0], L: KLC[L][0], sc: wg + ' a ' + lg + (m.pen ? ' (shootout ' + Math.max(...m.pen) + ' a ' + Math.min(...m.pen) + ')' : ''), ed: klDo(K.sp), rd: K.rd, ld: cup ? 'Líderes dos grupos: ' + [0, 1].map(g => KLC[klGrp(K, g)[0]][0]).join(' e ') : 'Líder: ' + KLC[klStand(K)[0]][0], hi: (m.x.find(s => /🃏|👔/.test(s)) || m.x[0]).replace(/^\S+\s/, '') }, 'kl', [], 0, G.nwd || G.date); }
+    nwNow('kl_res', { W: KLC[W][0], L: KLC[L][0], sc: wg + ' a ' + lg + (m.pen ? ' (shootout ' + Math.max(...m.pen) + ' a ' + Math.min(...m.pen) + ')' : ''), ed: klDo(K.sp), rd: K.rd, ld: (cup ? 'Líderes dos grupos: ' + [0, 1].map(g => KLC[klGrp(K, g)[0]][0]).join(' e ') : 'Líder: ' + KLC[klStand(K)[0]][0]).replace(/\.$/, ''), hi: (m.x.find(s => /🃏|👔/.test(s)) || m.x[0]).replace(/^\S+\s/, '').replace(/\.$/, '') }, 'kl', [], 0, G.nwd || G.date); }
 }
 function klPlayoff(K, stage, quiet) {
   const S = klSeed(K), cup = K.sp === KL_CUP, P = K.po || (K.po = { qf: null, sf: null, f: null });
@@ -11020,7 +11020,7 @@ Object.assign(NWTP, {
     ['rf', 'Caos na Kings League: {W} {sc} {L}', 'Na jornada {rd} {ed}, {hi}. {ld}.']],
   kl_champ: [
     ['bq', '{C} é campeão {ed}!', 'Na final, {C} venceu {V} por {sc}. Festa dos presidentes {pr}. Artilheiro: {art}.'],
-    ['rf', 'Deu {C}! Título {ed2}', '{C} superou {V} na grande final ({sc}). Artilheiro: {art}.']]
+    ['rf', 'Deu {C}! Título {ed2}', '{C} superou {V} na grande final: {sc}. Artilheiro: {art}.']]
 });
 REGS.splice(REGS.findIndex(r => r[0] === 'PR'), 0, ['FE', 'Feminino'], ['KL', 'Kings League'], ['SE', 'Seleções']);
 Object.assign(TC, { fem_res: 'pos', kl_res: 'pos', fem_mkt: 'tra' }); Object.assign(TI, { fem_champ: 4, kl_champ: 3 });   // categorias do portal de notícias
