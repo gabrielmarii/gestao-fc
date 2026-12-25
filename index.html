@@ -540,6 +540,25 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 .atpt{display:grid;gap:9px;margin-top:14px}.atpt>div{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;padding:9px 6px;background:color-mix(in srgb,var(--ark) 52%,transparent)}.atpt .n{display:flex;align-items:flex-end;justify-content:center;gap:4px}.atpt .n b{font:700 40px/1 var(--disp)}.atpt p{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 0}.atpt span{display:flex;flex-direction:column;align-items:center;font-size:11px}
 .atsh{display:flex;justify-content:center;gap:26px;margin:14px 0 -34px}.atsh>div{position:relative;width:118px;height:142px;display:grid;place-items:center;transform:rotate(-5deg)}.atsh>div:last-child{transform:rotate(5deg)}.atsh svg:first-child{position:absolute;inset:0;width:100%;height:100%}.atsh>div>svg:first-child path{fill:color-mix(in srgb,var(--ark) 88%,#fff);stroke:var(--ara);stroke-width:3}.atsh .arcup{position:relative;margin-top:-10px}.atsh p{position:relative;margin:-14px 0 0;font:700 21px/1.02 var(--disp);color:var(--ara)}.atph .atbig{position:relative;margin-top:0}
 @media (max-width:359px){.art>svg,.art>img{width:66px;height:66px}}
+/* ----- Paulistão (paulistao.js): azul com manchas rosa e laranja, vidro lilás e pílula em degradê ----- */
+@font-face{font-family:Gasoek;src:url(fonte-paulistao.woff2) format('woff2');font-display:swap}
+.ar-pau{--gl:linear-gradient(100deg,rgba(150,140,255,.34),rgba(120,110,240,.22));--gb:rgba(200,190,255,.3);--pg:linear-gradient(95deg,#ff2d78,#ff5a12);isolation:isolate}.ar-pau>*{position:relative}.at.ar-pau{padding:20px 14px 18px}
+.ar-pau .pau-h h2{font:400 clamp(27px,8.4vw,36px)/1 Gasoek,Archivo,var(--disp);text-transform:uppercase;letter-spacing:-.01em;margin:2px 0 0}.at.ar-pau .pau-h h2{font-size:clamp(25px,7.6vw,31px)}.pau-c{display:flex;flex-direction:column;align-items:center;gap:10px}.ar-pau .arh p{margin:0;text-wrap:balance}.ar-pau .pau-h p{margin-top:5px}.pau-g1{margin-top:12px}
+.pau-wm{display:block;max-width:100%}.pau-wt{font-family:Gasoek,Archivo,var(--disp);font-weight:400;line-height:1;text-transform:uppercase}.pau-f{display:flex;justify-content:center;margin-top:16px}.pau-top,.pau-r{display:flex;justify-content:center}
+.pau-p{padding:3px 16px;border-radius:99px;background:var(--pg);color:#fff;font:700 18px/1.25 var(--disp);text-transform:uppercase;text-shadow:0 1px 2px rgba(120,0,40,.5)}
+.pau-d{margin:0;font:700 18px/1.15 var(--disp);letter-spacing:.02em;text-transform:uppercase}.pau-d.g{font-size:23px;margin-top:16px}.pau-l{margin:8px auto 0;font-size:13.5px;font-weight:600;text-wrap:balance}
+.ar-pau .art b{font:700 17px/1.05 var(--disp);text-transform:uppercase}.ar-pau .arm em{font:800 34px/1 Archivo,var(--disp);color:#fff}.ar-pau .art .ag{font:700 21px/1 var(--disp);color:#fff}.ar-pau .art.o{opacity:.5}
+.pau-o,.pau-y{margin-top:14px;padding:12px 8px 4px;border-radius:16px}.pau-n .pau-o{background:var(--gl);box-shadow:inset 0 0 0 1px var(--gb)}.pau-n.arfin .pau-o{background:none;box-shadow:none}.pau-y{background:linear-gradient(115deg,#e08a00,#d9480a);text-shadow:0 1px 3px rgba(90,25,0,.75)}.ar-pau .pau-y .art b{text-shadow:0 1px 3px rgba(90,25,0,.75)}.pau-y.me{box-shadow:0 0 0 3px #fff}.pau-y .arm{margin:8px 0}
+.pau-ys{display:grid;gap:12px;max-width:330px;margin:4px auto 0}.pau-ys .pau-y{margin-top:8px}.ar-pau .arm em.s{font:700 30px/1 var(--disp);white-space:nowrap}.arm em.s small{display:block;margin-top:3px;font-size:14px}.arm em.s i{font-style:normal;font-size:18px;margin:0 5px}.pau-ys.q{gap:4px}.pau-ys.q .pau-y{padding:8px 8px 0}
+.pau-k::before,.pau-k::after{content:"";position:absolute!important;z-index:-1;pointer-events:none}.pau-k::before{right:-34%;top:26%;width:78%;aspect-ratio:1;border-radius:50%;background:linear-gradient(200deg,rgba(190,140,255,.75),rgba(90,30,220,.15) 75%)}.pau-k::after{left:0;top:16%;width:30%;height:74%;background:linear-gradient(170deg,rgba(255,90,240,.42),rgba(150,40,255,.08));clip-path:polygon(0 3%,44% 0,66% 32%,0 34%,0 41%,72% 42%,100% 100%,56% 100%,0 78%)}
+.pau-i{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pau-i p{margin:0;padding:8px 6px;border-radius:12px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gb);font-size:12.5px;font-weight:600;line-height:1.3}.pau-i b{display:block;font:700 16px/1.1 var(--disp);text-transform:uppercase}
+.pau-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.pau-t{min-width:0;border-radius:11px;overflow:hidden;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gb)}.pau-t.me{box-shadow:0 0 0 2px #fff}.pau-t p{margin:0;padding:6px 2px 5px;font:700 13.5px/1 var(--disp);text-transform:uppercase;white-space:nowrap}.pau-t>div{display:flex;align-items:center;justify-content:center;gap:7px;padding-bottom:7px}.pau-t small{display:block;padding:5px 4px;background:#1a0be0;font-size:11px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pau-t b{font:700 23px/1 var(--disp);white-space:nowrap}.pau-t b i{font-style:normal;font-size:14px;margin:0 4px}
+.pau-s{display:grid;place-items:center;width:52px;height:42px;border-radius:14px;background:var(--c);flex:none;overflow:hidden}
+.pau-b{display:grid;gap:3px;margin-top:12px;font:600 14.5px/1 var(--disp);font-variant-numeric:tabular-nums}.pau-b>div{display:grid;grid-template-columns:20px 38px minmax(0,1fr) 28px 20px 20px 30px;align-items:center;gap:3px;height:27px;padding-right:7px;border-radius:9px;background:var(--gl);cursor:pointer}.pau-b>.h{height:16px;background:none;font-size:12.5px;text-transform:uppercase;cursor:default}.pau-b i{font-weight:700;font-style:normal}.pau-b .pau-s{width:38px;height:27px;border-radius:11px}.pau-b u{display:flex;align-items:center;gap:5px;min-width:0;padding-left:3px;text-align:left;text-decoration:none;text-transform:uppercase;font-weight:700;white-space:nowrap;overflow:hidden}.pau-b u svg{flex:none}.pau-b b{font-size:17px}.pau-b .z{background:linear-gradient(100deg,rgba(255,60,60,.5),rgba(180,30,120,.3))}.pau-b .me{box-shadow:0 0 0 2px #fff}
+.pau-v{display:grid;gap:5px;margin-top:14px}.pau-v>div{display:grid;grid-template-columns:36px 26px repeat(8,minmax(0,1fr));align-items:center;justify-items:center;height:36px;border-radius:9px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--gb);overflow:hidden}.pau-v>div>span:first-child{display:grid;place-items:center;width:100%;height:100%;background:rgba(25,15,170,.75)}.pau-v em{font:700 13px/1 var(--disp)}.pau-v .me{box-shadow:0 0 0 2px #fff}
+.pau-a .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(172px,1.7fr) minmax(0,1fr);margin:10px -14px -18px}.pau-a .c{display:flex;flex-direction:column;align-items:center}.pau-a .tp{display:flex;flex-direction:column;align-items:center;width:100%;padding:26px 0 8px;background:linear-gradient(rgba(40,30,255,.95),rgba(20,10,190,.8));clip-path:polygon(50% 0,100% 74px,100% 100%,0 100%,0 74px)}.pau-a h3{margin:7px 0 0;color:#fff;font:700 18px/1.05 var(--disp);text-transform:uppercase}.pau-a .l{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%;padding-bottom:16px}.pau-a .l>div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 2px 6px;background:rgba(20,10,190,.8)}.pau-a .l b{font:700 13px/1 var(--disp);text-transform:uppercase;max-width:100%;overflow-wrap:anywhere}.pau-a .l b.pau-z{font-size:11.5px;letter-spacing:-.02em}.pau-a .l small{font-size:11px;font-weight:600;color:var(--ar2)}.pau-a .m{position:relative;overflow:hidden;min-width:0}.pau-a .m img{position:absolute;bottom:26px;width:100%;left:0}.pau-a .m small{position:absolute;left:0;right:0;bottom:0;padding:22px 2px 9px;font:700 15px/1 var(--disp);text-transform:uppercase;background:linear-gradient(transparent,#0b0670 60%)}
+.pau-q .i{padding:16px 10px 18px;border-radius:14px;background:linear-gradient(200deg,#06103f,#0b16c8 85%)}.pau-r{margin:0 auto;width:max-content;max-width:100%;padding:7px 14px;border-radius:9px 9px 9px 0;background:var(--pg)}.pau-q .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:15px 6px;justify-items:center;margin:18px 0 0;padding-right:40px}.pau-q .gr .me{filter:drop-shadow(0 0 7px #fff)}.pau-q .arcup{position:absolute;right:-6px;bottom:-8px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.ar-pau :is(.atn>div,.arg>div,.att2>div,.atfs>div,.atq>div>div){background:var(--gl);border:0;border-radius:11px;box-shadow:inset 0 0 0 1px var(--gb)}.ar-pau .arn{border-radius:10px}.ar-pau .atk[data-f]>.arc .arcup{width:auto;height:84px}.ar-pau :is(.arg,.atn,.atfs,.att2)>.me{box-shadow:0 0 0 2px #fff}.ar-pau .atz small{border-radius:6px;transform:none;color:#1a0fa8}.ar-pau .ats>span{background:var(--gl)}.ar-pau .ats>span:first-child{border-radius:12px 0 0 12px}.ar-pau .ats>span:last-child{border-radius:0 12px 12px 0}
 .lvres{text-align:center;font:700 26px var(--disp);margin:0 0 6px}
 @media (max-width:899px){.sheet.live .lvx{display:none}.sheet.live #ctl .btn{padding-left:12px;padding-right:12px}}
 @media (min-width:900px),(orientation:landscape) and (max-height:500px){
@@ -3368,6 +3387,8 @@ const FEDS0 = { MG: 'Estadual Minas/Espírito Santo', ES: 'Estadual Minas/Espír
 ['AM', 'AC', 'RR', 'RO', 'AP', 'TO'].forEach(u => { FEDS0[u] = 'Estadual do Norte'; }); ['MT', 'MS', 'DF'].forEach(u => { FEDS0[u] = 'Estadual do Centro-Oeste'; });
 const UFK = FEDS.map(f => 'u' + f[0]), isUF = k => UFK.includes(k), BIGUF = ['uSP', 'uRJ', 'uMG', 'uRS'];
 FEDS.forEach(f => { const k = 'u' + f[0]; LGO[k] = LGO.est; COMPS[k] = { n: f[1], r: 'UF', t: 'G', ic: LGO.est }; CONTN[k] = f[1]; });
+// Paulistão: 'uSP', ou 'est' quando o estadual do técnico é o de São Paulo (tema, transmissão e artes próprias)
+const isSP = k => k === 'uSP' || (k === 'est' && !!G && !!((C => C ? (C.uf || (T(C.teams[0]) || {}).uf) === 'SP' : G.me && me().uf === 'SP')(G.cx && G.cx.est)));
 const fedOf = uf => FEDS.find(f => f[2].includes(uf)) || [uf, 'Campeonato Estadual', [uf]];
 const fedName = uf => fedOf(uf)[1];
 const estOf = uf => { const X = G.cx || {}, C = X['u' + uf]; return C || (X.est && T(X.est.teams[0]) && (X.est.uf || T(X.est.teams[0]).uf) === uf ? X.est : null); };   // estadual de um estado na temporada
@@ -7896,6 +7917,7 @@ const BC = {
   fr: { base: [], pool: ['CazéTV', 'GE TV', 'Nosso Futebol', 'SporTV', 'Premiere'], n: 1 },
   ne: { base: ['Premiere'], pool: ['Globo', 'SporTV', 'Nosso Futebol', 'CazéTV'], n: 1 },
   verde: { base: [], pool: ['TV Brasil', 'Nosso Futebol', 'CazéTV', 'Premiere'], n: 2 },
+  uSP: { base: ['HBO Max'], pool: ['TNT Sports', 'Record', 'CazéTV'], n: 1 },
   sup: { base: ['Globoplay'], pool: ['Globo', 'SporTV', 'Premiere'], n: 2 },
   lib: { base: [], pool: ['Globo', 'ESPN', 'Disney+', 'Paramount+'], n: 3 },
   sula: { base: [], pool: ['SBT', 'ESPN', 'Disney+'], n: 2 },
@@ -7917,14 +7939,14 @@ const BC = {
   FRA: { base: ['CazéTV'], pool: ['Xsports', 'ESPN'], n: 1 }
 };
 function bcOf(k, ev, h, a) {
-  const c = BC[k] || BC.liga; let s = 0; const key = '' + ev.date + '|' + h + '|' + a;
+  const c = BC[isSP(k) ? 'uSP' : k] || BC.liga; let s = 0; const key = '' + ev.date + '|' + h + '|' + a;
   for (let i = 0; i < key.length; i++) s = (s * 31 + key.charCodeAt(i)) >>> 0;
   const out = [], n = Math.min(c.n || 0, c.pool.length);
   for (let i = 0; i < n; i++) out.push(c.pool[(s + i) % c.pool.length]);
   c.base.forEach(p => { if (!out.includes(p)) out.push(p); });
   return out;
 }
-const bcAll = k => { const c = BC[k]; return c ? c.base.concat(c.pool.filter(p => !c.base.includes(p))) : []; };
+const bcAll = k => { const c = BC[isSP(k) ? 'uSP' : k]; return c ? c.base.concat(c.pool.filter(p => !c.base.includes(p))) : []; };
 const bcChips = l => l.map(p => `<span class="bcp">${PIC[PL[p]] || '📺'} ${p}</span>`).join('');
 
 // ---------- TEMAS POR COMPETIÇÃO ----------
@@ -7952,6 +7974,7 @@ const TH = {
   ITA: { c: ['#2F7DE1', '#FFFFFF', '#1FB45A'], a: 0, b: 0, g: [2, 0], s: 2 },                     // azul, branco, verde
   GER: { c: ['#E53935', '#FFFFFF', '#0A0A0A'], a: 0, b: 0, g: [0, 1], s: 1, sat: .5 },                     // vermelho, branco, preto
   FRA: { c: ['#2F7DE1', '#FFFFFF', '#E53935'], a: 0, b: 0, g: [2, 0], s: 2 },                     // azul, branco, vermelho
+  uSP: { c: ['#FF6A2B', '#1B12D6', '#FFFFFF', '#E0269A'], a: 0, b: 1, g: [3, 0], s: 3 },         // laranja, azul, branco, rosa (Paulistão)
   // sem cores pedidas: escolhidas para combinar com o torneio
   ucl: { c: ['#3D7BFF', '#0A1A4A', '#FFFFFF', '#B8C4D8'], a: 0, b: 1, g: [3, 0], s: 3 },         // azul, azul-marinho, branco, prata
   uel: { c: ['#F28A1C', '#0B1A4A', '#FFFFFF', '#8C929B'], a: 0, b: 1, g: [0, 3], s: 3 },         // laranja, azul-marinho, branco, cinza
@@ -7970,7 +7993,7 @@ const _cr = (a, b) => { const x = _lum(a), y = _lum(b); return (Math.max(x, y) +
 const _rgba = (hex, a) => { const [r, g, b] = _rgb(hex); return `rgba(${r},${g},${b},${a})`; };
 const _thO = {};
 function thOf(k) {   // variáveis CSS do tema: fundo colorido, letras, títulos, valores, bordas, destaque, brilhos e a faixa com as cores da competição
-  const t = TH[k]; if (!t) return null; if (_thO[k]) return _thO[k];
+  if (isSP(k)) k = 'uSP'; const t = TH[k]; if (!t) return null; if (_thO[k]) return _thO[k];
   const A = _hsl(t.c[t.a]), B = _hsl(t.c[t.b]), S = _hsl(t.c[t.s]), bh = B[0], bs = t.sat || Math.min(.78, Math.max(.5, B[1]));
   const sf = (m, l) => _hex(bh, Math.min(1, bs * m), l);
   const bg = sf(1, .075), s1c = sf(.97, .112), s2c = sf(.94, .145), s3c = sf(.9, .182);
@@ -7997,7 +8020,7 @@ const evKey = ev => ev.type === 'liga' ? DK[dv(me())] : ev.type === 'copa' ? 'co
 function ctxKey() {   // tema da tela: competição aberta (tela Competições) ou, nas demais telas, a competição do próximo jogo do seu clube; sem jogo/amistoso: a liga do seu clube
   const u = ui(), lg = DK[dv(me())];
   if (u.page === 'comp' && COMPS[u.sub.ck]) return u.sub.ck;
-  const nm = nextUserMatch(); return nm && TH[nm.k] ? nm.k : lg;
+  const nm = nextUserMatch(); return nm && thOf(nm.k) ? nm.k : lg;
 }
 function applyTheme(k) {
   const o = k && thOf(k), css = o ? o.css : ''; const de = document.documentElement;
@@ -12170,5 +12193,6 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="decisao.js"></script>
 <script src="arte.js"></script>
 <script src="artes.js"></script>
+<script src="paulistao.js"></script>
 <script src="pwa.js" defer></script>
 </body></html>

@@ -31,7 +31,7 @@ jobs:
         run: |
           W=android/app/src/main/assets/www
           mkdir -p "$W"
-          cp index.html temporada.js campeonato.js avulso.js ligas-dados.js ligas.js decisao.js arte.js artes.js taca-copa.png taca-brasileirao.png taca-recopa.png taca-supercopa.png taca-mundial.png manifest.webmanifest favicon.png icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png "$W"/
+          cp index.html temporada.js campeonato.js avulso.js ligas-dados.js ligas.js decisao.js arte.js artes.js paulistao.js fonte-paulistao.woff2 taca-paulistao.png taca-copa.png taca-brasileirao.png taca-recopa.png taca-supercopa.png taca-mundial.png manifest.webmanifest favicon.png icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png "$W"/
           # No app não há instalação nem service worker: remove o pwa.js.
           sed -i 's#<script src="pwa.js" defer></script>##' "$W/index.html"
           ! grep -q 'pwa.js' "$W/index.html"
