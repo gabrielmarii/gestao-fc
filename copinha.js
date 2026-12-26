@@ -61,7 +61,9 @@ const coOrb = (cls, w) => `<svg class="co-ob ${cls || ''}" viewBox="0 0 400 200"
 const coNm = t => { const u = t.foreign ? '' : t.uf; return `${nwe(t.name.replace(/-[A-Z]{2}$/, ''))}${u ? `<i>\u2060-\u2060${u}</i>` : ''}`; };
 const coMe = (...l) => l.includes(G.me) ? ' me' : '';
 const coTy = (a, b) => `<h2 class="co-t"><span>${nwe(a)}</span>${b ? `<b>${nwe(b)}</b>` : ''}</h2>`;
-const coHp = (h, a, cup, z) => `<div class="co-hp"${z ? ` style="--z:${z}px"` : ''}>${[h, a].map(id => { const t = T(id); return `<span class="${coMe(id)}" style="--c:${t.c1 || CO.r};--d:${t.c2 || '#fff'}">${crest(t, Math.round((z || 104) * 1.12))}</span>`; }).join('')}${cup ? `<div class="k">${arCupSvg('cop', cup)}</div>` : ''}</div>`;
+// O escudo cabe inteiro na meia pílula. O fundo é a cor do clube, ou branco quando o escudo some nela.
+const CO_BR = new Set(['Athletico-PR', 'Mirassol', 'Criciúma', 'Botafogo-PB', 'Agro', 'Noroeste', 'Pelotas', 'Cuiabá', 'Avenida']);
+const coHp = (h, a, cup, z) => `<div class="co-hp"${z ? ` style="--z:${z}px"` : ''}>${[h, a].map(id => { const t = T(id); return `<span class="${coMe(id)}" style="--c:${CO_BR.has(t.name) ? '#fff' : t.c1 || CO.r}">${crest(t, Math.round((z || 104) * .78))}</span>`; }).join('')}${cup ? `<div class="k">${arCupSvg('cop', cup)}</div>` : ''}</div>`;
 const coFt = y => `<div class="co-f">${coMk(20, y || G.year)}</div>`;
 const coDt = d => `${pauWd(d, 1)} (${+d.slice(8, 10)})`;
 
@@ -77,13 +79,13 @@ const coPos = (C, id) => { const i = C.groups.findIndex(g => g.includes(id)), s 
 const coSt = C => (C.ko || [])[C.stage] || '';
 function coNext(nm, ev, o) {   // o: { loc, st, tag, h: hora }
   const C = coC(), g = ev.phase === 'g', fin = !g && ev.stage === C.ko.length - 1, dt = `<div class="co-dt"><b>${coDt(ev.date)}</b><i></i><b>${hourOf(ev)}</b></div><p class="co-lo">${nwe(o.loc)}</p>`;
-  if (!g) return coBox(fin ? 'a' : 'r', 'co-n ko' + (fin ? ' fin' : ''), `${coMk(26, G.year)}${coTy(fin ? 'Grande' : 'Mata-mata', fin ? 'final' : evInfo(ev).st)}${coHp(nm.h, nm.a, 178, 112)}<div class="co-vs"><b>${coNm(T(nm.h))}</b><b>${coNm(T(nm.a))}</b></div>${dt}<p class="co-s">${fin ? 'Quem vencer levanta a taça. Empate leva aos pênaltis.' : 'Jogo único: empate leva aos pênaltis.'}</p>`);
+  if (!g) return coBox(fin ? 'a' : 'r', 'co-n ko' + (fin ? ' fin' : ''), `${coMk(26, G.year)}${coTy(fin ? 'Grande' : 'Mata-mata', fin ? 'final' : evInfo(ev).st)}${coHp(nm.h, nm.a, 178, 118)}<div class="co-vs"><b>${coNm(T(nm.h))}</b><b>${coNm(T(nm.a))}</b></div>${dt}<p class="co-s">${fin ? 'Quem vencer levanta a taça. Empate leva aos pênaltis.' : 'Jogo único: empate leva aos pênaltis.'}</p>`);
   const i = C.groups.findIndex(x => x.includes(nm.h));
   return coBox('u', 'co-n gr', `${coMk(26, G.year)}${coTy('Grupo ' + arGL(C, i), coCid(C, i) || 'Fase de grupos')}<div class="or">${coOrb()}<div class="a">${crest(T(nm.h), 92)}</div><div class="k">${arCupSvg('cop', 168)}</div><div class="b">${crest(T(nm.a), 92)}</div></div><div class="co-vs"><b>${coNm(T(nm.h))}</b><b>${coNm(T(nm.a))}</b></div>${dt}
     <div class="co-g4">${contGroup(C, i).map((id, j) => `<span class="${coMe(id)}"><u>${j + 1}º</u>${crest(T(id), 30)}<b>${C.st[id].p}<small> pt${C.st[id].p === 1 ? '' : 's'}</small></b></span>`).join('')}</div><p class="co-s">${ev.md + 1}ª rodada. Os dois primeiros avançam.</p>`);
 }
 function coFinPost(um, when, where) {
-  const C = coC(), e = C && coEv('k', C.ko.length - 1); if (e) when = `${coDt(e.date)}, ${hourOf(e)}`; return coBox('a', 'co-n ko fin', `${coMk(26, G.year)}${coTy('Grande', 'final')}${coHp(um.h, um.a, 178, 112)}<div class="co-vs"><b>${coNm(T(um.h))}</b><b>${coNm(T(um.a))}</b></div><div class="co-dt"><b>${nwe(when)}</b></div><p class="co-lo">${nwe(where.replace(' • campo neutro', ''))}</p>`);
+  const C = coC(), e = C && coEv('k', C.ko.length - 1); if (e) when = `${coDt(e.date)}, ${hourOf(e)}`; return coBox('a', 'co-n ko fin', `${coMk(26, G.year)}${coTy('Grande', 'final')}${coHp(um.h, um.a, 178, 118)}<div class="co-vs"><b>${coNm(T(um.h))}</b><b>${coNm(T(um.a))}</b></div><div class="co-dt"><b>${nwe(when)}</b></div><p class="co-lo">${nwe(where.replace(' • campo neutro', ''))}</p>`);
 }
 
 // ===================== artes: decisão =====================
@@ -93,7 +95,7 @@ function coCamp() {   // o escudo gigante sobre as duas folhas e a taça na fren
 }
 function coFim() {
   const C = coC(), x = coUlt(), f = x && x.f; if (!f || f.hg == null || !T(f.h) || !T(f.a) || (C && !C.champ)) return ''; const g = id => (f.g || []).filter(q => q[0] === id).sort((a, b) => a[2] - b[2]).map(q => `${nwe(pmLast(q[1]))} ${q[2]}'`).join('<br>');
-  return coBox('a', 'co-n fin co-fi', `${coMk(26, x.y)}${coTy('Fim', 'de jogo')}${coHp(f.h, f.a, 178, 112)}<div class="sc"><b>${f.hg}</b><i>x</i><b>${f.ag}</b></div>${f.p ? `<p class="pn">Pênaltis: ${f.p[0]} x ${f.p[1]}</p>` : ''}<div class="gl"><p>${g(f.h)}</p><p>${g(f.a)}</p></div><p class="co-lo">${nwe(tn(x.champ))} é ${FEMT.has(tn(x.champ)) ? 'campeã' : 'campeão'} da Copinha</p>`);
+  return coBox('a', 'co-n fin co-fi', `${coMk(26, x.y)}${coTy('Fim', 'de jogo')}${coHp(f.h, f.a, 178, 118)}<div class="sc"><b>${f.hg}</b><i>x</i><b>${f.ag}</b></div>${f.p ? `<p class="pn">Pênaltis: ${f.p[0]} x ${f.p[1]}</p>` : ''}<div class="gl"><p>${g(f.h)}</p><p>${g(f.a)}</p></div><p class="co-lo">${nwe(tn(x.champ))} é ${FEMT.has(tn(x.champ)) ? 'campeã' : 'campeão'} da Copinha</p>`);
 }
 function coFinal() {
   const C = coC(); return !C || C.champ || C.stage !== C.ko.length - 1 || C.ties.length !== 1 ? '' : coFinPost(C.ties[0], 'Final', C.venue);
