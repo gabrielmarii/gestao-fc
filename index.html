@@ -1085,7 +1085,12 @@ html.land .lvq .mu{display:none}
 .nav>div{position:relative}
 .dh{display:grid;gap:12px;padding:12px 16px 0;grid-template-columns:minmax(0,1fr)}
 .dh .panel{margin:0;border-radius:8px;background:color-mix(in srgb,var(--s1) 88%,transparent)}
-.dh-sd{display:contents}.dh-hd{order:1}.dh-nx{order:2}.dh-rs{order:3}.dh-tb{order:4}.dh-cl{order:5}.dh-as{order:6}
+:is(.dh-sd,.dh-l){display:contents}.dh-hd{order:1}.dh-nx{order:2}.dh-cp{order:3}.dh-rs{order:4}.dh-tb{order:5}.dh-cl{order:6}.dh-as{order:7}
+/* seus campeonatos (menus.js): um por linha, com a situação do time */
+.scl{padding:0 14px 8px}.scl>div{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 2px;border-top:1px solid var(--ln,rgba(255,255,255,.08));cursor:pointer}.scl>div:first-child{border-top:0}.scl>div:hover{background:var(--s2)}
+.scl i{flex:0 0 26px;height:26px;display:grid;place-items:center;font-style:normal;font-size:21px;line-height:1}.scl i :is(svg,img){width:26px;height:26px}
+.scl em{font-style:normal}.scl b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scl span{flex:none;font-size:13px;color:var(--tx2);text-align:right;white-space:nowrap}.scl span.g{color:#5FDB8B}.scl span.y{color:#F2C84B}.scl span.r{color:#FF7B72}.scl .x b,.scl .x i{opacity:.72}
+.scl>.scm{justify-content:center;color:var(--tx2);font-size:13px}
 .drs{display:grid;padding:0 0 6px}.drr{display:flex;align-items:center;gap:12px;padding:7px 16px;cursor:pointer;min-width:0}.drr:hover{background:var(--s2)}
 .drr .mt{display:flex;align-items:center;gap:8px;flex:0 0 auto}.drr .mt b{font:700 20px/1 var(--disp);min-width:44px;text-align:center;white-space:nowrap}
 .drr .dt{min-width:0;flex:1}.drr .dt span,.drr .dt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.drr .dt span{font-size:13px;font-weight:600}.drr .dt small{font-size:12px;color:var(--tx2)}
@@ -1165,16 +1170,19 @@ html.land .lvq .mu{display:none}
   .dh-nx{grid-template-columns:1fr 1fr;gap:8px}.gsb{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px}.gsb span{display:inline;font-size:15px}.gsb.l{order:1}.gsb.r{order:2}
   .gst{--w:min(74%,290px);order:3;grid-column:1/-1;scroll-padding:0 16px;margin:0 -16px;padding:0 16px}.gst>.dnx.nt{flex-basis:var(--w)}
 }
-@media (min-width:600px) and (max-width:899px){.dh{grid-template-columns:repeat(2,minmax(0,1fr))}.dh-hd,.dh-nx,.dh-rs{grid-column:1/-1}.dh-tb{grid-row:span 2}.dh-hd{height:320px}}
+@media (min-width:600px) and (max-width:899px){.dh{grid-template-columns:repeat(2,minmax(0,1fr))}.dh-hd,.dh-nx,.dh-cp,.dh-rs{grid-column:1/-1}.dh-tb{grid-row:span 2}.dh-hd{height:320px}}
 @media (min-width:900px){
   /* o painel ocupa exatamente a altura da janela: a linha de cima estica e a faixa de jogos fica sempre à vista, acima do rodapé */
   #app.game.fit{min-height:100vh;min-height:100dvh;padding-bottom:var(--fh)}
   #app.game.fit>main{display:flex;flex-direction:column}#app.game.fit>main>.tabs{width:100%;flex:none}.dal{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;padding:0 16px}.dal .msg{margin:12px 0 0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .dh{flex:1;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,7fr) minmax(0,4.6fr);grid-template-rows:minmax(214px,1fr) auto;padding:14px 16px;gap:12px}
-  .dh>.dh-cl,.dh>.dh-tb,.dh>.dh-hd{height:auto;min-height:0}
-  .dh-cl{order:1}.dh-tb{order:2}.dh-hd{order:3}.dh-nx{order:5;grid-column:1/-1}
+  .dh-l>.dh-cl,.dh>.dh-tb,.dh>.dh-hd{height:auto;min-height:0}
+  .dh-l{order:1;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}.dh-l>.dh-cl{order:0;flex:1 1 40%}.dh-l>.dh-cp{order:1;flex:1 1 60%;min-height:0;overflow:hidden}.dh-tb{order:2}.dh-hd{order:3}.dh-nx{order:5;grid-column:1/-1}
   .dh-sd{order:4;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
-  .dh-hd,.dh-tb,.dh-rs{container-type:size}
+  .dh-hd,.dh-tb,.dh-rs,.dh-cp,.dh-cl{container-type:size}
+  .scl{padding:0 6px 0 12px;height:calc(100cqh - 34px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--s3) transparent}.dh .dh-cp .ph h2{white-space:nowrap;font-size:min(17px,7.2cqw)}.dh-cp .ph{gap:8px}@container (max-width:250px){.scl em{display:none}}.scl>div{min-height:clamp(23px,calc((100cqh - 38px)/var(--n)),44px);padding:0 2px;gap:8px}.scl i{flex-basis:20px;height:20px;font-size:16px}.scl i :is(svg,img){width:20px;height:20px}.scl b{font-size:13px}.scl span{font-size:12px}
+  @container (max-height:190px){.dcx .dcp{padding:8px 14px 9px}.dcx .dcp b{font-size:15px;-webkit-line-clamp:2}.dcx .dcl{display:none}.dcx .dcp small{margin-top:3px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+  @container (min-height:300px){.scl i{flex-basis:26px;height:26px}.scl i :is(svg,img){width:26px;height:26px}.scl b{font-size:15px}.scl span{font-size:13px}}
   .dh .ph{padding:8px 14px 4px}.dh .ph h2{font-size:17px}
   .dh .dtb th{height:22px;padding:0 3px}.dh .dtb td{height:calc((100cqh - 66px)/10);line-height:1.2}.dh .dtb td svg{width:auto;height:min(26px,calc((100cqh - 86px)/10))}.dh .dtb td{font-size:min(13px,calc((100cqh - 66px)/13))}.dh .dtb td:last-child b{font-size:min(17px,calc((100cqh - 66px)/12));line-height:1}
   .dh-rs{flex:1;min-height:0;overflow:hidden}.drs{padding:0}.drr{height:calc((100cqh - 42px)/5);gap:10px;padding:0 14px}.drr .mt{gap:6px}.drr .mt svg{width:auto;height:min(30px,calc((100cqh - 64px)/5))}.drr .mt b{font-size:18px;min-width:38px}
@@ -1195,11 +1203,11 @@ html.land .lvq .mu{display:none}
   .tabs{padding-top:0}.tab{padding:8px 2px}
   #app.game>.act .btn{min-height:38px}
   .dal .msg{margin-top:8px!important;padding:5px 12px}
-  .dh{padding-top:10px;padding-bottom:10px;gap:10px}.dh-sd{gap:10px}
+  .dh{padding-top:10px;padding-bottom:10px;gap:10px}.dh-sd,.dh-l{gap:10px}
   .dh-as{display:grid;grid-template-columns:1fr minmax(0,auto);align-items:center;gap:8px;padding:8px 12px 10px}.dh-as .bt{grid-column:1/-1}.dh-as .rw{gap:8px;min-width:0}.dh-as .dsp{max-width:112px}.dh-as .dsp+div{display:none}.dh-as .rw svg{width:28px;height:31px}.dh-as .rw b{font-size:20px}.dh-as .btn{min-height:32px}.dsp{padding:4px 10px;font-size:14px}
   .dnx{padding:6px 8px 8px}.dnx .cp{height:26px;font-size:23px}.dnx .mt{margin:2px 0 4px}.dnx .mt svg{width:34px;height:37px}.dnx .mt b{font-size:20px}.dnx div.st1{font-size:12.5px;line-height:1.3}.dnx small{font-size:11.5px;line-height:1.3}
 }
-@media (min-width:900px) and (max-width:1179px){#app.game>.hd .board{flex:0 0 310px}#app.game>.hd .top{flex:1}#app.game>.hd .coach{flex-wrap:nowrap;white-space:nowrap}#app.game>.hd .idt{column-gap:10px}.tabs{column-gap:15px}.tab{font-size:15px}.dh{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr)}.dh-cl,.dnx em{display:none}.dnx i.cr{left:4px;top:4px;width:18px;height:18px;font-size:10px}.dnx .jki{width:14px;height:14px;right:5px!important;top:5px!important}.dnx .mt svg{width:30px;height:33px}.dnx .mt b{font-size:17px}.dh-nx{grid-template-columns:24px minmax(0,1fr) 24px}.gst{--g:6px}.dnx{padding-left:5px;padding-right:5px}}
+@media (min-width:900px) and (max-width:1179px){#app.game>.hd .board{flex:0 0 310px}#app.game>.hd .top{flex:1}#app.game>.hd .coach{flex-wrap:nowrap;white-space:nowrap}#app.game>.hd .idt{column-gap:10px}.tabs{column-gap:15px}.tab{font-size:15px}.dh{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr)}.dh-l>.dh-cl,.dh-rs,.dnx em{display:none}.dh>:is(.dh-tb,.dh-hd){grid-row:1/3}.dh-tb{grid-column:1}.dh-hd{grid-column:2}.dh-l{grid-area:1/3}.dh-sd{grid-area:2/3}.dh-nx{grid-row:3}#app.game .dh{grid-template-rows:minmax(110px,1fr) auto auto}.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tab{flex:none}.dnx i.cr{left:4px;top:4px;width:18px;height:18px;font-size:10px}.dnx .jki{width:14px;height:14px;right:5px!important;top:5px!important}.dnx .mt svg{width:30px;height:33px}.dnx .mt b{font-size:17px}.dh-nx{grid-template-columns:24px minmax(0,1fr) 24px}.gst{--g:6px}.dnx{padding-left:5px;padding-right:5px}}
 @media (min-width:900px) and (max-height:660px){.dh{grid-template-rows:minmax(200px,1fr) auto}}
 
 /* celular deitado: mesmo layout do notebook, em telas de 500 a 580 px de altura (ver o script da viewport no topo) */
@@ -1211,12 +1219,13 @@ html.land .lvq .mu{display:none}
   html.land #app.game>.nav>div{height:38px;font-size:18px}
   html.land .tab{padding:6px 2px;font-size:16.5px}html.land .tabs{padding-top:2px}
   html.land #app.game>.act .btn{min-height:40px}html.land #app.game>.act .pck [data-a=pckeys],html.land .pck kbd{display:none}
-  html.land .dh{padding-top:7px;padding-bottom:7px;gap:8px;grid-template-rows:minmax(194px,1fr) auto}html.land .dh-sd{gap:8px}
+  html.land .dh{padding-top:7px;padding-bottom:7px;gap:8px;grid-template-rows:minmax(194px,1fr) auto}html.land .dh-sd{gap:8px}html.land .dh-l>.dh-cl{display:none}html.land .scl{padding:0 6px 0 10px}html.land .scl>div{gap:6px}html.land .scl :is(b,span){font-size:12px}
   html.land .dh .dtb td{height:calc((100cqh - 62px)/7);font-size:min(14px,calc((100cqh - 62px)/9.5))}
   html.land .dh .dtb td svg{height:min(24px,calc((100cqh - 76px)/7))}html.land .dh .dtb td:last-child b{font-size:min(17px,calc((100cqh - 62px)/9))}
   html.land .drr{height:calc((100cqh - 36px)/3)}html.land .drr .mt svg{height:min(26px,calc((100cqh - 46px)/3))}
   html.land .dh-as{padding:6px 12px 8px;gap:6px}html.land .dh-as .btn{min-height:34px;padding:0 6px}html.land .dh-as .dsp{max-width:104px;font-size:12px}html.land .dh-as .rw>svg{display:none}
   html.land .dnx{padding:4px 6px 6px}html.land .dnx .cp{height:24px;font-size:20px}html.land .dnx .mt{margin:1px 0 3px}
+  @media (max-width:1179px) and (max-height:530px){html.land .dh-as .rw{display:none}}
   @media (max-height:530px){html.land .dh{grid-template-rows:minmax(180px,1fr) auto}html.land .dnx .cp{height:21px;font-size:18px}html.land .dnx .fs{font-size:13px;line-height:1.2}}
   html.land .ov{padding:10px}html.land .sheet{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
   html.land #ntf{bottom:60px}
@@ -9035,7 +9044,7 @@ function dlClub() {   // notícias do clube que passam no quadro do técnico
 const moTag = t => { const v = moOf(t); return `<span class="${v >= 70 ? 'neon' : v < 50 ? 'red' : ''}">${Math.round(v)}% (${moNm(Math.round(v))})</span>`; };
 function dlClubTx() {
   const t = me(), sl = sackLevel(), l = dlClub(), n = l[DL.ci % (l.length || 1)];
-  return `<div class="dcp" ${n ? `data-a="nws" data-id="${n.i}"` : 'data-a="tab" data-v="career"'}><b>${n ? nwe(n.h) : nwe(G.coach.name) + ' comanda o ' + nwe(t.name)}</b><small>${G.fired ? 'Sem clube no momento' : `Situação no cargo: <span class="${sl[1]}">${sl[0]}</span> • Moral: ${moTag(t)}`}</small></div>`;
+  return `<div class="dcp" ${n ? `data-a="nws" data-id="${n.i}"` : 'data-a="tab" data-v="career"'}><b>${n ? nwe(n.h) : nwe(G.coach.name) + ' comanda o ' + nwe(t.name)}</b><small>${G.fired ? 'Sem clube no momento' : `<span class="dcl">Situação no cargo: </span><span class="${sl[1]}">${sl[0]}</span> • Moral: ${moTag(t)}`}</small></div>`;
 }
 const dlResN = () => gfcLand() ? 3 : 5;
 function dlRes() {   // os jogos do clube e, em seguida, a última rodada do campeonato dele
@@ -9197,7 +9206,7 @@ function tDash() {
   const lr = dlRes(), rn = Math.min(lr.length, dlResN()), res = panelNP('Resultados', '🕑', rn ? `<div class="drw"><div class="drs">${Array.from({ length: rn }, (x, i) => dlResRow(lr[(DL.ri + i) % lr.length])).join('')}</div></div>` : '<div class="pb mu">Os resultados aparecem aqui depois da primeira partida.</div>', '<span data-a="dres" style="cursor:pointer">Ver no calendário</span>').replace('class="panel"', 'class="panel dh-rs"');
   const as = `<div class="dh-as"><div class="rw" data-a="tab" data-v="stats">${crest(t, 38)}<div><small>Seguidores</small><div class="fol"><b id="fol">${folNow(t).toLocaleString('pt-BR')}</b><span class="fdt"></span></div></div></div>${t.spon ? `<div class="rw" data-a="go" data-p="fin" data-f="spon"><span class="dsp">${nwe(t.spon.name)}</span><div><small>Patrocinador</small>${money(t.spon.val)}/ano</div></div>` : ''}<div class="bt"><button class="btn sm" data-a="go" data-p="squad" data-s="lineup">📋 Escalação</button><button class="btn sm" data-a="go" data-p="squad" data-s="market">🔁 Mercado</button></div></div>`;
   const al = ban + cmFaixa() + fzFaixa() + (G.fired || sl[1] !== 'red' ? '' : sackPanel());
-  return (al ? `<div class="dal">${al}</div>` : '') + `<div class="dh">${club}${tab}${news}${nx}<div class="dh-sd">${res}${as}</div></div>`;
+  return (al ? `<div class="dal">${al}</div>` : '') + `<div class="dh"><div class="dh-l">${club}${scPainel()}</div>${tab}${news}${nx}<div class="dh-sd">${res}${as}</div></div>`;
 }
 document.addEventListener('scroll', e => {   // carrossel de manchetes: marca a bolinha da manchete visível
   const h = e.target; if (!h || h.id !== 'hnt') return; const n = document.querySelectorAll('.hnd button').length || 1, x = h.scrollLeft / (h.clientWidth || 1), i = Math.round(x) % n;
@@ -12527,7 +12536,7 @@ function mdHome() {
     + (G.md.fired ? '' : `<div class="msg ${sl[1] === 'red' ? 'err' : ''}" style="margin:10px 16px 0;font-size:13px">🪑 Situação no cargo: <b class="${sl[1]}">${sl[0]}</b> <span class="mu">• ${sl[2]}</span></div>`)
     + `<div class="g2"><div class="gc">` + (k === 'kl' && G.md.r < mdLen() ? kgNext(i) : mdNxP(k, n, nx + `<div class="mu" style="font-size:12px;margin-top:8px">${mdStatRow(k, i)}</div>`))
     + (nw ? panel('Notícias', '📰', nw) : '') + '</div><div class="gc">'
-    + (k === 'fem' ? femTable() : klTable())
+    + (k === 'fem' ? scFem() + femTable() : klTable())
     + panel('Últimos jogos', '🕑', xLogRows()) + '</div></div>';
 }
 function mdSquad() {

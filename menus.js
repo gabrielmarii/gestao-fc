@@ -83,6 +83,76 @@ function mnMd() {   // Feminino e Kings League
 }
 const mnAv = () => { const v = G.av; let d = null; try { d = { tx: avStage(), s2: '' }; } catch (e) { } return mnBox(v.k, bjCn(avNm(v.k)) + ' ' + avYr(), d, 'data-a="avnav" data-p="comp"'); };   // campeonato avulso
 
+// ===================== seus campeonatos =====================
+// Quadro do Painel com tudo o que o clube disputa na temporada e a situação em cada um: posição, fase, data de início ou como terminou.
+const SCU = { b: 0 };   // b: campeonatos da base abertos
+const scFs = s => String(s || '').split(' • ')[0].replace(/ de Final\b/i, '').replace(' Fase', ' fase').replace(/^Jogo de (ida|volta)$|^Final \((ida|volta)\)$/, 'Final').replace(/^([A-ZÀ-Ý])(?=[a-zà-ÿ])/, c => c.toLowerCase());
+const scUp = s => s.charAt(0).toUpperCase() + s.slice(1);
+const SCN = { ucl: 'Champions', facup: 'FA Cup', eflc: 'Copa da Liga' }, scNm = k => SCN[k] || mnNome(k).replace(/^Campeonato |^Copa (?=Libertadores|Sul-Am)/, '').replace(flOn() ? /^$/ : /^Supercopa d[aeo] (?!UEFA|Brasil).*/, m => m && 'Supercopa');   // nome curto: o quadro é estreito no computador
+const scDt = d => d ? 'Começa ' + fd(d).slice(0, 5) : 'Em breve';
+function scTab(k, key, nx) {   // pontos corridos e fases de grupos das Séries C e D
+  const st = standings(key), t = tIn(key, G.me), p = st.findIndex(x => x.id === G.me) + 1, n = (G.fix[key] || []).length; if (!p) return null;
+  if (!t.s.j) return [scDt(nx), 'x'];
+  const end = n && st.every(x => x.s.j >= st[0].s.j) && t.s.j >= n - (st.length % 2) && !nx, q = oddsZones(k, st.length).find(z => z[0] === 'Queda'), dn = q && p - 1 >= q[1];
+  if (end && p === 1 && (k === 'liga' || k === 'b' || LGS.includes(k))) return ['Campeão', 'g'];
+  if (end && oddsZones(k, st.length).some(z => /^Acesso/.test(z[0]) && p - 1 <= z[2])) return ['Subiu', 'g'];
+  if (end && dn) return ['Rebaixado', 'r'];
+  const g = k === 'd' ? ' no ' + grpN(key).toLowerCase().replace(/ (\w)$/, (_, c) => ' ' + c.toUpperCase()) : key === 'C1' || key === 'C2' ? ' no grupo ' + (key === 'C1' ? 'A' : 'B') : '';
+  return [p + 'º' + (g || (end ? ' lugar' : '')), dn && t.s.j > 4 ? 'r' : end ? 'x' : ''];
+}
+function scCopa(C, o) {   // o: ko (fases), nx (data do próximo jogo), me (é o seu time?), rk (ordem do grupo), d0 (data da primeira rodada), out (texto do jogo para quem caiu)
+  const me_ = o.me, ko = o.ko || [], mine = t => me_(t.h) || me_(t.a), H = (C.hist || []).map(h => ({ n: h.name || h.nm, t: (h.ties || []).find(mine) })).filter(x => x.t);
+  if (C.champ != null && me_(C.champ)) return ['Campeão', 'g']; if (C.champ != null && C.vice != null && me_(C.vice)) return ['Vice-campeão', 'y'];
+  if ((C.promo || []).some(me_) && !(C.champ == null && (C.ties || []).some(t => mine(t) && t.w == null))) return ['Subiu', 'g'];
+  const X = H.filter(x => x.t.w != null && !me_(x.t.w)).pop(); if (X) return ['Caiu: ' + scFs(X.n), 'x'];
+  const gi = (C.groups || []).findIndex(g => g.some(me_)), id = gi < 0 ? null : C.groups[gi].find(me_), s = id != null && C.st && C.st[id];
+  if (C.stage === 'g') {
+    if (!s || !s.j) return [scDt(o.nx || o.d0), 'x'];
+    return [`${o.rk(gi).indexOf(id) + 1}º${C.lp || C.groups.length < 2 ? '' : ' no grupo ' + (C.groups.length > 16 ? gi + 1 : arGL(C, gi))}`, ''];
+  }
+  if (C.qual && C.champ == null && (o.out === 'Classificado' || (H.length === ko.length && ko.length))) return ['Classificado', 'g'];   // fases preliminares: o clube já tem vaga nos grupos
+  if (C.champ == null) {
+    const st = +C.stage || 0, t = (C.ties || []).find(x => mine(x) && (x.w == null || me_(x.w))), e = Object.keys(C.ent || {}).find(q => +q >= st && C.ent[q].some(me_));
+    if (t) return !H.length && !s && !t.l1 && t.w == null && !st ? [scDt(o.nx), 'x'] : [scUp(scFs(ko[st])), ''];
+    if (e != null) return s || H.length ? [scUp(scFs(ko[e])), ''] : ['Entra: ' + scFs(ko[e]), 'x'];
+    if (H.length && H[H.length - 1].t.w != null) return [scUp(scFs(ko[st])), ''];
+  }
+  return ['Caiu: ' + (s ? o.gr || (C.lp ? 'fase de liga' : 'fase de grupos') : scFs((o.out || '').replace(/^Eliminado:? ?(na )?/, '') || ko[0])), 'x'];
+}
+function scList() {   // [chave, nome, [situação, cor], ordem]: primeiro o que ainda está em jogo, pela data do próximo jogo; por último o que acabou
+  const t = me(), own = DK[dv(t)], nx = {}, d0 = {}, lg = {}, out = []; lg[own || t.lg] = lkey(t); if (flOn()) LGS.forEach(l => { if (standings(l).some(x => x.id === G.me)) lg[l] = l; });
+  for (let i = G.ci; i < G.cal.length; i++) {
+    const ev = G.cal[i], m = userMatchOf(ev); if (m && !nx[m.k]) nx[m.k] = ev.date;
+    if (ev.phase === 'g') (ev.type === 'cont' ? GK : [ev.k]).forEach(k => { if (!d0[k]) d0[k] = ev.date; });
+  }
+  const C_ = k => k === 'copa' ? G.cup : getC(k), ks = [...new Set(Object.keys(lg).concat('copa', Object.keys(G.cont || {}), Object.keys(G.cx || {})))];
+  ks.forEach(k => {
+    const C = C_(k), inC = C && C.teams && C.teams.includes(G.me); let s = null;
+    try {
+      if (inC) s = scCopa(C, { ko: k === 'copa' ? cupN() : C.ko, nx: nx[k], d0: d0[k], me: x => x === G.me, rk: g => contGroup(C, g), out: (G.contOut || {})[k], gr: k === 'c' ? 'quadrangular' : '' }); else if (lg[k] != null) s = scTab(k, lg[k], nx[k]);
+    } catch (e) { NWERR.push('seus campeonatos: ' + k + ' ' + e.message); }
+    if (s && s[0] === 'Classificado' && C.qual && Object.values(G.cont || {}).some(x => x !== C && !x.qual && x.teams && x.teams.includes(G.me))) return;   // já aparece na fase de grupos
+    if (s) out.push([k, scNm(k), s, /^(Caiu|Camp|Vice|Reb|Subiu)/.test(s[0]) ? '9' : k === own || k === t.lg ? '0' : nx[k] || d0[k] || '8']);
+  });
+  return out.sort((a, b) => a[3] < b[3] ? -1 : a[3] > b[3] ? 1 : 0);
+}
+const scRow = ([k, n, s], act) => `<div class="${s[1] === 'x' ? 'x' : ''}" ${act || `data-a="dcomp" data-k="${k === 'bpo' ? 'b' : k}"`} role="button" title="${n}: ${nwe(s[0])}"><i>${cIcon(k) || '🏆'}</i><b>${n}</b><span class="${s[1]}">${nwe(s[0]).replace(/^Começa /, '<em>Começa </em>')}</span></div>`;
+function scPainel() {   // carreira, modo livre e temporada online
+  const l = scList(), pro = l.filter(x => !YOUTH.includes(x[0])), ba = l.filter(x => YOUTH.includes(x[0])), n = pro.length + (ba.length ? 1 : 0);
+  return panelNP('Seus campeonatos', '🏆', `<div class="scl" style="--n:${n}">${pro.map(x => scRow(x)).join('')}${ba.length ? `<div class="scm" data-a="scbase" role="button" aria-expanded="${!!SCU.b}">${SCU.b ? 'Esconder a base ▴' : `Ver a base (${ba.length}) ▾`}</div>${SCU.b ? ba.map(x => scRow(x)).join('') : ''}` : ''}</div>`).replace('class="panel"', 'class="panel dh-cp"');
+}
+function scFem() {   // carreira do Feminino
+  const l = [];
+  try {
+    const F = G.fem, i = mdMe(), nm = { fcb: 'Copa do Brasil', flib: 'Libertadores', fmund: 'Mundial de Clubes' }, st = femStand(F), s = F.st[i], p = st.indexOf(i) + 1, o = { ko: [F.ko && F.ko.nm], me: femMine };
+    if (p) l.push(['fem', 'Brasileirão', F.champ != null || F.ko || F.khist.length ? (F.ko && F.champ == null && F.ko.ties.some(t => femMine(t.h) || femMine(t.a)) ? [scUp(scFs(F.ko.nm)), ''] : F.khist.some(h => h.ties.some(t => femMine(t.h) || femMine(t.a))) || (F.champ != null && femMine(F.champ)) ? scCopa({ champ: F.champ, vice: F.vice, stage: 0, hist: F.khist, ties: [] }, o) : [p + 'º lugar', p > st.length - 2 ? 'r' : 'x']) : s && s.j ? [p + 'º', p > st.length - 2 && s.j > 4 ? 'r' : ''] : ['Em breve', 'x']]);
+    FXK.forEach(k => { const S = fxS(k); if (!S) { if (k === 'fcb') l.push([k, nm[k], [fxStatus(k), 'x']]); return; } if (!S.teams.some(fxMine)) return;
+      const z = S.stage === 'g' && !S.teams.some(x => fxMine(x) && S.groups.some(g => g.includes(x))) ? ['Caiu: play-in', 'x'] : scCopa(S, { ko: S.ko, me: fxMine, rk: g => fxGS(S, g) }); l.push([k, nm[k], /^(Começa|Em breve)/.test(z[0]) ? [S.stage === 'g' ? 'Fase de grupos' : S.ko[0], ''] : z]); });
+  } catch (e) { NWERR.push('seus campeonatos: ' + e.message); }
+  return l.length ? panelNP('Seus campeonatos', '🏆', `<div class="scl">${l.map(x => scRow([x[0], x[1], [x[2][0].replace(/peão$/, 'peã'), x[2][1]]], `data-a="sccomp" data-k="${x[0]}"`)).join('')}</div>`) : '';
+}
+Object.assign(A, { scbase() { SCU.b = !SCU.b; const e = document.querySelector('.dh-cp'); if (e) { const x = document.createElement('div'); x.innerHTML = EI(scPainel()); e.replaceWith(x.firstElementChild); } }, sccomp(d) { const u = ui(); u.mdp = 'comp'; u.sub.mdc = d.k; render(); } });
+
 // ===================== cartões e listas fora da carreira =====================
 const mnBg = k => bjTem(k) ? (k === 'kl' ? kgBg(0) : arOf(k).bg) : '';   // arte em pé, para manchetes e cartões
 function mnCd(k, alto) {   // [classes, style] de um cartão com a arte da competição; alto: cartão em pé (lista de campeonatos)

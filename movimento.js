@@ -20,7 +20,7 @@ function mvState() {
 function mvBlocks(root) {
   const out = [], H = innerHeight, go = e => {
     if (out.length > 13) return; const r = e.getBoundingClientRect(); if (r.top > H || r.bottom < 0 || !r.width || !r.height || r.left > innerWidth) return;
-    if (e.matches('.g2,.gc,.dh,.dh-nx,.dh-sd,.gst,.grid2,.grid3')) [...e.children].forEach(go); else if (!e.matches('.tabs,script,style')) out.push(e);
+    if (e.matches('.g2,.gc,.dh,.dh-nx,.dh-sd,.dh-l,.gst,.grid2,.grid3')) [...e.children].forEach(go); else if (!e.matches('.tabs,script,style')) out.push(e);
   }; [...root.children].forEach(go); return out;
 }
 const mvIn = (l, x, y, gap) => l.forEach((e, i) => mvA(e, [{ opacity: 0, transform: `translate(${x}px,${y}px)` }, { opacity: 1, transform: 'none' }], 420, { delay: Math.min(i, 9) * (gap || 32) }));
