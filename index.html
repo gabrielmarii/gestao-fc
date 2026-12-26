@@ -429,6 +429,9 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 .abp{display:flex;align-items:center;gap:10px;padding:5px 0}.abp>span{flex:1;min-width:0;font-size:13.5px}.abp .sel{flex:0 0 auto;max-width:56%}
 .abj{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}.abj:first-child{border-top:0}.abj .d{flex:0 0 40px;font-size:12.5px;color:var(--tx3)}.abj .g{flex:1;min-width:0}.abj small{color:var(--tx3)}
 .sqn{padding:8px 0;border-top:1px solid var(--bd)}.sqn:first-child{border-top:0}
+.rfc{display:flex;flex-wrap:wrap;gap:6px}.rfs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}.rfs .tile b{font-size:16px;white-space:nowrap}
+.rfr{align-items:flex-start;padding:10px 6px}.rfr.on{background:var(--acs);border-radius:10px;border-top-color:transparent}.rft{display:inline-block;font-size:11px;font-weight:700;color:var(--tx3)}.rfr.on .rft{color:var(--ac)}.rfp{font-size:13px;font-weight:600}.rfp small{font-weight:400}.rfw{font-size:12.5px;color:var(--tx2)}.rfw::first-letter{text-transform:uppercase}.rfo{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px}.rfm{width:100%;margin-top:6px}
+.rfx{flex:0 0 auto;width:32px;height:32px;border:0;background:none;color:var(--tx3);font-size:14px;cursor:pointer}.rfx:hover{color:var(--tx)}
 .lnp{display:flex;flex-direction:column}.lnp>.c1,.lnp>.c2{display:contents}.lnp .lo1{order:0}.lnp .lo5{order:1}.lnp .lo2{order:2}.lnp .lo3{order:3}.lnp .lo4{order:4}
 .tbl th[data-a]{cursor:pointer}.tbl th[data-a]:hover,.tbl th.so{color:var(--ac)}
 kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(--bd2);border-bottom-width:2px;border-radius:6px;background:var(--s2);color:var(--tx2);text-align:center;white-space:nowrap}
@@ -899,7 +902,7 @@ html.land #app.game.mn>.hd{padding-bottom:4px}html.land #app.game.mn .tab{line-h
 html.land .lvq .mu{display:none}
 @media (max-height:700px) and (max-width:899px),(max-height:500px){.sheet.live:has(>.lvp.ask)>#ctl{display:none}}
 @media (min-width:1100px){
-  .sqw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:0 8px}.sqw>div{min-width:0}.sqw .panel{margin-left:8px;margin-right:8px}
+  .sqw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:0 8px}.sqw>div{min-width:0}.sqw .panel{margin-left:8px;margin-right:8px}.rfs{grid-template-columns:repeat(4,minmax(0,1fr))}
   .lnp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.lnp>.c1,.lnp>.c2{display:block;min-width:0}.lnp .panel{margin-left:8px;margin-right:8px}.lnp{padding:0 8px}
   .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:0 8px}.g2>.panel{margin-left:8px;margin-right:8px}.g2>.panel:only-child,.g2>:not(.panel):not(.gc){grid-column:1/-1}.g2>.gc{min-width:0}.g2>.gc>.panel{margin-left:8px;margin-right:8px}.g2.tb{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 }
@@ -9918,13 +9921,13 @@ function playerModal(id) {
   const p = P(id); if (!p) return; const mine = p.club === G.me; const g = POSG[p.pos]; const t = p.club ? T(p.club) : null;
   const bars = p.at.map((v, i) => `<div class="att"><div><div style="display:flex;justify-content:space-between"><span>${GLAB[g][i]}</span><span>${v}</span></div><div class="bar"><i style="width:${v}%"></i></div></div></div>`).join('');
   let spark = ''; if (p.hist.length > 1) { const pts = p.hist.map(x => x[1]); const mn = Math.min(...pts) - 2, mx = Math.max(...pts) + 2; spark = `<svg viewBox="0 0 200 50" width="100%"><polyline fill="none" stroke="#2dff5a" stroke-width="2" points="${pts.map((v, i) => `${8 + i * (184 / (pts.length - 1))},${44 - (v - mn) / (mx - mn) * 38}`).join(' ')}"/></svg>`; }
-  let act = '';
+  let act = '', adv = '';
   if (G.av) act = '';
   else if (mine && p.loan) act = `<div class="msg">Emprestado por ${T(p.loan.from).name}: volta ao clube de origem no fim da temporada.</div>`;
   else if (mine) act = `<div class="grid2">${p.contract <= 3 ? `<button class="btn sm" data-a="renewui" data-id="${p.id}">✍️ Renovar</button>` : ''}<button class="btn sm ghost" data-a="list" data-id="${p.id}">${p.listed ? 'Tirar da lista' : '🏷️ Listar p/ venda'}</button>${p.loan ? '' : `<button class="btn sm ghost" data-a="loanout" data-id="${p.id}">↗ Emprestar</button>`}<button class="btn sm red" data-a="release" data-id="${p.id}">Dispensar</button></div>`;
   else if (outMkt(t)) act = '<div class="msg">Jogador de clube convidado ou estrangeiro: apenas visualização (fora do mercado).</div>';
-  else { const ask = askOf(p); act = `<div class="lab">Proposta (R$ milhões) ${p.club ? '• pedida ~' + money(ask) : '• jogador livre'}</div><div class="grid2"><input type="number" step="0.1" id="off" value="${p.club ? (Math.ceil(ask * 10) / 10) : 0}" ${p.club ? '' : 'disabled'}><select class="sel" id="yrs" style="max-width:100%"><option value="1">1 ano</option><option value="2">2 anos</option><option value="3" selected>3 anos</option><option value="4">4 anos</option></select></div><div class="sp"></div><div class="grid2"><button class="btn" data-a="buy" data-id="${p.id}">${p.club && hum(p.club) ? '📨 Mandar proposta' : '💼 Contratar'}</button>${p.club && !hum(p.club) ? `<button class="btn ghost" data-a="loanin" data-id="${p.id}">🔁 Empréstimo (${money(plVal(p) * .1)})</button>` : ''}</div><div id="msg"></div>`; }
-  openModal(`${X()}<div class="cl">${t ? crest(t, 46) : '<div style="font-size:34px">🆓</div>'}<div><h3>${p.name}</h3><div class="mu">${POSN[p.pos]} • ${p.age} anos • ${t ? t.name : 'Sem clube'}${p.cp ? ' • ⭐ Seu jogador' : ''}</div></div></div>
+  else { const ask = askOf(p); act = `<div class="lab">Proposta (R$ milhões) ${p.club ? '• pedida ~' + money(ask) : '• jogador livre'}</div><div class="grid2"><input type="number" step="0.1" id="off" value="${p.club ? (Math.ceil(ask * 10) / 10) : 0}" ${p.club ? '' : 'disabled'}><select class="sel" id="yrs" style="max-width:100%"><option value="1">1 ano</option><option value="2">2 anos</option><option value="3" selected>3 anos</option><option value="4">4 anos</option></select></div><div class="sp"></div><div class="grid2"><button class="btn" data-a="buy" data-id="${p.id}">${p.club && hum(p.club) ? '📨 Mandar proposta' : '💼 Contratar'}</button>${p.club && !hum(p.club) ? `<button class="btn ghost" data-a="loanin" data-id="${p.id}">🔁 Empréstimo (${money(plVal(p) * .1)})</button>` : ''}</div><div id="msg"></div>`; adv = rfAdvice(p); }
+  openModal(`${X()}<div class="cl">${t ? crest(t, 46) : '<div style="font-size:34px">🆓</div>'}<div><h3>${p.name}</h3><div class="mu">${POSN[p.pos]} • ${p.age} anos • ${t ? t.name : 'Sem clube'}${p.cp ? ' • ⭐ Seu jogador' : ''}</div></div></div>${adv}
   <div class="grid3" style="margin:12px 0"><div class="tile"><b>${ov(p.ovr)}</b><span>Overall</span></div><div class="tile"><b class="gold">${p.pot}</b><span>Potencial</span></div><div class="tile"><b>${money(plVal(p))}</b><span>Valor</span></div><div class="tile"><b>${money(p.wage)}</b><span>Salário/ano</span></div><div class="tile"><b>${p.club ? p.contract + 'a' : '—'}</b><span>Contrato</span></div><div class="tile"><b>${p.inj ? '🏥 ' + p.inj + 's' : p.susp ? '🟥' : '✅'}</b><span>Situação</span></div></div>
   <div class="grid3" style="margin-bottom:8px"><div class="tile"><b>${p.a}</b><span>Jogos (temp.)</span></div><div class="tile"><b>${p.g}</b><span>Gols (temp.)</span></div><div class="tile"><b>${p.cg}</b><span>Gols (carreira)</span></div></div>
   <div class="grid3" style="margin-bottom:8px"><div class="tile"><b>${p.as || 0}</b><span>Assist. (temp.)</span></div><div class="tile"><b>${p.cas || 0}</b><span>Assist. (carreira)</span></div>${p.pos === 'GL' ? `<div class="tile"><b>${p.cs || 0}</b><span>Sem sofrer gol (temp.)</span></div>` : `<div class="tile"><b>${p.aw || 0}</b><span>Prêmios</span></div>`}</div>${p.pos === 'GL' && p.aw ? `<div class="mu" style="margin-bottom:6px">🏅 ${p.aw} prêmio(s) individual(is)</div>` : ''}${pmPlayer(p)}${bars}${spark ? `<div class="lab">Evolução do overall</div>${spark}` : ''}<div class="sp"></div>${act}`);
@@ -11990,18 +11993,18 @@ function sqScan() {
   const rk = Object.values(sec).reduce((a, x) => a + x.pos / x.n, 0) / 4 <= .5;   // clube da metade de cima mira o nível dos melhores
   const needs = [...new Set(slots)].map(pos => {
     const ix = slots.map((s, i) => s === pos ? i : -1).filter(i => i >= 0), g = POSG[pos], tgt = rk ? sec[g].top : sec[g].avg, e = id => { const p = P(id); return p ? val(p, pos) : 0; };
-    const a = ix.map(i => A1[i]).sort((x, y) => e(x) - e(y)), b = ix.map(i => B1[i]).sort((x, y) => e(x) - e(y)), w = P(a[0]), bw = P(b[0]), ea = e(a[0]), eb = e(b[0]), why = [];
+    const a = ix.map(i => A1[i]).sort((x, y) => e(x) - e(y)), b = ix.map(i => B1[i]).sort((x, y) => e(x) - e(y)), w = P(a[0]), bw = P(b[0]), ea = e(a[0]), eb = e(b[0]), rf = Math.min(ea, tgt + 2), why = [];   // titular muito acima do nível da divisão não torna o reserva um problema
     let s1 = 0, s2 = 0;
     if (tgt - ea > 1.5) { s1 += (tgt - ea) * 2; why.push(w ? `${w.name} (${Math.round(ea)}) está abaixo do nível ${rk ? 'dos melhores da divisão' : 'médio da divisão'} (${Math.round(tgt)})` : 'falta titular'); }
     const nat = ps.filter(p => fit(p.pos, pos) >= .9).length;
     if (nat <= ix.length) { s2 += 8; why.push('não há reserva da posição'); }
-    else if (ea - eb > (pos === 'GL' ? 12 : 8)) { s2 += (ea - eb - (pos === 'GL' ? 12 : 8)) + 3; why.push(`reserva muito abaixo do titular${bw ? ': ' + bw.name + ' (' + Math.round(eb) + ')' : ''}`); }
+    else if (rf - eb > (pos === 'GL' ? 12 : 8)) { s2 += (rf - eb - (pos === 'GL' ? 12 : 8)) + 3; why.push(`reserva muito abaixo do titular${bw ? ': ' + bw.name + ' (' + Math.round(eb) + ')' : ''}`); }
     a.map(P).filter(Boolean).forEach(p => {
       if (p.inj >= 4) { s2 += 6; why.push(`${p.name} está lesionado (${p.inj} semanas)`); }
       if (p.loan) { s2 += 3; why.push(`${p.name} está só emprestado`); } else if (p.contract <= 1) { s2 += 2; why.push(`contrato de ${p.name} acaba este ano`); }
-      if (p.age >= 34) { s2 += 4; why.push(`${p.name} tem ${p.age} anos e precisa de sucessor`); }
+      if (p.age >= 34 && !ps.some(q => q.age <= 28 && !q.loan && fit(q.pos, pos) >= .9 && Math.max(q.ovr, q.pot - 3) >= p.ovr - 5)) { s2 += 4; why.push(`${p.name} tem ${p.age} anos e precisa de sucessor`); }
     });
-    return { pos, s: s1 + s2, st: s1 >= s2, why, ea, eb };
+    return { pos, s: s1 + s2, st: s1 >= s2, why, ea, eb, w: a[0], b: b[0], low: s1 > 0, thin: nat <= ix.length };
   }).filter(x => x.s >= 3.5).sort((x, y) => y.s - x.s).slice(0, 5);
   const inXI = new Set(A1.concat(B1)), gl = ps.filter(p => p.pos === 'GL').length;
   const renew = ps.filter(p => p.contract <= 1 && !p.loan && p.age < 36 && inXI.has(p.id)).sort((x, y) => sA.has(y.id) - sA.has(x.id) || y.ovr - x.ovr).slice(0, 6);
@@ -12009,34 +12012,22 @@ function sqScan() {
   return { form, sec, needs, renew, extra, A1, B1, ps, sA };
 }
 function sqPool() { const L = []; G.teams.forEach(t => { if (t.id !== G.me && !outMkt(t)) t.squad.forEach(id => L.push(P(id))); }); G.free.forEach(id => L.push(P(id))); return L.filter(p => p && !p.loan && !(p.inj >= 4)); }
-function sqTargets(n, pool, used) {   // até 3 reforços para a carência n: melhora real, dentro do caixa e possível de contratar
-  const t = me(), cash = t.money, max = t.rep >= 65 ? 99 : teamOvr(t) + 14, shut = !!jurCanBuy({ club: 1 }, false), go = base => pool.filter(p => !used.has(p.id) && fit(p.pos, n.pos) >= .9 && p.ovr <= max && p.ovr * fit(p.pos, n.pos) >= base + 1).map(p => {
-    const v = plVal(p), ask = askOf(p), how = !p.club ? 'livre' : ask <= cash ? 'compra' : v * .1 <= cash ? 'emp' : ''; if (!how) return null;
-    const cost = how === 'emp' ? v * .1 : ask, gain = p.ovr * fit(p.pos, n.pos) - base;
-    return { p, how, cost, gain, s: Math.min(gain, 12) * 2 + (p.age <= 24 && how !== 'emp' ? (p.pot - p.ovr) * .3 : 0) - Math.max(0, p.age - 30) * 1.5 - cost / Math.max(cash, .1) * 8 - (how === 'emp' ? 3 : 0) + (shut && !p.club ? 8 : 0) };
-  }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 3);
-  let r = go(n.st ? n.ea : n.eb); if (!r.length && n.st) r = go(n.eb); r.forEach(x => used.add(x.p.id)); return r;
-}
 const sqLv = s => s >= 14 ? ['Urgente', 'b-i'] : s >= 7 ? ['Importante', 'b-c'] : ['Bom ter', 'b-c'];
 function pAssist() {
-  const S = sqScan(), t = me(), used = new Set(), pool = sqPool(), cl = jurCanBuy({ club: 1 }, false), fr = jurCanBuy({ club: null }, false);
+  const S = sqScan(), t = me(), RF = rfPanel(S);
   const tl = Object.keys(SQG).map(k => `<div class="tile"><b class="${S.sec[k].pos <= S.sec[k].n / 3 ? 'neon' : S.sec[k].pos > S.sec[k].n * 2 / 3 ? 'red' : ''}">${S.sec[k].pos}º</b><span>${SQG[k]} (${Math.round(S.sec[k].v)})</span></div>`).join('');
   const ws = Object.keys(SQG).sort((a, b) => S.sec[b].pos / S.sec[b].n - S.sec[a].pos / S.sec[a].n), tired = S.ps.filter(p => (p.fg || 0) >= 45).length, out = S.ps.filter(p => p.inj || p.susp).length;
-  const sum = `${S.needs.length ? 'O que o elenco mais precisa: <b class="gold">' + S.needs.slice(0, 3).map(n => POSN[n.pos].toLowerCase()).join(', ') + '</b>.' : 'O elenco está completo: nenhuma carência importante.'} Setor mais fraco na comparação com a divisão: <b>${SQG[ws[0]].toLowerCase()}</b>. Mais forte: <b>${SQG[ws[3]].toLowerCase()}</b>.`;
+  const sum = `${S.needs.length ? 'O que o elenco mais precisa: <b class="gold">' + S.needs.slice(0, 3).map(n => NPOS[n.pos]).filter((x, i, l) => l.indexOf(x) === i).join(', ') + '</b>.' : 'O elenco está completo: nenhuma carência importante.'} Setor mais fraco na comparação com a divisão: <b>${SQG[ws[0]].toLowerCase()}</b>. Mais forte: <b>${SQG[ws[3]].toLowerCase()}</b>.`;
   const head = panel('Assistente de elenco', '🧠', `<div class="grid4" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${tl}</div><div class="mu" style="font-size:12px;margin:6px 0">Posição de cada setor titular entre os clubes da sua divisão (${S.form}).</div><div style="font-size:14px">${sum}</div><div class="mu" style="font-size:12px;margin-top:6px">${S.ps.length} jogadores • ${out} fora por lesão ou suspensão • ${tired} cansados • caixa ${money(t.money)}</div>`);
-  const jan = cl ? `<div class="msg">${cl.msg}${fr ? '' : ' Por isso os jogadores livres aparecem primeiro.'}</div>` : '';
-  const need = S.needs.map(n => {
-    const lv = sqLv(n.s), ys = (G.youth || []).filter(y => fit(y.pos, n.pos) >= .9 && y.ovr >= n.eb - 4).sort((a, b) => b.ovr - a.ovr).slice(0, 1), L = sqTargets(n, pool, used);
-    return `<div class="sqn"><div><b>${POSN[n.pos]}</b> <span class="badge ${lv[1]}">${lv[0]}</span></div><div class="mu" style="font-size:12.5px">${n.why.join('; ')}.</div>${ys.map(y => `<div class="rowb" style="cursor:default"><div class="g"><b>${y.name}</b> <small>${y.pos} • ${y.age} anos • potencial ${y.pot}</small><div><small>Da sua base, sem custo de transferência</small></div></div>${ov(y.ovr)}<button class="btn sm" data-a="promote" data-id="${y.id}">Promover</button></div>`).join('')}${L.map(x => `<div class="rowb" data-a="player" data-id="${x.p.id}"><div class="g"><b>${x.p.name}</b> <small>${x.p.pos} • ${x.p.age} anos • ${x.p.club ? T(x.p.club).name : 'Livre'}</small><div><small>${x.how === 'livre' ? 'Grátis' : x.how === 'emp' ? 'Empréstimo por ' + money(x.cost) : 'Compra por ' + money(x.cost)} • salário ${money(x.p.wage)}/ano</small></div></div>${ov(x.p.ovr)}</div>`).join('') || (ys.length ? '' : '<div class="mu" style="font-size:12.5px;padding:6px 0">Ninguém no mercado melhora esta posição com o caixa atual. Vender um jogador sem espaço ajuda.</div>')}</div>`;
-  }).join('');
-  return `<div class="sqw"><div>${head}${panel('Reforços sugeridos', '🎯', jan + (S.ps.length >= 32 ? '<div class="msg err">Elenco cheio (32). Venda ou dispense alguém antes de contratar.</div>' : '') + (need || '<div class="mu">Nenhuma posição precisa de reforço agora.</div>') + (need ? '<div class="mu" style="font-size:12px;margin-top:6px">Toque no jogador para ver o perfil e fazer a proposta.</div>' : ''))}</div><div>`
+  return `<div class="sqw"><div>${head}${RF[0]}</div><div>${RF[1]}`
     + panel('Renovar contrato', '✍️', S.renew.map(p => `<div class="rowb" data-a="player" data-id="${p.id}"><div class="g"><b>${p.name}</b> <small>${p.pos} • ${p.age} anos • ${S.sA.has(p.id) ? 'titular' : 'reserva'}</small></div>${ov(p.ovr)}<button class="btn sm" data-a="renewui" data-id="${p.id}">Renovar</button></div>`).join('') || '<div class="mu">Nenhum titular ou reserva importante com contrato no fim.</div>')
     + panel('Sem espaço no elenco', '🏷️', S.extra.map(p => `<div class="rowb" data-a="player" data-id="${p.id}"><div class="g"><b>${p.name}</b> <small>${p.pos} • ${p.age} anos • vale ${money(plVal(p))}</small><div><small>Salário ${money(p.wage)}/ano${p.listed ? ' • já está à venda' : ''}</small></div></div>${ov(p.ovr)}</div>`).join('') || '<div class="mu">Todos têm função no elenco.</div>') + '</div></div>';
 }
 function sqAlert() {   // no começo da temporada e em cada janela, o auxiliar avisa nas notícias do clube o que falta
   if (!G || G.mode || G.fired) return; const w = jd().jan ? janNow(G.date, me()) : ['ano']; if (!w) return;
   const a = abCfg(), k = G.me + '-' + G.year + '-' + w[0]; if (a.al === k) return; a.al = k;
-  const n = sqScan().needs.slice(0, 3); if (n.length) pushNews('Assistente de elenco: o time precisa de ' + n.map(x => NPOS[x.pos]).filter((x, i, l) => l.indexOf(x) === i).join(', ') + '. Veja os reforços sugeridos em Elenco › Assistente.', 'club');
+  const S = sqScan(), n = S.needs.slice(0, 3); let x = ''; try { const b = rfCalc(S).buy[0]; if (b) x = ' Primeiro nome da lista: ' + b.p.name + (b.p.club ? ', do ' + T(b.p.club).name : ', sem clube') + '.'; } catch (e) { }
+  if (n.length) pushNews('Assistente de elenco: o time precisa de ' + n.map(x => NPOS[x.pos]).filter((x, i, l) => l.indexOf(x) === i).join(', ') + '.' + x + ' Veja o plano de reforços em Elenco › Assistente.', 'club');
 }
 
 // ===================== CARREIRAS PRÓPRIAS: Brasileirão Feminino e Kings League Brasil =====================
@@ -12659,6 +12650,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="ligas-dados.js"></script>
 <script src="ligas.js"></script>
 <script src="rivais.js"></script>
+<script src="reforcos.js"></script>
 <script src="temporada.js"></script>
 <script src="decisao.js"></script>
 <script src="jogadores.js"></script>
