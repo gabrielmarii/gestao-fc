@@ -16,14 +16,14 @@
 // placa: fundo dos quadros do topo; nav: [fundo do menu, item aberto, letra do item aberto, demais itens]
 const MN_COR = {
   lib: { p: '#0b0804' }, sula: { p: '#04103f' }, mund: { p: '#0c0904' }, inter: { p: '#150c07' }, sup: { p: '#0b0c0d' }, rec: { p: '#04205f' }, ucl: { p: '#04055c' }, uel: { p: '#0a0504' }, epl: { p: '#2a002e' },
-  copa: { p: '#ffffff', n: ['#0a1f57', '#ff7d18', '#0a1f57', '#ffd3a8'] }, pau: { p: '#0d0878' }, esp: { p: '#03031f' }, rey: { p: '#1d172c' }, spe: { p: '#14151f' }, kl: { p: '#0a0a0b' }, wc: { p: '#0b1038' }
+  copa: { p: '#ffffff', n: ['#0a1f57', '#ff7d18', '#0a1f57', '#ffd3a8'] }, pau: { p: '#0d0878' }, esp: { p: '#03031f' }, rey: { p: '#1d172c' }, spe: { p: '#14151f' }, kl: { p: '#0a0a0b' }, wc: { p: '#0b1038' }, cop: { p: '#5a0099', n: ['#6a00ad', '#ffe128', '#5a0099', '#ecdcff'] }
 };
 const _mnO = {};
 function mnOf(k) {
   k = bjKey(k); const id = (k === 'cc' ? 'cc' + TH.cc.c[0] : k) + (ofOn() ? '' : '-'); if (_mnO[id]) return _mnO[id];
   if (k === 'cc') delete _arO.cc;   // o criador de campeonato troca de cor
   const B = bjOf(k), f = B.f, M = MN_COR[f] || {}, g = f === 'kl' ? kgBg(0) : arOf(f === 'copa' ? 'copaz' : k).bg,   // g: fundo da tela; a: arte do topo
-    a = f === 'copa' ? arOf(k).bg : f === 'esp' && ofOn() ? esUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 107 100"><path fill="#ff4b44" d="${ES_M.ll[2]}"/></svg>`) + ' right -74px top -62px/300px no-repeat,#03031f' : g, p = M.p || /--bt:([^;]+)/.exec(B.s)[1], n = M.n || [p, 'var(--bb)', 'var(--bt)', 'var(--b2)'];
+    a = f === 'copa' ? arOf(k).bg : f === 'cop' ? coTopo() : f === 'esp' && ofOn() ? esUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 107 100"><path fill="#ff4b44" d="${ES_M.ll[2]}"/></svg>`) + ' right -74px top -62px/300px no-repeat,#03031f' : g, p = M.p || /--bt:([^;]+)/.exec(B.s)[1], n = M.n || [p, 'var(--bb)', 'var(--bt)', 'var(--b2)'];
   // a arte do cartaz é em pé: no topo da tela ela ocupa a largura toda e mostra a parte de cima
   const top = a.replace(/ center\/cover( no-repeat)?/, ' center top/max(100%,400px) auto no-repeat') + (/#[0-9a-f]{6}$/.test(a) || /gradient\([^']*\)$/.test(a) ? '' : ',' + p), vu = f === 'x' || f === 'esp' ? `linear-gradient(90deg,${p}f2 46%,${p}00 88%),` : '';   // vu: véu atrás do nome e da data
   return (_mnO[id] = { f, s: `${B.s};--ma:${vu}${top};--mg:${g};--mp:${p};--nb:${n[0]};--na:${n[1]};--nt:${n[2]};--ni:${n[3]}` });
@@ -49,7 +49,7 @@ function mnCopa(k, C, nm) {   // caminho: uma etapa por fase
   if (C.champ != null) return { seg: path(n, 1), tx: C.champ === G.me ? 'Seu time é o campeão' : `${tn(C.champ)} é o campeão`, s2: '' };
   if (!ev && !mine) return { seg: path(typeof C.stage === 'number' ? C.stage + (g ? 1 : 0) : 0), tx: 'Seu time não disputa esta edição', s2: '' };
   if (ev ? ev.phase === 'g' : C.stage === 'g') {
-    const gi = g ? C.groups.findIndex(x => x.includes(G.me)) : -1, s = gi >= 0 && C.st[G.me], gn = C.lp || C.groups.length < 2 ? '' : 'Grupo ' + (gi < 26 ? String.fromCharCode(65 + gi) : gi + 1);
+    const gi = g ? C.groups.findIndex(x => x.includes(G.me)) : -1, s = gi >= 0 && C.st[G.me], gn = C.lp || C.groups.length < 2 ? '' : 'Grupo ' + arGL(C, gi);
     return { seg: path(0), tx: s && s.j ? `${gn ? gn + ', ' : ''}${contGroup(C, gi).indexOf(G.me) + 1}º lugar` : (gn ? gn + ', ' : '') + (gn ? 'estreia' : 'Estreia na competição'), s2: s && s.j ? mnPts(s.p) : gn ? 'fase de grupos' : '' };
   }
   if (ev) return { seg: path((ev.stage || 0) + (g ? 1 : 0)), tx: evInfo(ev).st.replace(' de Final', '').replace(/ \((ida|volta)\)/, ', $1'), s2: koIdaTx(ev, nm) || (ev.stage === ko.length - 1 ? 'vale a taça' : 'próxima: ' + String(ko[ev.stage + 1] || '').replace(' de Final', '').toLowerCase()) };

@@ -18,8 +18,9 @@ let arN = 0;
 AR_CUP.pau = [['G', 'M16 4h68q2 44-14 74-8 16-1 32H31q7-16-1-32Q14 48 16 4z'], ['S', 'M18 30q6 40 34 62 8 8 6 18H38q8-10 2-20Q20 62 18 30z'], ['D', 'M33 5q0 40 10 66M50 5v78M67 5q0 40-10 66M16 18h68', 1.3], ['W', 'M25 10q0 14 3 26', 2.6], ['K', 'M28 112h44l12 38H16z']];
 AR_CUP.cbr = AR_CUP.copa; AR_CUP.ucl = AR_CUP.epl = AR_CUP.ears; AR_CUP.uel = AR_CUP.uecl = AR_CUP.cup; AR_CUP.rec = AR_CUP.sula; AR_CUP.sup = AR_CUP.cup; AR_CUP.esp = AR_CUP.spe = AR_CUP.copa; AR_CUP.rey = AR_CUP.cup;
 AR_CUP.bra = [['S', 'M8 8q42 10 84-6Q70 48 68 74q1 30 8 44H24q7-14 8-44Q30 48 8 8z'], ['G', 'M50 38l20 38-20 34-20-34z'], ['G', 'M50 58a15 15 0 1 1 0 30 15 15 0 1 1 0-30z'], ['D', 'M36 73h28M50 58v30', 1.1], ['W', 'M22 16q12 26 14 48', 2.6], ['S', 'M23 120h54l13 30H10z']];
+AR_CUP.cop = [['G', 'M27 6h46v10l1 16-2 26q-3 16-14 34 0 14 6 22H36q6-8 6-22Q31 74 28 58l-2-26 1-16z'], ['D', 'M27 16h46M27 21h46M26 40l12 28M74 40L62 68', 1.4], ['W', 'M34 26q-1 14 3 28', 2.6], ['G', 'M34 114h32l4 14H30z'], ['K', 'M27 128h46l3 22H24z']];
 AR_CUP.wc = [['G', 'M50 2a26 26 0 1 1 0 52 26 26 0 1 1 0-52z'], ['G', 'M22 34q6 16 18 20l20 0q12-4 18-22 4 22-8 44-7 16-6 32l2 6H34l2-6q1-16-6-32-10-20-8-42z'], ['D', 'M26 24q24 12 48 0M42 4q-8 24 0 48M60 5q8 22 0 46M36 60q18 16 14 52M66 58q-14 22-26 52', 1.3], ['W', 'M34 16q4-6 11-8', 2.6], ['K', 'M33 114h34l3 9H30zM28 131h44l3 11H25z'], ['G', 'M30 123h40l2 8H28zM25 142h50v6H25z']];
-const AR_FOTO = { cbr: ['taca-copa.png', 420 / 440, .82], mund: ['taca-mundial.png', 376 / 440, .94], bra: ['taca-brasileirao.png', 282 / 440, .94], rec: ['taca-recopa.png', 309 / 440, .98], sup: ['taca-supercopa.png', 373 / 600, 1], pau: ['taca-paulistao.png', 194 / 440, 1], ucl: ['taca-champions.png', 261 / 440, 1], uel: ['taca-europa.png', 138 / 300, .96], uecl: ['taca-conference.png', 137 / 300, .96], epl: ['taca-premier.png', 288 / 440, 1], esp: ['taca-laliga.png', 328 / 440, .96], rey: ['taca-rey.png', 142 / 256, 1], spe: ['taca-supercopa-espanha.png', 132 / 252, 1], wc: ['taca-mundo.png', 179 / 440, 1] }, _arI = {};
+const AR_FOTO = { cbr: ['taca-copa.png', 420 / 440, .82], mund: ['taca-mundial.png', 376 / 440, .94], bra: ['taca-brasileirao.png', 282 / 440, .94], rec: ['taca-recopa.png', 309 / 440, .98], sup: ['taca-supercopa.png', 373 / 600, 1], pau: ['taca-paulistao.png', 194 / 440, 1], ucl: ['taca-champions.png', 261 / 440, 1], uel: ['taca-europa.png', 138 / 300, .96], uecl: ['taca-conference.png', 137 / 300, .96], epl: ['taca-premier.png', 288 / 440, 1], esp: ['taca-laliga.png', 328 / 440, .96], rey: ['taca-rey.png', 142 / 256, 1], spe: ['taca-supercopa-espanha.png', 132 / 252, 1], wc: ['taca-mundo.png', 179 / 440, 1], cop: ['taca-copinha.png', 219 / 525, 1] }, _arI = {};
 const arFoto = ty => { const f = AR_FOTO[ty]; if (!f || !ofOn()) return null; let i = _arI[ty]; if (!i) { i = _arI[ty] = new Image(); i.onload = () => arFinalDraw(); i.src = f[0]; } return i.complete && !i.naturalWidth ? null : i; };
 const arImg = (ty, h, cls) => arFoto(ty) ? `<img class="${cls}" src="${AR_FOTO[ty][0]}" width="${Math.round(h * AR_FOTO[ty][1])}" height="${Math.round(h)}" alt="">` : '';
 function arCupSvg(ty, h, cls) {
@@ -35,7 +36,7 @@ function arCupCv(c, x, y, h, ty) {   // x = centro, y = chão
 }
 
 // ===================== cores e fundo por competição =====================
-const AR_CK = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', mund: 'mund', ucl: 'ucl', uel: 'uel', uyl: 'ears', copaz: 'copaz', sup: 'sup', rec: 'rec', inter: 'inter', uSP: 'pau', ENG: 'epl', wc: 'wc' };
+const AR_CK = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', mund: 'mund', ucl: 'ucl', uel: 'uel', uyl: 'ears', copaz: 'copaz', sup: 'sup', rec: 'rec', inter: 'inter', uSP: 'pau', ENG: 'epl', wc: 'wc', cop: 'cop' };
 // ligas: [fundo, brilho, faixa lateral, destaque]. As que não estão aqui usam as cores do próprio tema (TH).
 const AR_LG = { liga: ['#070a42', '#1b1fc4', '#3f16f5', '#c4ff0e'], b: ['#03203f', '#0b57a8', '#0f74e0', '#7eeaff'], c: ['#0b1238', '#1c3f9c', '#2559d8', '#ffd23f'], d: ['#04260f', '#0c6b36', '#13994d', '#ffe14a'], ITA: ['#03173a', '#0b3f9c', '#0f62e6', '#45e597'], GER: ['#1a0304', '#7a0a10', '#cf141e', '#ffffff'], FRA: ['#050d33', '#12309c', '#1f4df0', '#ff9a9f'] };
 const AR_ESC = { ESP: 'esp', cdr: 'rey', sesp: 'spe' };
@@ -43,7 +44,7 @@ const arCupOf = k => isSP(k) ? 'pau' : AR_ESC[k] ? AR_ESC[k] : k === 'copa' || k
 const _arO = {};
 const arStar = (x, y, r, a) => 'M' + Array.from({ length: 10 }, (_, i) => { const q = -Math.PI / 2 + (a || 0) + i * Math.PI / 5, z = i % 2 ? r * .42 : r; return (x + Math.cos(q) * z).toFixed(1) + ' ' + (y + Math.sin(q) * z).toFixed(1); }).join('L') + 'z';
 function arOf(k) {   // { cup, bg (valor de background), css (variáveis) }
-  if (isSP(k)) k = 'uSP'; else if (k === 'est' && G) k = bjKey(k); if (_arO[k]) return _arO[k]; if (k === 'wc') return (_arO[k] = cmFam()); if (esK(k)) return (_arO[k] = esBg(k)); const R1 = lvRng(k.length * 97 + k.charCodeAt(0)), dust = (n, col, y0) => Array.from({ length: n }, () => `<circle cx="${(R1() * 400).toFixed(0)}" cy="${((y0 || 0) + R1() * (500 - (y0 || 0))).toFixed(0)}" r="${(.4 + R1() * 1.5).toFixed(1)}" fill="${col}" opacity="${(.25 + R1() * .7).toFixed(2)}"/>`).join('');
+  if (isSP(k)) k = 'uSP'; else if (k === 'est' && G) k = bjKey(k); if (_arO[k]) return _arO[k]; if (k === 'wc') return (_arO[k] = cmFam()); if (k === 'cop') return (_arO[k] = coFam()); if (esK(k)) return (_arO[k] = esBg(k)); const R1 = lvRng(k.length * 97 + k.charCodeAt(0)), dust = (n, col, y0) => Array.from({ length: n }, () => `<circle cx="${(R1() * 400).toFixed(0)}" cy="${((y0 || 0) + R1() * (500 - (y0 || 0))).toFixed(0)}" r="${(.4 + R1() * 1.5).toFixed(1)}" fill="${col}" opacity="${(.25 + R1() * .7).toFixed(2)}"/>`).join('');
   const fam = AR_CK[k], t = TH[k], c = t ? t.c : ['#2dd36f', '#0b1a12', '#ffffff', '#f2c230']; let d = '', s, v;
   if (fam === 'lib') {   // preto com fitas douradas
     d = '<linearGradient id="a" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#5e3a06"/><stop offset=".4" stop-color="#ffd676"/><stop offset=".55" stop-color="#c98a1c"/><stop offset="1" stop-color="#2b1802"/></linearGradient><radialGradient id="b" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#3b2a0b"/><stop offset=".6" stop-color="#120c04"/><stop offset="1" stop-color="#050403"/></radialGradient>';
@@ -109,20 +110,21 @@ function arOf(k) {   // { cup, bg (valor de background), css (variáveis) }
   return (_arO[k] = { cup: arCupOf(k), fam: fam || 'x', bg: u + ' center/cover no-repeat', css: `--ar1:${v[0]};--ar2:${v[1]};--ara:${v[2]};--art:${v[3]};--ark:${v[4]};` });
 }
 const arBox = (k, cls, h, sty) => { const a = arOf(k); return `<div class="ar ar-${a.fam} ${cls || ''}" style="${a.css}background:${a.bg};${sty || ''}">${h}</div>`; };
-const arHead = (k, nm, t, sub) => isSP(k) ? pauHead(nm, t, sub) : k === 'ucl' ? uclHead(nm, t, sub) : k === 'uel' ? uelHead(nm, t, sub) : k === 'ENG' ? eplHead(nm, t, sub) : k === 'sup' ? supHead(nm, t, sub) : esK(k) ? esHead(k, nm, t, sub) : `<div class="arh"><i>${compLogo(k, nm) || ''}</i><h2>${nwe(t)}</h2>${sub ? `<p>${nwe(sub)}</p>` : ''}</div>`;
+const arHead = (k, nm, t, sub) => isSP(k) ? pauHead(nm, t, sub) : k === 'ucl' ? uclHead(nm, t, sub) : k === 'uel' ? uelHead(nm, t, sub) : k === 'ENG' ? eplHead(nm, t, sub) : k === 'sup' ? supHead(nm, t, sub) : k === 'cop' ? coHead(nm, t, sub) : esK(k) ? esHead(k, nm, t, sub) : `<div class="arh"><i>${compLogo(k, nm) || ''}</i><h2>${nwe(t)}</h2>${sub ? `<p>${nwe(sub)}</p>` : ''}</div>`;
 
 // ===================== cartaz do próximo jogo =====================
-// Ligas, Libertadores, Sul-Americana, Copa do Brasil, Mundial, Supercopa, Recopa, Intercontinental, Champions League, Paulistão, Copa do Rei e Supercopa da Espanha usam a própria arte em todas as fases; as outras copas, só no mata-mata.
-const arOn = (J, ev, k) => !!ev && isSP(k) || !!ev && ev.type === 'liga' && !!arOf(k) && !!COMPS[k] || !!ev && (ev.type === 'copa' || ev.type === 'x') && (['lib', 'sula', 'copa', 'mund', 'sup', 'rec', 'inter', 'ucl', 'uel'].includes(AR_CK[k]) || esK(k) || (!!J && J.k !== 'big' && ev.phase !== 'g'));
+// Ligas, Libertadores, Sul-Americana, Copa do Brasil, Mundial, Supercopa, Recopa, Intercontinental, Champions League, Paulistão, Copinha, Copa do Rei e Supercopa da Espanha usam a própria arte em todas as fases; as outras copas, só no mata-mata.
+const arOn = (J, ev, k) => !!ev && isSP(k) || !!ev && ev.type === 'liga' && !!arOf(k) && !!COMPS[k] || !!ev && (ev.type === 'copa' || ev.type === 'x') && (['lib', 'sula', 'copa', 'mund', 'sup', 'rec', 'inter', 'ucl', 'uel', 'cop'].includes(AR_CK[k]) || esK(k) || (!!J && J.k !== 'big' && ev.phase !== 'g'));
+const arGL = (C, i) => C.groups.length > 16 ? i + 1 : String.fromCharCode(65 + i);   // nome do grupo: letra, ou número na Copinha
 function arGrp(k) {   // situação do seu time na fase de grupos
   const C = getC(k), s = C && C.st && C.st[G.me], i = C && C.groups ? C.groups.findIndex(g => g.includes(G.me)) : -1; if (!s || i < 0) return '';
-  const n = C.lp ? 'Classificação' : 'Grupo ' + String.fromCharCode(65 + i); return s.j ? `${n}: seu time está em ${contGroup(C, i).indexOf(G.me) + 1}º, com ${s.p} ponto${s.p === 1 ? '' : 's'}.` : `${n}: é a estreia do seu time.`;
+  const n = C.lp ? 'Classificação' : 'Grupo ' + arGL(C, i); return s.j ? `${n}: seu time está em ${contGroup(C, i).indexOf(G.me) + 1}º, com ${s.p} ponto${s.p === 1 ? '' : 's'}.` : `${n}: é a estreia do seu time.`;
 }
 const arGrps = k => { const C = getC(k); return C && C.groups && !C.lp && C.groups.length > 1 && C.groups[0].length < 7 ? C : null; };
 const arGrpRow = (C, i) => `<div class="argr">${contGroup(C, i).map(id => `<span class="${id === G.me ? 'me' : ''}" title="${nwe(T(id).name)}">${crest(T(id), 34)}<small>${C.st[id].p} pt${C.st[id].p === 1 ? '' : 's'}</small></span>`).join('')}</div>`;
 function arGrpModal(k) {   // todos os grupos num cartaz só
-  const C = arGrps(k); if (!C) return; const cn = CONTN[k] || (COMPS[k] ? COMPS[k].n : '');
-  openModal(`${X()}${arBox(k, 'arq', `${arHead(k, cn, 'Grupos', cn + ' ' + G.year)}<div class="argg">${C.groups.map((g, i) => `<div class="${g.includes(G.me) ? 'me' : ''}"><b>Grupo ${String.fromCharCode(65 + i)}</b>${arGrpRow(C, i)}</div>`).join('')}</div>`)}<button class="btn" style="width:100%;margin-top:12px" data-a="close">Continuar</button>`, k);
+  const C = arGrps(k); if (!C) return; if (k === 'cop') { coModal(1); return; } const cn = CONTN[k] || (COMPS[k] ? COMPS[k].n : '');
+  openModal(`${X()}${arBox(k, 'arq', `${arHead(k, cn, 'Grupos', cn + ' ' + G.year)}<div class="argg">${C.groups.map((g, i) => `<div class="${g.includes(G.me) ? 'me' : ''}"><b>Grupo ${arGL(C, i)}</b>${arGrpRow(C, i)}</div>`).join('')}</div>`)}<button class="btn" style="width:100%;margin-top:12px" data-a="close">Continuar</button>`, k);
 }
 function arCard(J, nm, ev, info) {   // devolve '' se a competição ou a fase não tiver cartaz
   if (!arOn(J, ev, nm.k)) return '';
@@ -135,7 +137,8 @@ function arCard(J, nm, ev, info) {   // devolve '' se a competição ou a fase n
   const esp = esK(nm.k) && esNext(nm, ev, { fin, ph: ph.replace(/ \(.*\)$/, ''), leg, l: koIda(ev, nm), loc: loc + (c ? ' • ' + c : ''), st, tag: tag ? J.t : '', riv: J && J.k === 'riv' ? J.t : '', sub: t => { const v = lp && lp.some(x => x.s.j); return v ? `<small>${lp.indexOf(t) + 1}º • ${t.s.p} ponto${t.s.p === 1 ? '' : 's'}</small>` : ''; } });
   const epl = nm.k === 'ENG' && eplNext(nm, ev, { n: ev.round + 1, loc: loc + (c ? ' • ' + c : ''), st, tag: tag ? J.t : '', sub: t => lp && lp.some(x => x.s.j) ? `<small>${lp.indexOf(t) + 1}º • ${t.s.p} ponto${t.s.p === 1 ? '' : 's'}</small>` : '' });
   const sup = nm.k === 'sup' && supNext(nm, ev, { loc: loc + (c ? ' • ' + c : ''), st, tag: tag ? J.t : '' });
-  return `<div class="panel arp">${pau || ucl || epl || sup || esp || arBox(nm.k, fin ? 'arfin' : '', `${arHead(nm.k, nm.comp, nm.k === 'rec' ? 'Recopa' : fin ? 'Grande final' : gr ? 'Grupo ' + String.fromCharCode(65 + gi) : ph.replace(/ \(.*\)$/, ''), [nm.comp + ' ' + G.year, leg].filter(Boolean).join(' • '))}
+  const cop = nm.k === 'cop' && coNext(nm, ev, { loc: loc + (c ? ' • ' + c : '') });
+  return `<div class="panel arp">${pau || ucl || epl || sup || esp || cop || arBox(nm.k, fin ? 'arfin' : '', `${arHead(nm.k, nm.comp, nm.k === 'rec' ? 'Recopa' : fin ? 'Grande final' : gr ? 'Grupo ' + arGL(gC, gi) : ph.replace(/ \(.*\)$/, ''), [nm.comp + ' ' + G.year, leg].filter(Boolean).join(' • '))}
     <div class="arm">${sd(H)}<div class="arc">${arCupSvg(a.cup, 128)}</div>${sd(Aw)}</div>${tag ? `<div class="arv">${jkIco(J.k, 16)}${nwe(J.t)}</div>` : ''}
     <div class="ard"><b>${gsDate(ev.date)} • ${hourOf(ev)}</b><span>${nwe(loc)}${c ? ' • ' + nwe(c) : nm.arena ? ' • campo neutro' : ''}</span>${l ? `<span>${nwe(l)}</span>` : ''}</div>${gr ? arGrpRow(gC, gi) : ''}${st ? `<p class="ars">${nwe(st)}</p>` : ''}`)}
     <div class="pb">${info}${D && D.ties.length > 1 ? `<button class="btn ghost sm" style="width:100%;margin-top:10px" data-a="arver" data-k="${nm.k}">Ver todos os confrontos</button>` : gC ? `<button class="btn ghost sm" style="width:100%;margin-top:10px" data-a="arver" data-k="${nm.k}" data-g="1">Ver todos os grupos</button>` : ''}${COMPS[nm.k] ? `<button class="btn ghost sm" style="width:100%;margin-top:10px" data-a="artes" data-k="${nm.k}">Ver as artes ${lg ? 'da rodada' : 'da competição'}</button>` : ''}</div></div>`;
@@ -172,7 +175,7 @@ function arBrk(D) {   // chave com a taça no meio: metade dos confrontos de cad
   return `<div class="arb" style="--r:${rows}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${ln.join('')}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>${P.map(([x, y, id, o]) => `<div class="arn${id === G.me ? ' me' : ''}${o ? ' o' : ''}${id ? '' : ' v'}" style="left:${x}%;top:${y}%"${id ? ` title="${nwe(T(id).name)}"` : ''}>${id ? crest(T(id), cols === 4 ? 26 : 34) : ''}</div>`).join('')}<div class="arc">${arCupSvg(arOf(D.k).cup, cols === 4 ? 104 : 128)}</div></div>`;
 }
 function arTiesModal(k, novo) {
-  const D = arData(k); if (!D) { closeModal(); return; } const cn = CONTN[k] || (k === 'copa' ? 'Copa do Brasil' : COMPS[k] ? COMPS[k].n : ''), big = D.ties.length > 16;
+  const D = arData(k); if (!D) { closeModal(); return; } if (k === 'cop') { coModal(0); return; } const cn = CONTN[k] || (k === 'copa' ? 'Copa do Brasil' : COMPS[k] ? COMPS[k].n : ''), big = D.ties.length > 16;
   if (big) D.ties = D.ties.filter(t => t.h === G.me || t.a === G.me).concat(D.ties.filter(t => t.h !== G.me && t.a !== G.me)).slice(0, 16);
   openModal(`${X()}${arBox(k, 'arq', `${arHead(k, cn, novo ? 'Confrontos definidos' : D.nm, novo ? D.nm + ' • ' + D.dates : cn + ' ' + G.year + (D.dates ? ' • ' + D.dates : ''))}${D.fix ? arBrk(D) : arTies(D)}`)}${D.fix ? arBox(k, 'arq ar2', arTies(D)) : ''}<button class="btn" style="width:100%;margin-top:12px" data-a="close">Continuar</button>`, k);
 }
@@ -188,6 +191,7 @@ function arCheck(quiet) {
 // ===================== cartaz da final: os destaques dos dois times em volta da taça =====================
 function arStars(id, yth) { if (yth) return []; try { const t = T(id), lu = id === G.me ? getLineup(t) : autoLineup(t, t.form); return lu.map(P).filter(p => p && p.pos !== 'GL').sort((a, b) => b.ovr + (SW[b.pos] || 0) * 4 - a.ovr - (SW[a.pos] || 0) * 4).slice(0, 4); } catch (e) { return []; } }
 function arFinal(f, um, cn, when, where) {
+  if (f.k === 'cop') return coFinPost(um, when, where);
   const S = [um.h, um.a].map(id => arStars(id, f.yth)), H = T(um.h), Aw = T(um.a), nm = p => nwe(p.name);
   return arBox(f.k, 'arfp', `${arHead(f.k, cn, 'Grande final', cn + ' ' + G.year + (f.yth || !um || !um.leg ? '' : ' • ' + um.leg))}<canvas id="arfc" data-h="${um.h}" data-a="${um.a}" data-c="${arOf(f.k).cup}"></canvas>
     <div class="arfn"><div>${S[0].slice(0, 3).map(nm).join('<br>')}</div><div>${S[1].slice(0, 3).map(nm).join('<br>')}</div></div>
@@ -211,4 +215,4 @@ function arFinalDraw() {
 }
 Object.assign(A, { artes(d) { const u = ui(); u.page = 'comp'; u.sub.ck = d.k; u.sub.creg = rgOf(d.k); u.sub.csub = 'art'; u.sub.at = null; if (G.av) { u.avp = 'comp'; u.sub.avk = d.k; } render(); const e = document.getElementById('atw'); if (e) e.scrollIntoView({ block: 'start', behavior: 'instant' }); }, arver(d) { if (d.g) arGrpModal(d.k); else arTiesModal(d.k, 0); } });
 // cartão pequeno da faixa do Painel: o mesmo fundo do cartaz
-function arS(J, m) { if (!arOn(J, m.ev, m.k)) return ''; const a = arOf(m.k); return a.css + 'background:' + (a.fam === 'br' ? a.bg.replace('92px', '56px') : a.fam === 'epl' ? a.bg.replace(/64px/g, '20px') : a.fam === 'spe' ? a.bg.replace(/88px/g, '30px') : a.fam === 'lib' ? a.bg.replace('center/cover', 'center/113% auto') : a.bg) + ';'; }   // fitas mais finas: o cartão é estreito
+function arS(J, m) { if (!arOn(J, m.ev, m.k)) return ''; const a = arOf(m.k); return a.css + 'background:' + (a.fam === 'br' ? a.bg.replace('92px', '56px') : a.fam === 'epl' ? a.bg.replace(/64px/g, '20px') : a.fam === 'spe' ? a.bg.replace(/88px/g, '30px') : a.fam === 'cop' ? coTopo().replace('76px', '34px') : a.fam === 'lib' ? a.bg.replace('center/cover', 'center/113% auto') : a.bg) + ';'; }   // fitas mais finas: o cartão é estreito
