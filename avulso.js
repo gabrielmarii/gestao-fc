@@ -314,7 +314,7 @@ async function avWorld(stop) {   // roda o mundo ao fundo até stop() valer; fal
   while (!stop()) {
     const t = performance.now(); while (performance.now() - t < 45 && !stop()) { avBgEv(); if (++n > 8000) throw new Error('competição não encontrada no calendário'); }
     if (AVU !== U) return false;
-    U.d = G.date; const b = document.querySelector('#avd'); if (b) b.textContent = fd(G.date) + ' de ' + G.year; else render(); await avWait();
+    U.d = G.date; const b = document.querySelector('#avd'); if (b) b.textContent = fd(G.date); else render(); await avWait();
     if (AVU !== U) return false;
   }
   return AVU === U;
@@ -397,7 +397,7 @@ function avHub() {
 }
 function avLoadScr() {
   const c = avFam(AVU.k) === 'c';
-  return `<div class="start" style="text-align:center;padding-top:16vh">${avIcoB(AVU.k, 84)}<h1 style="font-size:28px;margin-top:16px">${avNm(AVU.k)}</h1><div class="sub" style="margin-top:8px">${c ? 'O resto do futebol está sendo jogado até a competição começar' : 'Preparando a competição'}</div><div class="avl"><i></i></div><b id="avd" class="gold" style="font:600 20px var(--disp)">${AVU.d ? fd(AVU.d) + ' de ' + AVU.d.slice(0, 4) : 'Montando os elencos'}</b><div class="sp"></div><div class="sp"></div><button class="btn ghost sm" data-a="avcancel">Cancelar</button></div>`;
+  return `<div class="start" style="text-align:center;padding-top:16vh">${avIcoB(AVU.k, 84)}<h1 style="font-size:28px;margin-top:16px">${avNm(AVU.k)}</h1><div class="sub" style="margin-top:8px">${c ? 'O resto do futebol está sendo jogado até a competição começar' : 'Preparando a competição'}</div><div class="avl"><i></i></div><b id="avd" class="gold" style="font:600 20px var(--disp)">${AVU.d ? fd(AVU.d) : 'Montando os elencos'}</b><div class="sp"></div><div class="sp"></div><button class="btn ghost sm" data-a="avcancel">Cancelar</button></div>`;
 }
 function avPickList() {
   const q = norm(AVU.q || '').trim(), l = AVU.l.filter(x => !q || norm(x.n + ' ' + (x.u || '')).includes(q));
@@ -415,7 +415,7 @@ const avStage = () => { const v = G.av; return v.done ? 'Encerrado' : avF().rdy(
 const avThm = () => { const k = G.av.f === 'c' ? avKey() : G.av.k; return thOf(k) ? k : null; };
 const avSide = (i, lb) => `<div${avClub(G.av.f) ? ` data-a="${G.av.f === 'l' ? 'lxclub' : 'club'}" data-id="${i}" style="cursor:pointer"` : ''}>${avCr(i, 64)}<div class="tn">${avTn(i).toUpperCase()}</div>${lb ? `<div class="mu" style="font-size:12px">${lb}</div>` : ''}</div>`;
 const avMRow = m => `<tr><td><i class="${m.r}" style="font-style:normal;font-weight:700">${m.r}</i></td><td class="l" style="text-align:right">${avTn(m.h)}</td><td>${avCr(m.h, 20)}</td><td class="num" style="width:66px"><b>${m.hg} - ${m.ag}</b>${m.pen ? `<div class="mu" style="font-size:10px">pên. ${m.pen[0]}-${m.pen[1]}</div>` : ''}</td><td>${avCr(m.a, 20)}</td><td class="l">${avTn(m.a)}</td></tr>`;
-const avOwn = k => isSP(k) || ['ucl', 'uel', 'sup', 'ENG', 'cop'].includes(k) || esK(k);
+const avOwn = k => isSP(k) || ['ucl', 'uel', 'sup', 'ENG', 'cop', 'b', 'bpo'].includes(k) || esK(k);
 function avHome() {
   const v = G.av, F = avF(), rdy = F.rdy(), m = !v.done && rdy ? F.mine() : null; let a;
   if (v.done) a = panel('Edição encerrada', '🏆', avDoneBody(v.done) + `<div class="sp"></div><button class="btn gold" style="width:100%" data-a="avnext">▶ Próxima edição</button>`);

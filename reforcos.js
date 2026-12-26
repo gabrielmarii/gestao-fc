@@ -28,15 +28,15 @@ function rfScore(n, p, how, cost, bud, S0) {
   return { p, how, cost, e, gs, gr, fut, u };
 }
 function rfPool() {   // quem pode ser contratado: fora os descartados e os jogadores dos amigos da sala online
-  const t = me(), mx = t.rep >= 65 ? 99 : teamOvr(t) + 14; return sqPool().filter(p => p.ovr <= mx && !rfOut(p) && !(p.club && hum(p.club)));
+  const t = me(), mx = t.rep >= 65 ? 99 : teamOvr(t) + 14; return sqPool().filter(p => p.ovr <= mx && !rfOut(p) && !(p.club && (hum(p.club) || T(p.club).squad.length <= 14)));
 }
 function rfCands(n, pool, bud, st, shut) {
   const out = [], old = RFS[st].max || 37; pool.forEach(p => {
     if (p.age > old) return; const f = fit(p.pos, n.pos); if (f < .9) return; const e = p.ovr * f, yg = p.age <= 21 && p.pot >= n.ea + 3 && e >= n.eb - 3; if (e < n.eb + 2 && !yg) return;
     const add = (how, c) => { if (c > bud) return; const x = rfScore(n, p, how, c, bud, st); if (shut && !p.club) x.u += 6; if (x.u > 0) out.push(x); };
     if (!p.club) { add('livre', 0); return; }
-    const ask = Math.ceil(askOf(p) * 10) / 10; add('compra', ask);
-    if ((ask > bud || st === 'ba') && !(rvAi(T(p.club)) && p.ovr >= rvCut(T(p.club)).a)) add('emp', plVal(p) * .1);   // clube não empresta os seus três melhores
+    const ask = Math.ceil(askMe(p) * 10) / 10; add('compra', ask);
+    if ((ask > bud || st === 'ba') && !(rvAi(T(p.club)) && p.ovr >= rvCut(T(p.club)).a) && !mwNo(p, true)) add('emp', plVal(p) * .1);   // clube não empresta os seus três melhores
   }); return out.sort((a, b) => b.u - a.u || a.p.id - b.p.id);
 }
 function rfPlan(needs, C, bud, room) {   // melhor combinação: no máximo um por carência e um por clube (vender o primeiro encarece o segundo), sem passar da verba
@@ -77,7 +77,7 @@ let RFT = null; const rfTm = () => { const t = me(), k = [G.me, G.year, G.ci, t.
 function rfDeals(S, pool, bud, used) {   // negócios bons mesmo fora das carências: preço baixo para o que o jogador entrega
   const slots = FORMS[S.form], A = {}; slots.forEach((s, i) => { const p = P(S.A1[i]), v = p ? p.ovr * fit(p.pos, s) : 0; A[s] = Math.min(A[s] == null ? 99 : A[s], v); });
   return pool.filter(p => !used.has(p.id) && A[p.pos] != null && p.age <= 32).map(p => {
-    const c = askOf(p), v = plVal(p); if (c > bud || (p.club && c > v * 1.02)) return null; const g = p.ovr - A[p.pos], f = p.age <= 22 ? p.pot - A[p.pos] : 0; if (g < 1 && f < 6) return null;
+    const c = askMe(p), v = plVal(p); if (c > bud || (p.club && c > v * 1.02)) return null; const g = p.ovr - A[p.pos], f = p.age <= 22 ? p.pot - A[p.pos] : 0; if (g < 1 && f < 6) return null;
     return { p, how: p.club ? 'compra' : 'livre', cost: Math.ceil(c * 10) / 10, s: Math.max(g * 2, f) - c / Math.max(bud, .1) * 6 + (p.club ? 0 : 3) };
   }).filter(Boolean).sort((a, b) => b.s - a.s || a.p.id - b.p.id).filter((x, i, l) => l.findIndex(y => y.p.pos === x.p.pos) === i).slice(0, 4);   // um por posição
 }
@@ -99,7 +99,7 @@ function rfCalc(S) {
 const rfMore = (n, L, on) => L.length < 2 ? '' : `<button class="btn sm ghost rfm" data-a="rfmo" data-v="${n.pos}" aria-expanded="${!!on}">${on ? 'Mostrar só a principal' : 'Ver mais ' + (L.length > 2 ? 'duas opções' : 'uma opção') + (L.some(x => ['Mais barato', 'Mais forte', 'Para o futuro'].includes(x.tag)) ? ': ' + L.slice(1).map(x => x.tag.toLowerCase()).filter((x, i, l) => l.indexOf(x) === i).join(', ') : '')}</button>`;
 const rfPrice = x => x.how === 'livre' ? 'Livre, sem custo' : x.how === 'emp' ? 'Empréstimo por ' + money(x.cost) : 'Compra por ' + money(x.cost);
 function rfRow(n, x) {
-  const p = x.p; return `<div class="rowb rfr${x.tag === 'No plano' ? ' on' : ''}" data-a="player" data-id="${p.id}"><div class="cl">${p.club ? cr(p.club, 28) : '<span style="font-size:22px">🆓</span>'}</div><div class="g">${x.tag ? `<span class="rft">${x.tag}</span>` : ''}<div><b>${p.name}</b> <small>${p.pos} • ${p.age} anos • ${p.club ? T(p.club).name : 'sem clube'}</small></div><div class="rfp">${rfPrice(x)} <small>• salário ${money(rfWage(p, x.how))}/ano</small></div><div class="rfw">${rfWhy(n, x)}</div></div><div class="rfo">${ov(p.ovr)}<button class="rfx" data-a="rfno" data-id="${p.id}" aria-label="Não sugerir ${p.name}" title="Não sugerir de novo nesta temporada">✕</button></div></div>`;
+  const p = x.p; return `<div class="rowb rfr${x.tag === 'No plano' ? ' on' : ''}" data-a="player" data-id="${p.id}"><div class="cl">${p.club ? cr(p.club, 28) : '<span style="font-size:22px">🆓</span>'}</div><div class="g">${x.tag ? `<span class="rft">${x.tag}</span>` : ''}<div><b>${p.name}</b> <small>${p.pos} • ${p.age} anos • ${p.club ? T(p.club).name + (mwBr(T(p.club)) ? '' : ' ' + mwFl(T(p.club))) : 'sem clube'}</small></div><div class="rfp">${rfPrice(x)} <small>• salário ${money(rfWage(p, x.how))}/ano</small></div><div class="rfw">${rfWhy(n, x)}</div></div><div class="rfo">${ov(p.ovr)}<button class="rfx" data-a="rfno" data-id="${p.id}" aria-label="Não sugerir ${p.name}" title="Não sugerir de novo nesta temporada">✕</button></div></div>`;
 }
 function rfPanel(S) {   // [reforços por carência, oportunidades]
   const c = rfCfg(), R0 = rfCalc(S), B = R0.B, nn = Object.values(c.no).filter(y => y === G.year).length, chip = (a, v, on, l) => `<div class="chip ${on ? 'on' : ''}" data-a="${a}" data-v="${v}">${l}</div>`;
@@ -121,7 +121,7 @@ function rfSlot(S, pos) {   // titular e reserva mais fracos da posição (ou da
 }
 function rfAdvice(p) {   // parecer no perfil de um jogador de outro clube
   try {
-    if (!G || G.mode || p.club === G.me || (p.club && outMkt(T(p.club)))) return ''; const S = sqScan(), n = rfSlot(S, p.pos), e = p.ovr * fit(p.pos, n.pos), B = rfBudget(), ask = askOf(p), v = plVal(p), fr = p.club && hum(p.club), w = [rfRole(n, p), rfImp(n, p)].filter(Boolean);
+    if (!G || G.mode || p.club === G.me || (p.club && mwNo(p))) return ''; const S = sqScan(), n = rfSlot(S, p.pos), e = p.ovr * fit(p.pos, n.pos), B = rfBudget(), ask = askMe(p), v = plVal(p), fr = p.club && hum(p.club), w = [rfRole(n, p), rfImp(n, p)].filter(Boolean);
     if (p.age <= 23 && p.pot >= p.ovr + 5) w.push('pode chegar a ' + p.pot); if (p.age >= 32) w.push(p.age + ' anos, solução curta');
     if (p.club && !fr) w.push(ask <= v * 1.02 ? 'preço bom' : ask <= v * 1.35 ? 'preço justo' : 'preço alto, é peça importante do clube');
     if (!p.club || fr); else if (ask > B.cash) w.push('não cabe no caixa'); else if (ask > B.free) w.push('a compra aperta as contas até o fim da temporada'); else w.push('cabe no caixa');
