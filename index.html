@@ -194,13 +194,10 @@ h1,h2,h3,.num{font-family:var(--disp);margin:0}
 .fxis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fxis>div{min-width:0}.fxi{font-size:12.5px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:jrIn .45s ease both;animation-delay:var(--d,0s)}.fxi small{display:inline-block;min-width:26px;opacity:.6;font-size:10.5px}
 .frow{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 4px}.frow span{flex:1}.frow.me{background:rgba(214,166,30,.2);border-radius:5px}
 .fopt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;margin:6px 0;border:1px solid rgba(255,255,255,.14);border-radius:10px;cursor:pointer;background:rgba(255,255,255,.04)}.fopt:active{transform:scale(.98)}.fopt>span{font-size:22px}.fopt b{display:block;font-size:14px}.fopt small{display:block;font-size:12px;opacity:.85;margin-top:2px}
-.fpost{position:relative;overflow:hidden}.podium{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:14px 0 8px}.pd{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;width:31%;max-width:120px;animation:fUp .7s ease-out both}.pd small{font-size:12px;text-align:center;overflow-wrap:anywhere}
-.pd .blk{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(#e8c25a,#9a6b12);color:#1d1505;font:900 22px/1 Rajdhani,'Arial Narrow',system-ui,sans-serif;display:flex;align-items:flex-start;justify-content:center;padding-top:6px}
-.pd.p1{order:2;animation-delay:.5s}.pd.p1 .blk{height:70px}.pd.p2{order:1;animation-delay:.2s}.pd.p2 .blk{height:46px;background:linear-gradient(#e3e7ee,#8a93a3)}.pd.p3{order:3;animation-delay:.1s}.pd.p3 .blk{height:32px;background:linear-gradient(#e0a774,#8c5626)}
-.trw{height:58px;display:flex;align-items:flex-end}.ftro.flift{animation:fLift 1.4s 1s cubic-bezier(.2,.8,.25,1) both}@keyframes fLift{0%{opacity:0;transform:translateY(40px) scale(.6)}60%{opacity:1;transform:translateY(-10px) scale(1.08) rotate(-4deg)}100%{transform:none}}
+.ftro.flift{animation:fLift 1.4s 1s cubic-bezier(.2,.8,.25,1) both}@keyframes fLift{0%{opacity:0;transform:translateY(40px) scale(.6)}60%{opacity:1;transform:translateY(-10px) scale(1.08) rotate(-4deg)}100%{transform:none}}
 .fconf{position:absolute;inset:0;pointer-events:none;overflow:hidden}.fconf i{position:absolute;top:-12px;left:var(--x);width:7px;height:11px;background:var(--c);border-radius:2px;opacity:0;animation:fConf 3.2s var(--d) ease-in 2 both}@keyframes fConf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(560px) rotate(540deg)}}
 .jrn.finjr{margin-top:10px;animation:jrSpin .9s 1.6s cubic-bezier(.2,.75,.25,1) both}
-@media (prefers-reduced-motion:reduce){.fpre *,.fpost *,.fbn{animation:none!important}.fconf{display:none}}
+@media (prefers-reduced-motion:reduce){.fpre *,.fbn{animation:none!important}.fconf{display:none}}
 .jrbn{display:flex;align-items:center;gap:10px;margin:8px 10px 10px;padding:10px 12px;border-radius:12px;background:#f3ead4;color:#1d1a14;cursor:pointer;font-family:Georgia,serif}.jrbn b{font-size:16px}.jrbn small{display:block;font:11px Arial,sans-serif;color:#5d5444}
 @media (max-width:360px){.jr-cols{grid-template-columns:1fr}.jr-cols>div+div{border-left:0;padding-left:0}}
 @media (prefers-reduced-motion:reduce){.jrn,.jrn .an,.jr-stamp{animation:none;opacity:1}}
@@ -1135,6 +1132,41 @@ i.cr{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;pla
   .sheet.live.al .scoreb>div:not(.alm){display:flex;align-items:center;justify-content:center;gap:14px;align-self:center}.sheet.live.al .scoreb>div:first-child{flex-direction:row-reverse}.alx{margin:0;flex:none}.sheet.live.al .scoreb .tn{font-size:calc(var(--anz)*1.25);text-align:right}.sheet.live.al .scoreb>div:last-child .tn{text-align:left}.sheet.live.al .scoreb .tn{flex:1}
   .al .ambl,.al .lvh .lvd{justify-content:center}.al .lvd>span{flex:0 1 560px}}
 @media (orientation:landscape) and (max-height:500px){.alx{display:none}.sheet.live.al .scoreb{padding:3px 10px}.sheet.live.al .scoreb .sc{height:32px;font-size:calc(var(--asz)*.58);min-width:84px}.alm{flex-direction:row}.alt{min-height:28px;padding:3px 16px}}
+/* ----- tela de campeão (campeao.js): cartaz com a taça no pódio, jornal e botões; cp-* é o formato do bloco e cpf-*, a família ----- */
+.sheet.cp{position:relative;padding:0;display:grid;background:var(--bg)}.cp>.x{position:absolute;float:none;top:12px;right:12px;margin:0;z-index:4;width:38px;height:38px;background:rgba(0,0,0,.5);border:0;color:#fff}
+.cex{position:relative;isolation:isolate;overflow:hidden;padding:18px 12px 16px;background:var(--cpg);color:var(--ink);text-align:center}
+.ceh{padding:0 34px}.cem{display:grid;place-items:center;height:62px;font-style:normal}.cem>*{max-height:62px;max-width:230px}.cem>.clg{width:60px;height:60px;object-fit:contain}
+.cec{margin:8px 0 0;font:var(--afw) calc(var(--anz)*1.12)/1.1 var(--afn);font-stretch:var(--afs);text-wrap:balance}.cet{margin:0 -30px;padding:.12em 0 .1em;font:var(--afw) calc(var(--asz)*.92)/.98 var(--afn);font-stretch:var(--afs);letter-spacing:0;color:var(--acc);text-wrap:balance}.cet span{display:inline-block}.cet.m{font-size:calc(var(--asz)*.74)}.ces{margin:7px 0 0;font:500 13px/1.3 var(--ui);color:var(--in2);text-wrap:balance}
+.cp-up :is(.cec,.cet,.ceb>b,.jr-h){text-transform:uppercase}
+.ceg{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:0 6px;max-width:400px;margin:12px auto 0}.ceo{position:absolute;z-index:-1;left:50%;top:-22px;width:min(360px,100%);transform:translateX(-50%)}
+.ceb{display:grid;grid-template-rows:auto auto 36px;justify-items:center;min-width:0}.ceb.b1{grid-column:2;grid-row:1}.ceb.b2{grid-column:1;grid-row:1}.ceb.b3{grid-column:3;grid-row:1}
+.cea{display:grid;align-items:end;margin-bottom:-3px;position:relative;z-index:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}.cea>*{display:block}
+.ceb>.k{grid-row:2}.ceb>b{grid-row:3}.ceb>small{grid-row:4}.ceb .k{position:relative;width:100%;height:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--bk);color:var(--tk);border-radius:var(--br,0);clip-path:var(--bc,none)}.b1{--bk:var(--p1);--tk:var(--t1)}.b2{--bk:var(--p2);--tk:var(--t2)}.b3{--bk:var(--p3);--tk:var(--t3)}.b2 .k,.b3 .k{height:96px}
+.ceb .k em{font:var(--afw) 23px/1 var(--afn);font-stretch:var(--afs);font-style:normal}.ceb .k>:is(svg,img){filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.ceb strong{font:var(--afw) calc(var(--asz)*.7)/1 var(--afn);font-stretch:var(--afs);display:flex;align-items:center;gap:6px}.ceb strong.m{font-size:calc(var(--asz)*.5)}.ceb strong i{font:600 15px/1 var(--ui)}.ceb .k span{font:600 12px/1.2 var(--ui);padding:0 6px;text-wrap:balance}
+.ceb>b{margin-top:7px;max-width:100%;font:var(--afw) calc(var(--anz)*.8)/1.08 var(--afn);font-stretch:var(--afs);overflow-wrap:anywhere;text-wrap:balance}.ceb>small{font:600 12.5px/1.2 var(--ui);color:var(--in2)}.ceb:has(>small){grid-template-rows:auto auto auto 18px}
+/* formato dos blocos */
+.cp-mole{--br:14px 14px 0 0}.cp-arco{--br:60px 60px 0 0}.cp-arco .k{padding-top:14px}.cp-folha{--br:34px 0 0 0}.cp-folha .b3{--br:0 34px 0 0}.cp-folha .b1{--br:44px 44px 0 0}
+.cp-corte{--bc:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% 100%,0 100%,0 15px)}.cp-diag{--bc:polygon(16px 0,100% 0,100% 100%,0 100%,0 16px)}.cp-diag .b3{--bc:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}.cp-diag .b1{--bc:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%,0 16px)}
+.cp-los{--bc:polygon(50% 0,100% 24px,100% 100%,0 100%,0 24px)}.cp-los .k{padding-top:16px}.cp-los .cea{margin-bottom:-16px}.cp-ponta .b1{--bc:polygon(0 0,100% 0,100% 100%,0 100%)}.cp-ponta .b2{--bc:polygon(0 26px,100% 0,100% 100%,0 100%)}.cp-ponta .b3{--bc:polygon(0 0,100% 26px,100% 100%,0 100%)}.cp-ponta :is(.b2,.b3) .k{padding-top:14px}
+.cp-luz .k{border-top:4px solid;border-image:linear-gradient(90deg,#ffd23f,#ff3d6e,#7a2cff,#1b2cff) 1}.cpf-uyl .k{border-image:linear-gradient(90deg,#7fe0d0,#fff,#3f6bd0) 1}.cp-placa .k{border:solid #c98a1c;border-width:3px 0 0;box-shadow:inset 0 5px 0 rgba(0,0,0,.25)}
+.cp-placa .k::after{content:"";position:absolute;left:8px;right:8px;bottom:7px;height:15px;background:repeating-linear-gradient(90deg,#f7cf62 0 14px,transparent 14px 18px) 0 0/100% 6px no-repeat,repeating-linear-gradient(90deg,#c9ccd2 0 14px,transparent 14px 18px) 0 9px/100% 6px no-repeat}.cp-placa .k{padding:5px 0 24px;gap:3px}.cp-placa .k em{font-size:19px}.cp-placa .b2 .k>:is(svg,img){height:40px;width:auto}
+/* famílias */
+.cpf-lib .cet,.cpf-sula .cet,.cpf-mund .cet{background:linear-gradient(180deg,#fff0bf,var(--acc) 60%,color-mix(in srgb,var(--acc) 72%,#000));-webkit-background-clip:text;background-clip:text;color:transparent}.cpf-copa .cet{color:#fff;text-shadow:0 2px 0 #0a1f57,0 0 1px #0a1f57}.cpf-ucl .cet,.cpf-uyl .cet{transform:skewX(-9deg)}
+.cpf-rec .cet{color:#fff}.cpf-epl .cet{background:linear-gradient(95deg,#e2ff2b,#5dfa62 45%,#3ff0e0);-webkit-background-clip:text;background-clip:text;color:transparent}.cpf-pau .cet,.cpf-esp .cet{color:#fff}.cpf-sup .cet{background:linear-gradient(90deg,#f3d998,#cfa656 50%,#b98d3f);-webkit-background-clip:text;background-clip:text;color:transparent}
+:is(.cpf-lib,.cpf-rec,.cpf-inter,.cpf-pau) .ceo{-webkit-mask:radial-gradient(circle at 50% 50%,#000 38%,transparent 68%);mask:radial-gradient(circle at 50% 50%,#000 38%,transparent 68%)}
+/* papel picado: formato e cores da competição */
+.cef{z-index:2}.cef i{width:var(--z);height:var(--z);border-radius:0;clip-path:var(--cfs,none)}
+/* jornal, texto e botões */
+.cey{padding:14px 14px 4px;color:var(--tx)}.ceq{margin:0;text-align:center;font-size:14.5px;line-height:1.4;text-wrap:balance}.cey .jrn.finjr{margin-top:12px;animation:jrSpin .9s 1.2s cubic-bezier(.2,.75,.25,1) both;overflow:hidden}
+.cp .jr-mast{margin:-14px -14px 12px;padding:11px 14px 10px;border:0;background:var(--acc);color:var(--ack)}.cp .jr-mast :is(h2,small){color:inherit}.cp .jr-mast h2{font-size:clamp(20px,6.6vw,28px)}.cp .jr-h{font:var(--afw) clamp(20px,calc(var(--anz)*1.25),28px)/1.1 var(--afn);font-stretch:var(--afs)}
+.cez{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 26%)}.cez .btn{flex:1;border-radius:var(--arr)}.cez .btn.gold{background:var(--acc);border-color:var(--acc);color:var(--ack)}
+@media (prefers-reduced-motion:reduce){.cp *{animation:none!important}}
+@media (max-width:350px){.cet{font-size:calc(var(--asz)*.76)}.ceh{padding:0 20px}}
+@media (min-width:900px),(orientation:landscape) and (max-height:500px){.sheet.cp{max-width:980px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.cex{grid-column:1;grid-row:1/3;display:grid;align-content:center}.cey{grid-column:2;padding:58px 18px 8px;align-self:center}.cez{grid-column:2;padding:10px 18px 18px}}
+@media (orientation:landscape) and (max-height:500px){.cex{padding:8px 12px}.cem{display:none}.cec{margin-top:0;font-size:calc(var(--anz)*.85)}.cet{font-size:calc(var(--asz)*.56);padding:.08em 0}.ces{margin-top:0;font-size:12px}.ceg{margin-top:4px;max-width:330px}.ceo{top:-14px;width:230px}
+  .cea>*{height:112px!important;width:auto!important}.ceb{grid-template-rows:auto auto 20px}.ceb:has(>small){grid-template-rows:auto auto auto 14px}.ceb .k{height:82px;gap:2px}.b2 .k,.b3 .k{height:64px}.ceb .k em{font-size:16px}.b1 .k>:is(svg,img){height:42px;width:auto}:is(.b2,.b3) .k>:is(svg,img){height:32px;width:auto}.ceb strong{font-size:calc(var(--asz)*.5)}.ceb>b{margin-top:4px;font-size:calc(var(--anz)*.66)}.cp-placa .k{padding-bottom:17px}
+  .cet.m{font-size:calc(var(--asz)*.46)}.cp-placa .k{padding:3px 0 17px}.cp .jr-mast{padding:7px 14px 6px}.cp .jr-mast h2{font-size:22px;margin:2px 0}.cey{padding:12px 14px 4px;align-self:start}.ceq{padding-right:44px;font-size:13px}.cez{padding:8px 14px 10px}}
 /* ----- animações das telas (movimento.js) ----- */
 #app{overflow-x:clip}.mvgh{position:fixed;inset:0;z-index:49;pointer-events:none;background:rgba(3,6,4,.8)}
 .mvd{position:absolute;right:6px;top:-9px;z-index:3;padding:1px 7px;border-radius:9px;font:700 13px/1.35 var(--disp);color:#04140a;background:#5fe39a;pointer-events:none}.mvd.dn{color:#fff;background:#d8443c}
@@ -11566,40 +11598,14 @@ function finPreModal(f, um, ev) {
     <div class="sp"></div><div class="grid2"><button class="btn" data-a="finskip">⏭ Pular e ir ao jogo</button><button class="btn gold" data-a="finskip" data-e="1">⚽ Entrar em campo</button></div></div>`, f.k);
   if (post) arFinalDraw(); FIN.cur = f;
 }
-// pós-final: pódio, entrega da taça e capa especial do jornal
-function finPostModal(r, follow) {
-  const C = r.ch === 'A' ? r.A : r.B, V = r.ch === 'A' ? r.B : r.A, mine = r.user && C.id === G.me, lost = r.user && V.id === G.me, lg = compLogo(r.k, r.nm) || '🏆';
-  const sc = `${r.sc[0]} x ${r.sc[1]}`, pen = r.pen ? `<div class="mu" style="font-size:13px">Pênaltis: ${r.pen[0]} x ${r.pen[1]}</div>` : '', agg = r.two ? '<div class="mu" style="font-size:12px">placar agregado</div>' : '';
-  const third = r.third ? `<div class="pd p3">${r.third.cr(38)}<div class="blk">3</div><small>${nwe(r.third.s || r.third.n)}</small></div>` : '';
-  const cap = (() => { if (!C.id || r.liga) return ''; try { const t = T(C.id), lu = t.id === G.me ? getLineup(t) : autoLineup(t, t.form), p = lu.map(P).filter(Boolean).sort((a, b) => b.age - a.age || b.ovr - a.ovr)[0]; return p ? ' O capitão ' + p.name + ' levanta o troféu' : ''; } catch (e) { return ''; } })();
-  const vt = C.id ? tmv(T(C.id)) : { n: C.n, O: C.n, o: C.n }, cm = r.liga ? finC(r.k) : r.k === 'oly' || NTN[r.k] || !CONTN[r.k] ? { n: r.nm, d: 'de ' + r.nm, o: r.nm } : finC(r.k);
-  const hl = mine ? 'É CAMPEÃO!' : lost ? 'Faltou pouco' : (C.n + ' é ' + (C.id ? vt.c || 'campeão' : 'campeão') + '!').toUpperCase();
-  const sub = mine ? `${me().name} ${r.liga ? 'fecha a campanha e conquista' : 'vence ' + V.n + ' por ' + (r.ch === 'A' ? r.sc[0] + 'x' + r.sc[1] : r.sc[1] + 'x' + r.sc[0]) + ' e conquista'} ${cm.o || cm.n} ${r.yr}` : lost ? `${C.n} fica com a taça ${cm.d || ''}; ${me().name} termina como vice` : `Na decisão ${cm.d || ''} ${r.yr}, ${C.n} supera ${V.n}`;
-  const conf = mine || follow ? `<div class="fconf" aria-hidden="true">${Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 13) % 20) / 10}s;--c:${['#ffd34d', '#ffffff', '#3ad07a', '#4aa8ff', '#ff5a5a'][i % 5]}"></i>`).join('')}</div>` : '';
-  openModal(`${X()}<div class="fpost">${conf}<div class="fkick">${lg}<div><b>${r.liga ? 'FIM DO CAMPEONATO' : 'FINAL'}${follow ? ' • EM DESTAQUE' : ''}</b><small>${nwe(r.nm)} ${r.yr}${r.arena ? ' • ' + nwe(r.arena) : ''}</small></div></div>
-    ${r.liga ? '' : finVs(r.A, r.B, 46, `<div class="fsc">${sc}</div>${agg}${pen}`)}
-    <div class="podium">${`<div class="pd p2">${V.cr(44)}<div class="blk">2</div><small>${nwe(V.s || V.n)}</small></div>`}<div class="pd p1"><div class="trw">${finCup(r.k, 54, 'flift')}</div>${C.cr(58)}<div class="blk">1</div><small>${nwe(C.s || C.n)}</small></div>${third}</div>
-    <div class="msg ${mine ? 'ok' : ''}" style="text-align:center">🏆 Entrega da taça${r.arena && !r.liga ? ' no ' + nwe(r.arena) : ''}.${cap ? nwe(cap) + '.' : ''}${mine ? ' A festa é sua!' : ''}</div>
-    <div class="jrn finjr"><div class="jr-mast"><small>Edição especial • ${fd(G.date)}</small><h2>Jornal da Rodada</h2><small>${nwe(r.nm)}</small></div>
-    <div class="jr-main"><div class="jr-cr">${C.cr(46)}${mine ? '<div class="jr-stamp">Extra!</div>' : ''}</div><div><small class="kick">${r.liga ? 'Campeonato' : 'Final'}</small><h3 class="jr-h">${nwe(hl)}</h3><p class="jr-ld">${nwe(sub)}.</p></div></div>
-    <div class="jr-ft">Jornal fictício: notícias geradas pela simulação do jogo.</div></div>
-    <div class="sp"></div><button class="btn gold" style="width:100%" data-a="close">Continuar</button></div>`, r.k);
-}
-// cartão da final em destaque (só acompanhando): pré-jogo e, num toque, a decisão
-function finFollowModal(r) {
-  FIN.cur = r; const lg = compLogo(r.k, r.nm) || '🏆';
-  openModal(`${X()}<div class="fpre"><div class="fkick">${lg}<div><b>FINAL EM DESTAQUE</b><small>${nwe(r.nm)} ${r.yr}</small></div></div>
-    ${finVs(r.A, r.B, 56, finCup(r.k, 64, 'fup'))}${r.arena ? `<div class="fstad">🏟️ ${nwe(r.arena)}</div>` : ''}
-    <div class="fzm"><small>🔔 Zona Mista • Pré-jogo</small>Decisão! ${nwe(r.A.n)} x ${nwe(r.B.n)} valem a taça ${r.k === 'oly' ? 'olímpica' : nwe(finC(r.k).d || r.nm)}</div>
-    ${finPathH(r.A, r.B, r.pa, r.pb)}<div class="sp"></div><div class="grid2"><button class="btn ghost" data-a="close">Pular</button><button class="btn gold" data-a="finrev">▶ Ver a decisão</button></div></div>`, r.k);
-}
+// o pódio (finPostModal) e o cartão da final em destaque (finFollowModal) estão em campeao.js
 // chamado por A.play depois de advance(): pódio da sua final ou cartão da final em destaque
 function finAfter(out, ev) {
   const L = FINQ.splice(0); if (!finCfg().on) return;
   let mine = L.find(r => r.user);
   const lf = FIN.liga; FIN.liga = null;
   if (!mine && lf && out.user) {   // rodada decisiva: pódio com os três primeiros
-    const st = standings(lf.key); if (st.length >= 3) mine = { liga: 1, user: 1, k: lf.k, nm: out.user.m.comp, A: finTm(st[0].id), B: finTm(st[1].id), third: finTm(st[2].id), sc: [0, 0], ch: 'A', yr: G.year };
+    const st = standings(lf.key); if (st.length >= 3) mine = { liga: 1, user: 1, k: lf.k, nm: out.user.m.comp, A: finTm(st[0].id), B: finTm(st[1].id), third: finTm(st[2].id), pt: st.slice(0, 3).map(x => x.s.p), sc: [0, 0], ch: 'A', yr: G.year };
   }
   if (mine) {
     out.fin = mine;
@@ -12687,6 +12693,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="mundo.js"></script>
 <script src="barra.js"></script>
 <script src="aovivo.js"></script>
+<script src="campeao.js"></script>
 <script src="menus.js"></script>
 <script src="movimento.js"></script>
 <script src="pwa.js" defer></script>
