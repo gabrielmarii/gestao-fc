@@ -152,7 +152,7 @@ const lxNmOf = t => {   // nome inventado, no idioma do país do clube
   const p = L === 'pc' ? LXNP.pc : AVNP[L] || NM[L] || NM.x, f = w ? LXNP.fw[L] : null; return R.pick(f || p[0]) + ' ' + R.pick(p[1]);
 };
 function lxPl(t, pos, ovr, age, name) {
-  ovr = R.clamp(Math.round(ovr), 25, 97); const p = { id: G.nid++, name, pos, age, ovr, pot: R.clamp(ovr + (age < 24 ? R.rnd(2, 12) : 0), ovr, 99), at: ATOFF[POSG[pos]].map(x => R.clamp(ovr + x + R.rnd(-4, 4), 20, 99)), club: t.id, contract: 3, g: 0, gl: 0, a: 0, as: 0, al: 0, cs: 0, cl: 0, y: 0, susp: 0, inj: 0, cg: 0, cas: 0, ca: 0 };
+  ovr = R.clamp(Math.round(ovr), 25, 97); const p = { id: G.nid++, name, pos, age, ovr, pot: evPot(pos, age, ovr), at: evAttr(pos, age, ovr), club: t.id, contract: 3, g: 0, gl: 0, a: 0, as: 0, al: 0, cs: 0, cl: 0, y: 0, susp: 0, inj: 0, cg: 0, cas: 0, ca: 0 };
   G.players[p.id] = p; t.squad.push(p.id); return p;
 }
 function lxFit(t) {   // acerta os overalls para o time ter exatamente a força t.f
