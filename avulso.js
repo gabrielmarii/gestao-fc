@@ -314,7 +314,7 @@ async function avWorld(stop) {   // roda o mundo ao fundo até stop() valer; fal
   while (!stop()) {
     const t = performance.now(); while (performance.now() - t < 45 && !stop()) { avBgEv(); if (++n > 8000) throw new Error('competição não encontrada no calendário'); }
     if (AVU !== U) return false;
-    U.d = G.date; const b = document.querySelector('#avd'); if (b) b.textContent = fd(G.date) + ' de ' + G.year; else render(); await avWait();
+    U.d = G.date; const b = document.querySelector('#avd'); if (b) b.textContent = fd(G.date); else render(); await avWait();
     if (AVU !== U) return false;
   }
   return AVU === U;
@@ -397,7 +397,7 @@ function avHub() {
 }
 function avLoadScr() {
   const c = avFam(AVU.k) === 'c';
-  return `<div class="start" style="text-align:center;padding-top:16vh">${avIcoB(AVU.k, 84)}<h1 style="font-size:28px;margin-top:16px">${avNm(AVU.k)}</h1><div class="sub" style="margin-top:8px">${c ? 'O resto do futebol está sendo jogado até a competição começar' : 'Preparando a competição'}</div><div class="avl"><i></i></div><b id="avd" class="gold" style="font:600 20px var(--disp)">${AVU.d ? fd(AVU.d) + ' de ' + AVU.d.slice(0, 4) : 'Montando os elencos'}</b><div class="sp"></div><div class="sp"></div><button class="btn ghost sm" data-a="avcancel">Cancelar</button></div>`;
+  return `<div class="start" style="text-align:center;padding-top:16vh">${avIcoB(AVU.k, 84)}<h1 style="font-size:28px;margin-top:16px">${avNm(AVU.k)}</h1><div class="sub" style="margin-top:8px">${c ? 'O resto do futebol está sendo jogado até a competição começar' : 'Preparando a competição'}</div><div class="avl"><i></i></div><b id="avd" class="gold" style="font:600 20px var(--disp)">${AVU.d ? fd(AVU.d) : 'Montando os elencos'}</b><div class="sp"></div><div class="sp"></div><button class="btn ghost sm" data-a="avcancel">Cancelar</button></div>`;
 }
 function avPickList() {
   const q = norm(AVU.q || '').trim(), l = AVU.l.filter(x => !q || norm(x.n + ' ' + (x.u || '')).includes(q));
