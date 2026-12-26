@@ -4,7 +4,7 @@
    Competição nova: sem nada aqui, usa as cores dela em TH; com arte própria, um caso em bjMk. */
 'use strict';
 
-const BJ_FAM = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', mund: 'mund', fmund: 'mund', inter: 'inter', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', ENG: 'epl', ESP: 'esp', cdr: 'rey', sesp: 'spe', kl: 'kl', wc: 'wc', cop: 'cop', b: 'bz', bpo: 'bz' };
+const BJ_FAM = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', mund: 'mund', fmund: 'mund', inter: 'inter', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', ENG: 'epl', c: 'sec', ESP: 'esp', cdr: 'rey', sesp: 'spe', kl: 'kl', wc: 'wc', cop: 'cop', b: 'bz', bpo: 'bz' };
 // competições sem tema próprio: [faixa, fundo, segunda faixa, botão]
 const BJ_COR = { fem: ['#8e2a8c', '#21083a', '#e0358b', '#ff8fd0'], wwc: ['#f2c94c', '#06382e', '#12806a', '#f7d566'], ca: ['#d8352f', '#0b1f55', '#2468d6', '#ffd24a'], elim: ['#1c8a4c', '#062a1a', '#f2c230', '#f7d23e'], oly: ['#2f7de1', '#0a1d45', '#f2c230', '#ffd24a'],
   ss: ['#d7262e', '#1d3e8a', '#f2c230', '#ffd24a'], facup: ['#c8102e', '#1b2b5e', '#ffffff', '#ffffff'], csh: ['#c8102e', '#1b2b5e', '#ffffff', '#ffffff'], eflc: ['#19a978', '#0b5c43', '#e8e8e8', '#8df2cd'], cit: ['#009246', '#0a3b8c', '#e8e8e8', '#ffffff'], sita: ['#e8e8e8', '#0a3b8c', '#009246', '#ffffff'],
@@ -14,7 +14,7 @@ const BJ_UF = { AC: 'yag', AL: 'rbw', AM: 'rbw', AP: 'yga', BA: 'rbw', CE: 'ygw'
 const BJ_TI = { g: '#15803f', G: '#0f5c34', a: '#1b9a52', y: '#ffd23f', r: '#e02d35', R: '#6d0f1a', b: '#154aa8', c: '#5fb0ff', w: '#ffffff', k: '#241a1b', p: '#ff8fb6' };
 const bjUf = k => { const t = BJ_UF[k.slice(1)]; if (!isUF(k) || !t) return null; const [a, b, c] = [...t].map(x => BJ_TI[x]); return [a, b, c, t.includes('y') ? BJ_TI.y : '#ffffff']; };
 const bjKey = k => { if (k !== 'est') return k; const C = G.cx && G.cx.est, u = C ? C.uf || (T(C.teams[0]) || {}).uf : me().uf; return 'u' + u; };
-const BJ_CUP = { lib: 'lib', sula: 'sula', copa: 'cbr', mund: 'mund', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', epl: 'epl', esp: 'esp', rey: 'rey', spe: 'spe', pau: 'pau', wc: 'wc', cop: 'cop', bz: 'srb' };
+const BJ_CUP = { lib: 'lib', sula: 'sula', copa: 'cbr', mund: 'mund', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', epl: 'epl', sec: 'sec', esp: 'esp', rey: 'rey', spe: 'spe', pau: 'pau', wc: 'wc', cop: 'cop', bz: 'srb' };
 const _bjO = {};
 const bjFam = k => isSP(k) ? 'pau' : BJ_FAM[k] || (AR_LG[k] ? 'liga' : 'x');
 const bjUrl = (w, s, d) => "url('data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 64" width="${w}" height="64">${d ? `<defs>${d}</defs>` : ''}${s}</svg>`).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + "')";
@@ -45,6 +45,10 @@ function bjMk(k, f) {
   if (f === 'epl') {   // roxo com a faixa em raio
     const b = 'M62 -2h46l28 32h-17l32 36h-48l-30 -34h17z', s = bjN(3, i => `<path d="${b}" transform="translate(${i * 56} 0)" fill="url(#g)"/>`);
     return [`${bjR(230, s, bjG('g', [[0, '#b06bff'], [1, '#6a1fc9', .7]], 'x2="0" y2="1"'))},${bjL(70, `<path d="${b}" transform="translate(-84 0)" fill="#9747ff"/>`)},#37003c`, '#fff', '#dccbea', 'linear-gradient(95deg,#e2ff2b,#5dfa62 45%,#3ff0e0)', '#37003c', '#7a35e0'];
+  }
+  if (f === 'sec') {   // manchas que somem para o meio e o risco amarelo
+    const m = (w, y, a, b) => [`<g mask="url(#m)"><svg width="${w}" height="64" viewBox="${y} ${w} 64">${cscMancha(400, 420, 9, 33, '#2420ac', 60)}</svg></g>`, `${a ? bjG('a', [[b, '#fff'], [a, '#000']]) : bjG('a', [[a, '#000'], [b, '#fff']])}<mask id="m"><path fill="url(#a)" d="M0 0h${w}v64H0z"/></mask>`], R0 = m(230, '60 90', 0, .45), L0 = m(110, '0 10', 1, .4);
+    return [`${bjR(230, R0[0] + '<path d="M118 64L150 0h9l-32 64z" fill="#fff84d"/><path d="M134 64L166 0h3l-32 64z" fill="#fff84d" opacity=".55"/>', R0[1])},${bjL(110, L0[0], L0[1])},linear-gradient(100deg,#00006a,#0c0c9c)`, '#fff', '#d9d8ff', '#fff84d', '#00005e', '#3f3bd8'];
   }
   if (f === 'pau') return ['radial-gradient(26% 150% at 74% 110%,#ff5a12 0,#e0461caa 45%,transparent),radial-gradient(22% 130% at 58% -10%,#e0269a 0,#a11fc088 50%,transparent),radial-gradient(20% 150% at -3% 60%,#ff2d78 0,#a11fc099 50%,transparent),linear-gradient(100deg,#1b14d8,#0d0798 60%,#1508c4)', '#fff', '#dcdaff', 'linear-gradient(95deg,#ff2d78,#ff5a12)', '#fff', '#5a52ff'];   // manchas rosa e laranja
   if (f === 'esp') return [`${ofOn() ? bjR(230, `<path fill="#ff4b44" d="${ES_M.ll[2]}" transform="translate(66 -22) scale(1.15)"/>`) + ',' : ''}linear-gradient(100deg,#03031f,#0a0a34)`, '#fff', '#d3d5ec', '#ff4b44', '#08082b', '#3b3b78'];   // o símbolo gigante em coral

@@ -37,6 +37,7 @@ const CP_S = {
   ucl: () => '<linearGradient id="cpu" x2="1" y2="1"><stop stop-color="#7df0ff"/><stop offset=".4" stop-color="#f7f3a0"/><stop offset=".6" stop-color="#ff3d6e"/><stop offset="1" stop-color="#5b2bff"/></linearGradient>' + `<g fill="none" stroke="url(#cpu)">${Array.from({ length: 12 }, (_, i) => `<ellipse cx="180" cy="150" rx="${98 + i * 5}" ry="${112 - i * 4}" transform="rotate(${i * 15 - 30} 180 150)" stroke-width="1.6"/>`).join('')}</g>`,
   uel: c => `<g fill="none" stroke="${c}">${Array.from({ length: 7 }, (_, i) => `<polygon points="${cpPoly(8, 92 + i * 15, Math.PI / 8)}" stroke-width="${(5 - i * .65).toFixed(1)}" opacity="${(1 - i * .13).toFixed(2)}"/>`).join('')}</g>`,
   epl: () => { const b = 'M62 -2h46l28 32h-17l32 36h-48l-30 -34h17z', z = (x, y, s, o) => `<path d="${b}" transform="translate(${x} ${y}) scale(${s})" fill="#9747ff" opacity="${o}"/>`; return z(-62, 17, 2.7, .9); },
+  sec: () => `<radialGradient id="cpc"><stop stop-color="#5b7bff"/><stop offset="1" stop-color="#2436d6" stop-opacity="0"/></radialGradient><circle cx="180" cy="150" r="148" fill="url(#cpc)"/><path d="M-4 214Q70 196 150 236T364 226v26Q262 262 180 252T-4 244z" fill="#3b63ff"/><path d="M-4 236Q80 214 168 254T364 246v13Q262 280 176 268T-4 256z" fill="#fff" opacity=".94"/><g fill="none" stroke="#ffd471"><circle cx="180" cy="150" r="122" stroke-width="12" opacity=".25"/><circle cx="180" cy="150" r="122" stroke-width="4"/><circle cx="180" cy="150" r="112" stroke-width="1.4" opacity=".8"/></g>`,
   esp: c => ofOn() ? `<path transform="translate(26 6) scale(2.9)" fill="${c}" d="${ES_M.ll[2]}"/>` : `<path fill="${c}" d="M60 290L190 10h70L130 290z"/>`,
   rey: () => `<g fill="#d00f33">${[0, 1, 2, 3].map(i => `<path d="M${76 + i * 26} ${20 + i * 14}h15v${220 - i * 18}h-15zM${269 - i * 26} ${20 + i * 14}h15v${220 - i * 18}h-15z" opacity="${(1 - i * .2).toFixed(1)}"/>`).join('')}</g>`,
   spe: c => `<path fill="${c}" d="M180 20L318 260H42z"/><path fill="#a59d92" d="M180 20l138 240-138-70z"/>`,
@@ -65,6 +66,7 @@ const CP_F = {
   uel: { s: 'corte', p: [['#ff6900', '#0a0605'], ['#3a302c', '#fff'], ['#3a302c', '#fff']], c: ['#ff6900', '#ff9a2e', '#ffffff'], f: 'raio' },
   uecl: { s: 'corte', p: [['#2dbe6c', '#03140c'], ['#0d3b25', '#d6ffe6'], ['#0d3b25', '#d6ffe6']], c: ['#2dbe6c', '#8df5b8', '#ffffff'], f: 'raio' },
   epl: { s: 'folha', p: [['linear-gradient(120deg,#e2ff2b,#5dfa62 50%,#3ff0e0)', '#37003c'], ['#fff', '#37003c'], ['#6a1fc9', '#fff']], c: ['#e2ff2b', '#3ff0e0', '#9747ff', '#ffffff'], f: 'raio' },
+  sec: { s: 'corte', p: [['#fff84d', '#00005e'], ['#00302a', '#fff200'], ['#00302a', '#fff200']], c: ['#fff84d', '#ffffff', '#4d6bff', '#c9d2ff'], f: 'fita' },
   esp: { s: 'reto', p: [['#fff', '#03031f'], ['#2a2a6b', '#fff'], ['#2a2a6b', '#fff']], c: ['#ff4b44', '#ffffff', '#ffb3af'], f: '' },
   rey: { s: 'reto', p: [['#ffd100', '#1d172c'], ['#4a3f69', '#fff'], ['#4a3f69', '#fff']], c: ['#ffd100', '#d8103a', '#ffffff'], f: 'fita' },
   spe: { s: 'ponta', p: [['#fff', '#14151f'], ['#5a554e', '#fff'], ['#5a554e', '#fff']], c: ['#ff2d0a', '#a59d92', '#ffffff'], f: 'tri' },
@@ -86,7 +88,7 @@ function cpOf(k) {   // visual completo de uma competição
 }
 const cpCup = (v, h) => v.cup === 'kl' ? `<img class="arcup" src="taca-kings.svg" height="${h}" alt="">` : arCupSvg(v.cup, h);
 function cpMk(v, nm, y) {   // marca da competição no topo
-  const k = v.K, e = isSP(k) ? '' : { ucl: () => uclBola(44), uel: () => uelMk(50), ENG: () => eplMarca(34), b: () => sbMarca(46), ESP: () => esMk('laliga', 26), cdr: () => esMk('rey', 42, '', 'c'), sesp: () => esMk('sup', 62), sup: () => supEm(54), wc: () => cmEm(y, 58), cop: () => coMk(36, y), kl: () => kgLk(G.kl ? G.kl.sp : 0, 54) }[k];
+  const k = v.K, e = isSP(k) ? '' : { ucl: () => uclBola(44), uel: () => uelMk(50), ENG: () => eplMarca(34), c: () => cscMk(66, { n: 1 }), b: () => sbMarca(46), ESP: () => esMk('laliga', 26), cdr: () => esMk('rey', 42, '', 'c'), sesp: () => esMk('sup', 62), sup: () => supEm(54), wc: () => cmEm(y, 58), cop: () => coMk(36, y), kl: () => kgLk(G.kl ? G.kl.sp : 0, 54) }[k];
   return `<i class="cem">${e ? e() : compLogo(k, nm) || ''}</i>`;
 }
 const cpHd = (v, nm, y, club, t, sub) => `<header class="ceh">${cpMk(v, nm, y)}<p class="cec">${nwe(club)}</p><h2 class="cet${t.some(x => x.length > 18) ? ' m' : ''}">${t.map(x => `<span>${nwe(x)}</span>`).join(' ')}</h2><p class="ces">${nwe(sub)}</p></header>`;
