@@ -1209,7 +1209,8 @@ let ONB = null;   // sala da carreira que está sendo criada (lida por newGame)
 const humT = () => G.on ? G.on.ids.map(T) : [T(G.me)];   // clubes comandados por pessoas
 const hum = id => id === G.me || !!(G.on && G.on.ids.includes(id));
 const humPut = (ids, n, ok) => { (G.on ? G.on.ids : [G.me]).forEach(m => { if (ids.includes(m) || (ok && !ok(m))) return; let i = n - 1; while (i > 0 && hum(ids[i])) i--; ids[i] = m; }); return ids; };   // garante a vaga dos técnicos numa lista de n clubes
-const flOn = () => !!(G && G.on && G.on.fl);   // online no modo livre: todas as competições na mesma temporada (livre.js)
+const flOn = () => !!(G && (G.on ? G.on.fl : G.fl));   // modo livre, na sala online ou na carreira sozinho (G.fl): todas as competições na mesma temporada (livre.js)
+let NGX = null;   // opções da carreira que está sendo criada (lidas por newGame): { fl: modo livre, el: montar o elenco }
 const humMatch = ev => G.on.ids.some(id => { const m = G.me; G.me = id; try { return !!userMatchOf(ev); } finally { G.me = m; } });
 const R = {
   rnd: (a, b) => a + Math.floor(Math.random() * (b - a + 1)),
@@ -2047,7 +2048,7 @@ function mkClubs() {   // todos os clubes com os elencos do início do jogo (car
 function newGame(meId, coach, diff, cpTpl, inj) {
   try { if (G && G.cs && !G.on) pfSync(); } catch (e) { }   // guarda a carreira anterior nas estatísticas gerais
   G = { v: 16, ab: { on: 1, rot: 1, fm: 0 }, f2: 1, jr: { n: 0, on: 1, ed: null, nu: 0, last: 0 }, nw: [], nwId: 0, nwSeen: 0, nst: null, aw: [], hof: [], year: 2027, nid: 1, players: {}, teams: [], hist: {}, sc: {}, cx: {}, coach: { name: coach || 'Júnior', rep: 40, hist: [] }, diff: diff == null ? 1 : diff, news: [], offers: [], seasonHist: [], free: [], ledger: {}, ui: {} };
-  if (ONB) G.on = ONB;
+  if (ONB) G.on = ONB; else if (NGX && NGX.fl) { G.fl = 1; G.ycfg = { auto: 1 }; }   // no modo livre os jogos da base rodam sozinhos (dá para ligar em Config.)
   mkClubs();
   if (AVB) { G.mode = 'av'; meId = meId(); }   // campeonato avulso: quem ocupa o cargo só é escolhido com os clubes montados
   G.me = meId; const me = T(meId);
@@ -2064,7 +2065,7 @@ function newGame(meId, coach, diff, cpTpl, inj) {
   { const c = cpP(); if (c) pushNews('Seu jogador ' + c.name + ' (' + c.age + ' anos, ' + c.pos + ') começa a carreira no ' + me.name + '.', 'club'); }
   pushNews('Bem-vindo ao ' + me.name + '! A diretoria espera um bom trabalho, professor ' + G.coach.name + '.', 'club');
   if (G.inj) pushNews('Um investidor injetou ' + money(G.inj) + ' no caixa do ' + me.name + ' antes da temporada.', 'club');
-  csInit(); skipLead();
+  csInit(); skipLead(); if (NGX && NGX.el) G.el = [];   // elenco.js
   save(); return G;
 }
 
@@ -3869,7 +3870,7 @@ function mundQual() {
 const PRE_FR = ['01-30', '02-06', '02-13'];      // dias (mês-dia) dos amistosos de pré-temporada
 const FIFA_WK = [4, 15, 28, 33, 38];             // semanas (contadas da 1ª rodada) com data FIFA: março, junho, setembro, outubro e novembro
 function friendlyPairs(n) {
-  if (G.on) return [];   // online: direto para os jogos oficiais
+  if (G.on || flOn()) return [];   // online e modo livre: direto para os jogos oficiais
   const me = T(G.me), pool = G.teams.filter(t => t.id !== G.me && (me.lg ? t.conf === 'EU' : !t.ext)).map(t => ({ id: t.id, w: Math.exp(-Math.abs(t.rep - me.rep) / 14) })), out = [];
   for (let i = 0; i < n && pool.length; i++) {
     const tot = pool.reduce((s, x) => s + x.w, 0); let r = Math.random() * tot, k = 0;
@@ -4281,7 +4282,7 @@ function finalizeHist(s1, s2, rec) {
   Object.keys(G.cont).forEach(k => { if (G.eu && EUK.has(k)) return; H(k, G.cont[k].champ, G.cont[k].vice, k === 'lib' ? { venue: venueStr((G.venues || {}).lib) } : null); rec[k] = G.cont[k].champ; });
   Object.keys(G.cx).forEach(k => { const C = G.cx[k]; if (G.eu && EUK.has(k)) return; if (C) { H(k, C.champ, C.vice); rec[k] = C.champ; if (k === 'est' && C.uf) { H('u' + C.uf, C.champ, C.vice); const a = G.hist.est[G.hist.est.length - 1], b = (G.hist['u' + C.uf] || []).slice(-1)[0]; if (a && b && a.y === y && b.y === y) { b.art = a.art; b.ast = a.ast; } rec['u' + C.uf] = C.champ; } } });
   if (G.eu) { if (G.euRec && G.euRec.y === y) Object.assign(rec, G.euRec.r); return; }   // Europa: a temporada fecha em junho (euTurn)
-  LGS.forEach(l => { if (G.res[l] && G.res[l].length) { const st = standings(l); H(l, st[0].id, st[1].id, tx(st[0])); if (!flOn()) T(st[0].id).tl.push([y, l]); rec[l] = st[0].id; } });   // modo livre: onEnd() já registrou
+  LGS.forEach(l => { if (G.res[l] && G.res[l].length) { const st = standings(l); H(l, st[0].id, st[1].id, tx(st[0])); if (!(G.on && flOn())) T(st[0].id).tl.push([y, l]); rec[l] = st[0].id; } });   // modo livre online: onEnd() já registrou
 }
 
 // ===================== FUTEBOL FEMININO E KINGS LEAGUE =====================
@@ -4928,7 +4929,7 @@ function pressAnswer(i) {
 // ---------- propostas de emprego ----------
 const brClub = t => !t.ext && !t.foreign;
 function jobPool(mode) {
-  if (G.on) return [];
+  if (G.on || flOn()) return [];
   const mt = T(G.me), cr = G.coach.rep, have = new Set((G.jobs || []).map(j => j.club));
   return G.teams.filter(t => t.id !== G.me && !have.has(t.id) && ((brClub(t) && t.div >= 1 && t.div <= 4) || (t.lg && cr >= 72 && mode !== 'fired'))).filter(t =>
     mode === 'fired' ? t.rep <= mt.rep - 2 && t.rep <= cr + 12 && t.rep >= Math.min(mt.rep - 25, cr * .5)
@@ -4963,7 +4964,7 @@ function jobExpire() {
 }
 function sponFor(t) { const b = sponBase(t); return [{ name: 'Banco Nacional', val: +(b * .85).toFixed(1), bonus: 0 }, { name: 'Telecom Brasil', val: +b.toFixed(1), bonus: +(b * .15).toFixed(1) }, { name: 'Cervejaria Sol', val: +(b * .7).toFixed(1), bonus: +(b * .6).toFixed(1) }]; }
 function switchClub(nid) {   // o técnico assume outro clube (vale no meio da temporada: o calendário já inclui todos os clubes)
-  const old = T(G.me), nt = T(nid); if (!nt || nid === G.me) return 'Clube inválido.';
+  const old = T(G.me), nt = T(nid); if (!nt || nid === G.me) return 'Clube inválido.'; if (flOn()) return FLJOB;
   const wasFired = !!G.fired;
   G.me = nid; G.fired = false; G.ult = null; G.sackWhy = null; G.offers = []; G.ledger = {}; G.ledM = {}; G.jobs = []; G.press = null;
   old.lineup = null; if (!FORMS[nt.form]) nt.form = '4-4-2'; if (!STY[nt.style]) nt.style = 'eq';
@@ -5023,6 +5024,7 @@ function cdChance(t) {
 }
 const cdLab = p => p >= 60 ? ['Alta', 'neon'] : p >= 30 ? ['Média', 'gold'] : p >= 12 ? ['Baixa', 'red'] : ['Muito baixa', 'red'];
 function cdBlock(id) {   // motivo para não poder se candidatar agora (ou null)
+  if (flOn()) return FLJOB;
   const c = cdS(), k = String(id);
   if (id === 'sel') { if (G.sel) return 'Você já comanda a Seleção.'; if (G.selInv) return 'A CBF já fez um convite: responda em Propostas.'; }
   else { if (id === G.me) return 'Você já treina este clube.'; if ((G.jobs || []).some(j => j.club === id)) return 'Este clube já fez uma proposta: veja acima.';
@@ -5091,7 +5093,8 @@ function cdTick() {   // respostas que estavam em avaliação
 // Confiança da diretoria (G.board.dir) cai com derrotas. Abaixo de 22%: ultimato (pontos mínimos nos próximos 3 jogos).
 // Demite se: confiança abaixo de 8%, ultimato não cumprido ou 5 derrotas seguidas com confiança abaixo de 40%.
 // Config. › Demissão por resultados desliga tudo (G.sack = 0).
-const sackOn = () => G.sack == null ? 1 : G.sack;
+const sackOn = () => G.fl ? 0 : G.sack == null ? 1 : G.sack;   // modo livre: sem demissão nem troca de clube (as vagas são do clube escolhido)
+const FLJOB = 'No modo livre você comanda o mesmo clube a carreira toda.';
 function sackStreak() { let n = 0; for (const m of (G.mlog || [])) { if (m.fr || m.yth) continue; if (m.r === 'D') n++; else break; } return n; }
 function sackFire(why) {
   G.fired = true; G.ult = null; G.sackWhy = why; G.coach.rep = R.clamp(G.coach.rep - 2, 5, 100);
@@ -7322,7 +7325,7 @@ function endSeason() {
   try {
     if (!lg0 && me.div < div0) G.st.ups = (G.st.ups || 0) + 1;
     G.morale = 60 + ((G.morale == null ? 60 : G.morale) - 60) * .5;
-    achCheck(); if (!G.on) { jobsSeason(y, pos, exp, titles.length); selTournament(y, sum); } achCheck(); G.jobNew = !!(G.jobs.length || G.selInv);
+    achCheck(); if (!G.on && !flOn()) { jobsSeason(y, pos, exp, titles.length); selTournament(y, sum); } achCheck(); G.jobNew = !!(G.jobs.length || G.selInv);
   } catch (e) { NWERR.push('fim de temporada (novidades): ' + e.message); }
   G.seasonHist.push({ year: y, pos, club: me.name, titles });
   G.summary = sum;
@@ -8577,9 +8580,9 @@ const stBadge = p => fgBadge(p) + (p.inj ? `<span class="badge b-i">🏥 ${p.inj
 
 // ---------- INÍCIO ----------
 function pHome() {
-  const u = ui(); const tabs = [['next', 'Painel'], ['match', '⚽ Próximo Jogo'], ['h2h', '📊 Confrontos'], ['camp', '🏆 Campeões'], ['stats', '📈 Estatísticas'], ['news', '📰 Notícias' + nwBadge()], ['career', 'Meu Perfil'], G.on ? ['on', G.on.ids.length > 2 ? '👥 Disputa' : '👥 Duelo'] : ['jobs', '💼 Propostas' + ((G.jobs || []).length + (G.selInv ? 1 : 0) ? ' (' + ((G.jobs || []).length + (G.selInv ? 1 : 0)) + ')' : '')], ['ach', '🏅 Conquistas']];
+  const u = ui(); const tabs = [['next', 'Painel'], ['match', '⚽ Próximo Jogo'], ['h2h', '📊 Confrontos'], ['camp', '🏆 Campeões'], ['stats', '📈 Estatísticas'], ['news', '📰 Notícias' + nwBadge()], ['career', 'Meu Perfil'], G.on ? ['on', G.on.ids.length > 2 ? '👥 Disputa' : '👥 Duelo'] : flOn() ? ['on', '🔥 Modo livre'] : ['jobs', '💼 Propostas' + ((G.jobs || []).length + (G.selInv ? 1 : 0) ? ' (' + ((G.jobs || []).length + (G.selInv ? 1 : 0)) + ')' : '')], ['ach', '🏅 Conquistas']];
   let b = '';
-  if (u.tab === 'next') b = tDash(); else if (u.tab === 'match') b = tNext(); else if (u.tab === 'h2h') b = tH2H(); else if (u.tab === 'camp') b = tCamp(); else if (u.tab === 'stats') b = tStats(); else if (u.tab === 'news') b = tNews(); else if (u.tab === 'on' && G.on) b = onTab(); else if (u.tab === 'jobs') b = tJobs(); else if (u.tab === 'ach') b = tAch(); else b = tCareer();
+  if (u.tab === 'next') b = tDash(); else if (u.tab === 'match') b = tNext(); else if (u.tab === 'h2h') b = tH2H(); else if (u.tab === 'camp') b = tCamp(); else if (u.tab === 'stats') b = tStats(); else if (u.tab === 'news') b = tNews(); else if (u.tab === 'on' && G.on) b = onTab(); else if (flOn() && (u.tab === 'on' || u.tab === 'jobs')) b = flPanel(); else if (u.tab === 'jobs') b = tJobs(); else if (u.tab === 'ach') b = tAch(); else b = tCareer();
   return `<div class="tabs">${tabs.map(([k, l]) => `<div class="tab ${u.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${l}</div>`).join('')}</div>` + b;
 }
 function ambInfo(o) {   // previsão do tempo e público esperado, no quadro do próximo jogo
@@ -10722,7 +10725,7 @@ function svIdb(mode, fn) {
 }
 function svInfoOf(raw) {
   try { const g = unpackSave(raw), t0 = g.teams[g.me - 1], t = {}; Object.keys(t0).forEach(k => { const v = t0[k]; if (v == null || typeof v !== 'object') t[k] = v; });
-    return { club: t0.name, year: g.year, div: t0.div || t0.lg, t, coach: g.coach && g.coach.name || '', fired: !!g.fired, kb: Math.round(raw.length / 1024) }; } catch (e) { return { bad: true }; }
+    return { club: t0.name, year: g.year, div: t0.div || t0.lg, t, coach: g.coach && g.coach.name || '', fired: !!g.fired, fl: g.fl ? 1 : 0, kb: Math.round(raw.length / 1024) }; } catch (e) { return { bad: true }; }
 }
 async function svBoot() {
   try {
@@ -10749,7 +10752,7 @@ function svTidy() {   // deixa no localStorage só o save escolhido; os outros v
 function svSlotOf(k) { for (let n = 1; n <= NSLOT; n++) if (svSlotKey(n) === k) return n; return 0; }
 function svInfoG(g, raw) {   // resumo do save direto do jogo aberto (sem descompactar)
   try { const t0 = g.teams[g.me - 1], t = {}; Object.keys(t0).forEach(k => { const v = t0[k]; if (v == null || typeof v !== 'object') t[k] = v; });
-    return { club: t0.name, year: g.year, div: t0.div || t0.lg, t, coach: g.coach && g.coach.name || '', fired: !!g.fired, kb: Math.round(raw.length / 1024) }; } catch (e) { return svInfoOf(raw); }
+    return { club: t0.name, year: g.year, div: t0.div || t0.lg, t, coach: g.coach && g.coach.name || '', fired: !!g.fired, fl: g.fl ? 1 : 0, kb: Math.round(raw.length / 1024) }; } catch (e) { return svInfoOf(raw); }
 }
 // Grava um save. Os saves da carreira (Save 1 a 5) vão SEMPRE para o IndexedDB, que não tem o limite de uns 5 milhões de caracteres do
 // localStorage; a cópia no localStorage é só para abrir rápido. Se o save não couber mais no localStorage, a cópia de lá é apagada
@@ -10782,7 +10785,7 @@ function slotCards() {
     const mc = s && !s.bad && typeof mnCd === 'function' ? mnCd(DK[s.div]) : ['', ''];   // cartão com a arte do campeonato do clube
     o += `<div class="cont slot ${on ? 'on' : ''}${mc[0]}" data-a="slotpick" data-n="${n}" style="${mc[1]}margin-bottom:8px;${s ? '' : 'padding-top:8px;padding-bottom:8px;'}${on ? 'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset' : ''}">`
       + (s && !s.bad ? crest(s.t, 36) : `<div style="font-size:26px;width:36px;text-align:center">${s ? '⚠️' : '💾'}</div>`)
-      + `<div class="g"><b>Save ${n}${on ? ' <span class="tag g" style="margin-left:4px">escolhido</span>' : ''}</b><div class="mu" style="font-size:12px">${s && !s.bad ? `${h(s.club)} • ${DN[s.div] || ''} • temporada ${s.year}${s.coach ? ' • ' + h(s.coach) : ''}${s.fired ? ' • demitido' : ''}` : s ? 'Save danificado' : on ? 'Vazio: a nova carreira lá embaixo vai para cá' : 'Vazio'}</div></div>`
+      + `<div class="g"><b>Save ${n}${on ? ' <span class="tag g" style="margin-left:4px">escolhido</span>' : ''}</b><div class="mu" style="font-size:12px">${s && !s.bad ? `${h(s.club)} • ${DN[s.div] || ''} • temporada ${s.year}${s.coach ? ' • ' + h(s.coach) : ''}${s.fired ? ' • demitido' : ''}${s.fl ? ' • 🔥 modo livre' : ''}` : s ? 'Save danificado' : on ? 'Vazio: a nova carreira lá embaixo vai para cá' : 'Vazio'}</div></div>`
       + (s && !s.bad ? `<button class="btn gold sm" data-a="slotplay" data-n="${n}" style="white-space:nowrap">▶ Jogar</button>` : '')
       + (s ? `<button class="btn ghost sm" data-a="slotmenu" data-n="${n}" aria-label="Opções do Save ${n}" style="padding:6px 10px">⋯</button>` : '')
       + `</div>`;
@@ -10842,9 +10845,10 @@ function startScreen() {
   <div class="feat"><span>🏆 ${ncomp} competições</span><span>🌎 Brasil • Europa • Mundo</span><span>💰 Mercado e finanças</span></div></div>
   ${typeof onCard === 'function' ? onCard() : ''}${slotCards()}
   <button class="btn sm ghost" data-a="importsave" style="width:100%;margin-bottom:10px">📂 Restaurar backup no Save ${SLOT}</button>
-  ${typeof avCard === 'function' ? `<div class="stit">Um campeonato de cada vez<i></i></div>` + avCard() : ''}${mdCards()}${typeof ccCard === 'function' ? ccCard() : ''}
+  ${typeof flCard === 'function' ? flCard() : ''}${typeof avCard === 'function' ? `<div class="stit">Um campeonato de cada vez<i></i></div>` + avCard() : ''}${mdCards()}${typeof ccCard === 'function' ? ccCard() : ''}
   <div class="stit">Seu perfil<i></i></div><div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" id="coach" value="${pick.coach.replace(/"/g, '&quot;')}" maxlength="24" data-c="pcoach" autocomplete="off">
   <div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${pick.diff == i ? 'on' : ''}" data-a="pdiff" data-v="${i}"><b>${d[0]}</b><small>${d[1]}</small></div>`).join('')}</div>
+  ${typeof elChips === 'function' ? `<div class="lab">Seu elenco</div>${elChips('pel', pick.el)}` : ''}
   <div class="lab">Seu jogador (opcional)</div>${cpT ? `<div class="cont cpc" data-a="cpnew">${pp(cpT.pos)}<div class="g"><b>${cpT.name}</b><div class="mu" style="font-size:12px">${POSN[cpT.pos]} • ${cpT.age} anos • entra no ${sel.t.name}</div></div><div style="text-align:right">${ov(cpT.ovr)}<div class="mu" style="font-size:11px">pot. ${cpT.pot}</div></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm ghost" data-a="cpnew" style="flex:1">Editar</button><button class="btn sm ghost" data-a="cprem" style="flex:1">Remover</button></div>` : `<div class="cont cpc" data-a="cpnew"><div class="g"><b>⭐ Criar meu jogador</b><div class="mu" style="font-size:12px">Nome, posição, idade, overall, potencial e atributos, tudo livre. Ele entra no clube que você escolher.</div></div><span class="gold" style="font-size:22px">›</span></div>`}
   <div class="lab">Injeção de dinheiro (opcional)</div><div class="subs" id="injc" style="padding:0 0 6px;flex-wrap:wrap">${INJ_PRE.map(v => `<div class="chip ${pick.inj === v ? 'on' : ''}" data-a="pinj" data-v="${v}">${v ? '+' + (v >= 1000 ? 'R$' + v / 1000 + ' bi' : money(v)) : 'Nenhuma'}</div>`).join('')}</div>
   <input type="number" id="injv" inputmode="numeric" min="0" max="${INJ_MAX}" step="10" placeholder="Outro valor, em R$ milhões (máx. ${INJ_MAX})" value="${pick.inj && !INJ_PRE.includes(pick.inj) ? pick.inj : ''}" data-c="pinj" autocomplete="off">
@@ -10947,10 +10951,11 @@ const A = {
   start(d) {
     const ce = $('#coach'); if (ce) pick.coach = ce.value.replace(/[<>&"'`\\]/g, '').trim() || 'Júnior';
     if (!SVDB.ready) return;   // os saves ainda estão sendo lidos (leva uma fração de segundo)
+    if (!(d && d.ok)) pick.x = d && d.fl ? { fl: 1, el: d.el } : { el: pick.el };   // o aviso de substituir o save chama de novo com ok
     const sv = saveInfo(SLOT);
     const fr = slotFree(SLOT);
     if (sv && !(d && d.ok)) { openModal(`${X()}<h3>Substituir o Save ${SLOT}?</h3><div class="mu">O Save ${SLOT} já tem uma carreira${sv.bad ? '' : ` (<b>${sv.club}</b>, temporada ${sv.year})`}. Ela será apagada para começar a nova.${fr ? ` O Save ${fr} está vazio: use ele para manter as carreiras que você já tem.` : ''}</div><div class="sp"></div>${fr ? `<button class="btn gold" style="width:100%" data-a="startslot" data-n="${fr}">⚽ Iniciar no Save ${fr}</button><div class="sp"></div>` : ''}<button class="btn red" style="width:100%" data-a="start" data-ok="1">Substituir o Save ${SLOT}</button>`); return; }
-    $('#modal').innerHTML = ''; slotWrite(SLOT, null); newGame(pick.id, pick.coach, pick.diff, cpT, pick.inj); queue = []; lastPage = null; render(); },
+    $('#modal').innerHTML = ''; slotWrite(SLOT, null); NGX = pick.x; try { newGame(pick.id, pick.coach, pick.diff, cpT, pick.inj); } finally { NGX = null; } queue = []; lastPage = null; render(); if (G.el) elModal(); },
   exportsave() { exportSave(); },
   importsave() { importSave(); },
   bkgo() { bkApply(); },
@@ -12311,7 +12316,7 @@ Object.assign(A, {
   cdopen() { cdModal(); },
   cdf(d) { ui().cdf = d.v; cdModal(); },
   cdgo(d) { const id = d.id === 'sel' ? 'sel' : +d.id, r = cdApply(id); save(); render(); cdResModal(r); },
-  sackset() { G.sack = sackOn() ? 0 : 1; if (!G.sack) G.ult = null; save(); render(); }
+  sackset() { if (G.fl) { alert2('No modo livre não existe demissão.'); return; } G.sack = sackOn() ? 0 : 1; if (!G.sack) G.ult = null; save(); render(); }
 });
 
 // ---------- candidatura e demissão nas carreiras próprias (feminino e Kings League) ----------
