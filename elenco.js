@@ -1,14 +1,17 @@
-/* Gestão FC: montar o elenco antes da temporada online.
+/* Gestão FC: montar o elenco antes de começar, na temporada online e na carreira sozinho.
    Na sala, cada técnico diz se fica com o time normal do clube ou se escolhe os jogadores um por um (campo E no texto do clube, ver temporada.js).
    Quem escolhe troca, vaga por vaga, um jogador seu por qualquer jogador do mundo: o que sai vai para o clube do que entrou, então nenhum elenco fica
    desfalcado, e o que entra assume o salário e o contrato de quem saiu, então a folha não muda. Só vale antes da primeira rodada (o.rd === 0) e o mundo é
    um só: a troca é uma jogada da fila ('op' com f: 'pega'), e quem chegou primeiro fica com o jogador.
+   Sozinho a troca é direta: G.el = [escolhidos] existe enquanto o elenco está sendo montado e some quando a temporada começa.
    G.on.dr[lugar] = 1 para quem monta; G.on.dp[lugar] = escolhidos; G.on.dk = 1 quando este aparelho terminou. */
 'use strict';
 const EL = { out: 0, pos: '', q: '', skip: [], msg: '' };   // só da tela: vaga aberta, filtro, busca, vagas puladas e o último aviso
-const elTx = v => v === 'e' ? 'Antes da primeira rodada você troca o elenco vaga por vaga, com qualquer jogador do mundo, de graça. Quem escolher primeiro fica com ele.' : 'Você começa com o elenco de verdade do clube.';
-const elOpen = () => { const o = G && G.on; return !!(o && o.dr && o.dr[o.slot] && !o.rd && !o.dk && !o.over && !o.done[o.slot]); };
-const elMine = () => { const o = G.on; return (o.dp[o.slot] || []).filter(id => P(id) && P(id).club === G.me); };
+const elTx = (v, on) => v === 'e' ? 'Antes da primeira rodada você troca o elenco vaga por vaga, com qualquer jogador do mundo, de graça.' + (on ? ' Quem escolher primeiro fica com ele.' : '') : 'Você começa com o elenco de verdade do clube.';
+const elChips = (act, on, id, room) => `<div class="subs" id="${id || act}" style="padding:0 0 4px">${[['n', 'Time normal'], ['e', 'Escolher um por um']].map(([v, t]) => `<div class="chip ${(v === 'e') === !!on ? 'on' : ''}" data-a="${act}" data-v="${v}"${room ? ' data-r="1"' : ''}>${t}</div>`).join('')}</div><div class="mu" id="${id || act}t" style="font-size:12px">${elTx(on ? 'e' : 'n', room)}</div>`;   // room: dentro de uma sala online
+function elPick(id, d) { document.querySelectorAll('#' + id + ' .chip').forEach(c => c.classList.toggle('on', c.dataset.v === d.v)); $('#' + id + 't').textContent = elTx(d.v, d.r); }
+const elOpen = () => { const o = G && G.on; return G && !o ? !!G.el : !!(o && o.dr && o.dr[o.slot] && !o.rd && !o.dk && !o.over && !o.done[o.slot]); };
+const elMine = () => { const o = G.on; return (o ? o.dp[o.slot] || [] : G.el || []).filter(id => P(id) && P(id).club === G.me); };
 const elNum = () => `${elMine().length} de ${me().squad.length} vagas trocadas`;
 const elSq = () => me().squad.map(P).filter(Boolean).sort((a, b) => POS.indexOf(a.pos) - POS.indexOf(b.pos) || b.ovr - a.ovr);
 const elNx = () => { const m = elMine(); return elSq().find(p => !m.includes(p.id) && !p.loan && !p.cp && !EL.skip.includes(p.id)); };   // próxima vaga sem escolha
@@ -42,7 +45,7 @@ function elModal() {
     return;
   }
   EL.out = 0; const n = elNx();
-  openModal(`${X()}<div id="elm"><h3>📋 Monte o seu elenco</h3><div class="mu">Toque numa vaga e escolha qualquer jogador do mundo. É de graça e a folha salarial não muda. Quem escolher primeiro fica com ele.</div>${msg}<div class="msg ${m.length ? 'ok' : ''}" style="text-align:center"><b>${elNum()}</b> • média ${Math.round(teamOvr(me()))}</div>${n ? '<button class="btn gold" style="width:100%" data-a="elnext">Escolher a próxima vaga</button>' : ''}<div class="onl ell" id="ell">${elSq().map(p => `<div class="rowb" ${p.loan || p.cp ? 'style="cursor:default;opacity:.6"' : `data-a="elout" data-id="${p.id}" role="button"`}><b style="width:28px">${p.pos}</b><div class="g" style="min-width:0"><b>${nwe(p.name)}</b><div><small>${p.age} anos${m.includes(p.id) ? ' • <span class="neon">escolhido</span>' : ''}</small></div></div>${ov(p.ovr)}</div>`).join('')}</div><div class="sp"></div><button class="btn ${n ? 'ghost' : 'gold'}" style="width:100%" data-a="eldone">Pronto, começar a temporada</button></div>`);
+  openModal(`${X()}<div id="elm"><h3>📋 Monte o seu elenco</h3><div class="mu">Toque numa vaga e escolha qualquer jogador do mundo. É de graça e a folha salarial não muda.${G.on ? ' Quem escolher primeiro fica com ele.' : ''}</div>${msg}<div class="msg ${m.length ? 'ok' : ''}" style="text-align:center"><b>${elNum()}</b> • média ${Math.round(teamOvr(me()))}</div>${n ? '<button class="btn gold" style="width:100%" data-a="elnext">Escolher a próxima vaga</button>' : ''}<div class="onl ell" id="ell">${elSq().map(p => `<div class="rowb" ${p.loan || p.cp ? 'style="cursor:default;opacity:.6"' : `data-a="elout" data-id="${p.id}" role="button"`}><b style="width:28px">${p.pos}</b><div class="g" style="min-width:0"><b>${nwe(p.name)}</b><div><small>${p.age} anos${m.includes(p.id) ? ' • <span class="neon">escolhido</span>' : ''}</small></div></div>${ov(p.ovr)}</div>`).join('')}</div><div class="sp"></div><button class="btn ${n ? 'ghost' : 'gold'}" style="width:100%" data-a="eldone">Pronto, começar a temporada</button></div>`);
 }
 function elAim(p) { EL.out = p ? p.id : 0; EL.pos = p && p.pos !== 'GL' ? p.pos : ''; EL.q = ''; elModal(); }
 Object.assign(A, {
@@ -50,6 +53,7 @@ Object.assign(A, {
   elout(d) { elAim(P(+d.id)); }, elpos(d) { EL.pos = d.v; elModal(); }, elskip() { EL.skip.push(EL.out); elAim(elNx()); },
   async elin(d) {
     const a = P(EL.out), b = P(+d.id), g = G; if (ONS.doing || !elOpen() || !a || !b) return;
+    if (!G.on) { if (a.club !== G.me || b.club === G.me || !elGl(a, b)) return; elTroca(G.me, a, b, a.wage, a.contract); G.el = G.el.filter(x => x !== a.id).concat(b.id); G.offers = G.offers.filter(z => z.pid !== a.id); save(); onToast('✅ ' + nwe(b.name) + ' é seu'); elAim(elNx()); return; }
     if (ONS.err || !ONS.room) { EL.msg = 'Sem conexão com a sala. Tente de novo quando a internet voltar.'; elModal(); return; }
     ONS.doing = 1; const e = $('#ell'); if (e) e.style.opacity = .4;
     const r = await onWait(onSend('op', { f: 'pega', o: a.id, i: b.id, w: a.wage, c: a.contract })).finally(() => { ONS.doing = 0; }); if (G !== g || !elOpen()) return;
@@ -59,7 +63,10 @@ Object.assign(A, {
     const n = me().squad.length - elMine().length; if (!n) { A.eldoneok(); return; }
     openModal(`${X()}<h3>Começar assim?</h3><div class="mu">${n === me().squad.length ? 'Você não trocou ninguém: vai jogar com o time normal.' : `${atPl(n, 'vaga continua', 'vagas continuam')} com jogadores do time normal.`} Depois que começar, só pelo mercado.</div><div class="sp"></div><div class="grid2"><button class="btn ghost" data-a="ellist">Voltar</button><button class="btn gold" data-a="eldoneok">Começar</button></div>`);
   },
-  eldoneok() { G.on.dk = 1; Object.assign(EL, { out: 0, skip: [], q: '' }); save(); closeModal(); onKick(); }
+  eldoneok() { if (G.on) G.on.dk = 1; else delete G.el; Object.assign(EL, { out: 0, skip: [], q: '' }); save(); closeModal(); if (G.on) onKick(); },
+  pel(d) { pick.el = d.v === 'e' ? 1 : 0; elPick('pel', d); }
 });
+{ const b = actBar; actBar = function () { return !G.on && elOpen() ? `<div class="act"><div class="t"><b>Monte o seu elenco</b><span class="mu">${elNum()}</span></div><button class="btn gold" data-a="elgo">Escolher</button></div>` : b(); };
+  const p = A.play; A.play = function (d, e, q) { if (G && !G.on && elOpen()) { elModal(); return; } return p.call(A, d, e, q); }; }
 document.addEventListener('input', e => { if (e.target.id === 'elq') { EL.q = e.target.value; $('#ell').innerHTML = EI(elRows()); } });
 { const s = document.createElement('style'); s.textContent = '.onl.ell{display:block;max-height:46vh}'; document.head.appendChild(s); }
