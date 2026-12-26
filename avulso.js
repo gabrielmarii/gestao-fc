@@ -415,7 +415,7 @@ const avStage = () => { const v = G.av; return v.done ? 'Encerrado' : avF().rdy(
 const avThm = () => { const k = G.av.f === 'c' ? avKey() : G.av.k; return thOf(k) ? k : null; };
 const avSide = (i, lb) => `<div${avClub(G.av.f) ? ` data-a="${G.av.f === 'l' ? 'lxclub' : 'club'}" data-id="${i}" style="cursor:pointer"` : ''}>${avCr(i, 64)}<div class="tn">${avTn(i).toUpperCase()}</div>${lb ? `<div class="mu" style="font-size:12px">${lb}</div>` : ''}</div>`;
 const avMRow = m => `<tr><td><i class="${m.r}" style="font-style:normal;font-weight:700">${m.r}</i></td><td class="l" style="text-align:right">${avTn(m.h)}</td><td>${avCr(m.h, 20)}</td><td class="num" style="width:66px"><b>${m.hg} - ${m.ag}</b>${m.pen ? `<div class="mu" style="font-size:10px">pên. ${m.pen[0]}-${m.pen[1]}</div>` : ''}</td><td>${avCr(m.a, 20)}</td><td class="l">${avTn(m.a)}</td></tr>`;
-const avOwn = k => isSP(k) || ['ucl', 'uel', 'sup', 'ENG'].includes(k) || esK(k);
+const avOwn = k => isSP(k) || ['ucl', 'uel', 'sup', 'ENG', 'b', 'bpo'].includes(k) || esK(k);
 function avHome() {
   const v = G.av, F = avF(), rdy = F.rdy(), m = !v.done && rdy ? F.mine() : null; let a;
   if (v.done) a = panel('Edição encerrada', '🏆', avDoneBody(v.done) + `<div class="sp"></div><button class="btn gold" style="width:100%" data-a="avnext">▶ Próxima edição</button>`);

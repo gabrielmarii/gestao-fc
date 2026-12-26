@@ -4,7 +4,7 @@
    Competição nova: sem nada aqui, usa as cores dela em TH; com arte própria, um caso em bjMk. */
 'use strict';
 
-const BJ_FAM = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', mund: 'mund', fmund: 'mund', inter: 'inter', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', ENG: 'epl', ESP: 'esp', cdr: 'rey', sesp: 'spe', kl: 'kl', wc: 'wc' };
+const BJ_FAM = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', mund: 'mund', fmund: 'mund', inter: 'inter', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', ENG: 'epl', ESP: 'esp', cdr: 'rey', sesp: 'spe', kl: 'kl', wc: 'wc', b: 'bz', bpo: 'bz' };
 // competições sem tema próprio: [faixa, fundo, segunda faixa, botão]
 const BJ_COR = { fem: ['#8e2a8c', '#21083a', '#e0358b', '#ff8fd0'], wwc: ['#f2c94c', '#06382e', '#12806a', '#f7d566'], ca: ['#d8352f', '#0b1f55', '#2468d6', '#ffd24a'], elim: ['#1c8a4c', '#062a1a', '#f2c230', '#f7d23e'], oly: ['#2f7de1', '#0a1d45', '#f2c230', '#ffd24a'],
   ss: ['#d7262e', '#1d3e8a', '#f2c230', '#ffd24a'], facup: ['#c8102e', '#1b2b5e', '#ffffff', '#ffffff'], csh: ['#c8102e', '#1b2b5e', '#ffffff', '#ffffff'], eflc: ['#19a978', '#0b5c43', '#e8e8e8', '#8df2cd'], cit: ['#009246', '#0a3b8c', '#e8e8e8', '#ffffff'], sita: ['#e8e8e8', '#0a3b8c', '#009246', '#ffffff'],
@@ -14,7 +14,7 @@ const BJ_UF = { AC: 'yag', AL: 'rbw', AM: 'rbw', AP: 'yga', BA: 'rbw', CE: 'ygw'
 const BJ_TI = { g: '#15803f', G: '#0f5c34', a: '#1b9a52', y: '#ffd23f', r: '#e02d35', R: '#6d0f1a', b: '#154aa8', c: '#5fb0ff', w: '#ffffff', k: '#241a1b', p: '#ff8fb6' };
 const bjUf = k => { const t = BJ_UF[k.slice(1)]; if (!isUF(k) || !t) return null; const [a, b, c] = [...t].map(x => BJ_TI[x]); return [a, b, c, t.includes('y') ? BJ_TI.y : '#ffffff']; };
 const bjKey = k => { if (k !== 'est') return k; const C = G.cx && G.cx.est, u = C ? C.uf || (T(C.teams[0]) || {}).uf : me().uf; return 'u' + u; };
-const BJ_CUP = { lib: 'lib', sula: 'sula', copa: 'cbr', mund: 'mund', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', epl: 'epl', esp: 'esp', rey: 'rey', spe: 'spe', pau: 'pau', wc: 'wc' };
+const BJ_CUP = { lib: 'lib', sula: 'sula', copa: 'cbr', mund: 'mund', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', epl: 'epl', esp: 'esp', rey: 'rey', spe: 'spe', pau: 'pau', wc: 'wc', bz: 'srb' };
 const _bjO = {};
 const bjFam = k => isSP(k) ? 'pau' : BJ_FAM[k] || (AR_LG[k] ? 'liga' : 'x');
 const bjUrl = (w, s, d) => "url('data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 64" width="${w}" height="64">${d ? `<defs>${d}</defs>` : ''}${s}</svg>`).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + "')";
@@ -58,6 +58,7 @@ function bjMk(k, f) {
     const q = (x, y, r, a, c) => `<path fill="${c}" d="M${x} ${y}${['h' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + r), 'v' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + (x - r) + ' ' + y, 'h-' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y - r), 'v-' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + r) + ' ' + y][a]}z"/>`;
     return [`${bjR(230, q(70, 64, 32, 3, '#6200ea') + q(134, 64, 32, 2, '#e91e63') + q(102, 0, 32, 0, '#ff3d00') + '<path fill="#3351ff" d="M134 0h32v32h-32z"/>' + q(166, 32, 32, 3, '#ff3d00') + q(198, 32, 32, 0, '#64ffda') + q(166, 64, 32, 3, '#3351ff') + '<path fill="#6200ea" d="M198 32h32v32h-32z"/>' + q(198, 32, 32, 3, '#e91e63'))},${bjL(60, q(0, 0, 32, 0, '#3351ff') + q(0, 64, 32, 3, '#ff3d00'))},#10164f`, '#fff', '#e4e9ff', '#b1ee00', '#000000', '#3351ff'];
   }
+  if (f === 'bz') return [`${bjR(230, `<g fill="none" stroke="#6a58ff" stroke-opacity=".75" stroke-width="2.6">${bjN(12, i => `<path d="M${20 + i * 13} 72Q${96 + i * 11} ${46 - i * 3} 238 ${64 - i * 11}"/>`)}</g>`)},${bjL(40, '<path d="M0 0h7v64H0z" fill="#fff04a"/>')},linear-gradient(100deg,#2200c4,#2f10ee 60%,#2200c4)`, '#fff', '#d9d6ff', '#fff04a', '#0b0560', '#5b46ff'];   // azul-elétrico com linhas curvas e a tarja amarela (Série B)
   if (f === 'liga') {   // losangos em tom sobre tom
     const q = AR_LG[k], d = (x, y, r) => [1, .74, .48, .22].map((z, i) => `<path d="M${x} ${(y - r * z).toFixed(1)}L${(x + r * z).toFixed(1)} ${y} ${x} ${(y + r * z).toFixed(1)} ${(x - r * z).toFixed(1)} ${y}z" fill="${q[i % 2 ? 0 : i ? 3 : 2]}" opacity="${i === 2 ? .85 : 1}"/>`).join('');
     return [`${bjR(230, d(88, 64, 26) + d(138, 14, 44) + d(214, 50, 50))},${bjL(70, d(0, 52, 34))},linear-gradient(100deg,${q[0]},${q[1]})`, '#fff', _hex(_hsl(q[1])[0], .8, .88), q[3], q[0], q[2]];
