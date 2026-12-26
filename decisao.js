@@ -202,7 +202,7 @@ function dzPens(d, o) {
     const run = X.ph === 'aim' ? 0 : X.ph === 'run' ? dzE(dl / (auto ? .75 : 1.05)) : 1, kx = W / 2 - gw * .17 * (1 - run) - gw * .035, ky = spot + H * .045 * (1 - run) + r0, k = d.kit[X.s];
     dzMan(c, X.ph === 'end' ? W / 2 : kx, X.ph === 'end' ? spot - Math.abs(Math.sin(t * 6)) * H * .03 : ky, H * .17, { a: k[0], b: k[1], sk: DZSK[(X.n || 0) % 5], hr: DZHR[(X.n || 0) % 4], n: [9, 10, 7, 8, 5, 11, 6, 4][(X.n || 0) % 8], bk: X.ph !== 'end', st: X.ph === 'run' ? t * 13 : 0, up: X.ph === 'end' ? 1 : 0 });
   };
-  DZO = { el, end, ans }; SM.hold(); ctl(sim()); dt(); say(auto ? 'A decisão vai para os pênaltis.' : 'A decisão vai para os pênaltis. Escolha o canto na sua vez e para onde o goleiro pula na vez deles.'); wait(auto ? 1300 : 2600, next);
+  DZO = { el, end, ans }; SM.hold(); SM.penais(); ctl(sim()); dt(); say(auto ? 'A decisão vai para os pênaltis.' : 'A decisão vai para os pênaltis. Escolha o canto na sua vez e para onde o goleiro pula na vez deles.'); wait(auto ? 1300 : 2600, next);
 }
 
 // ===================== fim: taça, vaga ou eliminação =====================
