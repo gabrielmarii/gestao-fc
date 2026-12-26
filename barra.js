@@ -83,6 +83,6 @@ const bjV = casa => `<i>${casa ? 'vs' : '@'}</i> `;   // as letras das competiç
 // competição de uma data sem jogo do clube (rodada simulada) ou com jogo de um time extra (seleção, feminino, Kings League)
 const BJ_FK = { cb: 'fcb', lib: 'flib', mund: 'fmund' };
 function bjEv(ev, xm) {
-  if (xm) return ev.type === 'nt' ? ev.k : ev.type === 'oly' ? 'oly' : ev.type === 'fr' ? 'elim' : ev.type === 'fk' && BJ_FK[ev.w] ? BJ_FK[ev.w] : xm.tag === 'Kings League' ? 'kl' : 'fem';
+  if (xm) return ev.type === 'nt' ? ev.k : ev.type === 'oly' ? 'oly' : ev.type === 'fr' ? (/^Elim/.test(xm.comp) ? 'elim' : null) : ev.type === 'fk' && BJ_FK[ev.w] ? BJ_FK[ev.w] : xm.tag === 'Kings League' ? 'kl' : 'fem';
   const k = evKey(ev) || (ev.type === 'nt' ? ev.k : ev.type === 'oly' ? 'oly' : null); return k && (COMPS[k] || BJ_COR[k]) ? k : null;
 }

@@ -4003,7 +4003,7 @@ function buildCalR() {
   // amistosos de pré-temporada e datas FIFA
   const PRE = eu ? ['07-25', '08-01'] : G.cup.r9 && cupEntry(G.me) === 0 ? ['01-04'] : ['01-04', '01-07'], fp = friendlyPairs(PRE.length + CR.fifa.length), inM = G.cx.mund && G.cx.mund.teams.includes(G.me); let fi = 0;
   PRE.forEach(d => { const p = fp[fi++]; if (p) cal.push({ type: 'fr', tag: 'pre', h: p.h, a: p.a, date: D(d) }); });
-  CR.fifa.forEach((d, i) => { const p = fp[fi++]; cal.push(!p || (inM && i === 1) ? { type: 'fr', tag: 'fifa', aux: true, nou: 1, date: D(d) } : { type: 'fr', tag: 'fifa', h: p.h, a: p.a, date: D(d) }); });
+  CR.fifa.forEach((d, i) => { const p = fp[fi++], pc = frPrep(D(d)); cal.push(!p || pc || (inM && i === 1) ? { type: 'fr', tag: 'fifa', aux: true, nou: 1, date: pc || D(d) } : { type: 'fr', tag: 'fifa', h: p.h, a: p.a, date: D(d) }); });
   fkEvents(y).forEach(e => cal.push(e));
   if (olyYear(y)) { olyBuild(y); olyEvents(y).forEach(e => cal.push(e)); }
   try { ntCal(cal, y); } catch (e) { NWERR.push('seleções: ' + e.message); }
@@ -4153,7 +4153,7 @@ function reschedule(roll) {   // roll: evento da liga em que se sorteiam adiamen
     if (!w && roll && ev === roll && !ev.adj && ev.round < (G.fix[lgKeys(ev.l)[0]] || []).length - 5 && Math.random() < .011) why = R.pick(ADJW), rnd = 1;
     if (!why) return;
     const Z = CLOSED[LGS.includes(ev.l) ? 'EU' : 'BR'], iso = d => new Date(d * 864e5).toISOString().slice(0, 10), y1 = day(G.year + '-12-31');
-    const open = (d, any) => { const s = iso(d), md = s.slice(5), wd = new Date(s + 'T12:00:00Z').getUTCDay(); return (any || (wd !== 1 && wd !== 5)) && d <= y1 && !(ev.l !== 3 && ev.l !== 4 && Z.some(z => md >= z[0] && md <= z[1])); };
+    const open = (d, any) => { const s = iso(d), md = s.slice(5), wd = new Date(s + 'T12:00:00Z').getUTCDay(); return (any || (wd !== 1 && wd !== 5)) && d <= y1 && !(ev.l !== 3 && ev.l !== 4 && (frPrep(s) || Z.some(z => md >= z[0] && md <= z[1]))); };
     const base = x.d, cand = []; for (let d = base + (rnd ? 4 : 1); d < last[ev.l] && d < base + 150; d++) cand.push(d); if (!rnd) for (let d = base - 1; d > today + 1; d--) cand.push(d);
     let to = null; for (const [g, sf, any] of [[3, 1], [2, 1], [3, 0], [2, 0], [2, 0, 1]]) { to = cand.find(d => open(d, any) && !near(h, d, x, g) && !near(a, d, x, g) && (!sf || (!soft(h, d) && !soft(a, d)))); if (to != null) break; }
     if (to == null) return;
@@ -5420,6 +5420,18 @@ function ntFinish(O, champ, vice) {
 function ntCal(cal, y) {   // usado por buildCal: torneios de seleções do ano
   ['wc', 'ca'].forEach(k => { if (ntYear(k, y)) { ntBuild(k, y); ntEvents(k, y).forEach(e => cal.push(e)); } });
   wwCal(cal, y);
+}
+function frPrep(d) {   // data FIFA que cairia na Copa do Mundo ou na Copa América (ou nos 2 dias antes): passa para uma semana antes, só com a Seleção em campo; null = a data serve
+  const y = +d.slice(0, 4), k = G.on ? null : ['wc', 'ca'].find(x => ntYear(x, y)); if (!k) return null;
+  return d > addDays(y + '-' + NTD[k][0], -3) && d <= y + '-' + NTD[k][NTD[k].length - 1] ? addDays(d, -7) : null;
+}
+function frMigrate() {   // saves em andamento: tira do calendário o amistoso marcado para dentro do torneio
+  if (!G.cal || G.on) return;
+  for (let i = G.cal.length - 1; i >= G.ci; i--) {
+    const e = G.cal[i], d = e.type === 'fr' && e.tag === 'fifa' ? frPrep(e.date) : null; if (!d) continue;
+    G.cal.splice(i, 1); if (d < G.date) continue;   // o torneio já começou ou está em cima: a data é cancelada
+    let j = G.ci; while (j < G.cal.length && G.cal[j].date <= d) j++; G.cal.splice(j, 0, { type: 'fr', tag: 'fifa', aux: true, nou: 1, date: d });
+  }
 }
 function ntMigrate() {   // saves antigos: se o torneio do ano ainda não começou, ele entra no calendário
   if (!G.cal) return; const y = G.year;
@@ -7723,7 +7735,7 @@ function histClean() {
   (G.teams || []).forEach(t => { if (t.tl) t.tl = t.tl.filter(x => x[0] >= Y0); });
   SUPER2.forEach(k => { if (G.euRec && G.euRec.r) delete G.euRec.r[k]; (G.champs || []).forEach(r => { const h = (H[k] || []).find(x => x.y === r.year); if (!h) delete r[k]; else if (r[k]) r[k] = h.champ; }); });
 }
-function load() { try { const s = localStorage.getItem(SKEY) || (typeof SVDB === 'undefined' ? null : SKEY === ONKEY ? SVDB.raw.on : SKEY === svSlotKey(SLOT) ? SVDB.raw[SLOT] : null); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); try { nwOldFix(); } catch (e) { NWERR.push('matérias antigas: ' + e.message); } return true; } catch (e) { return false; } }
+function load() { try { const s = localStorage.getItem(SKEY) || (typeof SVDB === 'undefined' ? null : SKEY === ONKEY ? SVDB.raw.on : SKEY === svSlotKey(SLOT) ? SVDB.raw[SLOT] : null); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); frMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); try { nwOldFix(); } catch (e) { NWERR.push('matérias antigas: ' + e.message); } return true; } catch (e) { return false; } }
 </script>
 <script>
 'use strict';
