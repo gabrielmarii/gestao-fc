@@ -440,11 +440,12 @@ function avMini() {   // tabela curta do Início: a liga ou o seu grupo
     return pan(C.groups.length > 1 ? 'Seu grupo' : 'Classificação', o, id => st[id] || z);
   } catch (e) { return ''; }
 }
-const avDoneBody = e => `<div style="text-align:center">${e.cn ? `${avCr(e.ch, 60)}<div style="font:700 24px var(--disp);margin-top:6px" class="gold">${nwe(e.cn)}</div><div class="mu">${e.win ? 'A TAÇA É SUA!' : 'Título de ' + e.y}${e.vn ? ' • vice: ' + nwe(e.vn) : ''}</div>` : '<div class="mu">Edição sem campeão definido.</div>'}</div>
-  <div class="grid3" style="margin-top:12px"><div class="tile"><b>${e.v}</b><span>Vitórias</span></div><div class="tile"><b>${e.e}</b><span>Empates</span></div><div class="tile"><b>${e.d}</b><span>Derrotas</span></div></div><div class="mu" style="margin-top:8px;font-size:13px">${nwe(e.mn)}: <b>${nwe(e.fase || 'participou')}</b>${e.art ? `<br>Artilharia: ${nwe(e.art[0])} (${nwe(e.art[1])}), ${e.art[2]} ${e.art[2] === 1 ? 'gol' : 'gols'}` : ''}</div>`;
+const avResumo = e => `<div class="grid3"><div class="tile"><b>${e.v}</b><span>Vitórias</span></div><div class="tile"><b>${e.e}</b><span>Empates</span></div><div class="tile"><b>${e.d}</b><span>Derrotas</span></div></div><div class="mu" style="margin-top:8px;font-size:13px">${nwe(e.mn)}: <b>${nwe(e.fase || 'participou')}</b>${e.art ? `<br>Artilharia: ${nwe(e.art[0])} (${nwe(e.art[1])}), ${e.art[2]} ${e.art[2] === 1 ? 'gol' : 'gols'}` : ''}</div>`;
+const avDoneBody = e => `<div style="text-align:center">${e.cn ? `${avCr(e.ch, 60)}<div style="font:700 24px var(--disp);margin-top:6px" class="gold">${nwe(e.cn)}</div><div class="mu">${e.win ? 'A TAÇA É SUA!' : 'Título de ' + e.y}${e.vn ? ' • vice: ' + nwe(e.vn) : ''}</div>` : '<div class="mu">Edição sem campeão definido.</div>'}</div><div class="sp"></div>${avResumo(e)}`;
 function avEndModal() {
-  const v = G && G.av, e = v && v.done; if (!e) return; const cf = e.win ? `<div class="fconf">${Array.from({ length: 34 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 53) % 24) / 10}s;--c:${['#ffd34d', '#ffffff', '#3ad07a'][i % 3]}"></i>`).join('')}</div>` : '';
-  openModal(`<div style="position:relative;overflow:hidden;padding:6px 0">${cf}${X()}<div style="text-align:center">${avIcoB(v.k, 72)}<h3 style="margin:8px 0">${avNm(v.k)} ${e.y}</h3></div>${avDoneBody(e)}</div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="avnext">▶ Próxima edição</button><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="close">Ver a competição</button>`, avThm());
+  const v = G && G.av, e = v && v.done; if (!e) return; const seen = FIN.cer === e, bt = '<button class="btn ghost" data-a="close">Ver a competição</button><button class="btn gold" data-a="avnext">▶ Próxima edição</button>'; FIN.cer = null;
+  if (e.cn && !seen) { cpAv(e, avResumo(e), bt); return; }   // a final do seu time já teve a tela de campeão: aqui basta o resumo
+  openModal(`${X()}<div style="text-align:center;padding:6px 0">${avIcoB(v.k, 72)}<h3 style="margin:8px 0">${avNm(v.k)} ${e.y}</h3></div>${avDoneBody(e)}<div class="sp"></div><div class="grid2">${bt}</div>`, avThm());
 }
 function avHist() {
   const v = G.av, w = v.ed.filter(e => e.win).length, mt = v.mt || [];
