@@ -50,11 +50,11 @@ function atVia(k, id) {
 // ===================== artes das ligas =====================
 function atAgenda(k) {
   const L = atLg(k); if (!L || L.n >= L.tot) return ''; const ev = atEv(k, L.n), ms = L.fx[L.n].slice().sort((x, y) => (y[0] === G.me || y[1] === G.me) - (x[0] === G.me || x[1] === G.me));
-  return atBox(k, '', `${atHd(k, 'Agenda', `Rodada ${L.n + 1}${ev ? ' • ' + gsDate(ev.date) : ''}`)}<div class="atg2">${ms.map(m => `<div class="att${atMe(m[0], m[1])}"><p>${m[2] ? gsDate(m[2]) : ev ? hourOf(ev) : ''}</p><div>${atC(m[0], 38)}<em>x</em>${atC(m[1], 38)}</div><small>${nwe(T(m[0]).arena || '')}</small>${ev ? `<small class="b">${nwe(bcOf(k, ev, m[0], m[1])[0] || '')}</small>` : ''}</div>`).join('')}</div>`);
+  return atBox(k, '', `${atHd(k, 'Agenda', `Rodada ${L.n + 1}${ev ? ' • ' + gsDate(ev.date) : ''}`)}<div class="atg2">${ms.map(m => `<div class="atj${atMe(m[0], m[1])}"><p>${m[2] ? gsDate(m[2]) : ev ? hourOf(ev) : ''}</p><div>${atC(m[0], 38)}<em>x</em>${atC(m[1], 38)}</div><small>${nwe(T(m[0]).arena || '')}</small>${ev ? `<small class="b">${nwe(bcOf(k, ev, m[0], m[1])[0] || '')}</small>` : ''}</div>`).join('')}</div>`);
 }
 function atGiro(k) {
   const L = atLg(k); if (!L || !L.n) return ''; const r = atRd(L), ev = atEv(k, r);
-  return atBox(k, '', `${atHd(k, 'Giro da rodada', `Rodada ${r + 1}${ev ? ' • ' + gsDate(ev.date) : ''}`)}<div class="atg2">${L.rs[r].map(m => `<div class="att${atMe(m.h, m.a)}"><div>${atC(m.h, 38)}<b>${m.hg}<i>x</i>${m.ag}</b>${atC(m.a, 38)}</div><small>${nwe(T(m.h).arena || '')}</small></div>`).join('')}</div>`);
+  return atBox(k, '', `${atHd(k, 'Giro da rodada', `Rodada ${r + 1}${ev ? ' • ' + gsDate(ev.date) : ''}`)}<div class="atg2">${L.rs[r].map(m => `<div class="atj${atMe(m.h, m.a)}"><div>${atC(m.h, 38)}<b>${m.hg}<i>x</i>${m.ag}</b>${atC(m.a, 38)}</div><small>${nwe(T(m.h).arena || '')}</small></div>`).join('')}</div>`);
 }
 function atTabela(k) {
   const L = atLg(k); if (!L || !L.n) return ''; const st = standings(L.key), Z = atZones(k, st.length), z = i => { const x = Z.find(q => i >= q[0] && i <= q[1]); return x ? x[2] : ''; };

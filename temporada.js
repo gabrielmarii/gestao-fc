@@ -190,7 +190,7 @@ function onBack(d) {   // este aparelho estava em outra rodada: volta para a de 
 function onVer(r) { const o = G.on, c = o.cvl = o.cvl || {}; c[r.l] = r.d.cv !== onCv() ? 1 : 0; o.cvx = onSl().some(i => c[i] && !onGone(i)) ? 1 : 0; }   // o amigo está em outra versão do jogo?
 
 // ---------- rodada ----------
-const ONV = 5;   // aumentar quando este arquivo mudar as regras da sala
+const ONV = 6;   // aumentar quando este arquivo mudar as regras da sala
 let ONCV = 0; const onCv = () => ONCV || (ONCV = onHash(ONV + [...document.scripts].filter(s => !s.src && s.text.length > 5e4).map(s => s.text).join('')));   // versão do jogo (todos precisam ter a mesma)
 const ONTK = ['form', 'style', 'lineup', 'cap', 'youthLvl'];
 function onCard1(id) { const t = T(id || G.me), c = { money: t.money, pop: t.pop, price: t.price }; ONTK.forEach(k => { c[k] = t[k]; }); c.pl = t.squad.map(P).map(p => [p.id, p.contract, p.wage, p.fg || 0, p.listed ? 1 : 0]); return c; }
@@ -583,7 +583,7 @@ function onOffer(pid, fee, yrs) {   // proposta por um jogador de um amigo
 async function onShow(p) { const el = $('#msg'); if (el) el.innerHTML = '<div class="msg">Confirmando com a sala…</div>'; const g = G, r = await p; if (G !== g) return; if ($('#msg')) { showMsg(r); $('#msg').scrollIntoView({ block: 'nearest' }); } else if (r.st !== 'ok') onToast(r.msg); onDraw(); }
 
 // ---------- conferência dos mundos ----------
-const ONMY = new Set('me coach board news offers nw nwId nwSeen nst nwc nwapr nwd jr ledger ledM ui mlog mlogP youth yt ylu ycfg ylog ach achQ st press scout cs jobs jobN jobNew cand cdNew sack sackMsg sackWhy ult fired morale ab abD spon sponOffers contOut cupOut on nid jd summary fin fw sel selInv selBan selTl selMor selHist drawSeen regSeen amb diff xt cp cpOld inj wn pm aw uch ueh hof v estWin estCur estName euSnap'.split(' '));
+const ONMY = new Set('opx me coach board news offers nw nwId nwSeen nst nwc nwapr nwd jr ledger ledM ui mlog mlogP youth yt ylu ycfg ylog ach achQ st press scout cs jobs jobN jobNew cand cdNew sack sackMsg sackWhy ult fired morale ab abD spon sponOffers contOut cupOut on nid jd summary fin fw sel selInv selBan selTl selMor selHist drawSeen regSeen amb diff xt cp cpOld inj wn pm aw uch ueh hof v estWin estCur estName euSnap'.split(' '));
 const ONJD = ['tb', 'cs', 'cn', 'pm', 'pts'], onHs = o => JSON.stringify(o, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? +v.toPrecision(8) : k === 'rl' ? undefined : v);
 function onSum() {   // resumo do mundo: igual em todos os aparelhos quando está tudo certo
   if (G.cx.inter && G.cx.inter.v2) interPrep(G.cx.inter);   // o confronto é montado por quem olhar primeiro: aqui fica igual em todos
