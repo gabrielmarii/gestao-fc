@@ -113,7 +113,7 @@ function finPostModal(r, follow) {   // pós-final: pódio, entrega da taça e c
     <div class="jrn finjr"><div class="jr-mast"><small>Edição especial • ${fd(G.date)}</small><h2>Jornal da Rodada</h2><small>${nwe(r.nm)}</small></div>
     <div class="jr-main"><div class="jr-cr">${C.cr(46)}${mine ? '<div class="jr-stamp">Extra!</div>' : ''}</div><div><small class="kick">${r.liga ? 'Campeonato' : 'Final'}</small><h3 class="jr-h">${nwe(hl)}</h3><p class="jr-ld">${nwe(sub)}.</p></div></div>
     <div class="jr-ft">Jornal fictício: notícias geradas pela simulação do jogo.</div></div>`, '<button class="btn gold" data-a="close">Continuar</button>');
-  FIN.cer = G.av && G.av.done;   // a cerimônia desta edição já foi vista (avEndModal não repete)
+  trFesta(mine, r.k); FIN.cer = G.av && G.av.done;   // a cerimônia desta edição já foi vista (avEndModal não repete)
 }
 // cartão da final em destaque (só acompanhando): pré-jogo e, num toque, a decisão
 function finFollowModal(r) {
@@ -126,5 +126,5 @@ function finFollowModal(r) {
 // "Jogar um campeonato": a edição acabou sem cerimônia (liga, ou final sem o seu time). body: a sua campanha
 function cpAv(e, body, btn) {
   const f = G.av.f, w = (id, n) => { const t = avClub(f) ? T(id) : null; return t ? finTm(id) : { n, s: n, cr: s => avCr(id, s) }; }, C = w(e.ch, e.cn), V = e.vn ? w(e.vi, e.vn) : null, k = avKey(), v = cpOf(k), nm = avNm(G.av.k).replace(' (Seleções)', ''), s = x => x.n.length > 15 && x.s ? x.s : x.n;
-  cpOpen(v, k, (e.win ? cpConf(v, C.id && T(C.id)) : '') + cpHd(v, nm, e.y, C.n, cpTit(k, C, nm), `${nm} ${e.y}`) + cpStage(v, cpBk(1, 1, C.cr(66), s(C), `<div class="cea">${cpCup(v, 168)}</div>`), V ? cpBk(2, 2, V.cr(46), s(V)) : '', cpBk(3, 0, `<strong class="m">${e.y}</strong>`, 'Edição')), body, btn);
+  cpOpen(v, k, (e.win ? cpConf(v, C.id && T(C.id)) : '') + cpHd(v, nm, e.y, C.n, cpTit(k, C, nm), `${nm} ${e.y}`) + cpStage(v, cpBk(1, 1, C.cr(66), s(C), `<div class="cea">${cpCup(v, 168)}</div>`), V ? cpBk(2, 2, V.cr(46), s(V)) : '', cpBk(3, 0, `<strong class="m">${e.y}</strong>`, 'Edição')), body, btn); trFesta(e.win, k);
 }
