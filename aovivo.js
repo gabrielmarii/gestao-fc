@@ -8,7 +8,7 @@ let ALC = null, ALP = null;   // ALC: visual da partida aberta; ALP: o próximo 
 // ===================== letras: [família, peso, largura, px do nome, px do placar, maiúsculas] =====================
 const AL_L = {
   liga: ['Liga', 900, 100, 24, 58, 1], noite: ['Noite', 400, 100, 21, 50, 1], faixa: ['Faixa', 400, 100, 19, 46, 1], premier: ['Premier', 800, 100, 17, 46, 0], seriec: ['SerieC', 800, 112, 15, 45, 1], gas: ['Gasoek', 400, 100, 14, 38, 1],
-  mundo: ['Mundo', 900, 90, 16, 46, 1], rey: ['Rey', 600, 100, 18, 46, 1], bz: ['Bzona', 800, 100, 18, 50, 1], rfef: ['Rfef', 400, 100, 13, 36, 0], rei: ['Rei', 800, 100, 17, 46, 1], cop: ['Copinha', 800, 100, 18, 46, 1], arch: ['Archivo', 800, 112, 15, 42, 0], disp: ['Rajdhani', 700, 100, 18, 48, 0]
+  mundo: ['Mundo', 900, 90, 16, 46, 1], rey: ['Rey', 600, 100, 18, 46, 1], bz: ['Bzona', 800, 100, 18, 50, 1], rfef: ['Rfef', 400, 100, 13, 36, 0], rei: ['Rei', 800, 100, 17, 46, 1], cop: ['Copinha', 800, 100, 18, 46, 1], final: ['Final', 800, 100, 17, 46, 1], arch: ['Archivo', 800, 112, 15, 42, 0], disp: ['Rajdhani', 700, 100, 18, 48, 0]
 };
 const AL_FB = ",'Arial Narrow',system-ui,sans-serif";
 
@@ -23,6 +23,7 @@ const AL_O = {
   uel: c => [`<linearGradient id="a" x2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`, `<g fill="none" stroke="url(#a)">${alLn(9, i => `M${-14 + i * 9} 208L${12 + i * 7} ${96 + i * 10} ${52 + i * 5} 208`, i => 3.4 - i * .3)}${alLn(6, i => `M-6 ${66 - i * 11}L${70 - i * 11} -6`, i => 2.6 - i * .3)}</g>`],
   copa: () => ['', '<path d="M0 118c34 2 56 26 52 50-2 14-6 24-10 32H0z" fill="#0fae4b"/><path d="M0 0h78C70 24 44 38 0 36z" fill="#ffd91a"/><path d="M0 44q44 2 62 28T132 96" stroke="#fff" stroke-opacity=".28" stroke-width="16" fill="none"/>'],
   sec: () => ['', '<path d="M0 0h58L0 116z" fill="#00302a"/><path d="M70 0h9L0 158v-18z" fill="#fff84d"/><path d="M90 0h4L0 188v-8z" fill="#fff84d" opacity=".6"/><path d="M22 0h12L0 68V44z" fill="#0f5a49"/>'],
+  fz: (c, r) => { const S = fzS(), q = r ? S.b : S.a, a = q ? fzCores(q) : r ? FZ_PAD[1] : [FZ_PAD[0][0], FZ_OU]; return ['<linearGradient id="a" gradientUnits="userSpaceOnUse" x2="0" y2="200"><stop offset=".3" stop-color="#03003a" stop-opacity="0"/><stop offset=".46" stop-color="#03003a" stop-opacity=".8"/></linearGradient>', `<path d="M-62 0h34l44 200H-18z" fill="${a[0]}"/><path d="M-28 0h22l44 200H16z" fill="${a[1]}"/><path d="M0 0h5l44 200h-5z" fill="${FZ_OU}"/><path d="M-62 0H5l44 200H-18z" fill="url(#a)"/>`]; },   // escurece na altura dos nomes, para o branco aparecer sobre qualquer bandeira
   rec: () => ['', `<g fill="none" stroke="#a9e0ff">${alLn(12, i => `M-6 ${30 + i * 15}Q60 ${70 + i * 5} 150 ${20 + i * 14}`, i => 2.6 - i * .15)}</g>`],
   kl: () => ['', '<g fill="#f3b63a"><path d="M0 0h46L0 78z" opacity=".95"/><path d="M58 0h9L0 114V98z"/><path d="M78 0h4L0 140v-8z"/></g>'],
   bz: () => ['', `<g fill="none" stroke="#6a58ff">${alLn(13, i => `M-8 ${60 + i * 12}Q${54 + i * 3} ${72 + i * 11} ${70 + i * 5} 210`, i => 4.2 - i * .16)}</g><path d="M0 0h9v52H0z" fill="#fff04a"/>`],
@@ -32,7 +33,7 @@ const AL_O = {
   x: c => ['', `<path d="M0 0h70L0 70z" fill="${c[0]}"/><path d="M84 0h22L0 106V84z" fill="${c[1]}"/><path d="M0 200v-46l46 46z" fill="${c[0]}"/><path d="M0 142v-18l76 76H58z" fill="${c[1]}"/>`]
 };
 function alOrn(n, c, one) {   // one: o lado direito não é espelhado (marcas)
-  const f = AL_O[n]; if (!f) return ''; const [d, s] = f(c), id = 'al' + (++arN), v = x => x.replace(/id="a"/g, `id="${id}"`).replace(/#a\)/g, `#${id})`), svg = k => `<svg class="alo ${k}" viewBox="0 0 150 200" aria-hidden="true"><defs>${v(d)}</defs>${v(s)}</svg>`;
+  const f = AL_O[n]; if (!f) return ''; const [d, s] = f(c), id = 'al' + (++arN), v = x => x.replace(/id="a"/g, `id="${id}"`).replace(/#a\)/g, `#${id})`), svg = k => `<svg class="alo ${k}" viewBox="0 0 150 200" aria-hidden="true"><defs>${v(d)}</defs>${v(f.length > 1 && k === 'r' ? f(c, 1)[1] : s)}</svg>`;   // com dois argumentos, o lado direito tem as próprias cores
   return svg('l') + (one ? '' : svg('r'));
 }
 
@@ -62,13 +63,14 @@ const AL_F = {
   pau: { l: 'gas', arte: 1, s: 'rgba(12,7,110,.8)', ac: '#ffb27d', ak: '#1a0878', p: ['linear-gradient(95deg,#e01f66,#e8480a)', '#fff'], r: '99px', g: ['d', '#1b7339', '#23854a'], b: ['#1710c0', '#fff'], c: 'pill' },
   mdo: { l: 'mundo', bg: '#3351ff', s: '#000', ac: '#b1ee00', ak: '#000', p: ['#000', '#b1ee00'], r: '14px 14px 0 14px', o: ['mdo', ['#7a1212', '#d60000', '#b388ff', '#b1ee00']], g: ['q', '#1c753a', '#249049'], b: ['#000', '#b1ee00'], c: 'leaf' },
   mdf: { l: 'mundo', bg: '#6200ea', s: '#000', ac: '#64ffda', ak: '#000', p: ['#000', '#64ffda'], r: '14px 14px 0 14px', o: ['mdo', ['#1a237e', '#e91e63', '#ffab91', '#64ffda']], g: ['q', '#1c753a', '#249049'], b: ['#000', '#64ffda'], c: 'leaf' },
+  fz: { l: 'final', arte: 1, s: 'rgba(3,0,58,.82)', ac: '#eeb128', ak: '#03003a', p: ['none', '#fff'], r: '10px', o: ['fz'], g: ['h', '#1a7038', '#21803f'], b: ['#03003a', '#eeb128'], c: 'cut' },
   bz: { l: 'bz', bg: 'linear-gradient(160deg,#2f10ee,#2200c4 50%,#160a86)', s: 'rgba(8,4,72,.84)', ac: '#fff04a', ak: '#0b0560', p: ['none', '#fff'], r: '3px', o: ['bz'], g: ['v18', '#1a7038', '#22823f'], b: ['#2200c4', '#fff04a'], c: 'sq' },
   kl: { l: 'noite', bg: 'k', s: 'rgba(0,0,0,.7)', ac: '#f3b63a', ak: '#121212', p: ['none', '#fff'], r: '0', o: ['kl'], g: ['v8', '#1d5f3c', '#236b45'], b: ['#070708', '#f3b63a'], c: 'sq' },
   fr: { l: 'disp', bg: 'linear-gradient(#26323d,#1a232c)', s: 'rgba(10,15,20,.6)', ac: '#cfd8e0', ak: '#1a232c', p: ['#101820', '#fff'], r: '10px', g: ['v12', ...AL_G], b: ['#26323d', '#cfd8e0'], c: 'pill' }
 };
 // competições sem tema próprio no resto do jogo: [cor principal, segunda cor, destaque]
 const AL_X = {
-  inter: ['#B4682C', '#5A2E12', '#ffd9a0'], ne: ['#1450A8', '#F2C230', '#ffe14a'], sula: ['#1746D2', '#0A2090', '#ffd24a'], fem: ['#8E2A8C', '#4A1CFF', '#ffd23f'], ca: ['#D12F2F', '#1746A2', '#ffd24a'], elim: ['#0F7A4A', '#1746A2', '#ffd24a'], oly: ['#0B63B6', '#C9A227', '#ffe08a'],
+  inter: ['#B4682C', '#5A2E12', '#ffd9a0'], ne: ['#1450A8', '#F2C230', '#ffe14a'], sula: ['#1746D2', '#0A2090', '#ffd24a'], fem: ['#8E2A8C', '#4A1CFF', '#ffd23f'], ca: ['#D12F2F', '#1746A2', '#ffd24a'], euro: ['#1746A2', '#0a1f5c', '#ffd24a'], elim: ['#0F7A4A', '#1746A2', '#ffd24a'], oly: ['#0B63B6', '#C9A227', '#ffe08a'],
   RJ: ['#1557A8', '#8FC6FF', '#ffffff'], MG: ['#C4161C', '#7A0D12', '#ffffff'], RS: ['#0E8A43', '#D22630', '#ffd23f'], PR: ['#0B8A3E', '#134C9C', '#ffffff'], SC: ['#0E8A43', '#D22630', '#ffffff'], BA: ['#1450A8', '#D22630', '#ffffff'], PE: ['#1746A2', '#D22630', '#ffd23f'],
   CE: ['#0E8A43', '#F2C230', '#ffe14a'], GO: ['#0E8A43', '#1746A2', '#ffe14a'], PA: ['#C4161C', '#1746A2', '#ffffff'], AL: ['#C4161C', '#1450A8', '#ffffff'], AM: ['#1746A2', '#C4161C', '#ffffff'], AP: ['#1450A8', '#0E8A43', '#ffe14a'], ES: ['#2A6FD0', '#E77FA6', '#ffd1e0'],
   MT: ['#1450A8', '#0E8A43', '#ffe14a'], MS: ['#0E8A43', '#1450A8', '#ffe14a'], PB: ['#B3121A', '#1a1a1a', '#ffffff'], RN: ['#0E8A43', '#D9A21B', '#ffe14a'], SE: ['#0E8A43', '#1450A8', '#ffe14a'], PI: ['#0E8A43', '#1746A2', '#ffe14a'], MA: ['#B3121A', '#1746A2', '#ffffff'],
