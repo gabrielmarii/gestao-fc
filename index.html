@@ -8526,9 +8526,17 @@ const OFC = {
   'Nova Esperança-MS': 'pe/e0/Clube_Esportivo_Nova_Esperança.png', 'Mamoré': 'pd/d6/ECMamore.png', 'Catuense': 'pd/d7/ESCUDO_DA_CATUENSE.png',
   'Guarany-CE': 'pb/b8/Escudo_do_Guarany_Sporting_Club.png', 'Guajará': 'p9/95/GuajaráEC.png', 'Mazagão': 'p8/80/Mazagão_Atlético_Clube.png', 'Novo Horizonte-GO': 'p6/65/NovoHorizonteFC.png',
   'São Gonçalo-RN': 'p6/6f/SãoGonçaloFCRN.png', 'Tupi': 'p3/3e/Tupi_Football_Club.png', 'Uberaba': 'pa/a7/Uberaba_SC.png',
+  // clubes dos Anos Históricos
+  'Alegrense': 'c6/68/Alegrense_Futebol_Clube_logo.svg', 'Marília': 'cc/cf/Marília_Atlético_Clube.svg', 'Nacional-MG': 'c7/7e/Escudo_Nacional_Uberaba.png',
+  'São Paulo-RS': 'c8/8a/Sport_Club_São_Paulo.svg', 'Trujillanos': 'cc/c2/Trujillanos_F.C.png', 'Cobreloa': 'c6/64/Escudo_cobreloa.svg', 'Cortuluá': 'Pb/b1/CCDeportivoTulua.png',
+  'Santiago Wanderers': 'P6/61/CDSantiagoWanderers.png', 'CFZ de Brasília': 'p6/69/CFZ_Brasília.png', 'Entrerriense': 'P7/7b/Entrerriense_FC.gif',
+  'Intercontinental': 'p0/0e/IntercontinentalFCdoRecife.png', 'Independente-AP': 'pf/ff/Logo_Independente-AP.png', 'Oeiras': 'p0/01/OeirasAC.png',
+  'Palmeiras do Nordeste': 'P7/71/PalmeirasNordesteF.gif', 'Palmeirense': 'pd/d8/Palmeirense.jpg', 'Petrolina': 'Pc/cf/PetrolinaSFC.png', 'Ponta Grossa': 'P4/41/PontaGrossaEC.png',
+  'Real Potosí': 'P2/2d/Real_Potosi.png', 'Santa Inês': 'p8/8e/SESantaInes.gif', 'União Cacoalense': 'pe/e1/SEUniaoCacoalense.png', 'Imperatriz': 'pf/fc/SImperatrizD.png',
+  'São Gabriel': 'p2/2e/SaoGabrielFC.png', 'Tocantins-MA': 'P1/1a/TocantinsECMA.png',
 };
 // ajuste por imagem: g = contorno claro; n = negativo (o que é escuro vira branco); k = recorta o fundo liso em volta (j = com mais tolerância, para JPEG); K = apaga a cor do fundo na imagem toda; b = o azul vira branco; w = só o que é claro fica, em branco
-const OFX = { 'ARUC': 'j', 'Guarabira': 'j', 'São Gonçalo-RN': 'k', 'Maringá': 'n', 'Piauí': 'g', 'Azuriz': 'k', 'Operário-VG': 'k', 'Minas Brasília': 'k', 'c:liga': 'g', 'c:copa': 'g', 'c:ca': 'g', 'c:uyl': 'g', 'c:sita': 'g', 'c:est-PR': 'g',
+const OFX = { 'Entrerriense': 'k', 'Palmeirense': 'j', 'ARUC': 'j', 'Guarabira': 'j', 'São Gonçalo-RN': 'k', 'Maringá': 'n', 'Piauí': 'g', 'Azuriz': 'k', 'Operário-VG': 'k', 'Minas Brasília': 'k', 'c:liga': 'g', 'c:copa': 'g', 'c:ca': 'g', 'c:uyl': 'g', 'c:sita': 'g', 'c:est-PR': 'g',
   'c:c': 'g', 'c:d': 'n', 'c:sula': 'n', 'c:sulap': 'n', 'c:inter': 'n', 'c:dfls': 'n', 'c:tdc': 'n', 'c:flib': 'Kn', 'c:fem': 'k', 'c:copa20': 'b', 'c:est-PA': 'w', 'c:est-PB': 'k',
   'Kuwait SC': 'k', 'Al-Seeb': 'j', 'Kuching City': 'j', 'MC Alger': 'k', 'MAS Fès': 'k', 'ASKO Kara': 'k', 'Red Arrows': 'j', 'Real Estelí': 'k', 'Alianza (PAN)': 'j', 'Réal Bamako': 'k', 'Lae City': 'j', 'FC Como Women': 'Kn',
   'Bolton': 'g', 'Al Sadd': 'n', 'Forge FC': 'g', 'Saprissa': 'g', 'Auckland FC': 'g', 'c:wucl': 'n', 'c:ccc': 'n', 'c:zGER': 'n', 'c:wGER': 'n', 'c:wFRA': 'n', 'c:ofcl': 'jg', 'c:cafcc': 'k', 'c:cac': 'g', 'c:wESP': 'g', 'c:wITA': 'g',
@@ -13095,6 +13103,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="historico-1999.js"></script>
 <script src="historico-2000.js"></script>
 <script src="historico-2001.js"></script>
+<script src="historico-2002.js"></script>
 <script src="movimento.js"></script>
 <script src="pwa.js" defer></script>
 </body></html>
