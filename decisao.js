@@ -1,10 +1,8 @@
 /* Gestão FC: finais e mata-matas com clima de decisão.
-   Visual próprio da partida, situação da vaga ao vivo, disputa de pênaltis jogável, comemoração, eliminação e som.
-   Usado por liveCoach, liveMatch e xLive (index.html) e pelo confronto online (temporada.js). Aqui só há tela e som: a única coisa que
+   Visual próprio da partida, situação da vaga ao vivo, disputa de pênaltis jogável, comemoração, eliminação.
+   Usado por liveCoach, liveMatch e xLive (index.html) e pelo confronto online (temporada.js). O som fica no sons.js. Aqui só há tela: a única coisa que
    muda o resultado é a disputa de pênaltis, que entra no dia por LVP.pks (ver shootout e natGame). */
 'use strict';
-const DZKEY = 'gestaofc_som';
-const dzSnd = () => { try { return localStorage.getItem(DZKEY) !== '0'; } catch (e) { return true; } };
 let DZO = null;   // o que está por cima da partida: { end() encerra na hora, ans(i) escolha do pênalti }
 
 // ===================== que jogo é este? =====================
@@ -41,22 +39,20 @@ function dzNow(d, sc) {   // linha da vaga embaixo do placar
 }
 
 // ===================== visual da partida =====================
-const dzMute = () => `<button class="dzm" data-a="dzmute" aria-label="${dzSnd() ? 'Desligar o som' : 'Ligar o som'}" title="Som da decisão">${dzSnd() ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg>' : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'}</button>`;
 const dzBan = d => `<div class="dzb"><span>${d.k === 'fin' ? jkIco('fin', 16) : d.k === 'ko' ? jkIco('ko', 16) : jkIco('big', 16)}${nwe(d.ph)}${dzLeg(d)}</span></div>`;
 const dzBar = d => d.leg === 2 ? '' : `<div class="lvag" id="dzst">${dzNow(d, [0, 0])}</div>`;
-function dzSkin(d) { const s = $('#sheet'); if (!s) return; s.classList.add('dz', 'dz-' + d.k); s.insertAdjacentHTML('beforeend', '<div class="dzv" aria-hidden="true"></div>' + dzMute()); DZS.on(); }
+function dzSkin(d) { const s = $('#sheet'); if (!s) return; s.classList.add('dz', 'dz-' + d.k); s.insertAdjacentHTML('beforeend', '<div class="dzv" aria-hidden="true"></div>'); }
 function dzUp(d, sc, goal) {   // placar mudou: refaz a linha da vaga e avisa a consequência
   const e = $('#dzst'), h = dzNow(d, sc); if (e && e.textContent !== h) e.textContent = h;
   if (goal == null) return; const p = e || $('#lvag'), w = dzWho(d, sc), s = $('#sheet');
   if (p && p.animate && !noMotion()) p.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16)', offset: .25 }, { transform: 'scale(1)' }], { duration: 900 });
   if (s) { s.style.setProperty('--dzc', d.kit[goal][0]); s.classList.remove('dzgol'); void s.offsetWidth; s.classList.add('dzgol'); }
-  if (goal === d.my) DZS.roar(1); else if (d.my === 0) DZS.hush(); else DZS.roar(.6);
   return w;
 }
 // minutos finais com a vaga em aberto: relógio mais lento, luz pulsando e coração batendo
 function dzHot(d, sc, min) {
   const w = dzWho(d, sc), a = d.leg === 2 ? [d.ko.l[0] + sc[0], d.ko.l[1] + sc[1]] : sc, h = min >= 80 && min < 90 && (w != null || d.k === 'liga') && Math.abs(a[0] - a[1]) <= 1, s = $('#sheet');
-  if (s) s.classList.toggle('dzhot', h); DZS.heart(h); return h;
+  if (s) s.classList.toggle('dzhot', h); SM.heart(h); return h;
 }
 const DZ_TALK = {   // narração da arquibancada: [minuto, situação do seu time (1 passando, 0 pênaltis, -1 caindo fora), frase]
   60: { 1: 'A torcida {d} canta alto: falta meia hora', 0: 'Ninguém senta na arquibancada: tudo igual', '-1': 'A torcida {d} pede mais do time' },
@@ -139,7 +135,7 @@ function dzStage(cv, d, o) {   // o: { mode: 'win' | 'lose' | 'pk', txt }. Devol
 // abre uma tela por cima da partida; f(t, estágio) é chamado a cada quadro. Devolve a camada, com close()
 function dzLayer(cls, d, st, html, f) {
   const ov = document.querySelector('#modal .ov'); if (!ov) return null;
-  const el = document.createElement('div'); el.className = 'dzo dz-' + d.k + ' ' + cls; el.innerHTML = `<canvas></canvas>${html}${dzMute()}`; ov.appendChild(el);
+  const el = document.createElement('div'); el.className = 'dzo dz-' + d.k + ' ' + cls; el.innerHTML = `<canvas></canvas>${html}${smMute()}`; ov.appendChild(el);
   const S = dzStage(el.querySelector('canvas'), d, st), t0 = performance.now(), still = noMotion(); let live = true, last = -1; el.t = 0;
   const loop = now => { if (!live || !el.isConnected) { live = false; return; } el.t = Math.max(0, (now - t0) / 1000); const t = still && st.mode !== 'pk' ? 6 : el.t; if (!still || st.mode === 'pk' || el.t - last > .5) { last = el.t; S.size(); const g = S.draw(t); if (f) f(el.t, g); } requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
@@ -166,13 +162,13 @@ function dzPens(d, o) {
   const say = h => { const m = el.querySelector('#dzm'); if (m) m.innerHTML = h; }, dt = () => { const e = el.querySelector('#dzd'); if (e) e.innerHTML = dots(0) + dots(1); }, ctl = h => { const e = el.querySelector('#dzo'); if (e) e.innerHTML = h; };
   const wait = (ms, f) => { clearTimeout(tm); tm = setTimeout(() => { if (el.isConnected) f(); else DZO = null; }, ms); };
   const sim = () => `<button class="btn ghost sm" data-a="dzend">${auto ? 'Pular a disputa' : 'Simular o resto'}</button>`;
-  const fin = () => { if (over) return; over = true; clearTimeout(tm); DZO = null; DZS.heart(false); el.shut(); o.done(K.sc.slice()); };
+  const fin = () => { if (over) return; over = true; clearTimeout(tm); DZO = null; SM.heart(false); el.shut(); o.done(K.sc.slice()); };
   const prob = (x, y) => x === y ? 0 : .95;   // goleiro no canto da bola sempre defende
   const next = () => {
-    dt(); if (ddPkEnd(K)) { const w = K.sc[0] > K.sc[1] ? 0 : 1; X.ph = 'end'; X.s = w; ctl(''); say(`<b>${win(w)}!</b>`); DZS.heart(false); if (w === my) DZS.roar(1.2); else DZS.hush(); wait(2300, fin); return; }
+    dt(); if (ddPkEnd(K)) { const w = K.sc[0] > K.sc[1] ? 0 : 1; X.ph = 'end'; X.s = w; ctl(''); say(`<b>${win(w)}!</b>`); SM.heart(false); wait(2300, fin); return; }
     const s = K.k[0].length === K.k[1].length ? K.f : 1 - K.f, mine = s === my, l = o.ord[s] || [], nm = l.length ? l[K.k[s].length % l.length] : '', side = R.rnd(0, 2), tru = Math.random() < .15 ? side : R.rnd(0, 2), st = stake(s);
     cur = { s, mine, nm, side }; Object.assign(X, { ph: 'aim', t: el.t, s, res: '', dive: 1, side: 1, lean: mine ? tru : 1, n: K.k[s].length });
-    const who = nwe(nm) || (mine ? 'Seu cobrador' : 'O cobrador de ' + nwe(d.T[s].s || d.T[s].n)); DZS.heart(!!st || K.k[s].length >= 3);
+    const who = nwe(nm) || (mine ? 'Seu cobrador' : 'O cobrador de ' + nwe(d.T[s].s || d.T[s].n)); SM.heart(!!st || K.k[s].length >= 3);
     say(`${auto ? `<b>${who}</b> (${nwe(d.T[s].s || d.T[s].n)}) vai para a bola.` : mine ? `<b>${who}</b> vai bater. O goleiro parece ${['pender para a esquerda', 'querer ficar no meio', 'pender para a direita'][tru]}.` : `<b>${who}</b> olhou ${['para a esquerda', 'para o meio', 'para a direita'][tru]}. Para onde vai o seu goleiro?`}${st ? `<span class="dzw">${st}</span>` : ''}`);
     if (auto) { ctl(sim()); wait(700, () => kick(0, 0)); return; }
     ctl(`<div class="dzc">${(mine ? ['Esquerda', 'Meio', 'Direita'] : ['Pula à esquerda', 'Fica no meio', 'Pula à direita']).map((x, i) => `<button data-a="dzans" data-i="${i}"><kbd>${i + 1}</kbd>${x}</button>`).join('')}</div><div class="lvt"><i style="animation-duration:12s"></i></div>${sim()}`);
@@ -181,8 +177,8 @@ function dzPens(d, o) {
   const put = ok => { K.k[cur.s].push(ok ? 1 : 0); if (ok) K.sc[cur.s]++; };
   const kick = (x, y) => {   // x canto da bola, y lado do goleiro
     const s = cur.s; let ok; if (auto) { ok = !!o.seq.k[s][K.k[s].length]; x = R.rnd(0, 2); y = ok ? (x + R.rnd(1, 2)) % 3 : Math.random() < .7 ? x : (x + 1) % 3; } else ok = Math.random() < prob(x, y);
-    const res = ok ? 'g' : x === y ? 'sv' : 'wd'; Object.assign(X, { ph: 'run', t: el.t, side: x, dive: y, res }); ctl(auto ? sim() : '<div class="dzc hid"></div>'); say(cur.mine ? 'Correu para a bola...' : 'Partiu o cobrador...'); DZS.hold();
-    wait(auto ? 750 : 1050, () => { X.ph = 'fly'; X.t = el.t; DZS.kick(); wait(430, () => { put(ok); X.ph = 'out'; X.t = el.t; dt(); const good = ok === cur.mine; if (good) DZS.roar(.9); else DZS.hush(); el.classList.remove('dzok', 'dzno'); void el.offsetWidth; el.classList.add(good ? 'dzok' : 'dzno');
+    const res = ok ? 'g' : x === y ? 'sv' : 'wd'; Object.assign(X, { ph: 'run', t: el.t, side: x, dive: y, res }); ctl(auto ? sim() : '<div class="dzc hid"></div>'); say(cur.mine ? 'Correu para a bola...' : 'Partiu o cobrador...'); SM.hold();
+    wait(auto ? 750 : 1050, () => { X.ph = 'fly'; X.t = el.t; SM.kick(); wait(430, () => { put(ok); X.ph = 'out'; X.t = el.t; dt(); const good = ok === cur.mine; SM.pk(s, res); el.classList.remove('dzok', 'dzno'); void el.offsetWidth; el.classList.add(good ? 'dzok' : 'dzno');
       say(`<b>${ok ? 'Gol!' : res === 'sv' ? 'Defendeu!' : 'Para fora!'}</b> ${nwe(cur.nm) || 'O cobrador'} bateu ${DZS3[x]}, goleiro ${y === 1 ? 'no meio' : DZS3[y]}.`); wait(auto ? 1000 : 1500, next); }); });
   };
   const ans = i => { if (over || !cur || X.ph !== 'aim' || auto) return; if (cur.mine) kick(i, cur.side); else kick(cur.side, i); };
@@ -206,7 +202,7 @@ function dzPens(d, o) {
     const run = X.ph === 'aim' ? 0 : X.ph === 'run' ? dzE(dl / (auto ? .75 : 1.05)) : 1, kx = W / 2 - gw * .17 * (1 - run) - gw * .035, ky = spot + H * .045 * (1 - run) + r0, k = d.kit[X.s];
     dzMan(c, X.ph === 'end' ? W / 2 : kx, X.ph === 'end' ? spot - Math.abs(Math.sin(t * 6)) * H * .03 : ky, H * .17, { a: k[0], b: k[1], sk: DZSK[(X.n || 0) % 5], hr: DZHR[(X.n || 0) % 4], n: [9, 10, 7, 8, 5, 11, 6, 4][(X.n || 0) % 8], bk: X.ph !== 'end', st: X.ph === 'run' ? t * 13 : 0, up: X.ph === 'end' ? 1 : 0 });
   };
-  DZO = { el, end, ans }; DZS.hold(); DZS.drums(0); ctl(sim()); dt(); say(auto ? 'A decisão vai para os pênaltis.' : 'A decisão vai para os pênaltis. Escolha o canto na sua vez e para onde o goleiro pula na vez deles.'); wait(auto ? 1300 : 2600, next);
+  DZO = { el, end, ans }; SM.hold(); ctl(sim()); dt(); say(auto ? 'A decisão vai para os pênaltis.' : 'A decisão vai para os pênaltis. Escolha o canto na sua vez e para onde o goleiro pula na vez deles.'); wait(auto ? 1300 : 2600, next);
 }
 
 // ===================== fim: taça, vaga ou eliminação =====================
@@ -214,47 +210,18 @@ function dzOut(d, sc, pen) {   // como a decisão terminou para o seu time (null
   let w = dzWho(d, sc); if (w == null) return null; if (w < 0) { if (!pen) return null; w = pen[0] > pen[1] ? 0 : 1; } return w === d.my ? 'win' : 'lose';
 }
 function dzEnd(d, sc, pen) {
-  const r = dzOut(d, sc, pen), t = d.T[d.my], o = d.T[1 - d.my]; DZS.heart(false); DZS.whistle(3); const s = $('#sheet'), z = $('#dzst'); if (s) s.classList.remove('dzhot'); if (z && r) z.textContent = d.T[r === 'win' ? d.my : 1 - d.my].n + (d.k === 'fin' ? ' leva a taça' : d.p3 ? ' fica em 3º lugar' : ' passou'); if (!r) { DZS.calm(); return; }
+  const r = dzOut(d, sc, pen), t = d.T[d.my], o = d.T[1 - d.my]; SM.heart(false); SM.end(r ? (r === 'win' ? d.my : 1 - d.my) : smWin(sc), r ? (d.k === 'fin' ? 2 : 1) : 0); const s = $('#sheet'), z = $('#dzst'); if (s) s.classList.remove('dzhot'); if (z && r) z.textContent = d.T[r === 'win' ? d.my : 1 - d.my].n + (d.k === 'fin' ? ' leva a taça' : d.p3 ? ' fica em 3º lugar' : ' passou'); if (!r) return;
   const f = d.ns === 'fem' ? 'as' : d.ns === 'sel' ? '' : FEMT.has(t.n) ? 'a' : 'o', fin = d.k === 'fin', win = r === 'win';
   const h = d.p3 ? (win ? 'No pódio!' : 'Fora do pódio') : win ? (fin ? (f === 'as' ? 'Campeãs!' : f === 'a' ? 'Campeã!' : f === 'o' ? 'Campeão!' : 'O título é nosso!') : f ? 'Classificad' + f + '!' : 'A vaga é nossa!') : fin ? (f === 'as' ? 'Vice-campeãs' : f === 'a' ? 'Vice-campeã' : f === 'o' ? 'Vice-campeão' : 'Faltou a taça') : f ? 'Eliminad' + f : 'Fim da linha';
   const a = d.leg === 2 ? [d.ko.l[0] + sc[0], d.ko.l[1] + sc[1]] : null, pt = `${d.T[0].s || d.T[0].n} ${sc[0]} x ${sc[1]} ${d.T[1].s || d.T[1].n}`, ex = [a ? `agregado ${a[0]} x ${a[1]}` : '', pen ? `pênaltis ${pen[0]} x ${pen[1]}` : ''].filter(Boolean).join(', ');
   const tx = d.p3 ? (win ? t.n : o.n) + ' termina em 3º lugar: ' + d.comp + '.' : win ? (fin ? `${t.n} levanta a taça: ${d.comp}.` : d.nx ? `Próxima fase: ${d.nx}.` : /acesso$/.test(d.ph) ? `${t.n} conquista o acesso: ${d.comp}.` : /permanência$/.test(d.ph) ? `${t.n} garante a permanência: ${d.comp}.` : `${t.n} segue vivo: ${d.comp}.`) : fin ? `${o.n} fica com a taça. A torcida aplaude a campanha.` : `${t.n} se despede: ${d.comp}, ${d.ph.toLowerCase()}.`;
   const el = dzLayer('dzfm ' + (win ? 'dzwin' : 'dzlose'), d, { mode: win ? 'win' : 'lose', txt: t.s || t.n }, `<div class="dzt"><h2>${h}</h2></div><div class="dzf"><p class="dzk">${nwe(tx)}</p><div class="dzpt">${nwe(pt)}</div>${ex ? `<small>${ex}</small>` : ''}<button class="btn ${win ? 'gold' : ''}" data-a="dzend">Ver o resumo</button></div>`);
-  if (!el) return; DZO = { el, end() { DZO = null; el.shut(); DZS.calm(); } }; if (win) { DZS.roar(1.4); DZS.drums(1); } else DZS.sad();
+  if (!el) return; DZO = { el, end() { DZO = null; el.shut(); SM.calm(); } };
 }
 
-// ===================== som (feito na hora pelo aparelho, sem arquivos) =====================
-const DZS = (() => {
-  let C = null, out = null, cr = null, cf = null, nz = null, iv = null, hv = null, dv = null, base = .1;
-  const mk = X => {   // monta a mesa de som num contexto (também usada para conferir o volume)
-    const o = X.createGain(); o.gain.value = .55; const cp = X.createDynamicsCompressor(); o.connect(cp); cp.connect(X.destination);
-    const b = X.createBuffer(2, X.sampleRate * 4, X.sampleRate); for (let c = 0; c < 2; c++) { const z = b.getChannelData(c); let l = 0; for (let i = 0; i < z.length; i++) { l = l * .6 + (Math.random() * 2 - 1) * .4; z[i] = l * 1.6; } }
-    const s = X.createBufferSource(); s.buffer = b; s.loop = true; const f = X.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = .55; const g = X.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(o); s.start(); return { o, b, f, g };
-  };
-  const ok = () => !!C && dzSnd() && C.state !== 'closed', T0 = () => C.currentTime;
-  const ramp = (p, v, t) => { const n = T0(); p.cancelScheduledValues(n); p.setValueAtTime(p.value, n); p.linearRampToValueAtTime(v, n + t); };
-  const tone = (f0, f1, t, v, at, ty) => { if (!ok()) return; const n = T0() + (at || 0), o = C.createOscillator(), g = C.createGain(); o.type = ty || 'sine'; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), n + t); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .008); g.gain.exponentialRampToValueAtTime(.0008, n + t); o.connect(g); g.connect(out); o.start(n); o.stop(n + t + .02); };
-  const hit = (fr, t, v, at) => { if (!ok()) return; const n = T0() + (at || 0), s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); s.buffer = nz; f.type = 'highpass'; f.frequency.value = fr; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0008, n + t); s.connect(f); f.connect(g); g.connect(out); s.start(n, Math.random() * 2, t + .02); };
-  const swell = (v, up, hold, down, fq) => { if (!ok()) return; const n = T0(), g = cr.gain, f = cf.frequency; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(v, n + up); g.setValueAtTime(v, n + up + hold); g.linearRampToValueAtTime(base, n + up + hold + down); f.cancelScheduledValues(n); f.setValueAtTime(f.value, n); f.linearRampToValueAtTime(fq, n + up); f.linearRampToValueAtTime(620, n + up + hold + down); };
-  const stop = () => { clearInterval(iv); clearInterval(hv); clearInterval(dv); iv = hv = dv = null; if (!C) return; const c = C; C = null; try { out.gain.linearRampToValueAtTime(0, c.currentTime + .4); } catch (e) { } setTimeout(() => { try { c.close(); } catch (e) { } }, 600); };
-  const api = {
-    mk, stop,
-    on() { if (!dzSnd() || C) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; try { C = new AC(); const m = mk(C); out = m.o; cr = m.g; cf = m.f; nz = m.b; base = .1; ramp(cr.gain, base, 1.5); if (C.state === 'suspended') C.resume().catch(() => { }); } catch (e) { C = null; return; }
-      clearInterval(iv); iv = setInterval(() => { if (!document.querySelector('.sheet.dz')) stop(); else if (C && document.hidden && C.state === 'running') C.suspend(); else if (C && !document.hidden && C.state === 'suspended') C.resume().catch(() => { }); }, 400); },
-    roar(k) { swell(Math.min(.62, .42 * k), .18, 1.1 * k, 2.6, 1150); }, hush() { swell(.03, .15, 1.2, 2.5, 380); }, hold() { swell(.05, .5, .8, 1.5, 500); }, calm() { base = .06; swell(.12, .5, 1, 3, 600); }, sad() { base = .025; api.drums(0); swell(.05, .8, 1, 2, 340); },
-    whistle(n) { for (let i = 0; i < n; i++) { const t = i * .42, l = i === n - 1 ? .7 : .28; for (let j = 0; j < l / .035; j++) tone(j % 2 ? 2850 : 2700, j % 2 ? 2840 : 2720, .05, .07, t + j * .035, 'triangle'); } },
-    kick() { tone(150, 45, .16, .7); hit(900, .06, .25); }, lamp() { [0, .35].forEach(t => { tone(90, 38, .3, .5, t); hit(2500, .05, .16, t); }); },
-    heart(on) { if (!on) { clearInterval(hv); hv = null; return; } if (hv) return; const b = () => { tone(62, 40, .16, .75); tone(56, 36, .2, .55, .24); }; b(); hv = setInterval(b, 860); },
-    drums(on) { clearInterval(dv); dv = null; if (!on) return; let n = 0; const bar = () => { if (n++ > 7) { clearInterval(dv); dv = null; return; } const q = .29; [0, 4].forEach(i => tone(i ? 74 : 92, i ? 48 : 58, .42, i ? .6 : .42, i * q / 2)); [0, 1.5, 3, 4, 5.5, 7].forEach(i => hit(1700, .07, .13, i * q / 2)); [2, 6].forEach(i => hit(3200, .04, .1, i * q / 2)); }; bar(); dv = setInterval(bar, 1160); }
-  };
-  return api;
-})();
 Object.assign(A, {
   dzend() { if (DZO) DZO.end(); }, dzans(x) { if (DZO && DZO.ans) DZO.ans(+x.i); },
-  dzmute() { try { localStorage.setItem(DZKEY, dzSnd() ? '0' : '1'); } catch (e) { } if (dzSnd()) DZS.on(); else DZS.stop(); document.querySelectorAll('.dzm').forEach(b => { b.outerHTML = dzMute(); }); },
-  dzset() { try { localStorage.setItem(DZKEY, dzSnd() ? '0' : '1'); } catch (e) { } render(); }
 });
-const dzSetPanel = () => panel('Som das decisões', '🏆', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Torcida, bateria, apito e coração nas finais e nos mata-matas. Também dá para ligar e desligar dentro da partida.</div><button class="btn sm ${dzSnd() ? 'gold' : 'ghost'}" data-a="dzset">${dzSnd() ? 'Ligado' : 'Desligado'}</button></div>`);
 // próxima fase do mata-mata do seu clube (só na carreira, onde o calendário diz qual é)
 function dzNext(m) {
   try { if (G.lx) return lxNxN(); if (G.mode) return ''; const ev = G.cal[G.ci], C = ev && (ev.type === 'copa' ? null : getC(ev.k)), L = ev.type === 'copa' ? cupN() : C && !C.qual ? C.ko : null; return L && L[ev.stage + 1] || ''; } catch (e) { return ''; }
