@@ -24,6 +24,7 @@ const bjG = (id, a, x) => `<linearGradient id="${id}" ${x || 'x2="1" y2="0"'}>${
 
 // [fundo, letra, letra menor, botão, letra do botão, borda]
 function bjMk(k, f) {
+  if (EX_K.includes(f)) return exBar(f);
   if (f === 'lib') {   // preto com as fitas douradas entrando pelos lados
     const g = bjG('a', [[0, '#7a4c08'], [.45, '#ffdc85'], [.6, '#c98a1c'], [1, '#6b430a']], 'x2="1" y2="1"');
     return [`${bjL(70, '<g fill="url(#a)"><path d="M0 0h12Q30 34 8 64H0z" opacity=".75"/><path d="M20 0h6Q46 34 22 64h-5Q38 34 20 0z" opacity=".5"/></g>', g)},${bjR(230, '<g fill="url(#a)"><path d="M230 0h-74Q196 24 178 64h52z" opacity=".8"/><path d="M142 0h7Q188 26 166 64h-6Q180 26 142 0z" opacity=".75"/><path d="M118 0h4Q168 28 146 64h-3Q162 28 118 0z" opacity=".5"/></g>', g)},radial-gradient(60% 160% at 45% 0,#3b2a0b,transparent),#0b0804`, '#fff', '#ecd9a8', 'linear-gradient(180deg,#fff0bf,#e9b449 55%,#c48422)', '#201402', '#a87a26'];
