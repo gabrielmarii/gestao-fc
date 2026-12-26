@@ -2258,9 +2258,13 @@ function getLineup(t) {
   });
   return res.filter(x => x !== null).length === 11 ? res : autoLineup(t, t.form);
 }
+// Peso das contratações: quanto a diferença de força vira gol (STK) e quanto pesa a mais quem joga acima da média do próprio time.
+// Medido na Série A (média dos 20 clubes, titular mais fraco da posição +10): atacante de 4 para 9 pontos em 38 rodadas; atacante, meia e zagueiro juntos de 7 para 14.
+const STK = .042, stStar = d => Math.min(14, Math.max(0, d - 1));
 function strengthOf(t, ids, em) {   // em(id): fôlego do jogador durante a partida ao vivo (1 = inteiro)
-  const slots = FORMS[t.form || '4-4-2']; const g = { G: [], D: [], M: [], A: [] }; let all = 0;
-  ids.forEach((id, i) => { const p = P(id); if (!p) return; const e = p.ovr * fgMul(p) * fit(p.pos, slots[i]) * (em ? em(id) : 1); g[POSG[slots[i]]].push(e); all += e; });
+  const slots = FORMS[t.form || '4-4-2']; const g = { G: [], D: [], M: [], A: [] }, E = []; let all = 0;
+  ids.forEach((id, i) => { const p = P(id); if (!p) return; const e = p.ovr * fgMul(p) * fit(p.pos, slots[i]) * (em ? em(id) : 1); E.push([e, POSG[slots[i]]]); all += e; });
+  const mean = all / (E.length || 1); E.forEach(([e, k]) => g[k].push(e + stStar(e - mean)));
   const av = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 40;
   const gl = av(g.G), d = av(g.D), m = av(g.M), a = av(g.A);
   return { atk: a * .55 + m * .45, def: d * .55 + gl * .2 + m * .25, mid: m, ovr: all / 11 };
@@ -2399,7 +2403,7 @@ function simLam(h, a, hl, al, opt, amb, em) {   // força dos dois times e gols 
   if (pt) { sh.atk += pt * .6; sh.def += pt * .4; }
   if (amb.hot) [[h, sh], [a, sa]].forEach(([t, x]) => { if (t.style === 'pre') { x.atk -= 1.2; x.def -= 1.2; } });
   if (em) [[hl, sh], [al, sa]].forEach(([l, x]) => { const n = l.filter(id => id == null).length; x.atk -= n * 5; x.def -= n * 5; x.mid -= n * 5; });   // com um a menos (só ao vivo)
-  const lh = Math.min(4.5, (opt.neu ? 1.27 : 1.45) * amb.g * Math.exp(.035 * amb.eq * (sh.atk - sa.def))), la = Math.min(4.5, (opt.neu ? 1.27 : 1.1) * amb.g * Math.exp(.035 * amb.eq * (sa.atk - sh.def)));
+  const lh = Math.min(4.5, (opt.neu ? 1.27 : 1.45) * amb.g * Math.exp(STK * amb.eq * (sh.atk - sa.def))), la = Math.min(4.5, (opt.neu ? 1.27 : 1.1) * amb.g * Math.exp(STK * amb.eq * (sa.atk - sh.def)));
   return { sh, sa, lh, la };
 }
 const simPoss = (h, a, sh, sa) => 50 + (sh.mid - sa.mid) * 1.1 + 3 + ((PSH[h.style] || 0) - (PSH[a.style] || 0)) * .6;
@@ -3438,7 +3442,7 @@ function qualBR2(s1) {
 }
 // ---------- Europa: acesso e rebaixamento (a 2ª divisão é simulada pela força dos clubes) ----------
 const RELN = { ENG: 3, ESP: 3, ITA: 3, GER: 2, FRA: 2 }, RELPO = { GER: 1, FRA: 1 };
-function quickGame(a, b, neu) { const sa = teamOvr(a), sb = teamOvr(b); return [R.pois(Math.min(4, (neu ? 1.27 : 1.45) * Math.exp(.035 * (sa - sb)))), R.pois(Math.min(4, (neu ? 1.27 : 1.1) * Math.exp(.035 * (sb - sa))))]; }
+function quickGame(a, b, neu) { const sa = teamOvr(a), sb = teamOvr(b); return [R.pois(Math.min(4, (neu ? 1.27 : 1.45) * Math.exp(STK * (sa - sb)))), R.pois(Math.min(4, (neu ? 1.27 : 1.1) * Math.exp(STK * (sb - sa))))]; }
 function quickTie(a, b, two) {   // a decide em casa
   let ga = 0, gb = 0; if (two) { const x = quickGame(b, a); ga += x[1]; gb += x[0]; const y = quickGame(a, b); ga += y[0]; gb += y[1]; } else { const x = quickGame(a, b, true); ga += x[0]; gb += x[1]; }
   return ga === gb ? (Math.random() < .5 ? a : b) : ga > gb ? a : b;
@@ -9559,7 +9563,7 @@ function odds(k, key) {
   for (let s = 0; s < N; s++) {
     const p = p0.slice(), v = v0.slice(), g = g0.slice(), f = f0.slice(), fm = ids.map(() => (Math.random() + Math.random() - 1) * 3);   // cada time pode render um pouco mais ou menos até o fim
     for (const [h, a] of M) {
-      const x = pois(Math.min(4.5, 1.45 * Math.exp(.035 * (S[h][0] + fm[h] - S[a][1] - fm[a])))), y = pois(Math.min(4.5, 1.1 * Math.exp(.035 * (S[a][0] + fm[a] - S[h][1] - fm[h]))));
+      const x = pois(Math.min(4.5, 1.45 * Math.exp(STK * (S[h][0] + fm[h] - S[a][1] - fm[a])))), y = pois(Math.min(4.5, 1.1 * Math.exp(STK * (S[a][0] + fm[a] - S[h][1] - fm[h]))));
       g[h] += x - y; g[a] += y - x; f[h] += x; f[a] += y; if (x > y) { p[h] += 3; v[h]++; } else if (x < y) { p[a] += 3; v[a]++; } else { p[h]++; p[a]++; }
     }
     ord.sort((a, b) => p[b] - p[a] || v[b] - v[a] || g[b] - g[a] || f[b] - f[a]).forEach((i, pos) => Z.forEach((z, j) => { if (pos >= z[1] && pos <= z[2]) cnt[i][j]++; }));
@@ -9796,7 +9800,7 @@ function mkTable() {
   return `<table class="tbl"><tr>${th('pos', 'Pos', 'l')}${th('name', 'Nome', 'l')}${th('age', 'Id')}${th('ovr', 'Ovr')}${th('pot', 'Pot')}${th('wage', 'Salário', 'pcx')}${th('value', 'Valor')}</tr>${l.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${p.name}<div class="mu" style="font-size:11px">${p.club ? T(p.club).name : 'Livre'}</div></td><td>${p.age}</td><td>${ov(p.ovr)}</td><td class="mu">${p.pot}</td><td class="pcx" style="font-size:12px">${money(p.wage)}</td><td style="font-size:12px">${p.club ? money(askOf(p)) : 'Grátis'}</td></tr>`).join('') || '<tr><td colspan="7" class="mu">Nada encontrado.</td></tr>'}</table>`;
 }
 function pMarket() {
-  const f = ui().mk, rv = rvOn() ? subs([['pl', '🔎 Jogadores'], ['rv', '💰 Rivais']], ui().sub.mkv === 'rv' ? 'rv' : 'pl', 'mkv') : ''; if (rv && ui().sub.mkv === 'rv') return rv + rvPanel();
+  const f = ui().mk, rv = rvOn() ? subs([['pl', '🔎 Jogadores'], ['rf', '⭐ Meus reforços'], ['rv', '💰 Rivais']], ['rv', 'rf'].includes(ui().sub.mkv) ? ui().sub.mkv : 'pl', 'mkv') : ''; if (rv && ui().sub.mkv === 'rv') return rv + rvPanel(); if (rv && ui().sub.mkv === 'rf') return rv + ctPanel();
   const sel = (k, opts) => `<select class="sel" data-c="mk" data-k="${k}" style="max-width:48%">${opts.map(([v, lb]) => `<option value="${v}" ${String(f[k]) === String(v) ? 'selected' : ''}>${lb}</option>`).join('')}</select>`;
   return rv + panelNP('Mercado de Transferências', '🔁', `<div class="srch" style="margin:0 10px"><input type="text" id="mkq" placeholder="Buscar jogador ou clube" value="${nwe(f.q || '')}" autocomplete="off"></div><div style="padding:8px 10px;display:flex;gap:6px;flex-wrap:wrap">${sel('g', [['all', 'Todas posições'], ['G', 'Goleiros'], ['D', 'Defensores'], ['M', 'Meio-campo'], ['A', 'Atacantes']])}${sel('src', [['all', 'Todos'], ['free', 'Livres'], ['club', 'De clubes']])}${sel('ovr', [[0, 'Qualquer overall'], [50, 'Overall 50+'], [60, 'Overall 60+'], [70, 'Overall 70+'], [80, 'Overall 80+']])}${sel('age', [[40, 'Qualquer idade'], [23, 'Até 23 anos'], [28, 'Até 28 anos'], [33, 'Até 33 anos']])}${sel('sort', [['ovr', 'Maior overall'], ['pot', 'Maior potencial'], ['value', 'Menor valor'], ['age', 'Mais jovens'], ['wage', 'Maior salário'], ['name', 'Nome (A a Z)'], ['pos', 'Posição']])}</div>
   <div id="mkl">${mkTable()}</div>`);
@@ -9974,8 +9978,8 @@ function playerModal(id) {
   else if (mine && p.loan) act = `<div class="msg">Emprestado por ${T(p.loan.from).name}: volta ao clube de origem no fim da temporada.</div>`;
   else if (mine) act = `<div class="grid2">${p.contract <= 3 ? `<button class="btn sm" data-a="renewui" data-id="${p.id}">✍️ Renovar</button>` : ''}<button class="btn sm ghost" data-a="list" data-id="${p.id}">${p.listed ? 'Tirar da lista' : '🏷️ Listar p/ venda'}</button>${p.loan ? '' : `<button class="btn sm ghost" data-a="loanout" data-id="${p.id}">↗ Emprestar</button>`}<button class="btn sm red" data-a="release" data-id="${p.id}">Dispensar</button></div>`;
   else if (outMkt(t)) act = '<div class="msg">Jogador de clube convidado ou estrangeiro: apenas visualização (fora do mercado).</div>';
-  else { const ask = askOf(p); act = `<div class="lab">Proposta (R$ milhões) ${p.club ? '• pedida ~' + money(ask) : '• jogador livre'}</div><div class="grid2"><input type="number" step="0.1" id="off" value="${p.club ? (Math.ceil(ask * 10) / 10) : 0}" ${p.club ? '' : 'disabled'}><select class="sel" id="yrs" style="max-width:100%"><option value="1">1 ano</option><option value="2">2 anos</option><option value="3" selected>3 anos</option><option value="4">4 anos</option></select></div><div class="sp"></div><div class="grid2"><button class="btn" data-a="buy" data-id="${p.id}">${p.club && hum(p.club) ? '📨 Mandar proposta' : '💼 Contratar'}</button>${p.club && !hum(p.club) ? `<button class="btn ghost" data-a="loanin" data-id="${p.id}">🔁 Empréstimo (${money(plVal(p) * .1)})</button>` : ''}</div><div id="msg"></div>`; adv = rfAdvice(p); }
-  openModal(`${X()}<div class="cl">${t ? crest(t, 46) : '<div style="font-size:34px">🆓</div>'}<div><h3>${p.name}</h3><div class="mu">${POSN[p.pos]} • ${p.age} anos • ${t ? t.name : 'Sem clube'}${p.cp ? ' • ⭐ Seu jogador' : ''}</div></div></div>${adv}
+  else { const ask = askOf(p); act = `<div class="lab">Proposta (R$ milhões) ${p.club ? '• pedida ~' + money(ask) : '• jogador livre'}</div><div class="grid2"><input type="number" step="0.1" id="off" value="${p.club ? (Math.ceil(ask * 10) / 10) : 0}" ${p.club ? '' : 'disabled'}><select class="sel" id="yrs" style="max-width:100%"><option value="1">1 ano</option><option value="2">2 anos</option><option value="3" selected>3 anos</option><option value="4">4 anos</option></select></div><div class="sp"></div><div class="grid2"><button class="btn" data-a="buy" data-id="${p.id}">${p.club && hum(p.club) ? '📨 Mandar proposta' : '💼 Contratar'}</button>${p.club && !hum(p.club) ? `<button class="btn ghost" data-a="loanin" data-id="${p.id}">🔁 Empréstimo (${money(plVal(p) * .1)})</button>` : ''}</div><div id="msg"></div>`; adv = rfAdvice(p) + ctBox(p); }
+  openModal(`${X()}<div class="cl">${t ? crest(t, 46) : '<div style="font-size:34px">🆓</div>'}<div><h3>${p.name}</h3><div class="mu">${POSN[p.pos]} • ${p.age} anos • ${t ? t.name : 'Sem clube'}${p.cp ? ' • ⭐ Seu jogador' : ''}</div></div></div>${adv}${mine ? ctMine(p) : ''}
   <div class="grid3" style="margin:12px 0"><div class="tile"><b>${ov(p.ovr)}</b><span>Overall</span></div><div class="tile"><b class="gold">${p.pot}</b><span>Potencial</span></div><div class="tile"><b>${money(plVal(p))}</b><span>Valor</span></div><div class="tile"><b>${money(p.wage)}</b><span>Salário/ano</span></div><div class="tile"><b>${p.club ? p.contract + 'a' : '—'}</b><span>Contrato</span></div><div class="tile"><b>${p.inj ? '🏥 ' + p.inj + 's' : p.susp ? '🟥' : '✅'}</b><span>Situação</span></div></div>
   <div class="grid3" style="margin-bottom:8px"><div class="tile"><b>${p.a}</b><span>Jogos (temp.)</span></div><div class="tile"><b>${p.g}</b><span>Gols (temp.)</span></div><div class="tile"><b>${p.cg}</b><span>Gols (carreira)</span></div></div>
   <div class="grid3" style="margin-bottom:8px"><div class="tile"><b>${p.as || 0}</b><span>Assist. (temp.)</span></div><div class="tile"><b>${p.cas || 0}</b><span>Assist. (carreira)</span></div>${p.pos === 'GL' ? `<div class="tile"><b>${p.cs || 0}</b><span>Sem sofrer gol (temp.)</span></div>` : `<div class="tile"><b>${p.aw || 0}</b><span>Prêmios</span></div>`}</div>${p.pos === 'GL' && p.aw ? `<div class="mu" style="margin-bottom:6px">🏅 ${p.aw} prêmio(s) individual(is)</div>` : ''}${pmPlayer(p)}${G.mode ? '' : evBox(p)}<div class="lab">Atributos</div>${bars}${spark ? `<div class="lab">Evolução do overall</div>${spark}` : ''}<div class="sp"></div>${act}`);
@@ -11103,7 +11107,7 @@ function bkApply() {
 }
 function alert2(msg) { openModal(`${X()}<div class="msg">${msg}</div><button class="btn" style="width:100%" data-a="close">OK</button>`); }
 function showMsg(r) {
-  const el = $('#msg'); if (!el) return; el.innerHTML = `<div class="msg ${r.st === 'ok' ? 'ok' : 'err'}">${r.msg}</div>${r.st === 'counter' ? `<button class="btn gold sm" data-a="buy2" data-ask="${r.ask}">Aceitar ${money(r.ask)}</button>` : ''}`;
+  const el = $('#msg'); if (!el) return; el.innerHTML = `<div class="msg ${r.st === 'ok' ? 'ok' : 'err'}">${r.msg}</div>${r.ct || ''}${r.st === 'counter' ? `<button class="btn gold sm" data-a="buy2" data-ask="${r.ask}">Aceitar ${money(r.ask)}</button>` : ''}`;
   if (r.st === 'counter') $('#off').value = Math.round(r.ask * 10) / 10;
   if (r.st === 'ok') { $('.sheet').insertAdjacentHTML('beforeend', `<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Fechar</button>`); }
 }
@@ -12677,6 +12681,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="rivais.js"></script>
 <script src="evolucao.js"></script>
 <script src="reforcos.js"></script>
+<script src="contratacoes.js"></script>
 <script src="livre.js"></script>
 <script src="elenco.js"></script>
 <script src="temporada.js"></script>
