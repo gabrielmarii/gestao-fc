@@ -7,18 +7,41 @@ let DZO = null;   // o que está por cima da partida: { end() encerra na hora, a
 
 // ===================== que jogo é este? =====================
 const DZ_FIN = /(^|[•:(]\s*)(grande )?final\b/i, DZ_KO = /final|bronze|3º lugar|\d+ avos|oitavas|quartas|\d+[ªa] fase|(segunda|terceira|quarta|quinta) fase(?!.*jogo \d)|mata-mata|playoff|repescagem|recopa|\bida\b|\bvolta\b|dezesseis|trinta/i, DZ_NO = /rodada|grupo|fase de liga|pontos/i;
-function dzMake(o) {   // o: { T: [mandante, visitante], my, rd, comp, one, ko, fin, venue, pub, ck, ns, nx, ch }. Devolve null se for jogo comum
+function dzMake(o) {   // o: { T: [mandante, visitante], my, rd, comp, one, ko, se (série de até 3 jogos), el, fin, venue, pub, ck, ns, nx, ch }. Devolve null se for jogo comum
   const rd = String(o.rd || ''), liga = /DECISIVA/.test(o.fin || ''), koL = DZ_KO.test(rd) && !DZ_NO.test(rd);
-  if (!liga && !o.ko && !o.one && !koL) return null;
-  const leg = liga ? 0 : o.ko ? 2 : /\bida\b/i.test(rd) ? 1 : 0, fin = !liga && (/FINAL/.test(o.fin || '') || (o.ko && o.ko.f) || DZ_FIN.test(rd) || /\bouro\b/i.test(rd)), p3 = /bronze|3º lugar/i.test(rd);
-  const ph = liga ? 'Rodada decisiva' : rd.replace(/\s*[•-]?\s*\(?\b(jogo de )?(ida|volta)\b\)?\s*•?\s*/i, ' ').replace(/ • .*$/, '').trim() || (fin ? 'Final' : 'Mata-mata');
+  if (!liga && !o.ko && !o.se && !o.one && !koL) return null;
+  const leg = liga || o.se ? 0 : o.ko ? 2 : /\bida\b/i.test(rd) ? 1 : 0, fin = !liga && (/FINAL/.test(o.fin || '') || (o.ko && o.ko.f) || (o.se && o.se.f) || DZ_FIN.test(rd) || /\bouro\b/i.test(rd)), p3 = /bronze|3º lugar/i.test(rd);
+  const ph = liga ? 'Rodada decisiva' : rd.replace(/\s*[•-]?\s*\(?\b(jogo de )?(ida|volta)\b\)?\s*•?\s*/i, ' ').replace(/ \(jogo \d.*\)$/, '').replace(/ • .*$/, '').trim() || (fin ? 'Final' : 'Mata-mata');
   return Object.assign({ k: liga ? 'liga' : fin ? 'fin' : 'ko', p3, leg, ph, kit: pchKits(o.T[0], o.T[1]) }, o);
 }
-const dzLeg = d => d.leg === 1 ? ' • Jogo de ida' : d.leg === 2 ? ' • Jogo de volta' : '';
+// série de até três jogos. d.se: { n: qual jogo é este, w: vitórias, p: pontos e g: gols dos jogos anteriores, sempre [mandante, visitante] deste jogo,
+// pt: decide por pontos em dois jogos, pen: igualdade no terceiro vai aos pênaltis, hi: lado de melhor campanha, f: vale taça }
+function dzSeA(s, sc) {   // como a série fica com este placar
+  const v = Math.sign(sc[0] - sc[1]), a = [v > 0 ? 1 : 0, v < 0 ? 1 : 0]; return { w: s.w.map((x, i) => x + a[i]), p: s.p.map((x, i) => x + (v ? a[i] * 3 : 1)), g: s.g.map((x, i) => x + sc[i]) };
+}
+function dzSeW(s, sc) {   // quem leva a série: 0, 1, -1 pênaltis ou null se ainda há jogo pela frente
+  const a = dzSeA(s, sc), df = l => l[0] === l[1] ? null : l[0] > l[1] ? 0 : 1; if (s.n === 1) return null;
+  if (s.n === 2) return s.pt ? df(a.p) : a.w[0] === 2 ? 0 : a.w[1] === 2 ? 1 : null;
+  const r = df(a.p); return r != null ? r : s.pen ? -1 : df(a.g) != null ? df(a.g) : s.hi;
+}
+const dzSeCan = s => dzSeW(s, [1, 0]) != null || dzSeW(s, [0, 1]) != null;   // a série pode acabar neste jogo?
+const dzSeN = s => (s.pt ? 'Pontos ' + s.p.join(' x ') : 'Vitórias ' + s.w.join(' x '));
+function dzSeTx(d) {   // o que este jogo da série vale para o seu time
+  const s = d.se, me = d.my, fin = d.k === 'fin', q = fin ? 'a taça' : 'a vaga', at = v => dzSeW(s, me ? [Math.max(0, -v), Math.max(0, v)] : [Math.max(0, v), Math.max(0, -v)]);
+  if (s.n === 1) return (fin ? 'Primeiro jogo da final: a taça não sai hoje. ' : 'Primeiro jogo da série: ninguém passa hoje. ') + (s.pt ? 'Se os dois somarem os mesmos pontos em dois jogos, há um terceiro.' : (fin ? 'É campeão' : 'Passa') + ' quem vencer duas vezes.');
+  const V = at(1), E = at(0), D = at(-1);
+  if (s.n === 2) return V === me ? E === me ? `Vitória ou empate dão ${q} hoje. A derrota leva ao terceiro jogo.` : D == null ? `A vitória dá ${q} hoje. Empate ou derrota levam ao terceiro jogo.` : `Quem vencer fica com ${q}. Novo empate leva ao terceiro jogo.`
+    : D == null ? 'Ninguém venceu ainda: haverá terceiro jogo com qualquer resultado.' : E == null ? 'Seu time não pode perder. Vitória ou empate levam ao terceiro jogo.' : 'Só a vitória serve, para levar a decisão ao terceiro jogo.';
+  let v = -9; while (v < 9 && at(v) !== me) v++; const gl = n => n + ' gol' + (n > 1 ? 's' : ''), pq = s.p[0] !== s.p[1] ? '' : s.g[0] !== s.g[1] ? ' por ter mais saldo na série' : ' por ter a melhor campanha';
+  if (E === -1) return `Terceiro jogo: quem vencer fica com ${q}. O empate vai para os pênaltis.`;
+  return 'Terceiro jogo, o da decisão. ' + (v < 0 ? `Seu time fica com ${q} mesmo se perder por ${v < -1 ? 'até ' : ''}${gl(-v)}.` : v === 0 ? `Seu time joga pelo empate${pq || ', porque tem mais pontos na série'}.` : v === 1 ? `Só a vitória serve: o empate é do adversário${pq || ', que tem mais pontos na série'}.` : `Seu time precisa vencer por ${gl(v)}.`);
+}
+const dzLeg = d => d.se ? ` • Jogo ${d.se.n} de 3${d.se.n > 1 ? ' • ' + dzSeN(d.se) : ''}` : d.leg === 1 ? ' • Jogo de ida' : d.leg === 2 ? ' • Jogo de volta' : '';
 const dzClub = t => ({ id: t.id, n: t.name, s: t.short, c1: t.c1, c2: t.c2, cr: z => crest(t, z) });
 function dzStake(d) {   // o que está em jogo, do ponto de vista do seu time
   if (d.k === 'liga') return 'Última rodada: a taça sai hoje.';
-  if (d.leg === 1) return d.k === 'fin' ? 'Primeiro jogo da final. A taça sai na volta.' : 'Jogo de ida. A vaga sai na volta.';
+  if (d.se) return dzSeTx(d);
+  if (d.leg === 1) return d.k === 'fin' ? 'Primeiro jogo da final. A taça sai na volta.' : d.el ? 'Jogo de ida. O visitante que vencer por 2 gols ou mais passa direto, sem jogo de volta.' : 'Jogo de ida. A vaga sai na volta.';
   if (d.hi && d.leg !== 1) { const v = d.leg === 2 ? d.ko.l[0] - d.ko.l[1] : 0; if (!v) return d.my === 0 ? 'Seu time joga pelo empate: fez a melhor campanha.' : 'Só a vitória serve: o empate classifica o adversário, dono da melhor campanha.'; }
   if (d.leg === 2) { const v = d.ko.l[d.my] - d.ko.l[1 - d.my], s = (d.hi && d.my === 0 ? v === -1 ? 'Basta vencer: o empate no agregado classifica o seu time.' : jkDif(v + 1) : jkDif(v)) + (d.ko.x ? ' Gols fora de casa desempatam.' : ''); return d.k === 'fin' ? s.replace('para passar direto', 'para ser campeão no tempo normal').replace('Seu time passa', 'Seu time é campeão').replace('quem vencer passa', 'quem vencer leva a taça').replace('joga pelo empate', 'é campeão com um empate') : s; }
   if (d.p3) return 'Jogo único: quem vencer sobe ao pódio.';
@@ -26,6 +49,8 @@ function dzStake(d) {   // o que está em jogo, do ponto de vista do seu time
 }
 // quem leva com este placar: 0 mandante, 1 visitante, -1 pênaltis, null se a decisão não sai hoje
 function dzWho(d, sc) {
+  if (d.se) return dzSeW(d.se, sc);
+  if (d.leg === 1 && d.el && sc[1] - sc[0] >= 2) return 1;   // Copa do Brasil antiga: 2 gols fora de casa dispensam a volta
   if (d.k === 'liga' || d.leg === 1) return null;
   const a = d.leg === 2 ? [d.ko.l[0] + sc[0], d.ko.l[1] + sc[1]] : sc;
   if (a[0] !== a[1]) return a[0] > a[1] ? 0 : 1;
@@ -34,6 +59,8 @@ function dzWho(d, sc) {
 function dzNow(d, sc) {   // linha da vaga embaixo do placar
   const w = dzWho(d, sc), df = sc[0] - sc[1];
   if (d.k === 'liga') return 'A taça está em jogo';
+  if (d.se && w == null) return d.se.n === 2 ? 'Assim a decisão vai para o terceiro jogo' : df ? `Assim ${d.T[df > 0 ? 0 : 1].n} sai na frente na série` : 'Assim a série segue empatada';
+  if (d.leg === 1 && w === 1) return `Assim ${d.T[1].n} passa direto, sem jogo de volta`;
   if (d.leg === 1) return df ? `${d.T[df > 0 ? 0 : 1].n} leva ${Math.abs(df)} gol${Math.abs(df) > 1 ? 's' : ''} de vantagem para a volta` : 'Tudo aberto para o jogo de volta';
   return w < 0 ? 'Assim a decisão vai para os pênaltis' : `Assim ${d.T[w].n} ${d.k === 'fin' ? 'fica com a taça' : d.p3 ? 'fica em 3º lugar' : 'fica com a vaga'}`;
 }
@@ -51,7 +78,7 @@ function dzUp(d, sc, goal) {   // placar mudou: refaz a linha da vaga e avisa a 
 }
 // minutos finais com a vaga em aberto: relógio mais lento, luz pulsando e coração batendo
 function dzHot(d, sc, min) {
-  const w = dzWho(d, sc), a = d.leg === 2 ? [d.ko.l[0] + sc[0], d.ko.l[1] + sc[1]] : sc, h = min >= 80 && min < 90 && (w != null || d.k === 'liga') && Math.abs(a[0] - a[1]) <= 1, s = $('#sheet');
+  const w = dzWho(d, sc), a = d.leg === 2 ? [d.ko.l[0] + sc[0], d.ko.l[1] + sc[1]] : sc, h = min >= 80 && min < 90 && (w != null || d.k === 'liga' || !!d.se && dzSeCan(d.se)) && Math.abs(a[0] - a[1]) <= 1, s = $('#sheet');
   if (s) s.classList.toggle('dzhot', h); SM.heart(h); return h;
 }
 const DZ_TALK = {   // narração da arquibancada: [minuto, situação do seu time (1 passando, 0 pênaltis, -1 caindo fora), frase]
@@ -210,10 +237,10 @@ function dzOut(d, sc, pen) {   // como a decisão terminou para o seu time (null
   let w = dzWho(d, sc); if (w == null) return null; if (w < 0) { if (!pen) return null; w = pen[0] > pen[1] ? 0 : 1; } return w === d.my ? 'win' : 'lose';
 }
 function dzEnd(d, sc, pen) {
-  const r = dzOut(d, sc, pen), t = d.T[d.my], o = d.T[1 - d.my]; SM.heart(false); SM.end(r ? (r === 'win' ? d.my : 1 - d.my) : smWin(sc), r ? (d.k === 'fin' ? 2 : 1) : 0); const s = $('#sheet'), z = $('#dzst'); if (s) s.classList.remove('dzhot'); if (z && r) z.textContent = d.T[r === 'win' ? d.my : 1 - d.my].n + (d.k === 'fin' ? ' leva a taça' : d.p3 ? ' fica em 3º lugar' : ' passou'); if (!r) return;
+  const r = dzOut(d, sc, pen), t = d.T[d.my], o = d.T[1 - d.my]; SM.heart(false); SM.end(r ? (r === 'win' ? d.my : 1 - d.my) : smWin(sc), r ? (d.k === 'fin' ? 2 : 1) : 0); const s = $('#sheet'), z = $('#dzst'); if (s) s.classList.remove('dzhot'); if (z && r) z.textContent = d.T[r === 'win' ? d.my : 1 - d.my].n + (d.k === 'fin' ? ' leva a taça' : d.p3 ? ' fica em 3º lugar' : ' passou'); if (z && !r && d.se) z.textContent = dzNow(d, sc).replace(/^Assim (.)/, (x, c) => c.toUpperCase()); if (!r) return;
   const f = d.ns === 'fem' ? 'as' : d.ns === 'sel' ? '' : FEMT.has(t.n) ? 'a' : 'o', fin = d.k === 'fin', win = r === 'win';
   const h = d.p3 ? (win ? 'No pódio!' : 'Fora do pódio') : win ? (fin ? (f === 'as' ? 'Campeãs!' : f === 'a' ? 'Campeã!' : f === 'o' ? 'Campeão!' : 'O título é nosso!') : f ? 'Classificad' + f + '!' : 'A vaga é nossa!') : fin ? (f === 'as' ? 'Vice-campeãs' : f === 'a' ? 'Vice-campeã' : f === 'o' ? 'Vice-campeão' : 'Faltou a taça') : f ? 'Eliminad' + f : 'Fim da linha';
-  const a = d.leg === 2 ? [d.ko.l[0] + sc[0], d.ko.l[1] + sc[1]] : null, pt = `${d.T[0].s || d.T[0].n} ${sc[0]} x ${sc[1]} ${d.T[1].s || d.T[1].n}`, ex = [a ? `agregado ${a[0]} x ${a[1]}` : '', pen ? `pênaltis ${pen[0]} x ${pen[1]}` : ''].filter(Boolean).join(', ');
+  const a = d.leg === 2 ? [d.ko.l[0] + sc[0], d.ko.l[1] + sc[1]] : null, pt = `${d.T[0].s || d.T[0].n} ${sc[0]} x ${sc[1]} ${d.T[1].s || d.T[1].n}`, sa = d.se && dzSeA(d.se, sc), sw = r === 'win' ? d.my : 1 - d.my, so = l => l[sw] + ' a ' + l[1 - sw], sx = !sa || pen ? '' : sa.p[0] === sa.p[1] ? sa.g[0] === sa.g[1] ? 'série igual, decidida pela melhor campanha' : 'série igual, decidida no saldo de gols: ' + so(sa.g) : d.se.pt ? 'série: ' + so(sa.p) + ' em pontos' : 'série: ' + so(sa.w) + ' em vitórias', ex = [sx, d.leg === 1 ? 'vaga garantida sem jogo de volta' : '', a ? `agregado ${a[0]} x ${a[1]}` : '', pen ? `pênaltis ${pen[0]} x ${pen[1]}` : ''].filter(Boolean).join(', ');
   const tx = d.p3 ? (win ? t.n : o.n) + ' termina em 3º lugar: ' + d.comp + '.' : win ? (fin ? `${t.n} levanta a taça: ${d.comp}.` : d.nx ? `Próxima fase: ${d.nx}.` : /acesso$/.test(d.ph) ? `${t.n} conquista o acesso: ${d.comp}.` : /permanência$/.test(d.ph) ? `${t.n} garante a permanência: ${d.comp}.` : `${t.n} segue vivo: ${d.comp}.`) : fin ? `${o.n} fica com a taça. A torcida aplaude a campanha.` : `${t.n} se despede: ${d.comp}, ${d.ph.toLowerCase()}.`;
   const el = dzLayer('dzfm ' + (win ? 'dzwin' : 'dzlose'), d, { mode: win ? 'win' : 'lose', txt: t.s || t.n }, `<div class="dzt"><h2>${h}</h2></div><div class="dzf"><p class="dzk">${nwe(tx)}</p><div class="dzpt">${nwe(pt)}</div>${ex ? `<small>${ex}</small>` : ''}<button class="btn ${win ? 'gold' : ''}" data-a="dzend">Ver o resumo</button></div>`);
   if (!el) return; DZO = { el, end() { DZO = null; el.shut(); SM.calm(); } };

@@ -108,7 +108,7 @@ function alDo(o) {
   const cl = im === 'riv' && k === 'ESP', F = cl ? AL_F.clas : fr ? AL_F.fr : alFam(k || 'x'), L = AL_L[F.l], kit = d ? d.kit : pchKits(o.T[0], o.T[1]), esR = /espanhol|Clásico/i.test(rv || '');
   const leg = d ? dzLeg(d).replace(/^ • /, '') : '', rd = String(o.rd || ''), rvN = cl && esR ? 'El Clásico' : rv || '';
   const tt = im === 'riv' ? rvN : im === 'fin' ? 'Final' : im === 'liga' ? 'Rodada do título' : im === 'ko' ? d.ph : im === 'big' ? J.t : comp;
-  const sub = [tt === comp ? '' : comp, im === 'fin' && !/^(grande )?final$/i.test(d.ph) ? d.ph.replace(/^final\b[:\s•-]*/i, '') : '', im === 'fin' ? rvN : '', d ? (im === 'riv' && !(d.k === 'liga') ? d.ph : '') : rd, leg, o.ven].filter(Boolean);
+  const sub = [d && d.se ? leg : '', tt === comp ? '' : comp, im === 'fin' && !/^(grande )?final$/i.test(d.ph) ? d.ph.replace(/^final\b[:\s•-]*/i, '') : '', im === 'fin' ? rvN : '', d ? (im === 'riv' && !(d.k === 'liga') ? d.ph : '') : rd, d && d.se ? '' : leg, o.ven].filter(Boolean);
   // cores: decisões e clássicos puxam o destaque da própria competição
   const cup = arCupOf(k === 'uel' || k === 'uecl' ? k : k || ''), v = (n, x) => s.style.setProperty(n, x), split = im === 'riv' && !cl;
   const th = alThK(k); if (th) s.style.cssText += thOf(th).css;
@@ -125,7 +125,7 @@ function alDo(o) {
   hd.insertAdjacentHTML('afterbegin', (split || !F.o ? '' : alOrn(...F.o)) + (big || im === 'ko' ? '<div class="all" aria-hidden="true"></div>' : ''));
   // campo animado
   const up = x => String(x).toUpperCase(), ph = d ? (big ? tt : d.ph) : im === 'big' ? J.t : '', ads = [comp].concat(ph && ph !== tt ? [ph] : tt === comp ? [] : [tt]);
-  ALC = { el: s, im, kit, up: L[5], fn: `'${L[0]}'${AL_FB}`, fw: L[1], g: F.g, b: F.b, c: F.c, ac: F.ac, cup: big && d.leg !== 1 ? cup : '', tx: ads.concat(im === 'riv' || big ? [o.T.map(t => t.n).join(' x ')] : []).map(up) };
+  ALC = { el: s, im, kit, up: L[5], fn: `'${L[0]}'${AL_FB}`, fw: L[1], g: F.g, b: F.b, c: F.c, ac: F.ac, cup: big && d.leg !== 1 && !(d.se && !dzSeCan(d.se)) ? cup : '', tx: ads.concat(im === 'riv' || big ? [o.T.map(t => t.n).join(' x ')] : []).map(up) };
   try { document.fonts.load(`${L[1]} 20px '${L[0]}'`); } catch (e) { }
   return im === 'riv' ? `🔥 Hoje é dia de <b>${nwe(rvN)}</b>.${J && J.k === 'riv' && J.s ? ' ' + nwe(J.s) : ''}` : im === 'big' ? `⭐ <b>${nwe(J.t)}</b>. ${nwe(J.s || '')}` : d ? `🏆 ${nwe(dzStake(d))}` : '';
 }
