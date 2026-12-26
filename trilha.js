@@ -18,7 +18,7 @@ const trNome = n => { n = String(n || '').replace(/ (Sub-\d+|Feminino|\(F\))$/, 
 // ===================== vinheta de cada competição =====================
 const TR_V = { liga: 'liga', b: 'acesso', c: 'acesso', d: 'acesso', copa: 'copa', copa20: 'copa', fcb: 'copa', sup: 'taca', lib: 'lib', libp: 'lib', flib: 'lib', rec: 'lib', sula: 'sula', sulap: 'sula', ucl: 'europa', uyl: 'europa', uel: 'europa2', uecl: 'europa2', usup: 'taca',
   ENG: 'ingles', facup: 'ingles', eflc: 'ingles', csh: 'ingles', ESP: 'espanha', cdr: 'espanha', sesp: 'espanha', ITA: 'italia', cit: 'italia', sita: 'italia', GER: 'alemanha', dfb: 'alemanha', dfls: 'alemanha', FRA: 'franca', cdf: 'franca', tdc: 'franca',
-  mund: 'mundo', fmund: 'mundo', inter: 'mundo', wc: 'mundo', wwc: 'mundo', ca: 'mundo', elim: 'mundo', oly: 'mundo', kl: 'kings', fem: 'fem', ne: 'nordeste', verde: 'norte', ss: 'sul', sub20: 'base', sub17: 'base', cop: 'base', cc: 'taca',
+  mund: 'mundo', fmund: 'mundo', inter: 'mundo', wc: 'mundo', wwc: 'mundo', ca: 'mundo', euro: 'mundo', fz: 'mundo', elim: 'mundo', oly: 'mundo', kl: 'kings', fem: 'fem', ne: 'nordeste', verde: 'norte', ss: 'sul', sub20: 'base', sub17: 'base', cop: 'base', cc: 'taca',
   zENG: 'ingles', zESP: 'espanha', zITA: 'italia', zGER: 'alemanha', zFRA: 'franca' };
 const TR_UF = { nordeste: 'BA SE AL PE PB RN CE PI MA', norte: 'PA AM AP AC RO RR TO', viola: 'GO MT MS DF MG', sul: 'RS SC PR', paulista: 'SP RJ ES' };
 const trVin = k => {   // sem competição (amistoso): a vinheta leve; competição sem vinheta: a do futebol mundial
