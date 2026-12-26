@@ -7,7 +7,7 @@ let ALC = null, ALP = null;   // ALC: visual da partida aberta; ALP: o próximo 
 
 // ===================== letras: [família, peso, largura, px do nome, px do placar, maiúsculas] =====================
 const AL_L = {
-  liga: ['Liga', 900, 100, 24, 58, 1], noite: ['Noite', 400, 100, 21, 50, 1], faixa: ['Faixa', 400, 100, 19, 46, 1], premier: ['Premier', 800, 100, 17, 46, 0], gas: ['Gasoek', 400, 100, 14, 38, 1],
+  liga: ['Liga', 900, 100, 24, 58, 1], noite: ['Noite', 400, 100, 21, 50, 1], faixa: ['Faixa', 400, 100, 19, 46, 1], premier: ['Premier', 800, 100, 17, 46, 0], seriec: ['SerieC', 800, 112, 15, 45, 1], gas: ['Gasoek', 400, 100, 14, 38, 1],
   mundo: ['Mundo', 900, 90, 16, 46, 1], rey: ['Rey', 600, 100, 18, 46, 1], rfef: ['Rfef', 400, 100, 13, 36, 0], rei: ['Rei', 800, 100, 17, 46, 1], arch: ['Archivo', 800, 112, 15, 42, 0], disp: ['Rajdhani', 700, 100, 18, 48, 0]
 };
 const AL_FB = ",'Arial Narrow',system-ui,sans-serif";
@@ -21,6 +21,7 @@ const AL_O = {
   ucl: c => [`<linearGradient id="a" gradientUnits="userSpaceOnUse" y2="200" x2="60"><stop stop-color="${c[0]}"/><stop offset=".3" stop-color="${c[1]}"/><stop offset=".5" stop-color="${c[2]}"/><stop offset=".72" stop-color="${c[3]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient>`, `<g fill="none" stroke="url(#a)">${alLn(13, i => `M-6 ${92 + i * 7}Q${26 + i * 5} ${112 + i * 6} ${58 + i * 5} 210`, i => 2.6 - i * .14)}${alLn(9, i => `M${74 - i * 8} -6Q${40 - i * 4} ${34 - i * 3} -6 ${56 - i * 6}`, i => 2.2 - i * .16)}</g>`],
   uel: c => [`<linearGradient id="a" x2="1"><stop stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`, `<g fill="none" stroke="url(#a)">${alLn(9, i => `M${-14 + i * 9} 208L${12 + i * 7} ${96 + i * 10} ${52 + i * 5} 208`, i => 3.4 - i * .3)}${alLn(6, i => `M-6 ${66 - i * 11}L${70 - i * 11} -6`, i => 2.6 - i * .3)}</g>`],
   copa: () => ['', '<path d="M0 118c34 2 56 26 52 50-2 14-6 24-10 32H0z" fill="#0fae4b"/><path d="M0 0h78C70 24 44 38 0 36z" fill="#ffd91a"/><path d="M0 44q44 2 62 28T132 96" stroke="#fff" stroke-opacity=".28" stroke-width="16" fill="none"/>'],
+  sec: () => ['', '<path d="M0 0h58L0 116z" fill="#00302a"/><path d="M70 0h9L0 158v-18z" fill="#fff84d"/><path d="M90 0h4L0 188v-8z" fill="#fff84d" opacity=".6"/><path d="M22 0h12L0 68V44z" fill="#0f5a49"/>'],
   rec: () => ['', `<g fill="none" stroke="#a9e0ff">${alLn(12, i => `M-6 ${30 + i * 15}Q60 ${70 + i * 5} 150 ${20 + i * 14}`, i => 2.6 - i * .15)}</g>`],
   kl: () => ['', '<g fill="#f3b63a"><path d="M0 0h46L0 78z" opacity=".95"/><path d="M58 0h9L0 114V98z"/><path d="M78 0h4L0 140v-8z"/></g>'],
   esp: () => ['', ofOn() ? `<path transform="translate(-92 6) scale(1.95)" fill="#dd2a26" d="${ES_M.ll[2]}"/>` : '<path fill="#dd2a26" d="M0 200L98 0h46L46 200z"/>'],
@@ -47,6 +48,7 @@ const AL_F = {
   uel: { l: 'faixa', bg: 'radial-gradient(90% 100% at 50% 112%,#a02200,#2c0600 48%,#080403)', s: 'rgba(8,4,3,.8)', ac: '#ff8a2b', ak: '#140700', p: ['#ff6900', '#fff'], r: '0', o: ['uel', ['#ff3d00', '#ff9a2e']], g: ['v8', '#1a6f37', '#1f7d3e'], b: ['#120604', '#ff8a2b'], c: 'cut' },
   uecl: { l: 'noite', bg: 'radial-gradient(90% 100% at 50% 112%,#12804c,#063a24 50%,#03140c)', s: 'rgba(2,16,10,.8)', ac: '#4be08d', ak: '#03140c', p: ['#2dbe6c', '#03140c'], r: '0', o: ['uel', ['#12a35a', '#8df5b8']], g: ['v8', '#1a6f37', '#1f7d3e'], b: ['#03140c', '#4be08d'], c: 'cut' },
   epl: { l: 'premier', arte: 1, s: 'rgba(36,0,40,.86)', ac: '#6fe9ff', ak: '#2a002e', p: ['#fff', '#37003c'], r: '8px', g: ['x', '#1c753a', '#25894a'], b: ['#37003c', '#fff'], c: 'leaf' },
+  sec: { l: 'seriec', arte: 1, s: 'rgba(0,0,78,.82)', ac: '#fff84d', ak: '#00005e', p: ['#fff84d', '#00005e'], r: '9px', o: ['sec'], g: ['d', '#1a7038', '#228341'], b: ['#00302a', '#fff200'], c: 'pill' },
   lib: { l: 'disp', bg: 'radial-gradient(75% 110% at 50% 30%,#4a350d,#171005 62%,#070503)', s: 'rgba(5,4,2,.7)', ac: '#f3c65f', ak: '#1a1204', p: ['none', 'g'], r: '6px', o: ['lib'], g: ['h', '#186935', '#1d763b'], b: ['#120c04', '#f3c65f'], c: 'cut' },
   sula: { l: 'disp', bg: 'radial-gradient(75% 110% at 50% 30%,#2453f0,#0b249f 60%,#040c47)', s: 'rgba(3,10,56,.76)', ac: '#ffd24a', ak: '#04103f', p: ['none', 'g'], r: '6px', o: ['sula'], g: ['d', '#1a7038', '#1f7d3e'], b: ['#0a2090', '#ffd24a'], c: 'cut' },
   mund: { l: 'disp', bg: 'radial-gradient(75% 110% at 50% 30%,#33250b,#0f0b05 60%,#040302)', s: 'rgba(5,4,2,.72)', ac: '#f0c566', ak: '#120d04', p: ['none', 'g'], r: '99px', o: ['mund'], g: ['c', '#196b36', '#1e793d'], b: ['#0a0703', '#f0c566'], c: 'pill' },

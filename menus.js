@@ -15,7 +15,7 @@
 // ===================== cores do topo e do menu =====================
 // placa: fundo dos quadros do topo; nav: [fundo do menu, item aberto, letra do item aberto, demais itens]
 const MN_COR = {
-  lib: { p: '#0b0804' }, sula: { p: '#04103f' }, mund: { p: '#0c0904' }, inter: { p: '#150c07' }, sup: { p: '#0b0c0d' }, rec: { p: '#04205f' }, ucl: { p: '#04055c' }, uel: { p: '#0a0504' }, epl: { p: '#2a002e' },
+  lib: { p: '#0b0804' }, sula: { p: '#04103f' }, mund: { p: '#0c0904' }, inter: { p: '#150c07' }, sup: { p: '#0b0c0d' }, rec: { p: '#04205f' }, ucl: { p: '#04055c' }, uel: { p: '#0a0504' }, epl: { p: '#2a002e' }, sec: { p: '#00005e' },
   copa: { p: '#ffffff', n: ['#0a1f57', '#ff7d18', '#0a1f57', '#ffd3a8'] }, pau: { p: '#0d0878' }, esp: { p: '#03031f' }, rey: { p: '#1d172c' }, spe: { p: '#14151f' }, kl: { p: '#0a0a0b' }, wc: { p: '#0b1038' }
 };
 const _mnO = {};
