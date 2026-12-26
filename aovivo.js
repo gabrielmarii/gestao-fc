@@ -8,13 +8,14 @@ let ALC = null, ALP = null;   // ALC: visual da partida aberta; ALP: o próximo 
 // ===================== letras: [família, peso, largura, px do nome, px do placar, maiúsculas] =====================
 const AL_L = {
   liga: ['Liga', 900, 100, 24, 58, 1], noite: ['Noite', 400, 100, 21, 50, 1], faixa: ['Faixa', 400, 100, 19, 46, 1], premier: ['Premier', 800, 100, 17, 46, 0], seriec: ['SerieC', 800, 112, 15, 45, 1], gas: ['Gasoek', 400, 100, 14, 38, 1],
-  mundo: ['Mundo', 900, 90, 16, 46, 1], rey: ['Rey', 600, 100, 18, 46, 1], rfef: ['Rfef', 400, 100, 13, 36, 0], rei: ['Rei', 800, 100, 17, 46, 1], arch: ['Archivo', 800, 112, 15, 42, 0], disp: ['Rajdhani', 700, 100, 18, 48, 0]
+  mundo: ['Mundo', 900, 90, 16, 46, 1], rey: ['Rey', 600, 100, 18, 46, 1], bz: ['Bzona', 800, 100, 18, 50, 1], rfef: ['Rfef', 400, 100, 13, 36, 0], rei: ['Rei', 800, 100, 17, 46, 1], cop: ['Copinha', 800, 100, 18, 46, 1], arch: ['Archivo', 800, 112, 15, 42, 0], disp: ['Rajdhani', 700, 100, 18, 48, 0]
 };
 const AL_FB = ",'Arial Narrow',system-ui,sans-serif";
 
 // ===================== enfeite lateral do placar: desenho do lado esquerdo em 150 x 200 (o direito é espelhado) =====================
 const alLn = (n, f, w) => Array.from({ length: n }, (_, i) => `<path d="${f(i)}" stroke-width="${w(i).toFixed(1)}" opacity="${(1 - i / n * .72).toFixed(2)}"/>`).join('');
 const AL_O = {
+  cop: () => ['', `<g transform="translate(0 40) scale(26)">${coPc(0, -2, 'q', CO.a) + coPc(1, -2, '3', CO.p) + coPc(0, -1, '3', CO.c) + coPc(0, 0, 'q', CO.p) + coPc(1, 0, '2', CO.a) + coPc(0, 1, '3', CO.o)}</g>`],
   lib: () => ['<linearGradient id="a" x2="1" y2="1"><stop stop-color="#5e3a06"/><stop offset=".4" stop-color="#ffd676"/><stop offset=".6" stop-color="#c98a1c"/><stop offset="1" stop-color="#2b1802"/></linearGradient>', '<g fill="url(#a)"><path d="M0 0h9c12 62 14 138 1 200H0z"/><path d="M0 24C26 78 26 134 0 190z" opacity=".5"/><path d="M0 148c26 10 50 28 66 52H46C34 184 18 172 0 164z" opacity=".85"/></g>'],
   sula: () => ['<linearGradient id="a" x2="1" y2="1"><stop stop-color="#fff0b8"/><stop offset="1" stop-color="#c98a1c"/></linearGradient>', `<path d="M0 0h92L38 74zM0 52l70 60L0 176z" fill="#3a66ff" opacity=".3"/><path d="M70 0h60L92 70zM40 110l60 40-70 50z" fill="#020a4a" opacity=".34"/><path fill="url(#a)" d="${arStar(-2, 196, 46, .1)}"/>`],
   mund: () => ['<linearGradient id="a" x2="1" y2="1"><stop stop-color="#ffe6a0"/><stop offset="1" stop-color="#b57f24"/></linearGradient>', `<g fill="none" stroke="url(#a)">${Array.from({ length: 11 }, (_, i) => `<circle cx="-42" cy="104" r="${44 + i * 7}" stroke-width="${(2.8 - i * .2).toFixed(1)}" opacity="${(.95 - i * .08).toFixed(2)}"/>`).join('')}</g>`],
@@ -24,6 +25,7 @@ const AL_O = {
   sec: () => ['', '<path d="M0 0h58L0 116z" fill="#00302a"/><path d="M70 0h9L0 158v-18z" fill="#fff84d"/><path d="M90 0h4L0 188v-8z" fill="#fff84d" opacity=".6"/><path d="M22 0h12L0 68V44z" fill="#0f5a49"/>'],
   rec: () => ['', `<g fill="none" stroke="#a9e0ff">${alLn(12, i => `M-6 ${30 + i * 15}Q60 ${70 + i * 5} 150 ${20 + i * 14}`, i => 2.6 - i * .15)}</g>`],
   kl: () => ['', '<g fill="#f3b63a"><path d="M0 0h46L0 78z" opacity=".95"/><path d="M58 0h9L0 114V98z"/><path d="M78 0h4L0 140v-8z"/></g>'],
+  bz: () => ['', `<g fill="none" stroke="#6a58ff">${alLn(13, i => `M-8 ${60 + i * 12}Q${54 + i * 3} ${72 + i * 11} ${70 + i * 5} 210`, i => 4.2 - i * .16)}</g><path d="M0 0h9v52H0z" fill="#fff04a"/>`],
   esp: () => ['', ofOn() ? `<path transform="translate(-92 6) scale(1.95)" fill="#dd2a26" d="${ES_M.ll[2]}"/>` : '<path fill="#dd2a26" d="M0 200L98 0h46L46 200z"/>'],
   clas: () => { const r = lvRng(1902); let p = '', q = ''; for (let x = 0; x < 17; x++) for (let y = 0; y < 20; y++) if (r() > Math.hypot(x, 19 - y) / 15 + .06) p += `M${x * 7} ${60 + y * 7}h5.400v5.400h-5.400z`; for (let a = 0; a < 9; a++) for (let i = 0; i < 4; i++) { const t = .05 + a * .2, d = 26 + i * 24, c = Math.cos(t), s = Math.sin(t), P0 = (u, v) => `${(c * u - s * v).toFixed(1)} ${(s * u + c * v).toFixed(1)}`; q += `M${P0(d, 0)}L${P0(d + 8, 2 + i)} ${P0(d + 20, 0)} ${P0(d + 8, -2 - i)}z`; } return ['', `<path d="M0 0h118Q104 66 0 96z" fill="#3f3c30"/><path fill="#ff4b00" d="${q}${p}"/>`]; },
   mdo: c => ['', c.map((x, i) => `<path d="M0 ${200 - (c.length - i) * 30}A${(c.length - i) * 22} ${(c.length - i) * 30} 0 0 1 ${(c.length - i) * 22} 200H0z" fill="${x}"/>`).join('')],
@@ -39,6 +41,7 @@ function alOrn(n, c, one) {   // one: o lado direito não é espelhado (marcas)
 // r cantos dos botões • o enfeite [nome, cores] • g gramado [corte, escuro, claro] • b placas do campo [fundo, letra] • c legenda do campo (sq, pill, cut, leaf)
 const AL_G = ['#1b7339', '#20813f'];
 const AL_F = {
+  cop: { l: 'cop', bg: '#9100e6', s: '#5a0099', ac: '#ffe128', ak: '#4b0082', p: ['#ffe128', '#5a0099'], r: '0 14px 14px 14px', o: ['cop'], g: ['q', '#1c753a', '#249049'], b: ['#ffe128', '#7a00c4'], c: 'leaf' },
   esp: { l: 'liga', bg: 'linear-gradient(168deg,#ff5a52,#f8403a)', s: '#03031f', ac: '#ff5a52', ak: '#03031f', mb: '#fff', p: ['#03031f', '#fff'], r: '0', o: ['esp', 0, 1], g: ['v18', '#1c753a', '#238a45'], b: ['#e8322d', '#fff'], c: 'sq' },
   clas: { l: 'liga', bg: '#000', s: '#14130d', n: '#ece0a4', ac: '#ff4b00', ak: '#000', p: ['none', '#ece0a4'], r: '0', o: ['clas'], g: ['v18', '#1a6e36', '#1f7d3e'], b: ['#000', '#ff6a26'], c: 'sq' },
   rey: { l: 'rey', arte: 1, s: '#1d172c', ac: '#ffd100', ak: '#1d172c', p: ['#d8103a', '#fff'], r: '0', g: ['h', '#1a7038', '#21803f'], b: ['#b80c30', '#fff'], c: 'sq' },
@@ -59,12 +62,13 @@ const AL_F = {
   pau: { l: 'gas', arte: 1, s: 'rgba(12,7,110,.8)', ac: '#ffb27d', ak: '#1a0878', p: ['linear-gradient(95deg,#e01f66,#e8480a)', '#fff'], r: '99px', g: ['d', '#1b7339', '#23854a'], b: ['#1710c0', '#fff'], c: 'pill' },
   mdo: { l: 'mundo', bg: '#3351ff', s: '#000', ac: '#b1ee00', ak: '#000', p: ['#000', '#b1ee00'], r: '14px 14px 0 14px', o: ['mdo', ['#7a1212', '#d60000', '#b388ff', '#b1ee00']], g: ['q', '#1c753a', '#249049'], b: ['#000', '#b1ee00'], c: 'leaf' },
   mdf: { l: 'mundo', bg: '#6200ea', s: '#000', ac: '#64ffda', ak: '#000', p: ['#000', '#64ffda'], r: '14px 14px 0 14px', o: ['mdo', ['#1a237e', '#e91e63', '#ffab91', '#64ffda']], g: ['q', '#1c753a', '#249049'], b: ['#000', '#64ffda'], c: 'leaf' },
+  bz: { l: 'bz', bg: 'linear-gradient(160deg,#2f10ee,#2200c4 50%,#160a86)', s: 'rgba(8,4,72,.84)', ac: '#fff04a', ak: '#0b0560', p: ['none', '#fff'], r: '3px', o: ['bz'], g: ['v18', '#1a7038', '#22823f'], b: ['#2200c4', '#fff04a'], c: 'sq' },
   kl: { l: 'noite', bg: 'k', s: 'rgba(0,0,0,.7)', ac: '#f3b63a', ak: '#121212', p: ['none', '#fff'], r: '0', o: ['kl'], g: ['v8', '#1d5f3c', '#236b45'], b: ['#070708', '#f3b63a'], c: 'sq' },
   fr: { l: 'disp', bg: 'linear-gradient(#26323d,#1a232c)', s: 'rgba(10,15,20,.6)', ac: '#cfd8e0', ak: '#1a232c', p: ['#101820', '#fff'], r: '10px', g: ['v12', ...AL_G], b: ['#26323d', '#cfd8e0'], c: 'pill' }
 };
 // competições sem tema próprio no resto do jogo: [cor principal, segunda cor, destaque]
 const AL_X = {
-  inter: ['#B4682C', '#5A2E12', '#ffd9a0'], ne: ['#1450A8', '#F2C230', '#ffe14a'], cop: ['#C4161C', '#F2C230', '#ffe14a'], sula: ['#1746D2', '#0A2090', '#ffd24a'], fem: ['#8E2A8C', '#4A1CFF', '#ffd23f'], ca: ['#D12F2F', '#1746A2', '#ffd24a'], elim: ['#0F7A4A', '#1746A2', '#ffd24a'], oly: ['#0B63B6', '#C9A227', '#ffe08a'],
+  inter: ['#B4682C', '#5A2E12', '#ffd9a0'], ne: ['#1450A8', '#F2C230', '#ffe14a'], sula: ['#1746D2', '#0A2090', '#ffd24a'], fem: ['#8E2A8C', '#4A1CFF', '#ffd23f'], ca: ['#D12F2F', '#1746A2', '#ffd24a'], elim: ['#0F7A4A', '#1746A2', '#ffd24a'], oly: ['#0B63B6', '#C9A227', '#ffe08a'],
   RJ: ['#1557A8', '#8FC6FF', '#ffffff'], MG: ['#C4161C', '#7A0D12', '#ffffff'], RS: ['#0E8A43', '#D22630', '#ffd23f'], PR: ['#0B8A3E', '#134C9C', '#ffffff'], SC: ['#0E8A43', '#D22630', '#ffffff'], BA: ['#1450A8', '#D22630', '#ffffff'], PE: ['#1746A2', '#D22630', '#ffd23f'],
   CE: ['#0E8A43', '#F2C230', '#ffe14a'], GO: ['#0E8A43', '#1746A2', '#ffe14a'], PA: ['#C4161C', '#1746A2', '#ffffff'], AL: ['#C4161C', '#1450A8', '#ffffff'], AM: ['#1746A2', '#C4161C', '#ffffff'], AP: ['#1450A8', '#0E8A43', '#ffe14a'], ES: ['#2A6FD0', '#E77FA6', '#ffd1e0'],
   MT: ['#1450A8', '#0E8A43', '#ffe14a'], MS: ['#0E8A43', '#1450A8', '#ffe14a'], PB: ['#B3121A', '#1a1a1a', '#ffffff'], RN: ['#0E8A43', '#D9A21B', '#ffe14a'], SE: ['#0E8A43', '#1450A8', '#ffe14a'], PI: ['#0E8A43', '#1746A2', '#ffe14a'], MA: ['#B3121A', '#1746A2', '#ffffff'],
@@ -72,7 +76,7 @@ const AL_X = {
 };
 Object.keys(AL_X).forEach(k => { const c = AL_X[k]; TH['al_' + k] = { c: [c[0], c[1], '#FFFFFF', c[2] === '#ffffff' ? '#F2C230' : _hex(..._hsl(c[2]))], a: 0, b: 0, g: [1, 0], s: 3 }; });
 const alUF = k => /^u[A-Z]{2}$/.test(k) ? k.slice(1) : k === 'est' ? ((C => C && (C.uf || (T(C.teams[0]) || {}).uf))(G.cx && G.cx.est) || me().uf) : '';
-const alKey = n => kOfName(n) || Object.keys(COMPS).find(k => COMPS[k].n === n) || null;   // as copas da Europa entram em COMPS depois da lista de nomes
+const alKey = n => kOfName(n) || (n === CONTN.bpo ? 'bpo' : 0) || Object.keys(COMPS).find(k => COMPS[k].n === n) || null;   // as copas da Europa entram em COMPS depois da lista de nomes
 const alThK = k => { const q = alUF(k) || k; return TH['al_' + q] ? 'al_' + q : k && thOf(k) ? k : k === 'flib' ? 'lib' : k === 'fcb' ? 'copa' : k === 'fmund' ? 'mund' : k === 'wwc' ? 'wc' : null; };   // tema das cores do painel
 function alFam(k) {   // família e cores de uma competição
   if (!k) return AL_F.fr; const a = arOf(k), t = alThK(k), x = AL_X[alUF(k) || k];

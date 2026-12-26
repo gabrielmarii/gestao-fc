@@ -26,6 +26,7 @@ const cpRays = (n, r, w, c, o) => Array.from({ length: n }, (_, i) => { const a 
 const cpRing = (n, r0, d, c, w) => `<g fill="none" stroke="${c}">${Array.from({ length: n }, (_, i) => `<circle cx="180" cy="150" r="${r0 + i * d}" stroke-width="${(w * (1 - i / n * .7)).toFixed(1)}" opacity="${(.9 - i / n * .75).toFixed(2)}"/>`).join('')}</g>`;
 const cpPoly = (n, r, a) => Array.from({ length: n }, (_, i) => { const q = a + i * 2 * Math.PI / n; return `${(180 + Math.cos(q) * r).toFixed(1)} ${(150 + Math.sin(q) * r).toFixed(1)}`; }).join(' ');
 const CP_S = {
+  cop: () => '<path d="M66 54h206v212H106a40 40 0 0 1-40-40z" fill="#fff"/><path d="M92 34h162a40 40 0 0 1 40 40v172H92z" fill="#ffe128"/>',
   lib: c => cpRays(22, 230, .055, c, .2) + cpRing(1, 96, 0, c, 2),
   sula: c => `<path d="${arStar(180, 150, 150, 0)}" fill="${c}" opacity=".9"/><path d="${arStar(180, 150, 104, 0)}" fill="#0b249f"/>`,
   copa: () => '<circle cx="180" cy="150" r="118" fill="#fff"/><path d="M62 150a118 118 0 0 0 118 118V150z" fill="#0fae4b"/><path d="M298 150A118 118 0 0 0 180 32v118z" fill="#ffd91a"/>',
@@ -43,6 +44,7 @@ const CP_S = {
   pau: () => '<radialGradient id="cpp"><stop stop-color="#ffd0a8"/><stop offset=".35" stop-color="#ff5a12"/><stop offset=".7" stop-color="#ff2d78" stop-opacity=".55"/><stop offset="1" stop-color="#ff2d78" stop-opacity="0"/></radialGradient><circle cx="180" cy="150" r="150" fill="url(#cpp)"/>',
   mdo: (c, q) => q.map((x, i) => `<path fill="${x}" d="M${180 - 148 + i * 26} 290V${170 - 0}a${148 - i * 26} ${148 - i * 26} 0 0 1 ${2 * (148 - i * 26)} 0V290z"/>`).join(''),
   kl: c => Array.from({ length: 6 }, (_, i) => `<path d="M${40 + i * 9} 290L${150 + i * 9} 10h${8 - i}L${48 + i * 8} 290zM${320 - i * 9} 290L${210 - i * 9} 10h-${8 - i}L${312 - i * 8} 290z" fill="${c}" opacity="${(1 - i * .15).toFixed(2)}"/>`).join(''),
+  bz: () => ofOn() ? `<path transform="translate(60 18) scale(.262)" fill="#6a58ff" fill-rule="evenodd" d="${SB_EMB}"/>` : cpRing(3, 104, 14, '#6a58ff', 8),
   br: (c, q) => [140, 108, 76].map((r, i) => `<path d="M180 ${150 - r}L${180 + r} 150 180 ${150 + r} ${180 - r} 150z" fill="${[q[2], q[0], c][i]}"/>`).join(''),
   x: (c, q) => `<path d="M20 270L220 30h54L74 270z" fill="${q[0]}"/><path d="M108 270L308 30h30L138 270z" fill="${q[1]}"/>`
 };
@@ -51,6 +53,7 @@ const CP_S = {
 // p: [campeão, vice, terceiro ou placar], cada um [fundo, letra] • s: formato do bloco (CSS .cp-*) • c: cores do papel • f: formato do papel (clip-path)
 const CP_K = { tri: 'polygon(50% 0,100% 100%,0 100%)', los: 'polygon(50% 0,100% 50%,50% 100%,0 50%)', est: 'polygon(50% 0,62% 36%,100% 36%,69% 58%,81% 96%,50% 73%,19% 96%,31% 58%,0 36%,38% 36%)', raio: 'polygon(30% 0,80% 0,60% 40%,100% 40%,25% 100%,42% 52%,0 52%)', q4: 'ellipse(100% 100% at 0 100%)', bola: 'circle(50%)', fita: 'polygon(35% 0,100% 0,65% 100%,0 100%)' };
 const CP_F = {
+  cop: { s: 'folha', p: [['#ffe128', '#5a0099'], ['#ff0096', '#fff'], ['#ff6400', '#fff']], c: ['#ffe128', '#ff0096', '#00dcea', '#ffffff'], f: 'q4' },
   lib: { s: 'placa', p: [['linear-gradient(90deg,#3a1f0c,#6b3f1b 50%,#341b0a)', '#ffe3a0'], ['linear-gradient(90deg,#24140a,#452810 50%,#20110a)', '#ecd9a8'], ['linear-gradient(90deg,#24140a,#452810 50%,#20110a)', '#ecd9a8']], c: ['#ffd676', '#c98a1c', '#fff4cf'], f: '' },
   sula: { s: 'corte', p: [['linear-gradient(160deg,#fff0b8,#ffc42e 45%,#c98a1c)', '#04103f'], ['linear-gradient(160deg,#4d78ff,#1a3fd0)', '#fff'], ['linear-gradient(160deg,#3b66ff,#12309f)', '#fff']], c: ['#ffd24a', '#ffffff', '#4d78ff'], f: 'est' },
   copa: { s: 'mole', p: [['#0a1f57', '#fff'], ['#0fae4b', '#fff'], ['#ffd91a', '#0a1f57']], c: ['#0a1f57', '#ffd91a', '#0fae4b', '#ffffff'], f: 'bola' },
@@ -70,6 +73,7 @@ const CP_F = {
   pau: { s: 'arco', p: [['linear-gradient(170deg,#ff2d78,#ff5a12)', '#fff'], ['#3b32f0', '#fff'], ['#3b32f0', '#fff']], c: ['#ff2d78', '#ff5a12', '#ffb27d', '#ffffff'], f: 'bola' },
   mdo: { s: 'folha', q: ['#7a1212', '#d60000', '#b388ff', '#b1ee00'], p: [['#000', '#b1ee00'], ['#d60000', '#fff'], ['#6200ea', '#fff']], c: ['#b1ee00', '#d60000', '#b388ff', '#64ffda'], f: 'q4' },
   mdf: { s: 'folha', q: ['#1a237e', '#e91e63', '#ffab91', '#64ffda'], p: [['#000', '#64ffda'], ['#e91e63', '#fff'], ['#1a237e', '#fff']], c: ['#64ffda', '#e91e63', '#ffab91', '#ffffff'], f: 'q4' },
+  bz: { s: 'reto', p: [['linear-gradient(#fff04a 0 12px,#2a08dc 12px)', '#fff'], ['linear-gradient(#d9d6ff 0 8px,#1c0aa6 8px)', '#fff'], ['linear-gradient(#d9d6ff 0 8px,#1c0aa6 8px)', '#fff']], c: ['#fff04a', '#ffffff', '#6a58ff'], f: 'fita' },
   kl: { s: 'diag', p: [['#f3b63a', '#121212'], ['#34343a', '#fff'], ['#34343a', '#fff']], c: ['#f3b63a', '#ffffff', '#77602c'], f: 'tri' }
 };
 function cpOf(k) {   // visual completo de uma competição
@@ -84,7 +88,7 @@ function cpOf(k) {   // visual completo de uma competição
 }
 const cpCup = (v, h) => v.cup === 'kl' ? `<img class="arcup" src="taca-kings.svg" height="${h}" alt="">` : arCupSvg(v.cup, h);
 function cpMk(v, nm, y) {   // marca da competição no topo
-  const k = v.K, e = isSP(k) ? '' : { ucl: () => uclBola(44), uel: () => uelMk(50), ENG: () => eplMarca(34), c: () => cscMk(66, { n: 1 }), ESP: () => esMk('laliga', 26), cdr: () => esMk('rey', 42, '', 'c'), sesp: () => esMk('sup', 62), sup: () => supEm(54), wc: () => cmEm(y, 58), kl: () => kgLk(G.kl ? G.kl.sp : 0, 54) }[k];
+  const k = v.K, e = isSP(k) ? '' : { ucl: () => uclBola(44), uel: () => uelMk(50), ENG: () => eplMarca(34), c: () => cscMk(66, { n: 1 }), b: () => sbMarca(46), ESP: () => esMk('laliga', 26), cdr: () => esMk('rey', 42, '', 'c'), sesp: () => esMk('sup', 62), sup: () => supEm(54), wc: () => cmEm(y, 58), cop: () => coMk(36, y), kl: () => kgLk(G.kl ? G.kl.sp : 0, 54) }[k];
   return `<i class="cem">${e ? e() : compLogo(k, nm) || ''}</i>`;
 }
 const cpHd = (v, nm, y, club, t, sub) => `<header class="ceh">${cpMk(v, nm, y)}<p class="cec">${nwe(club)}</p><h2 class="cet${t.some(x => x.length > 18) ? ' m' : ''}">${t.map(x => `<span>${nwe(x)}</span>`).join(' ')}</h2><p class="ces">${nwe(sub)}</p></header>`;
@@ -102,7 +106,7 @@ function cpOpen(v, k, main, side, btn) {   // main: cartaz • side: jornal e te
 // ===================== telas =====================
 function finPostModal(r, follow) {   // pós-final: pódio, entrega da taça e capa especial do jornal
   const a = r.ch === 'A', C = a ? r.A : r.B, V = a ? r.B : r.A, mine = r.user && C.id === G.me, lost = r.user && V.id === G.me, v = cpOf(r.k), rn = r.k === 'sup' ? 'Supercopa Rei' : r.nm, sc = a ? r.sc : [r.sc[1], r.sc[0]], pen = r.pen && (a ? r.pen : [r.pen[1], r.pen[0]]);
-  const cap = (() => { if (!C.id || r.liga) return ''; try { const t = T(C.id), lu = t.id === G.me ? getLineup(t) : autoLineup(t, t.form), p = lu.map(P).filter(Boolean).sort((x, y) => y.age - x.age || y.ovr - x.ovr)[0]; return p ? ' O capitão ' + p.name + ' levanta o troféu' : ''; } catch (e) { return ''; } })();
+  const cap = (() => { if (!C.id || r.liga || YOUTH.includes(r.k)) return ''; try { const t = T(C.id), lu = t.id === G.me ? getLineup(t) : autoLineup(t, t.form), p = lu.map(P).filter(Boolean).sort((x, y) => y.age - x.age || y.ovr - x.ovr)[0]; return p ? ' O capitão ' + p.name + ' levanta o troféu' : ''; } catch (e) { return ''; } })();
   const cd = r.k === 'oly' ? 'das Olimpíadas' : cpDe(rn.replace(/ \(.*\)$/, '')), [ti, tx] = cpTit(r.k, C, r.nm), pl = ti === 'Campeãs' ? 'São' : 'É';
   const hl = mine ? `${pl} ${ti.toLowerCase()}!` : lost ? 'Faltou pouco' : `${C.n} ${pl === 'É' ? 'é' : 'são'} ${ti.toLowerCase()}!`;
   const sub = mine ? `${me().name} ${r.liga ? 'fecha a campanha e conquista' : 'vence ' + V.n + ' por ' + sc.join('x') + ' e conquista'} ${cd.slice(1)} ${r.yr}` : lost ? `${C.n} fica com a taça ${cd}; ${me().name} termina como vice` : `Na decisão ${cd} ${r.yr}, ${C.n} supera ${V.n}`;
