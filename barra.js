@@ -4,9 +4,9 @@
    Competição nova: sem nada aqui, usa as cores dela em TH; com arte própria, um caso em bjMk. */
 'use strict';
 
-const BJ_FAM = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', mund: 'mund', fmund: 'mund', inter: 'inter', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', ENG: 'epl', c: 'sec', ESP: 'esp', cdr: 'rey', sesp: 'spe', kl: 'kl', wc: 'wc', cop: 'cop', b: 'bz', bpo: 'bz' };
+const BJ_FAM = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', mund: 'mund', fmund: 'mund', inter: 'inter', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', ENG: 'epl', c: 'sec', ESP: 'esp', cdr: 'rey', sesp: 'spe', kl: 'kl', wc: 'wc', cop: 'cop', b: 'bz', bpo: 'bz', fz: 'fz' };
 // competições sem tema próprio: [faixa, fundo, segunda faixa, botão]
-const BJ_COR = { fem: ['#8e2a8c', '#21083a', '#e0358b', '#ff8fd0'], wwc: ['#f2c94c', '#06382e', '#12806a', '#f7d566'], ca: ['#d8352f', '#0b1f55', '#2468d6', '#ffd24a'], elim: ['#1c8a4c', '#062a1a', '#f2c230', '#f7d23e'], oly: ['#2f7de1', '#0a1d45', '#f2c230', '#ffd24a'],
+const BJ_COR = { fem: ['#8e2a8c', '#21083a', '#e0358b', '#ff8fd0'], wwc: ['#f2c94c', '#06382e', '#12806a', '#f7d566'], ca: ['#d8352f', '#0b1f55', '#2468d6', '#ffd24a'], euro: ['#1f5fd0', '#0a1f5c', '#f2c230', '#ffd24a'], elim: ['#1c8a4c', '#062a1a', '#f2c230', '#f7d23e'], oly: ['#2f7de1', '#0a1d45', '#f2c230', '#ffd24a'],
   ss: ['#d7262e', '#1d3e8a', '#f2c230', '#ffd24a'], facup: ['#c8102e', '#1b2b5e', '#ffffff', '#ffffff'], csh: ['#c8102e', '#1b2b5e', '#ffffff', '#ffffff'], eflc: ['#19a978', '#0b5c43', '#e8e8e8', '#8df2cd'], cit: ['#009246', '#0a3b8c', '#e8e8e8', '#ffffff'], sita: ['#e8e8e8', '#0a3b8c', '#009246', '#ffffff'],
   dfb: ['#dd0000', '#1a1210', '#ffce00', '#ffce00'], dfls: ['#ffce00', '#1a1210', '#dd0000', '#ffce00'], cdf: ['#ed2939', '#002395', '#e8e8e8', '#ffffff'], tdc: ['#e8e8e8', '#002395', '#ed2939', '#ffffff'], usup: ['#8fa8ff', '#0b1e5b', '#ffffff', '#ffffff'] };
 // estaduais (menos o Paulistão): cores da bandeira do estado
@@ -14,7 +14,7 @@ const BJ_UF = { AC: 'yag', AL: 'rbw', AM: 'rbw', AP: 'yga', BA: 'rbw', CE: 'ygw'
 const BJ_TI = { g: '#15803f', G: '#0f5c34', a: '#1b9a52', y: '#ffd23f', r: '#e02d35', R: '#6d0f1a', b: '#154aa8', c: '#5fb0ff', w: '#ffffff', k: '#241a1b', p: '#ff8fb6' };
 const bjUf = k => { const t = BJ_UF[k.slice(1)]; if (!isUF(k) || !t) return null; const [a, b, c] = [...t].map(x => BJ_TI[x]); return [a, b, c, t.includes('y') ? BJ_TI.y : '#ffffff']; };
 const bjKey = k => { if (k !== 'est') return k; const C = G.cx && G.cx.est, u = C ? C.uf || (T(C.teams[0]) || {}).uf : me().uf; return 'u' + u; };
-const BJ_CUP = { lib: 'lib', sula: 'sula', copa: 'cbr', mund: 'mund', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', epl: 'epl', sec: 'sec', esp: 'esp', rey: 'rey', spe: 'spe', pau: 'pau', wc: 'wc', cop: 'cop', bz: 'srb' };
+const BJ_CUP = { lib: 'lib', sula: 'sula', copa: 'cbr', mund: 'mund', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', epl: 'epl', sec: 'sec', esp: 'esp', rey: 'rey', spe: 'spe', pau: 'pau', wc: 'wc', cop: 'cop', bz: 'srb', fz: 'fz' };
 const _bjO = {};
 const bjFam = k => isSP(k) ? 'pau' : BJ_FAM[k] || (AR_LG[k] ? 'liga' : 'x');
 const bjUrl = (w, s, d) => "url('data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 64" width="${w}" height="64">${d ? `<defs>${d}</defs>` : ''}${s}</svg>`).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + "')";
@@ -27,6 +27,10 @@ function bjMk(k, f) {
   if (f === 'lib') {   // preto com as fitas douradas entrando pelos lados
     const g = bjG('a', [[0, '#7a4c08'], [.45, '#ffdc85'], [.6, '#c98a1c'], [1, '#6b430a']], 'x2="1" y2="1"');
     return [`${bjL(70, '<g fill="url(#a)"><path d="M0 0h12Q30 34 8 64H0z" opacity=".75"/><path d="M20 0h6Q46 34 22 64h-5Q38 34 20 0z" opacity=".5"/></g>', g)},${bjR(230, '<g fill="url(#a)"><path d="M230 0h-74Q196 24 178 64h52z" opacity=".8"/><path d="M142 0h7Q188 26 166 64h-6Q180 26 142 0z" opacity=".75"/><path d="M118 0h4Q168 28 146 64h-3Q162 28 118 0z" opacity=".5"/></g>', g)},radial-gradient(60% 160% at 45% 0,#3b2a0b,transparent),#0b0804`, '#fff', '#ecd9a8', 'linear-gradient(180deg,#fff0bf,#e9b449 55%,#c48422)', '#201402', '#a87a26'];
+  }
+  if (f === 'fz') {   // azul-marinho com as faixas das duas finalistas nas pontas
+    const S = typeof G !== 'undefined' && G && G.year ? fzS() : {}, x = S.a ? fzCores(S.a) : [FZ_PAD[0][0], FZ_OU], z = S.b ? fzCores(S.b) : FZ_PAD[1], p = (c, x0, w) => `<path d="M${x0} 0h${w}l22 64h-${w}z" fill="${c}"/>`, q = (c, x0, w) => `<path d="M${x0} 0h${w}l-22 64h-${w}z" fill="${c}"/>`;
+    return [`${bjL(90, p(x[0], -26, 14.500) + p(x[1], -12, 9.500) + p(FZ_OU, 1, 2))},${bjR(230, q(z[0], 214, 26) + q(z[1], 200, 14.500) + q(FZ_OU, 193, 2) + '<path d="M150 0L40 64h60zM150 0l-20 64h40z" fill="#4a48e0" opacity=".28"/>')},radial-gradient(70% 170% at 60% 0,#1a1890,transparent),#03003a`, '#fff', '#cfd2f5', 'linear-gradient(180deg,#ffd777,#eeb128 55%,#cf9322)', '#03003a', '#4b49c8'];
   }
   if (f === 'sula') {   // azul em facetas; a estrela dourada fica atrás da taça (.bj-sula .bjc)
     const t = [[10, 0, 44, 0, 22, 40], [70, 64, 104, 18, 128, 64], [96, 0, 150, 0, 118, 34], [150, 64, 176, 20, 205, 64], [160, 0, 222, 0, 200, 38]].map((p, i) => `<path d="M${p[0]} ${p[1]}L${p[2]} ${p[3]} ${p[4]} ${p[5]}z" fill="${i % 2 ? '#020a4a' : '#3b66ff'}" opacity="${i % 2 ? .4 : .32}"/>`).join('');
@@ -77,7 +81,7 @@ function bjMk(k, f) {
   return [`${bjR(230, `<path d="M104 64L150 0h44l-46 64z" fill="${c[0]}"/><path d="M156 64L202 0h14l-46 64z" fill="${c2}"/><path d="M88 64L134 0h6L94 64z" fill="${c2}" opacity=".7"/>`)},${bjL(60, `<path d="M0 0h20L0 28z" fill="${c[0]}"/><path d="M0 36L26 0h7L0 46z" fill="${c2}"/>`)},linear-gradient(100deg,${bg},${b2})`, '#fff', _hex(dk[0], .3, .84), ac, bg, _hex(dk[0], Math.min(.6, dk[1]), .4)];
 }
 function bjOf(k) {
-  k = bjKey(k); const id = k === 'cc' ? 'cc' + TH.cc.c[0] : k + (ofOn() ? '' : '-'); if (_bjO[id]) return _bjO[id];   // o criador de campeonato troca de cor; a La Liga muda com os logos oficiais desligados
+  k = bjKey(k); const id = k === 'cc' ? 'cc' + TH.cc.c[0] : k + (k === 'fz' ? fzId() : '') + (ofOn() ? '' : '-'); if (_bjO[id]) return _bjO[id];   // o criador de campeonato troca de cor; a La Liga muda com os logos oficiais desligados
   const f = bjFam(k), v = bjMk(k, f); return (_bjO[id] = { f, s: `--b0:${v[0]};--b1:${v[1]};--b2:${v[2]};--bb:${v[3]};--bt:${v[4]};--bl:${v[5]}` });
 }
 const bjTem = k => !!k && !!(TH[k] || BJ_COR[k] || BJ_FAM[k] || isUF(bjKey(k)));   // amistoso e afins: barra comum
