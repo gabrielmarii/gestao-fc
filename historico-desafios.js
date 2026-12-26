@@ -1,7 +1,7 @@
 // Anos Históricos: desafios. Cada ano traz os seus em HYR[ano].des; aqui ficam as regras, a galeria e o aviso de desafio cumprido.
 // Desafio = [código, clube ('' = qualquer um), nome, o que aconteceu de verdade, objetivo, condições]. Todas as condições precisam ser cumpridas na mesma temporada.
 // Condições: ['ch', campeonato] campeão • ['fin', campeonato] chegar à final • ['up', campeonato] subir • ['st', campeonato] não cair • ['ar', campeonato, jogador] artilheiro
-//   ['nt', n] n taças no ano • ['inv'] uma taça sem perder • ['seq', n] n vitórias seguidas • ['fc', campeonato, força] campeão com clube até essa força • ['dv', campeonato, divisão] campeão vindo dessa divisão • ['or', condição, condição...] basta uma
+//   ['nt', n] n taças no ano • ['inv'] uma taça sem perder • ['seq', n] n vitórias seguidas • ['fc', campeonato, força] campeão com clube até essa força • ['dv', campeonato, divisão, etapa] campeão vindo dessa divisão (ou desse módulo, pela etapa) • ['or', condição, condição...] basta uma
 // O que já foi cumprido fica no aparelho (HYDX), fora do save do ano: recomeçar a temporada não apaga a galeria.
 const HYDX = 'gestaofc_hist_des';
 const hyDsL = y => HYR[y] && HYR[y].des || [], hyDsW = () => { try { return JSON.parse(localStorage.getItem(HYDX)) || {}; } catch (e) { return {}; } };
@@ -16,7 +16,7 @@ function hyCond(c) {   // [situação, andamento]: 1 cumprida, 0 em aberto, -1 p
   if (t === 'inv') return [cup.some(q => !H.mt.some(m => m.k === q && m.r === 'D') && H.mt.filter(m => m.k === q).length >= 4) ? 1 : H.done ? -1 : 0, ''];
   if (t === 'seq') { const n = hySeq(); return [n >= k ? 1 : H.done ? -1 : 0, 'maior sequência: ' + n]; }
   if (t === 'fc') return me().f > x ? [-1, 'só para clubes de força até ' + x] : over(e && e.ch === G.me);
-  if (t === 'dv') return H.cs[x].st[0].gr.flat().includes(G.me) ? over(e && e.ch === G.me) : [-1, 'só para clubes da ' + hyC(x).n.replace(' ' + H.y, '')];
+  if (t === 'dv') { const i = c[3]; return H.cs[x].st[i || 0].gr.flat().includes(G.me) ? over(e && e.ch === G.me) : [-1, i == null ? 'só para clubes da ' + hyC(x).n.replace(' ' + H.y, '') : 'só para outro módulo']; }
   return [0, ''];
 }
 function hyDsS(d) {   // situação do desafio na temporada aberta

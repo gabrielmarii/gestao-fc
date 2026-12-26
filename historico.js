@@ -5,6 +5,10 @@ window.HYR = window.HYR || {};
 const HYY = [1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012], HYIX = 'gestaofc_hist';
 const hyPr = l => l.map((x, i) => i < l.length / 2 ? [x, l[l.length - 1 - i]] : null).filter(Boolean);   // 1º contra o último, 2º contra o penúltimo...
 const hyNx = (s, i) => { const w = s.w(i), o = []; for (let j = 0; j < w.length; j += 2) o.push(s.bt([w[j], w[j + 1]])); return o; };   // vencedores vizinhos se enfrentam
+function hyCl(old, comps, force, novos) {   // clubes de um ano novo: os do ano anterior que ainda aparecem, com a força nova, mais os que chegam
+  const u = new Set(); Object.keys(comps).forEach(k => { JSON.stringify([comps[k].st, comps[k].real], (q, v) => typeof v === 'function' ? String(v) : v).split(/["';,[\]]/).forEach(x => u.add(x)); });
+  const l = old.concat(novos).filter(c => u.has(c[0])).map(c => force[c[0]] ? c.slice(0, 5).concat(force[c[0]]) : c); return l.filter((c, i) => l.findIndex(x => x[0] === c[0]) === i);
+}
 const hyGs = t => t.split(';').map(g => g.split(','));
 const hyR = () => HYR[G.hy.y], hyC = k => hyR().comps[k], hyKs = () => Object.keys(hyR().comps), hyK = (k, y) => 'hy' + (y || G.hy.y) + k;   // cada ano tem o seu tema e o seu logo
 
@@ -25,8 +29,8 @@ const hySq = (Y, n) => (Y.sq[n] || '').split('|').filter(Boolean).map(x => { con
 const hyReal = (Y, n) => hySq(Y, n).length;
 const hyTag = q => q >= 15 ? ['Elenco real', 'g'] : q >= 4 ? ['Parte do elenco real', 'y'] : ['Nomes criados', 'x'];
 const HYMN = { GL: 2, ZG: 4, LD: 2, LE: 2, VL: 2, MC: 3, MD: 1, ME: 1, CA: 3, AD: 1, AE: 1 };
-function hyNew(y, my, diff) {
-  const Y = HYR[y]; G = { mode: 'cc', v: 1, year: y, date: Y.from, nid: 1, diff, me: 0, teams: [], players: {}, news: [], nw: [], nwId: 0, ledger: {}, morale: 60, coach: { name: avCoach() }, amb: { w: 1, c: 1, v: 0 }, hy: { y, cs: {}, mt: [], nw: [], done: 0 }, ui: {} };
+function hyNew(y, my, diff, o) {   // o = o que vem do ano anterior: { car: anos já jogados, sw: vagas trocadas, vg: textos das vagas }
+  const Y = HYR[y]; G = { mode: 'cc', v: 1, year: y, date: Y.from, nid: 1, diff, me: 0, teams: [], players: {}, news: [], nw: [], nwId: 0, ledger: {}, morale: 60, coach: { name: avCoach() }, amb: { w: 1, c: 1, v: 0 }, hy: Object.assign({ y, cs: {}, mt: [], nw: [], done: 0 }, o), ui: {} };
   Y.clubs.forEach(([n, sh, uf, c1, c2, f]) => {
     const L = hySq(Y, n), a = ARENAS[n], t = lxAdd({ name: n, short: sh, uf, cty: uf, c1, c2, f, ext: 'HY', arena: Y.arenas && Y.arenas[n] ? Y.arenas[n][0] : 'Estádio do ' + n, cap: Y.arenas && Y.arenas[n] ? Y.arenas[n][1] : Math.round((f - 45) * .8 + 4) * 1000 }), used = new Set();
     L.forEach((p, i) => { used.add(p.n); const age = p.yy == null ? R.rnd(21, 31) : R.clamp(y - 1900 - p.yy, 16, 40); lxPl(t, p.pos, f + 2 - Math.min(i, 24) * .36 + p.up, age, p.n); });
@@ -40,6 +44,7 @@ function hyFit(t) {   // acerta os jogadores para o time ter a força da tabela,
   for (let i = 0; i < 5; i++) { const s = strengthOf(t, autoLineup(t, t.form)), d = Math.round(t.f - (s.atk + s.def) / 2); if (!d) return; t.squad.forEach(id => { const p = P(id); p.ovr = R.clamp(p.ovr + d, 25, 97); p.pot = Math.max(p.pot, p.ovr); p.at = p.at.map(x => R.clamp(x + d, 20, 99)); }); }
 }
 function hyNome(uf) { const L = { ARG: 'es', BOL: 'es', CHI: 'es', COL: 'es', ECU: 'es', PAR: 'es', PER: 'es', URU: 'es', VEN: 'es', MEX: 'es' }[uf], p = L && (AVNP[L] || NM[L]); return p ? R.pick(p[0]) + ' ' + R.pick(p[1]) : R.pick(FN) + ' ' + R.pick(LN); }
+const hyIdk = (k, n) => { const w = (G.hy.sw || {})[k]; return hyId(w && w[n] || n); };   // vaga conquistada no ano anterior troca dois clubes de lugar naquele campeonato
 const hyId = n => { const t = G.teams.find(x => x.name === n); if (!t) throw new Error('clube sem ficha em ' + G.hy.y + ': ' + n); return t.id; };
 
 // ---------- tabelas e classificação ----------
@@ -53,8 +58,8 @@ const hyRank = (k, i, g) => { const t = hyTab(k, i); return G.hy.cs[k].st[i].gr[
 function hyCamp(k) { const t = {}; G.hy.cs[k].st.forEach(s => { if (s) s.ms.forEach(m => { if (m.hg != null) hyAdd(t, m); }); }); return t; }   // campanha somada de todas as etapas
 function hyS(k) {   // o que os regulamentos enxergam
   const c = G.hy.cs[k], st = i => c && c.st[i], s = {
-    id: hyId, rk: (i, g) => hyRank(k, i, g), all: (i, g) => g == null ? st(i).gr.flat() : st(i).gr[g].slice(), w: i => st(i).ties.map(t => t.w), l: i => st(i).ties.map(t => t.w === t.h ? t.a : t.h),
-    bt: (ids, i, q) => ids.slice().sort(hyCmp(i == null || q && !G.hy.cs[q] ? hyCamp(k) : hyTab(q || k, i))), c: q => hyS(q), done: i => !!(st(i) && st(i).ok), ch: () => c && c.end ? c.end.ch : 0,
+    id: n => hyIdk(k, n), rk: (i, g) => hyRank(k, i, g), all: (i, g) => g == null ? st(i).gr.flat() : st(i).gr[g].slice(), w: i => st(i).ties.map(t => t.w), l: i => st(i).ties.map(t => t.w === t.h ? t.a : t.h),
+    bt: (ids, i, q) => ids.slice().sort(hyCmp(i == null || q && !G.hy.cs[q] ? hyCamp(k) : hyTab(q || k, i))), c: q => hyS(q), done: i => !!(st(i) && st(i).ok), ch: () => c && c.end ? c.end.ch : 0, vi: () => c && c.end ? c.end.vi : 0,
     avg: () => { const p = hyC(k).p98, t = hyTab(k, 0); return st(0).gr[0].slice().sort((a, b) => hyAvg(p, t, b) - hyAvg(p, t, a) || hyCmp(t)(a, b)).slice(-4); }
   }; return s;
 }
@@ -75,14 +80,14 @@ function hyPut(b, m, want, ko) {   // marca o jogo no dia ideal ou no mais próx
 }
 function hyRounds(gr, S) {   // rodadas de uma etapa de grupos
   const rs = [], put = (r, m) => { (rs[r] = rs[r] || []).push(m); }; let base = 0;
-  if (S.x) { const [A_, B] = gr, n = B.length; for (let r = 0; r < n; r++) A_.forEach((a, i) => { const b = B[(i + r) % n]; put(r, (r + i) % 2 ? [b, a, 0] : [a, b, 0]); }); base = n; }
+  if (S.x) (S.x === 1 ? [[0, 1]] : S.x).forEach(([p, q]) => { const A_ = gr[p], B = gr[q], n = B.length; for (let r = 0; r < n; r++) A_.forEach((a, i) => { const b = B[(i + r) % n]; put(r, (r + i) % 2 ? [b, a, p] : [a, b, p]); }); base = Math.max(base, n); });   // x = pares de grupos que se enfrentam em turno único
   if (S.tw) gr.forEach((ids, g) => lxFx(ids, { tw: S.tw }).forEach((r, i) => r.forEach(m => put(base + i, [m[0], m[1], g])))); return rs;
 }
 function hyBuild(k, i) {   // monta uma etapa: confrontos e datas
   const S = hyC(k).st[i], c = G.hy.cs[k], s = hyS(k), b = hyBusy(), Y = G.hy.y, dt = md => hyDd(Math.max(hyDn(G.date) + 2, hyDn(Y + '-' + md)));
   if (S.g) {
-    const gr = Array.isArray(S.gr) ? S.gr.map(g => g.map(hyId)) : S.gr(s), rs = hyRounds(gr, S), a = dt(S.d[0]), z0 = Y + '-' + S.d[1], z = daysTo(a, z0) < rs.length * 3 ? hyDd(hyDn(a) + rs.length * 3) : z0, ds = lxDays(a, z, rs.length, S.w), st = { gr, ms: [], ok: 0 };
-    c.st[i] = st; rs.forEach((r, q) => r.forEach(([h, a_, g]) => { const m = { h, a: a_, g, r: q, d: ds[q] }; hyPut(b, m, ds[q], 0); st.ms.push(m); })); return;
+    const gr = Array.isArray(S.gr) ? S.gr.map(g => g.map(s.id)) : S.gr(s), rs = hyRounds(gr, S), a = dt(S.d[0]), z0 = Y + '-' + S.d[1], z = daysTo(a, z0) < rs.length * (S.gp || 3) ? hyDd(hyDn(a) + rs.length * (S.gp || 3)) : z0, ds = lxDays(a, z, rs.length, S.w), st = { gr, ms: [], ok: 0 };
+    c.st[i] = st; rs.forEach((r, q) => r.forEach(([h, a_, g]) => { const m = { h, a: a_, g, r: q, d: ds[q] }; if (S.nv) m.v = S.nv[g % S.nv.length]; hyPut(b, m, ds[q], 0); st.ms.push(m); })); return;
   }
   const st = c.st[i] = { ties: [], ms: [], ok: 0, dt: S.d.map(dt) };
   S.p(s).forEach(([bt, o], j) => {
@@ -92,7 +97,7 @@ function hyBuild(k, i) {   // monta uma etapa: confrontos e datas
   if (!st.ms.length) st.ok = 1;
 }
 function hyLeg(st, S, j, l, b) {   // jogo 1 na casa de t.h; os seguintes na casa de quem fez a melhor campanha (t.a)
-  const t = st.ties[j], p = st.ms.filter(m => m.t === j).pop(), m = l ? { h: t.a, a: t.h, t: j, l, ko: 1 } : { h: t.h, a: t.a, t: j, l, ko: 1 }; if (S.neu) m.v = S.neu;
+  const t = st.ties[j], p = st.ms.filter(m => m.t === j).pop(), m = l ? { h: t.a, a: t.h, t: j, l, ko: 1 } : { h: t.h, a: t.a, t: j, l, ko: 1 }; if (S.neu) m.v = S.neu; else if (S.nv) m.v = S.nv[(j + l) % S.nv.length];
   const w = st.dt[l], mn = p ? hyDd(hyDn(p.d) + 2) : w; hyPut(b || hyBusy(), m, w > mn ? w : mn, 1); st.ms.push(m); return m;
 }
 function hyReady(k, i) {   // a etapa já pode ser montada?
@@ -113,7 +118,7 @@ function hyNextD() { let d = ''; hyEach(m => { if (m.hg == null && (!d || m.d < 
 function hyOn(d) { const o = []; hyEach((m, k, i, s) => { if (m.hg == null && m.d === d) o.push({ m, k, i, s }); }); return o; }
 function hyMyNext(n = 1) { const o = []; hyEach((m, k, i, s) => { if (m.hg == null && (m.h === G.me || m.a === G.me)) o.push({ m, k, i, s }); }); return o.sort((a, b) => a.m.d < b.m.d ? -1 : 1).slice(0, n); }
 const hyMine = () => { const d = hyNextD(), x = hyMyNext()[0]; return x && x.m.d === d ? x : null; };
-const hyLb = (k, i, m) => { const S = hyC(k).st[i]; if (!S.g) return S.n + (S.lg === 2 ? m.l ? ' (volta)' : ' (ida)' : S.lg === 3 ? ' (jogo ' + (m.l + 1) + ' de 3)' : ''); const s = G.hy.cs[k].st[i]; return (S.n === 'Classificação' ? '' : S.n + ' • ') + (s.gr.length > 2 || s.gr.length === 2 && !S.x ? 'Grupo ' + 'ABCDEFGH'[m.g] + ' • ' : '') + (m.r + 1) + 'ª rodada'; };
+const hyLb = (k, i, m) => { const S = hyC(k).st[i]; if (!S.g) return S.n + (S.lg === 2 ? m.l ? ' (volta)' : ' (ida)' : S.lg === 3 ? ' (jogo ' + (m.l + 1) + ' de 3)' : ''); const s = G.hy.cs[k].st[i]; return (S.n === 'Classificação' ? '' : S.n + ' • ') + (s.gr.length > 1 && s.gr[m.g].includes(m.h) && s.gr[m.g].includes(m.a) ? 'Grupo ' + 'ABCDEFGH'[m.g] + ' • ' : '') + (m.r + 1) + 'ª rodada'; };
 // série de até três jogos vista deste jogo, no formato de decisao.js (null nas outras fases)
 const hyGms = (k, i, j) => G.hy.cs[k].st[i].ms.filter(x => x.t === j && x.hg != null).sort((a, b) => a.l - b.l), hySc = m => `${ccNm(m.h)} ${m.hg} x ${m.ag} ${ccNm(m.a)}`;
 function hySe(k, i, m) {
@@ -176,10 +181,37 @@ function hyNews(n) {   // taças entregues desde o último jogo: a sua e o fim d
   const l = G.hy.nw.slice(0, G.hy.nw.length - n).reverse(); l.filter(k => G.hy.cs[k].end.ch === G.me).forEach(k => queue.push(() => hyCupModal(k))); hyDsCheck(); if (G.hy.done && !G.hy.seen) { G.hy.seen = 1; queue.push(hyYearModal); }
 }
 
+// ---------- um ano depois do outro ----------
+const hyTk = {}, hyTs = v => new Set(JSON.stringify(v, (q, x) => typeof x === 'function' ? String(x) : x).split(/["';,[\]]/)), hyToks = (y, k) => hyTk[y + k] = hyTk[y + k] || hyTs(HYR[y].comps[k].st);   // nomes citados no regulamento
+const hyHas = (y, k, n) => hyToks(y, k).has(n), hyNy = () => HYR[G.hy.y + 1] ? G.hy.y + 1 : 0, hyThere = (y, n) => HYR[y].clubs.some(c => c[0] === n) && Object.keys(HYR[y].comps).some(k => hyHas(y, k, n));
+const hyCar = () => (G.hy.car || []).concat({ y: G.hy.y, my: ccMini(me()), n: G.hy.mt.length, v: G.hy.mt.filter(m => m.r === 'V').length, e: G.hy.mt.filter(m => m.r === 'E').length, d: G.hy.mt.filter(m => m.r === 'D').length, ch: hyKs().filter(k => G.hy.cs[k].end && G.hy.cs[k].end.ch === G.me) });
+const hyCarN = L => L.reduce((n, x) => n + x.ch.length, 0), hyCn = (y, k) => HYR[y].comps[k].n.replace(' ' + y, '');
+function hyVem(y, n) {   // vagas que o clube ganhou em campo e que a história daria a outro
+  const E = k => (G.hy.cs[k] || {}).end || { up: [], dn: [] }, q = { ch: k => E(k).ch === G.me, vi: k => E(k).vi === G.me, up: k => E(k).up.includes(G.me), dn: k => E(k).dn.includes(G.me), pl: (k, i) => { const s = (G.hy.cs[k] || { st: [] }).st[i]; return !!s && (s.gr ? s.gr.flat() : s.ties.flatMap(t => [t.h, t.a])).includes(G.me); } }, sw = {}, vg = [];
+  (HYR[y].vem || []).forEach(([ks, out, f, tx, i]) => {
+    const l = ks.split(','), k0 = l[0], C = HYR[y].comps[k0]; if (sw[k0] || !f(q)) return; if (i == null ? hyHas(y, k0, n) : C.st[i].gr.flat().includes(n)) return;
+    l.forEach(k => { if (sw[k]) return; sw[k] = { [out]: n }; if (hyHas(y, k, n)) sw[k][n] = out; }); vg.push([k0, tx, out]);
+  });
+  return { sw, vg };
+}
+function hyGoY(n) {   // o mesmo técnico no ano seguinte: com o próprio clube ou escolhendo outro
+  const y = hyNy(), car = hyCar(), my = me().name, d = G.diff; if (!y) return; if (n && hyIdx()[y] && !confirm('Já existe uma temporada de ' + y + ' salva. Continuar apaga essa temporada. Seguir assim?')) return;
+  if (!n) { hyLeave({ v: 'pick', y, lg: 'A', n: '', diff: d, car }); return; }
+  const o = Object.assign({ car }, hyVem(y, my)); save(true); G = null; HYU = { v: 'load', y }; queue = []; $('#modal').innerHTML = ''; lastPage = null; render(); hyBoot(y, my, d, o);
+}
+function hyBoot(y, n, diff, o) {
+  setTimeout(() => { try { hyNew(y, n, diff, o); HYU = null; } catch (e) { NWERR.push('anos históricos: ' + (e.stack || e.message)); G = null; HYU = { v: 'hub' }; } lastPage = null; if (G) save(); render(); if (G && o && o.car) hyComeModal(); }, 60);
+}
+const hyGoB = () => { const y = hyNy(); if (!y) return ''; const ok = hyThere(y, me().name); return `${ok ? `<button class="btn gold" style="width:100%" data-a="hygoy">▶ Continuar em ${y} com o ${nwe(me().name)}</button><div class="sp"></div>` : `<div class="mu" style="margin-bottom:8px">O ${nwe(me().name)} não disputa os campeonatos de ${y}. Escolha outro clube e leve a sua trajetória.</div>`}<button class="btn ${ok ? '' : 'gold'}" style="width:100%" data-a="hygoo">🔀 Ir para ${y} com outro clube</button><div class="sp"></div>`; };
+const hyCarT = L => `<table class="tbl"><tr><th class="l">Ano</th><th class="l">Clube</th><th>V-E-D</th><th class="l">Títulos</th></tr>${L.map(x => `<tr class="${x.y === G.hy.y ? 'me' : ''}"><td class="l"><b>${x.y}</b></td><td class="l"><div class="cl">${crest(x.my, 20)}<span class="n">${nwe(x.my.name)}</span></div></td><td style="white-space:nowrap">${x.v}-${x.e}-${x.d}</td><td class="l" style="white-space:normal">${x.ch.length ? `<span class="hyst" style="justify-content:flex-start;margin:0">${x.ch.map(k => `<span title="${hyCn(x.y, k)}">${hyIc(k, 22, x.y)}</span>`).join('')}</span>` : '<span class="mu">nenhum</span>'}</td></tr>`).join('')}</table>`;
+function hyComeModal() {   // chegada ao ano novo: o que vem na bagagem
+  const H = G.hy, n = hyCarN(H.car); openModal(`${X()}<div style="text-align:center"><div class="hyb">${H.y}</div>${ccCr(G.me, 60)}<h3 style="margin:6px 0 0">${ccNm(G.me)}</h3><div class="mu" style="margin:4px 0 12px">${n ? `Você chega com ${n} ${n > 1 ? 'títulos' : 'título'} na bagagem` : 'Um ano novo para buscar a primeira taça'}</div></div>${H.vg && H.vg.length ? `<div class="hyreal"><b>Vagas que você ganhou em campo</b>${H.vg.map(v => `<p>${hyCn(H.y, v[0])}: ${v[1]}. Na história, a vaga era do ${nwe(v[2])}.</p>`).join('')}</div><div class="sp"></div>` : ''}${hyCarT(H.car)}<div class="mu" style="font-size:12px;margin:10px 0">O elenco é o daquele ano, com quem jogava no clube em ${H.y}. Os outros clubes começam onde a história os colocou.</div><button class="btn gold" style="width:100%" data-a="close">Começar ${H.y}</button>`, 'hy');
+}
+
 // ---------- save ----------
 const hyIdx = () => { try { return JSON.parse(localStorage.getItem(HYIX)) || {}; } catch (e) { return {}; } }, hyLs = y => HYIX + '_' + y;
 function hyWrite(raw, g) {   // chamada por svWrite
-  const y = g.hy.y, x = hyIdx(), t = g.teams[g.me - 1]; x[y] = { my: ccMini(t), d: g.date, w: Object.values(g.hy.cs).filter(c => c.end && c.end.ch === g.me).length, done: g.hy.done, t: Date.now() }; try { localStorage.setItem(HYIX, JSON.stringify(x)); } catch (e) { }
+  const y = g.hy.y, x = hyIdx(), t = g.teams[g.me - 1]; x[y] = { my: ccMini(t), d: g.date, w: Object.values(g.hy.cs).filter(c => c.end && c.end.ch === g.me).length, cw: hyCarN(g.hy.car || []), cy: g.hy.car && g.hy.car[0].y, done: g.hy.done, t: Date.now() }; try { localStorage.setItem(HYIX, JSON.stringify(x)); } catch (e) { }
   avIdb('readwrite', s => s.put(raw, 'h' + y)).then(() => { try { localStorage.removeItem(hyLs(y)); } catch (e) { } }).catch(() => { try { localStorage.setItem(hyLs(y), raw); } catch (e) { svFail(e); } });
 }
 async function hyLoad(y) {
@@ -191,7 +223,7 @@ function hyErase(y) { const x = hyIdx(); delete x[y]; try { localStorage.setItem
 // ---------- telas de entrada ----------
 function hyCard() {   // atalho na tela inicial e na aba Competições
   const x = hyIdx(), y = Object.keys(x).sort((a, b) => x[b].t - x[a].t)[0], s = y && x[y];
-  return `<div class="cont hyc" data-a="hyhub" style="margin-bottom:8px"><span class="hyn">1999</span><div class="g"><b>Anos Históricos</b><div class="mu" style="font-size:12px">${s ? `Continuar ${y}: ${nwe(s.my.name)}` : 'Volte a 1999: os clubes, craques e campeonatos daquele ano'}</div></div>${s ? crest(s.my, 30) : ''}<span class="gold" style="font-size:22px">›</span></div>`;
+  return `<div class="cont hyc" data-a="hyhub" style="margin-bottom:8px"><span class="hyn">${y || 1999}</span><div class="g"><b>Anos Históricos</b><div class="mu" style="font-size:12px">${s ? `Continuar ${y}: ${nwe(s.my.name)}` : 'Volte no tempo com os clubes, craques e campeonatos de cada ano'}</div></div>${s ? crest(s.my, 30) : ''}<span class="gold" style="font-size:22px">›</span></div>`;
 }
 function hyScreen() {
   const y = window.scrollY, k = 'hyu' + HYU.v; APP().className = 'ccw'; APP().innerHTML = EI(HYU.v === 'pick' ? hyPick() : HYU.v === 'gal' ? hyGal() : HYU.v === 'load' ? '<div class="start hyw"><div class="hyb">' + HYU.y + '</div><div class="sub" style="text-align:center">Voltando no tempo...</div><div class="avl"><i></i></div></div>' : hyHub()); applyTheme('hy'); if (lastPage !== k) { window.scrollTo(0, 0); lastPage = k; } else window.scrollTo(0, y);
@@ -199,15 +231,15 @@ function hyScreen() {
 function hyHub() {
   const x = hyIdx();
   return `<div class="start hyw"><button class="btn ghost sm" data-a="hyback">‹ ${HYU.b ? 'Voltar à carreira' : 'Tela inicial'}</button><h1 style="font-size:32px;margin-top:14px">ANOS HISTÓRICOS</h1><div class="sub">Escolha o ano e o clube e jogue a temporada inteira, do estadual à última taça</div>
-  ${HYY.filter(y => HYR[y]).map(y => { const Y = HYR[y], s = x[y]; return `<div class="hyy"><div class="hyb">${y}</div><p>${Y.t}.</p><div class="hyst">${Object.keys(Y.comps).filter(k => Y.comps[k].lv).map(k => hyIc(k, 30, y)).join('')}</div>${s ? `<div class="cont" data-a="hyopen" data-y="${y}" role="button">${crest(s.my, 38)}<div class="g"><b>${nwe(s.my.name)}</b><div class="mu" style="font-size:12px">${s.done ? 'Temporada encerrada' : fd(s.d)}${s.w ? ' • ' + s.w + (s.w > 1 ? ' títulos' : ' título') : ''}</div></div><span class="gold">Continuar ›</span></div>` : ''}<button class="btn ${s ? 'ghost' : 'gold'}" style="width:100%;margin-top:10px" data-a="hynew" data-y="${y}">${s ? 'Começar de novo com outro clube' : '▶ Jogar ' + y}</button>${hyDsBtn(y)}</div>`; }).join('')}
+  ${HYY.filter(y => HYR[y]).map(y => { const Y = HYR[y], s = x[y]; return `<div class="hyy"><div class="hyb">${y}</div><p>${Y.t}.</p><div class="hyst">${Object.keys(Y.comps).filter(k => Y.comps[k].lv).map(k => hyIc(k, 30, y)).join('')}</div>${s ? `<div class="cont" data-a="hyopen" data-y="${y}" role="button">${crest(s.my, 38)}<div class="g"><b>${nwe(s.my.name)}</b><div class="mu" style="font-size:12px">${s.done ? 'Temporada encerrada' : fd(s.d)}${s.w + (s.cw || 0) ? ' • ' + (s.w + (s.cw || 0)) + (s.w + (s.cw || 0) > 1 ? ' títulos' : ' título') + (s.cy ? ' desde ' + s.cy : '') : s.cy ? ' • desde ' + s.cy : ''}</div></div><span class="gold">Continuar ›</span></div>` : ''}<button class="btn ${s ? 'ghost' : 'gold'}" style="width:100%;margin-top:10px" data-a="hynew" data-y="${y}">${s ? 'Começar de novo com outro clube' : '▶ Jogar ' + y}</button>${hyDsBtn(y)}</div>`; }).join('')}
   <div class="stit">Próximas temporadas<i></i></div><div class="hyg">${HYY.filter(y => !HYR[y]).map(y => `<span>${y}<small style="display:block;font:500 11px var(--body,Inter),sans-serif">em breve</small></span>`).join('')}</div></div>`;
 }
-function hyClubs(Y, u) { const C = Y.comps[Y.pick.find(p => p[0] === u.lg)[2]], l = new Set(C.st[0].gr.flat()); return Y.clubs.filter(c => l.has(c[0])).sort((a, b) => b[5] - a[5] || a[0].localeCompare(b[0], 'pt-BR')); }
+function hyClubs(Y, u) { const q = Y.pick.find(p => p[0] === u.lg), l = new Set(Y.comps[q[2]].st[q[3] || 0].gr.flat()); return Y.clubs.filter(c => l.has(c[0])).sort((a, b) => b[5] - a[5] || a[0].localeCompare(b[0], 'pt-BR')); }
 const hyT = c => ({ name: c[0], short: c[1], uf: c[2], c1: c[3], c2: c[4], pat: 's' });
-function hyIn(Y, n) { return Object.keys(Y.comps).filter(k => { const s = JSON.stringify(Y.comps[k].st, (q, v) => typeof v === 'function' ? String(v) : v); return new RegExp(`(["';,\\[]|^)${n.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}(?=["';,\\]])`).test(s) && k !== 'sel' && (k !== 'int' || n === 'Manchester United'); }); }   // campeonatos em que o clube entra pelo regulamento
+function hyIn(Y, n) { return Object.keys(Y.comps).filter(k => hyHas(Y.y, k, n) && k !== 'sel' && (k !== 'int' || !/^(BRA|[A-Z]{2})$/.test(Y.clubs.find(c => c[0] === n)[2]))); }   // campeonatos em que o clube entra pelo regulamento
 function hyPick() {
   const u = HYU, Y = HYR[u.y], l = hyClubs(Y, u), sel = Y.clubs.find(c => c[0] === u.n);
-  return `<div class="start hyw" style="padding-bottom:120px"><button class="btn ghost sm" data-a="hyhub2">‹ Voltar</button><div class="hyb" style="margin-top:12px">${u.y}</div><div class="sub">Qual clube você comanda?</div><div class="subs" style="padding:0 0 8px">${Y.pick.map(p => `<div class="chip ${u.lg === p[0] ? 'on' : ''}" data-a="hylg" data-v="${p[0]}" role="button">${p[1]}</div>`).join('')}</div>
+  return `<div class="start hyw" style="padding-bottom:120px"><button class="btn ghost sm" data-a="hyhub2">‹ Voltar</button><div class="hyb" style="margin-top:12px">${u.y}</div><div class="sub">${u.car ? `Sua trajetória continua em ${u.y}. Qual clube você comanda agora?` : 'Qual clube você comanda?'}</div><div class="subs" style="padding:0 0 8px">${Y.pick.map(p => `<div class="chip ${u.lg === p[0] ? 'on' : ''}" data-a="hylg" data-v="${p[0]}" role="button">${p[1]}</div>`).join('')}</div>
   <div class="hyl">${l.map(c => { const q = hyReal(Y, c[0]), g = hyTag(q), on = u.n === c[0]; return `<div class="${on ? 'on' : ''}" data-a="hyclb" data-n="${nwe(c[0])}" role="button">${crest(hyT(c), 38)}<div class="g"><b>${nwe(c[0])}</b><small class="hyt ${g[1]}">${g[0]}${g[1] === 'y' ? `: ${q} nomes` : ''}</small>${!on && hyDsL(u.y).some(d => d[1] === c[0]) ? '<small class="hydn">🎯 desafio</small>' : ''}${on ? hyDsPick(Y, c[0]) : ''}${on ? `<div class="hyst">${hyIn(Y, c[0]).map(k => `<span class="hyp">${hyIc(k, 20, u.y)}${Y.comps[k].n.replace(' ' + u.y, '')}</span>`).join('')}</div>${q ? `<small class="mu">${hySq(Y, c[0]).sort((a, b) => b.up - a.up).slice(0, 5).map(p => nwe(p.n)).join(', ')}${q > 5 ? ' e mais ' + (q - 5) : ''}</small>` : ''}` : ''}</div>${ov(c[5])}</div>`; }).join('')}</div>
   <div class="mu" style="font-size:12px;margin-top:10px">Elenco real: nomes conferidos em fontes de ${u.y}. Onde faltou nome, o jogo cria um e avisa na lista de jogadores.</div></div>
   <div class="dock"><div>${sel ? crest(hyT(sel), 34) : ''}<div class="g" style="min-width:0;flex:1"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sel ? nwe(sel[0]) : 'Escolha um clube'}</b><select class="sel" data-c="hydiff" aria-label="Dificuldade" style="padding:4px 8px;font-size:12px">${['Fácil', 'Normal', 'Difícil'].map((n, i) => `<option value="${i}" ${u.diff === i ? 'selected' : ''}>${n}</option>`).join('')}</select></div><button class="btn gold" data-a="hystart" ${sel ? '' : 'disabled'}>▶ Começar</button></div></div>`;
@@ -216,12 +248,15 @@ function hyPick() {
 // ---------- telas da temporada ----------
 const hyAlive = k => { const c = G.hy.cs[k]; return !c.end && c.st.some(s => s && !s.ok && (s.gr ? s.gr.flat().includes(G.me) : s.ties.some(t => (t.h === G.me || t.a === G.me) && (!t.w || t.w === G.me)))); };
 const hyMyKs = () => hyKs().filter(k => G.hy.cs[k].st.some(s => s && (s.gr ? s.gr.flat() : s.ties.flatMap(t => [t.h, t.a])).includes(G.me)));
+function hyEnt(k) {   // etapa em que o seu clube ainda vai entrar (grandes que só chegam na segunda fase), ou -1
+  const n = me().name, w = (G.hy.sw || {})[k] || {}, a = Object.keys(w).find(x => w[x] === n) || (w[n] ? '' : n), c = G.hy.cs[k]; if (!a || c.end) return -1; const i = hyC(k).st.findIndex(S => hyTs(S).has(a)); return i >= 0 && !c.st[i] ? i : -1;
+}
 function hySt(k) {   // situação do seu time num campeonato, em poucas palavras
   const c = G.hy.cs[k], C = hyC(k); if (c.end) { if (c.end.ch === G.me) return ['Campeão', 'g']; if (c.end.vi === G.me) return ['Vice-campeão', 'y']; if (c.end.up.includes(G.me)) return ['Subiu', 'g']; if (c.end.dn.includes(G.me)) return ['Rebaixado', 'r']; }
-  const i = c.st.map((s, j) => s && (s.gr ? s.gr.flat() : s.ties.flatMap(t => [t.h, t.a])).includes(G.me) ? j : -1).filter(j => j >= 0).pop(); if (i == null) return ['', '']; const s = c.st[i], S = C.st[i];
-  if (!c.end && !s.ok && !s.ms.some(m => m.hg != null)) { const d = s.ms.map(m => m.d).sort()[0]; if (!i && d) return ['Começa ' + fd(d).slice(0, 5), 'x']; if (s.gr) return [S.n, '']; }   // sem jogo ainda, a posição na tabela não quer dizer nada
-  if (s.gr) { const g = s.gr.findIndex(x => x.includes(G.me)), p = hyRank(k, i, g).indexOf(G.me) + 1, q = p + 'º' + (s.gr.length > 1 ? ' no grupo ' + 'ABCDEFGH'[g] : ''); return s.ok || c.end ? [q + (S.n === 'Classificação' ? '' : ' na ' + S.n.toLowerCase()).replace('na taça', 'na Taça').replace(/na (quadr|\dº)/, 'no $1'), 'x'] : [q, '']; }
-  const t = s.ties.find(x => x.h === G.me || x.a === G.me); const nm = !t.w && S.lg > 1 && s.ms.find(m => m.hg == null && s.ties[m.t] === t); return !t.w || t.w === G.me ? [S.n + (nm ? S.lg === 3 ? ', jogo ' + (nm.l + 1) : nm.l ? ', volta' : ', ida' : ''), ''] : ['Caiu: ' + S.n.toLowerCase(), 'x'];
+  const il = c.st.map((s, j) => s && (s.gr ? s.gr.flat() : s.ties.flatMap(t => [t.h, t.a])).includes(G.me) ? j : -1).filter(j => j >= 0), i = il[il.length - 1]; if (i == null) { const e = hyEnt(k); return e < 0 ? ['', ''] : ['Entra em ' + hyC(k).st[e].d[0].slice(3) + '/' + hyC(k).st[e].d[0].slice(0, 2), 'x']; } const s = c.st[i], S = C.st[i];
+  if (!c.end && !s.ok && !s.ms.some(m => m.hg != null)) { const d = s.ms.map(m => m.d).sort()[0]; if (il.length === 1 && d) return ['Começa ' + fd(d).slice(0, 5), 'x']; if (s.gr) return [S.n, '']; }   // sem jogo ainda, a posição na tabela não quer dizer nada
+  if (s.gr) { const g = s.gr.findIndex(x => x.includes(G.me)), p = hyRank(k, i, g).indexOf(G.me) + 1, q = p + 'º' + (s.gr.length > 1 ? ' no grupo ' + 'ABCDEFGH'[g] : ''); return s.ok || c.end ? [q + (S.n === 'Classificação' ? '' : ' na ' + S.n.toLowerCase()).replace('na taça', 'na Taça').replace(/na (quadr|módulo |\dº)/, 'no $1').replace('na módulos verde e branco', 'nos Módulos Verde e Branco').replace('no quadrangulares', 'nos quadrangulares').replace(/módulo a/, 'Módulo A'), 'x'] : [q, '']; }
+  const t = s.ties.find(x => x.h === G.me || x.a === G.me); if (S.side && t.w) return [(t.w === G.me ? '3º' : '4º') + ' lugar', 'x']; const nm = !t.w && S.lg > 1 && s.ms.find(m => m.hg == null && s.ties[m.t] === t); return !t.w || t.w === G.me ? [S.n + (nm ? S.lg === 3 ? ', jogo ' + (nm.l + 1) : nm.l ? ', volta' : ', ida' : ''), ''] : ['Caiu: ' + S.n.toLowerCase(), 'x'];
 }
 const hyRow = r => {   // cada placar diz qual jogo do confronto foi
   const q = /\((ida|jogo \d( de 3)?)\)$/.exec(r.lb || ''), h = ccRow(r).replace('data-a="ccclub"', 'data-a="hyclub"'); return !q ? h : h.replace(r.hg == null ? '>x</td>' : /(<b style="font-size:17px">[^<]*<\/b>)/, (x, b) => { const l = `<div class="mu" style="font-size:10px">${q[1]}</div>`; return b ? b + l : `>x${l}</td>`; });
@@ -229,12 +264,12 @@ const hyRow = r => {   // cada placar diz qual jogo do confronto foi
 const hyRows = l => `<table class="tbl">${l.map(hyRow).join('')}</table>`;
 const hyMr = (m, k, i) => ({ lb: hyLb(k, i, m), h: m.h, a: m.a, hg: m.hg, ag: m.ag, pen: m.pen, ko: m.x });
 function hyHome() {
-  const H = G.hy, x = hyMyNext()[0], ks = hyMyKs(); let a;
+  const H = G.hy, x = hyMyNext()[0], m0 = hyMyKs(), ks = hyKs().filter(k => m0.includes(k) || hyEnt(k) >= 0); let a;
   if (x) {
     const { m, k, i } = x, S = hyC(k).st[i], tm = id => `<div data-a="hyclub" data-id="${id}" role="button" style="cursor:pointer">${ccCr(id, 66)}<div class="tn">${ccNm(id).toUpperCase()}</div><div class="mu" style="font-size:12px">Força ${Math.round(teamOvr(T(id)))}</div></div>`;
     const L = m.ko ? hyGms(k, i, m.t).map(hySc) : [], leg = m.ko && S.lg > 1 ? S.lg === 3 ? `Jogo ${m.l + 1} de 3` : m.l ? 'Volta' : 'Ida' : '', tt = m.ko ? hyTieTx(k, i, G.hy.cs[k].st[i].ties[m.t]) : '', wx = wxAt(m.v ? vLoc(m.v) : locOf(T(m.h)), m.d);
     a = `<div class="hynx" style="--c:${hyC(k).c[0]};--d:${hyC(k).c[1] === '#FFFFFF' ? hyC(k).c[2] : hyC(k).c[1]}"><div class="hynt">${hyIc(k, 34)}<div><b>${nwe(hyC(k).n)}</b><small>${hyLb(k, i, m)}</small></div><span>${fd(m.d)}</span></div><div class="match">${tm(m.h)}<div class="hyx">${S.fin ? 'FINAL' : 'X'}${leg ? `<small>${leg}</small>` : ''}</div>${tm(m.a)}</div><div class="info">${L.length ? `<div>🔁 ${L.join(' • ')}</div>` : ''}${L.length && tt && S.lg === 3 ? `<div>📊 ${tt}</div>` : ''}${m.ko && S.lg > 1 ? `<div>🎯 <b>${hyStake(k, i, m)}</b></div>` : ''}${m.ko ? `<div>📜 ${hyRg(S)}</div>` : ''}<div>🏟️ ${nwe(m.v || T(m.h).arena)}${m.v ? ' • campo neutro' : ''}</div>${wx ? `<div>${ambWxTx(wx)}</div>` : ''}<div>💪 <span>${moInfo(T(m.h), T(m.a))}</span></div></div></div>`;
-  } else a = panel('Fim de ' + H.y, '🏆', `<div class="mu" style="margin-bottom:10px">A temporada acabou. Veja quem ganhou o quê e compare com o que aconteceu de verdade.</div><button class="btn gold" style="width:100%" data-a="hyyear">Ver o resumo do ano</button><div class="sp"></div><button class="btn" style="width:100%" data-a="hynew" data-y="${H.y}">🔁 Jogar ${H.y} com outro clube</button>`);
+  } else a = panel('Fim de ' + H.y, '🏆', `<div class="mu" style="margin-bottom:10px">A temporada acabou. Veja quem ganhou o quê e compare com o que aconteceu de verdade.</div><button class="btn gold" style="width:100%" data-a="hyyear">Ver o resumo do ano</button><div class="sp"></div>${hyGoB()}<button class="btn" style="width:100%" data-a="hynew" data-y="${H.y}">🔁 Jogar ${H.y} com outro clube</button>`);
   const nx = hyMyNext(6).slice(1), mt = H.mt.slice(0, 6), ch = H.nw.slice(0, 5), g0 = x && !x.m.ko ? hyTable(x.k, x.i, x.m.g, 1) : '';
   return `<div class="g2"><div class="gc">${a}${ks.length ? panelNP('Seus campeonatos', '🏆', `<div class="hyks">${ks.map(k => { const s = hySt(k); return `<div data-a="hytab" data-k="${k}" role="button">${hyIc(k, 26)}<b>${nwe(hyC(k).n.replace(' ' + H.y, ''))}</b><span class="hyt ${s[1]}">${s[0]}</span></div>`; }).join('')}</div>`) : ''}${hyDsPanel()}</div><div class="gc">${g0}${nx.length ? panelNP('Próximos jogos', '📅', `<div class="hyks">${nx.map(({ m, k, i }) => `<div data-a="hytab" data-k="${k}" role="button">${ccCr(m.h === G.me ? m.a : m.h, 24)}<b>${ccNm(m.h === G.me ? m.a : m.h)}<small>${hyLb(k, i, m)}</small></b><span class="mu">${m.h === G.me ? 'casa' : 'fora'} • ${fd(m.d)}</span></div>`).join('')}</div>`) : ''}${mt.length ? panelNP('Seus últimos jogos', '🕑', hyRows(mt)) : ''}${ch.length ? panelNP('Taças já entregues', '📰', hyChs(ch)) : ''}</div></div>`;
 }
@@ -242,9 +277,9 @@ const hyRg = S => S.lg === 1 ? 'Jogo único, com pênaltis se empatar' : S.lg ==
 const hyChs = l => `<div class="hyks">${l.map(k => { const e = G.hy.cs[k].end; return `<div data-a="hytab" data-k="${k}" role="button">${hyIc(k, 26)}<b>${nwe(hyC(k).n.replace(' ' + G.hy.y, ''))}<small>${ccNm(e.ch)}${e.vi ? ', vice: ' + ccNm(e.vi) : ''}</small></b>${ccCr(e.ch, 26)}</div>`; }).join('')}</div>`;
 function hyTable(k, i, g, short) {
   const s = G.hy.cs[k].st[i], S = hyC(k).st[i], t = hyTab(k, i), l = hyRank(k, i, g), n = l.length, z = Array(n).fill(''); let a = 0; (S.z || []).forEach(([q, c]) => { if (q > 0) for (let j = 0; j < q && a < n; j++) z[a++] = HYL[c]; else for (let j = 0; j < -q; j++) z[n + q + j] = HYL[c]; });
-  if (k === 'bra' && !i && s.ms.some(m => m.hg != null)) hyS('bra').avg().forEach(id => { const j = l.indexOf(id); if (!z[j]) z[j] = HYL.dn; });
+  if (hyC(k).p98 && !i && s.ms.some(m => m.hg != null)) hyS('bra').avg().forEach(id => { const j = l.indexOf(id); if (!z[j]) z[j] = HYL.dn; });
   const at = l.indexOf(G.me), sh = short && n > 8 && at >= 0 ? l.slice(Math.max(0, Math.min(at - 3, n - 7)), Math.max(0, Math.min(at - 3, n - 7)) + 7) : l, big = n > 6, dn = s.ms.filter(m => m.hg != null).length;
-  return panelNP(s.gr.length === 1 ? S.n : 'Grupo ' + 'ABCDEFGH'[g], hyIc(k, 18), `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>V</th>${big ? '<th class="pcx">E</th><th class="pcx">D</th>' : ''}<th>SG</th></tr>${sh.map(id => { const j = l.indexOf(id), x = t[id]; return `<tr class="${id === G.me ? 'me' : ''}" data-a="hyclub" data-id="${id}"><td style="border-left:3px solid ${z[j] || 'transparent'}">${j + 1}</td><td class="l"><div class="cl">${ccCr(id, 20)}<span class="n">${ccNm(id)}</span></div></td><td><b>${x.p}</b></td><td>${x.j}</td><td>${x.v}</td>${big ? `<td class="pcx">${x.e}</td><td class="pcx">${x.d}</td>` : ''}<td>${x.gp - x.gc}</td></tr>`; }).join('')}</table>${(S.z || []).length || k === 'bra' ? `<div class="pb lxl">${(S.z || []).map(x => `<span><i style="background:${HYL[x[1]]}"></i>${x[2]}</span>`).join('')}${k === 'bra' && !i ? `<span><i style="background:${HYL.dn}"></i>Pior média 1998 e 1999</span>` : ''}</div>` : ''}`, dn < s.ms.length ? dn + ' de ' + s.ms.length + ' jogos' : 'encerrado');
+  return panelNP(s.gr.length === 1 ? S.n : 'Grupo ' + 'ABCDEFGH'[g], hyIc(k, 18), `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>V</th>${big ? '<th class="pcx">E</th><th class="pcx">D</th>' : ''}<th>SG</th></tr>${sh.map(id => { const j = l.indexOf(id), x = t[id]; return `<tr class="${id === G.me ? 'me' : ''}" data-a="hyclub" data-id="${id}"><td style="border-left:3px solid ${z[j] || 'transparent'}">${j + 1}</td><td class="l"><div class="cl">${ccCr(id, 20)}<span class="n">${ccNm(id)}</span></div></td><td><b>${x.p}</b></td><td>${x.j}</td><td>${x.v}</td>${big ? `<td class="pcx">${x.e}</td><td class="pcx">${x.d}</td>` : ''}<td>${x.gp - x.gc}</td></tr>`; }).join('')}</table>${(S.z || []).length || hyC(k).p98 ? `<div class="pb lxl">${(S.z || []).map(x => `<span><i style="background:${HYL[x[1]]}"></i>${x[2]}</span>`).join('')}${hyC(k).p98 && !i ? `<span><i style="background:${HYL.dn}"></i>Pior média 1998 e 1999</span>` : ''}</div>` : ''}`, dn < s.ms.length ? dn + ' de ' + s.ms.length + ' jogos' : 'encerrado');
 }
 const hyTieH = (k, i, t) => { const L = G.hy.cs[k].st[i].ms.filter(m => m.hg != null && G.hy.cs[k].st[i].ties[m.t] === t).sort((a, b) => a.l - b.l), S = hyC(k).st[i], row = (id, j) => `<div class="${t.w === id ? 'w' : t.w ? 'o' : ''}" data-a="hyclub" data-id="${id}">${ccCr(id, 18)}<span>${ccNm(id)}</span>${L.map(m => `<b>${(m.h === id ? m.hg : m.ag)}</b>`).join('')}${t.pen ? `<b class="gold">(${t.pen[j]})</b>` : ''}</div>`; if (t.bye) return `<div class="cck"><div class="w">${ccCr(t.w, 18)}<span>${ccNm(t.w)}</span></div><small>${S.fin ? 'Campeão direto' : 'Passa direto'}</small></div>`; return `<div class="cck">${row(t.h, 0)}${row(t.a, 1)}${hyTieTx(k, i, t) ? `<small>${hyTieTx(k, i, t)}</small>` : ''}</div>`; };
 function hyKo(k) {
@@ -252,7 +287,7 @@ function hyKo(k) {
 }
 function hyTabs() {
   const u = G.ui, H = G.hy, my = hyMyKs(), ks = my.concat(hyKs().filter(k => !my.includes(k))), x = hyMyNext()[0], k = u.hyk && H.cs[u.hyk] ? u.hyk : x ? x.k : my[0] || 'bra', C = hyC(k), c = H.cs[k], gs = C.st.map((S, i) => S.g && c.st[i] ? i : -1).filter(i => i >= 0);
-  const tb = gs.map(i => ['g' + i, C.st[i].n]).concat(C.st.some(S => !S.g) ? [['ko', 'Mata-mata']] : [], [['jg', 'Jogos'], ['ar', 'Artilheiros'], ['rg', 'Regulamento']]), act = c.st.map((s, i) => s && !s.ok && !C.st[i].side ? i : -1).filter(i => i >= 0)[0], df = c.end ? C.st[C.st.length - 1].g ? 'g' + (C.st.length - 1) : 'ko' : act == null ? tb[0][0] : C.st[act].g ? 'g' + act : 'ko', hs = (u.sub || {}).hyt, v = tb.some(t => t[0] === hs) ? hs : df; let b = '';
+  const tb = gs.map(i => ['g' + i, C.st[i].n]).concat(C.st.some(S => !S.g) ? [['ko', 'Mata-mata']] : [], [['jg', 'Jogos'], ['ar', 'Artilheiros'], ['rg', 'Regulamento']]), on = c.st.map((s, i) => s && !s.ok && !C.st[i].side ? i : -1).filter(i => i >= 0), act = on.find(i => (c.st[i].gr ? c.st[i].gr.flat() : c.st[i].ties.flatMap(t => [t.h, t.a])).includes(G.me)) ?? on[0], df = c.end ? C.st[C.st.length - 1].g ? 'g' + (C.st.length - 1) : 'ko' : act == null ? tb[0][0] : C.st[act].g ? 'g' + act : 'ko', hs = (u.sub || {}).hyt, v = tb.some(t => t[0] === hs) ? hs : df; let b = '';
   if (v[0] === 'g') { const i = +v.slice(1), gr = c.st[i].gr, mg = gr.findIndex(g => g.includes(G.me)); b = gr.length === 1 ? hyTable(k, i, 0) : `<div class="g2 avgr">${gr.map((_, g) => g).sort((p, q) => (q === mg) - (p === mg) || p - q).map(g => hyTable(k, i, g)).join('')}</div>`; }
   else if (v === 'ko') b = `<div class="g2 avgr">${hyKo(k)}</div>`; else if (v === 'ar') { const l = hyTop(k, 20); b = panelNP('Artilharia', '⚽', l.length ? `<table class="tbl"><tr><th>#</th><th class="l">Jogador</th><th class="l">Clube</th><th>Gols</th></tr>${l.map(([p, n], i) => `<tr class="${p.club === G.me ? 'me' : ''}"><td>${i + 1}</td><td class="l n">${hyPn(p)}</td><td class="l"><div class="cl">${ccCr(p.club, 18)}<span class="n">${ccNm(p.club)}</span></div></td><td><b>${n}</b></td></tr>`).join('')}</table>` : '<div class="pb mu">Ainda sem gols.</div>'); }
   else if (v === 'rg') b = panel('Como era em ' + H.y, '📜', `<p style="margin:0 0 10px">${C.info}</p><div class="hyreal"><b>Na vida real</b><p>${C.real[2]}</p><small>Campeão: ${nwe(C.real[0])} • Vice: ${nwe(C.real[1])}</small></div>`);
@@ -263,7 +298,7 @@ const hyPn = p => nwe(p.name) + (p.fk ? ' <small class="hyfk">criado</small>' : 
 function hyTeam() { const q = me().squad.map(P), f = q.filter(p => p.fk).length; return ccTeam() + `<div class="mu" style="font-size:12px;padding:4px 18px 14px">${f ? `${q.length - f} jogadores reais de ${G.hy.y} e ${f} com nome criado pelo jogo: ${q.filter(p => p.fk).map(p => nwe(p.name)).join(', ')}.` : `Todos os ${q.length} jogadores são do elenco real de ${G.hy.y}.`} Posições e forças são estimativas do jogo.</div>`; }
 function hyYear() {
   const H = G.hy, L = H.mt, n = r => L.filter(m => m.r === r).length, gp = L.reduce((s, m) => s + (m.h === G.me ? m.hg : m.ag), 0), gc = L.reduce((s, m) => s + (m.h === G.me ? m.ag : m.hg), 0), end = hyKs().filter(k => H.cs[k].end), ti = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
-  return `<div class="g2"><div class="gc">${panel('Seu ano', '📈', `<div class="grid3">${ti(L.length, 'Jogos')}${ti(n('V') + '-' + n('E') + '-' + n('D'), 'V-E-D')}${ti(gp + ':' + gc, 'Gols')}</div>`)}${panelNP('Artilheiros do ano', '⚽', ccTopT('g', 15, 'Gols').replace(/ccclub/g, 'hyclub'))}</div><div class="gc">${panelNP('No jogo e na vida real', '🏆', end.length ? hyVs(end) : '<div class="pb mu">Nenhuma taça entregue até agora.</div>')}${L.length ? panelNP('Todos os seus jogos', '🗓️', `<div class="hyall">${L.map(m => `<div class="hyd">${fd(m.d)} • ${nwe(hyC(m.k).n.replace(' ' + H.y, ''))}</div>${hyRows([m])}`).join('')}</div>`) : ''}</div></div>`;
+  return `<div class="g2"><div class="gc">${panel('Seu ano', '📈', `<div class="grid3">${ti(L.length, 'Jogos')}${ti(n('V') + '-' + n('E') + '-' + n('D'), 'V-E-D')}${ti(gp + ':' + gc, 'Gols')}</div>`)}${H.car ? panelNP('Sua trajetória', '🧳', hyCarT(hyCar()), hyCarN(hyCar()) + ' títulos') : ''}${panelNP('Artilheiros do ano', '⚽', ccTopT('g', 15, 'Gols').replace(/ccclub/g, 'hyclub'))}</div><div class="gc">${panelNP('No jogo e na vida real', '🏆', end.length ? hyVs(end) : '<div class="pb mu">Nenhuma taça entregue até agora.</div>')}${L.length ? panelNP('Todos os seus jogos', '🗓️', `<div class="hyall">${L.map(m => `<div class="hyd">${fd(m.d)} • ${nwe(hyC(m.k).n.replace(' ' + H.y, ''))}</div>${hyRows([m])}`).join('')}</div>`) : ''}</div></div>`;
 }
 const hyVs = l => `<table class="tbl"><tr><th></th><th class="l">Campeão aqui</th><th class="l">Na vida real</th></tr>${l.map(k => { const e = G.hy.cs[k].end, C = hyC(k), r = G.teams.find(t => t.name === C.real[0]); return `<tr class="${e.ch === G.me ? 'me' : ''}" data-a="hytab" data-k="${k}"><td>${hyIc(k, 24)}</td><td class="l"><div class="cl">${ccCr(e.ch, 20)}<span class="n">${ccNm(e.ch)}</span></div></td><td class="l"><div class="cl">${crest(r, 20)}<span class="n">${nwe(r.name)}</span></div></td></tr>`; }).join('')}</table>`;
 const hySet = () => hyTvSet() + lvSetPanel() + smPanel() + panel('Esta temporada', '⚙️', `<div class="mu" style="font-size:13px;margin-bottom:10px">Ela salva sozinha neste aparelho, uma por ano, e não muda nada na sua carreira.</div><div class="grid2"><button class="btn" data-a="hyexit">🏠 Sair</button><button class="btn" data-a="hynew" data-y="${G.hy.y}">🔁 Recomeçar</button></div>`);
@@ -287,7 +322,7 @@ function hyCupModal(k) {   // sua taça
 }
 function hyYearModal() {
   const H = G.hy, my = hyKs().filter(k => H.cs[k].end && H.cs[k].end.ch === G.me), n = r => H.mt.filter(m => m.r === r).length;
-  openModal(`${X()}<div style="text-align:center"><div class="hyb">${H.y}</div>${ccCr(G.me, 60)}<h3 style="margin:6px 0 0">${ccNm(G.me)}</h3><div class="mu" style="margin:4px 0 12px">${H.mt.length} jogos: ${n('V')} vitórias, ${n('E')} empates e ${n('D')} derrotas</div><div class="gold" style="font-weight:700;margin-bottom:8px">${my.length ? my.map(k => nwe(hyC(k).n.replace(' ' + H.y, ''))).join(' • ') : 'Um ano sem taças'}</div></div>${hyVs(hyKs().filter(k => H.cs[k].end))}<div class="sp"></div><button class="btn gold" style="width:100%" data-a="hynew" data-y="${H.y}">🔁 Jogar ${H.y} com outro clube</button><div class="sp"></div><button class="btn" style="width:100%" data-a="close">Fechar</button>`, 'hy');
+  openModal(`${X()}<div style="text-align:center"><div class="hyb">${H.y}</div>${ccCr(G.me, 60)}<h3 style="margin:6px 0 0">${ccNm(G.me)}</h3><div class="mu" style="margin:4px 0 12px">${H.mt.length} jogos: ${n('V')} vitórias, ${n('E')} empates e ${n('D')} derrotas</div><div class="gold" style="font-weight:700;margin-bottom:8px">${my.length ? my.map(k => nwe(hyC(k).n.replace(' ' + H.y, ''))).join(' • ') : 'Um ano sem taças'}</div></div>${hyVs(hyKs().filter(k => H.cs[k].end))}<div class="sp"></div>${hyGoB()}<button class="btn ${hyNy() ? '' : 'gold'}" style="width:100%" data-a="hynew" data-y="${H.y}">🔁 Jogar ${H.y} com outro clube</button><div class="sp"></div><button class="btn" style="width:100%" data-a="close">Fechar</button>`, 'hy');
 }
 const hyLeave = v => { if (G && G.hy) { save(true); G = null; } HYU = v; queue = []; $('#modal').innerHTML = ''; lastPage = null; render(); };
 Object.assign(C, { hydiff(v) { HYU.diff = +v; } });
@@ -295,7 +330,7 @@ Object.assign(A, {
   hyhub() { const b = !!(G && !G.hy); if (G) save(true); HYU = { v: 'hub', b }; queue = []; $('#modal').innerHTML = ''; lastPage = null; render(); }, hyhub2() { HYU = { v: 'hub', b: HYU.b }; lastPage = null; render(); }, hyback() { HYU = null; lastPage = null; render(); }, hyexit() { hyLeave({ v: 'hub' }); },
   hynew(d) { hyLeave({ v: 'pick', y: +d.y, lg: 'A', n: '', diff: 1, b: HYU && HYU.b }); }, hylg(d) { HYU.lg = d.v; render(); }, hyclb(d) { HYU.n = HYU.n === d.n ? '' : d.n; render(); },
   async hyopen(d) { const y = +d.y, U = HYU = { v: 'load', y, b: HYU.b }; render(); const ok = await hyLoad(y); if (HYU !== U) return; HYU = ok ? null : { v: 'hub', b: U.b }; lastPage = null; render(); if (!ok) alert2('Não consegui abrir este save.'); },
-  hystart() { const u = HYU; if (!u.n) return; if (hyIdx()[u.y] && !confirm('Começar de novo apaga a temporada de ' + u.y + ' que está salva. Continuar?')) return; HYU = { v: 'load', y: u.y }; render(); setTimeout(() => { try { hyNew(u.y, u.n, u.diff); HYU = null; } catch (e) { NWERR.push('anos históricos: ' + (e.stack || e.message)); G = null; HYU = { v: 'hub' }; } lastPage = null; if (G) save(); render(); }, 60); },
+  hystart() { const u = HYU; if (!u.n) return; if (hyIdx()[u.y] && !confirm('Começar de novo apaga a temporada de ' + u.y + ' que está salva. Continuar?')) return; HYU = { v: 'load', y: u.y }; render(); hyBoot(u.y, u.n, u.diff, u.car && { car: u.car }); }, hygoy() { hyGoY(1); }, hygoo() { hyGoY(0); },
   hynav(d) { ui().hyp = d.p; render(); }, hytab(d) { const u = ui(); u.hyp = 'tab'; u.hyk = d.k; if (u.sub) delete u.sub.hyt; if ($('#modal').firstElementChild) closeModal(); else render(); }, hyplay() { hyGo(false); }, hysim() { hyGo(true); }, hyyear() { hyYearModal(); },
   hyclub(d) {
     const t = T(+d.id), lu = new Set(getLineup(t)), q = t.squad.map(P), f = q.filter(p => p.fk).length, g = hyTag(q.length - f);
