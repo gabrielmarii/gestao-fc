@@ -39,7 +39,7 @@ function ctTiles(I) {
 }
 const ctWho = I => I.st ? 'chega para ser titular' : 'chega como reserva: hoje não muda o time titular';
 function ctBox(p) {   // perfil de quem ainda não é seu
-  try { if (!rvOn() || p.club === G.me || p.club && outMkt(T(p.club))) return ''; const I = ctImp(p); return I ? `<div class="lab">Peso no seu time</div>${I.st ? ctTiles(I) : '<div class="mu" style="font-size:12.5px">Hoje não mudaria o time titular.</div>'}` : ''; } catch (e) { return ''; }
+  try { if (!rvOn() || p.club === G.me) return ''; const I = ctImp(p); return I ? `<div class="lab">Peso no seu time</div>${I.st ? ctTiles(I) : '<div class="mu" style="font-size:12.5px">Hoje não mudaria o time titular.</div>'}` : ''; } catch (e) { return ''; }
 }
 // ---------- vaga no time ----------
 let CTU = null;   // escalação de antes, para desfazer
