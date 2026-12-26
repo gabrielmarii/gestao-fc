@@ -311,7 +311,7 @@ function lxDay() {   // joga uma data inteira; também roda no ensaio da partida
       }
       if (ccMine(m)) {
         const home = m.h === G.me, f = home ? res.hg : res.ag, k = home ? res.ag : res.hg, x = { date: G.date, comp: C.n, round: c.lb, h: m.h, a: m.a, hg: res.hg, ag: res.ag, pen: res.pen, home, r: res.pen ? (res.w === G.me ? 'V' : 'D') : f > k ? 'V' : f < k ? 'D' : 'E' };
-        if (r.ko) x.ko = r.ko; if (one && S.hi) x.hi = 1; moraleMatch(x.r, f, k); out.user = { res, m: x };
+        if (r.ko) x.ko = r.ko; if (one && S.hi) x.hi = 1; moraleMatch(res); out.user = { res, m: x };
       }
     });
   } finally { NWQ.on = on; JUR.um = um; JUR.d = jd0; }

@@ -170,7 +170,7 @@ function ccDay() {   // joga uma rodada inteira; devolve no formato do jogo prin
           r.ko = res.ko = { l: [t.l1[1], t.l1[0]], w: t.w === m.h ? 0 : 1 }; if (t.pen) r.ko.p = [t.pen[1], t.pen[0]]; if (d.s.n === 'Final') r.ko.f = 1; } }
       if (ccMine(m)) {
         const home = m.h === G.me, f = home ? res.hg : res.ag, k = home ? res.ag : res.hg, x = { date: G.date, comp: c.name, round: d.lb, h: m.h, a: m.a, hg: res.hg, ag: res.ag, pen: res.pen, home, r: res.pen ? (res.w === G.me ? 'V' : 'D') : f > k ? 'V' : f < k ? 'D' : 'E' };
-        if (r.ko) x.ko = r.ko; c.my.unshift(x); moraleMatch(x.r, f, k); out.user = { res, m: x };
+        if (r.ko) x.ko = r.ko; c.my.unshift(x); moraleMatch(res); out.user = { res, m: x };
       }
     });
   } finally { NWQ.on = on; JUR.um = um; JUR.d = jd0; }
@@ -236,7 +236,7 @@ function ccHome() {
   if (c.champ) a = panel('Campeonato encerrado', '🏆', `<div style="text-align:center">${ccTro(c.tro, 110)}<div style="margin:8px 0 4px">${ccCr(c.champ, 54)}</div><b style="font:700 22px var(--disp)" class="gold">${ccNm(c.champ)}</b><div class="mu">Campeão da ${c.ed}ª edição • vice: ${ccNm(c.vice)}${c.trd ? ' • 3º lugar: ' + ccNm(c.trd) : ''}</div></div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="ccagain">🔁 Jogar outra edição</button>`);
   else if (m) { const ng = ccNeu(d.s), ko = m.t && d.leg ? m.t.l1 : null, tm = id => `<div data-a="ccclub" data-id="${id}" style="cursor:pointer">${ccCr(id, 64)}<div class="tn">${ccNm(id).toUpperCase()}</div><div class="mu" style="font-size:12px">Força ${Math.round(T(id).f)}</div></div>`;
     const v = ng ? vLoc(venueStr(CCV[c.ven])) : locOf(T(m.h)), wx = wxAt(v, G.date);
-    const J = ccJk(d, m), body = `<div class="match">${tm(m.h)}<div>${ccTro(c.tro, 46)}<div class="gold" style="font-weight:700;font-size:12px;margin-top:4px">${d.lb.toUpperCase()}</div></div>${tm(m.a)}</div><!--jkt--><div class="info">${ko ? `<div>🔁 Na ida: ${ccNm(m.a)} ${ko[0]} x ${ko[1]} ${ccNm(m.h)}</div>` : ''}<div>🏟️ ${ng ? venueStr(CCV[c.ven]) + ' • campo neutro' : nwe(T(m.h).arena || 'Casa do mandante')}</div>${wx ? `<div>${ambWxTx(wx)}</div>` : ''}</div>`;
+    const J = ccJk(d, m), body = `<div class="match">${tm(m.h)}<div>${ccTro(c.tro, 46)}<div class="gold" style="font-weight:700;font-size:12px;margin-top:4px">${d.lb.toUpperCase()}</div></div>${tm(m.a)}</div><!--jkt--><div class="info">${ko ? `<div>🔁 Na ida: ${ccNm(m.a)} ${ko[0]} x ${ko[1]} ${ccNm(m.h)}</div>` : ''}<div>🏟️ ${ng ? venueStr(CCV[c.ven]) + ' • campo neutro' : nwe(T(m.h).arena || 'Casa do mandante')}</div>${wx ? `<div>${ambWxTx(wx)}</div>` : ''}<div>💪 <span>${moInfo(T(m.h), T(m.a))}</span></div></div>`;
     a = J ? jkPanel(J, body, '', jkSty(T(m.h).c1, T(m.a).c1)) : panel('Próximo jogo', '⚽', body); }
   else a = panel(G.me ? ccIn() ? 'Rodada sem jogo do seu time' : 'Seu time está fora' : 'Você está assistindo', G.me ? '⏳' : '📺', `<div class="mu">${G.me && !ccIn() ? 'O campeonato continua. Simule as próximas rodadas para ver quem fica com a taça.' : 'Simule a rodada para seguir em frente.'} Agora: <b>${d.lb}</b>.</div>`);
   const gi = c.gs ? Math.max(0, c.gs.findIndex(g => g.includes(G.me))) : -1, last = c.rs[c.rs.length - 1];
