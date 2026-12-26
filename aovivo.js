@@ -81,7 +81,7 @@ const alUF = k => /^u[A-Z]{2}$/.test(k) ? k.slice(1) : k === 'est' ? ((C => C &&
 const alKey = n => kOfName(n) || (n === CONTN.bpo ? 'bpo' : 0) || Object.keys(COMPS).find(k => COMPS[k].n === n) || null;   // as copas da Europa entram em COMPS depois da lista de nomes
 const alThK = k => { const q = alUF(k) || k; return TH['al_' + q] ? 'al_' + q : k && thOf(k) ? k : k === 'flib' ? 'lib' : k === 'fcb' ? 'copa' : k === 'fmund' ? 'mund' : k === 'wwc' ? 'wc' : null; };   // tema das cores do painel
 function alFam(k) {   // família e cores de uma competição
-  if (!k) return AL_F.fr; const a = arOf(k), t = alThK(k), x = AL_X[alUF(k) || k];
+  if (/^hy\d/.test(k) && hyTv()) return hyTvF(k); if (!k) return AL_F.fr; const a = arOf(k), t = alThK(k), x = AL_X[alUF(k) || k];
   if (k === 'wwc') return AL_F.mdf; if (k === 'fmund') return AL_F.mund; if (k === 'uecl' || k === 'uyl' || k === 'kl') return AL_F[k];
   if (AL_F[a.fam]) return Object.assign({}, AL_F[a.fam], a.fam === 'copaz' || AL_F[a.fam].arte ? { bg: a.bg } : {});
   if (a.fam === 'br') { const c = TH[k] ? TH[k].c : [], q = AR_LG[k] || [_hex(_hsl(c[TH[k].b])[0], .6, .1), c[1], c[0], thOf(k).ac]; return { l: 'arch', bg: a.bg, s: q[0] + 'd9', ac: q[3], ak: q[0], p: [q[3], q[0]], r: '10px', g: ['dd', '#1b7339', '#218242'], b: [q[0], q[3]], c: 'pill' }; }
@@ -126,6 +126,7 @@ function alDo(o) {
   // campo animado
   const up = x => String(x).toUpperCase(), ph = d ? (big ? tt : d.ph) : im === 'big' ? J.t : '', ads = [comp].concat(ph && ph !== tt ? [ph] : tt === comp ? [] : [tt]);
   ALC = { el: s, im, kit, up: L[5], fn: `'${L[0]}'${AL_FB}`, fw: L[1], g: F.g, b: F.b, c: F.c, ac: F.ac, cup: big && d.leg !== 1 && !(d.se && !dzSeCan(d.se)) ? cup : '', tx: ads.concat(im === 'riv' || big ? [o.T.map(t => t.n).join(' x ')] : []).map(up) };
+  if (F.l === 'tv') hyTvDress(s, o);
   try { document.fonts.load(`${L[1]} 20px '${L[0]}'`); } catch (e) { }
   return im === 'riv' ? `🔥 Hoje é dia de <b>${nwe(rvN)}</b>.${J && J.k === 'riv' && J.s ? ' ' + nwe(J.s) : ''}` : im === 'big' ? `⭐ <b>${nwe(J.t)}</b>. ${nwe(J.s || '')}` : d ? `🏆 ${nwe(dzStake(d))}` : '';
 }
