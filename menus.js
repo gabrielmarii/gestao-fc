@@ -63,6 +63,7 @@ function mnJogo(k) {   // o próximo jogo do seu clube nessa competição
 function mnDados(k) {
   const t = me();
   if (k === DK[dv(t)]) { const st = standings(lkey(t)); return mnTab(k, st, t.id, oddsZones(k, st.length)); }
+  if (flOn() && LGS.includes(k)) { const st = standings(k); return mnTab(k, st, t.id, oddsZones(k, st.length)); }
   if (k === 'copa') return G.cup ? mnCopa(k, Object.assign({}, G.cup, { ko: cupN(), groups: null }), mnJogo(k)) : null;
   const C = COMPS[k] && !['liga', 'b', 'c', 'd'].includes(k) && !LGS.includes(k) ? getC(k) : null; return C ? mnCopa(k, C, mnJogo(k)) : null;
 }
