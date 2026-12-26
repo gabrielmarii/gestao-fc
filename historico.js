@@ -202,6 +202,7 @@ const hyMyKs = () => hyKs().filter(k => G.hy.cs[k].st.some(s => s && (s.gr ? s.g
 function hySt(k) {   // situação do seu time num campeonato, em poucas palavras
   const c = G.hy.cs[k], C = hyC(k); if (c.end) { if (c.end.ch === G.me) return ['Campeão', 'g']; if (c.end.vi === G.me) return ['Vice-campeão', 'y']; if (c.end.up.includes(G.me)) return ['Subiu', 'g']; if (c.end.dn.includes(G.me)) return ['Rebaixado', 'r']; }
   const i = c.st.map((s, j) => s && (s.gr ? s.gr.flat() : s.ties.flatMap(t => [t.h, t.a])).includes(G.me) ? j : -1).filter(j => j >= 0).pop(); if (i == null) return ['', '']; const s = c.st[i], S = C.st[i];
+  if (!c.end && !s.ok && !s.ms.some(m => m.hg != null)) { const d = s.ms.map(m => m.d).sort()[0]; if (!i && d) return ['Começa ' + fd(d).slice(0, 5), 'x']; if (s.gr) return [S.n, '']; }   // sem jogo ainda, a posição na tabela não quer dizer nada
   if (s.gr) { const g = s.gr.findIndex(x => x.includes(G.me)), p = hyRank(k, i, g).indexOf(G.me) + 1, q = p + 'º' + (s.gr.length > 1 ? ' no grupo ' + 'ABCDEFGH'[g] : ''); return s.ok || c.end ? [q + (S.n === 'Classificação' ? '' : ' na ' + S.n.toLowerCase()).replace('na taça', 'na Taça').replace(/na (quadr|\dº)/, 'no $1'), 'x'] : [q, '']; }
   const t = s.ties.find(x => x.h === G.me || x.a === G.me); return !t.w || t.w === G.me ? [S.n, ''] : ['Caiu: ' + S.n.toLowerCase(), 'x'];
 }
