@@ -196,7 +196,7 @@ function onBack(d) {   // este aparelho estava em outra rodada: volta para a de 
 function onVer(r) { const o = G.on, c = o.cvl = o.cvl || {}; c[r.l] = r.d.cv !== onCv() ? 1 : 0; o.cvx = onSl().some(i => c[i] && !onGone(i)) ? 1 : 0; }   // o amigo está em outra versão do jogo?
 
 // ---------- rodada ----------
-const ONV = 10;   // aumentar quando este arquivo mudar as regras da sala
+const ONV = 12;   // aumentar quando este arquivo mudar as regras da sala
 let ONCV = 0; const onCv = () => ONCV || (ONCV = onHash(ONV + [...document.scripts].filter(s => !s.src && s.text.length > 5e4).map(s => s.text).join('')));   // versão do jogo (todos precisam ter a mesma)
 const ONTK = ['form', 'style', 'lineup', 'cap', 'youthLvl'];
 function onCard1(id) { const t = T(id || G.me), c = { money: t.money, pop: t.pop, price: t.price }; ONTK.forEach(k => { c[k] = t[k]; }); c.pl = t.squad.map(P).map(p => [p.id, p.contract, p.wage, p.fg || 0, p.listed ? 1 : 0]); return c; }
@@ -390,7 +390,7 @@ function ddAsk(D, q) {   // lance decisivo: quem ataca e quem defende escolhem a
 function ddSolve(D) {
   const a = D.ask, s = a.s, A = LV_Q[a.ty], B = LV_Q[DLQ[a.ty]], pen = a.ty === 'pen'; [0, 1].forEach(z => { if (a.an[z] == null) a.an[z] = R.rnd(0, 2); }); if (a.pk) { ddPkSolve(D); return; }
   const x = a.an[s], y = a.an[1 - s], ga = pen ? x !== y : x === A.c[a.ca][1], gd = pen ? x === y : y === B.c[a.cd][1], lv = z => { const l = D.lu[z].filter(id => id != null).map(P); return l.reduce((q, p) => q + p.ovr, 0) / (l.length || 1); };
-  const pr = pen ? (x === y ? 0 : .95) : R.clamp((ga ? .4 : .26) * (gd ? .75 : 1.2) + R.clamp((lv(s) - lv(1 - s)) / 260, -.05, .05), .08, .6), ok = Math.random() < pr, w = ok ? 'g' : (pen ? x === y : Math.random() < .55) ? 'sv' : 'wd', cl = t => t.replace(/^\S+\uFE0F? (?=Bater|Goleiro)/, '').toLowerCase();
+  const pr = pen ? (x === y ? 0 : .95) : R.clamp((ga ? .4 : .26) * (gd ? .75 : 1.2) + R.clamp((lv(s) + moraleMod(T(D.ids[s])) - lv(1 - s) - moraleMod(T(D.ids[1 - s]))) / 260, -.08, .08), .08, .6), ok = Math.random() < pr, w = ok ? 'g' : (pen ? x === y : Math.random() < .55) ? 'sv' : 'wd', cl = t => t.replace(/^\S+\uFE0F? (?=Bater|Goleiro)/, '').toLowerCase();
   D.st.sh[s]++; if (w !== 'wd') D.st.on[s]++; D.ask = null; D.ph = 'play';
   ddLog(D, D.min, `🎯 ${nwe(D.nk[s])}: ${cl(A.o[x])} • ${nwe(D.nk[1 - s])}: ${cl(B.o[y])}`, 1);
   if (ok) { const e = ddGoal(D, s, a.p, pen); if (pen) e.pn = 1; D.ev.push(e); D.sc[s]++; ddLog(D, D.min, `⚽ <b>GOL!</b> ${nwe(e.name)} (${T(D.ids[s]).short})${pen ? ' de pênalti' : ''}`, 2); ddF({ so: 'g', s, ty: a.ty, e: Object.assign({}, e) }); }
@@ -517,7 +517,7 @@ function ddShow(f, fast) {   // um quadro do filme
   const D = DV.D, pc = fast ? null : DV.pc, free = V => () => { if (DV === V && V.hold) { V.hold = false; V.nx = Date.now() + 300; } }, V = DV, tm = s => T(D.ids[s]).short;
   const one = h => { let k = 0; return () => { if (!k++) h(); }; }, sync = () => { V.sc = D.sc.slice(); ['#sh', '#sa'].forEach((q, i) => { const e = $(q); if (e) e.textContent = V.sc[i]; }); koUp(D.ko, V.sc, D.ids.map(i => T(i).name)); };   // one: o campo pode avisar o mesmo gol duas vezes
   const score = (s, n) => { V.sc[s] += n; if (n > 0) V.act.push([V.min, s, 'g']); else { const i = V.act.map(a => a[1] === s && a[2] === 'g').lastIndexOf(true); if (i >= 0) V.act.splice(i, 1); } const e = $(s ? '#sa' : '#sh'); if (e) e.textContent = V.sc[s]; koUp(D.ko, V.sc, D.ids.map(i => T(i).name)); if (V.dz) dzUp(V.dz, V.sc, n > 0 ? s : null); if (!fast) SM.gol(s, n); }, put = (m, h) => { if (DV === V) ddPut(`<div><b>${m}'</b>${h}</div>`); };
-  if (f.m) { V.min = f.m; V.el.textContent = f.m + "'"; if (!V.F.some(x => x.e || x.so)) sync(); V.nx = Date.now() + (V.F.filter(x => x.m).length > 4 ? 250 : 620); if (V.pco) V.pco.poss = D.ps || 50; if (pc) pc.min(f.m); const b = $('#lvdb'); if (b) b.firstElementChild.style.width = (D.dom || 50) + '%'; if (f.m === 1) ambTalk(D.wx, D.pub, tm(0)).forEach(h => put(1, h)); if (!V.ask && f.m % 3 === 0) ddPan(); return; }
+  if (f.m) { V.min = f.m; V.el.textContent = f.m + "'"; if (!V.F.some(x => x.e || x.so)) sync(); V.nx = Date.now() + (V.F.filter(x => x.m).length > 4 ? 250 : 620); if (V.pco) V.pco.poss = D.ps || 50; if (pc) pc.min(f.m); const b = $('#lvdb'); if (b) b.firstElementChild.style.width = (D.dom || 50) + '%'; if (f.m === 1) ambTalk(D.wx, D.pub, tm(0)).concat(moTalk(D.ids.map(i => moOf(T(i))), tm(0), tm(1))).forEach(h => put(1, h)); if (!V.ask && f.m % 3 === 0) ddPan(); return; }
   if (f.l) { ddPut(f.l); return; } if (f.am) { V.act.push([V.min, f.am.s, f.am.k]); if (pc) pc.add(f.am); return; }
   if (f.ask) { if (!D.ask || D.ask.id !== f.ask) return; V.ask = f.ask; V.at = Date.now(); V.h = ''; if (V.tab === 'time') V.tab = 'jogo'; const mine = D.ask.s === V.my; if (pc) pc.wait(D.ask.s, D.ask.ty, (mine ? '🎯 ' : '⚠️ ') + LV_Q[mine ? D.ask.ty : DLQ[D.ask.ty]].n, D.ask.p && D.ask.p.name); if (!fast) SM.ev('tenso', D.ask.s); ddPan(); return; }
   if (f.ini) { ddPkUp(f.pk); V.nx = Date.now() + 1200; return; }
@@ -598,7 +598,7 @@ function onSum() {   // resumo do mundo: igual em todos os aparelhos quando est�
   const h = {}, on = id => G.on.ids.includes(id); Object.keys(G).sort().forEach(k => { if (!ONMY.has(k) && !(k === 'seasonHist' && G[k].length) && !['players', 'teams', 'ys', 'yr'].includes(k)) h[k] = onHash(onHs(G[k])); });
   h.jd = onHash(onHs(ONJD.map(k => (jd()[k])))); h.nid = G.on.wn; h.sc = onHash(onHs([G.on.sc, G.on.du, G.on.last]));
   if (G.on.hist) h.hi = onHash(onHs(G.on.hist)); let s = ''; Object.values(G.players).forEach(p => { s += [p.id, p.name, p.club, p.ovr, p.pot, p.inj, p.susp, p.g, p.gl, p.as, p.y, p.ca, on(p.club) ? '' : p.contract].join() + ';'; }); h.pl = onHash(s); if (ONS.dbg) ONS.dbg.pl = s;
-  s = ''; G.teams.forEach(t => { s += [t.id, t.div, t.rep, onHs(t.s), t.squad.slice().sort((a, b) => a - b).join('.'), on(t.id) ? '' : [t.money.toPrecision(8), t.form, t.style].join()].join() + ';'; }); h.tm = onHash(s); if (ONS.dbg) ONS.dbg.tm = s;
+  s = ''; G.teams.forEach(t => { s += [t.id, t.div, t.rep, onHs(t.s), t.squad.slice().sort((a, b) => a - b).join('.'), t.mo, on(t.id) ? '' : [t.money.toPrecision(8), t.form, t.style].join()].join() + ';'; }); h.tm = onHash(s); if (ONS.dbg) ONS.dbg.tm = s;
   h.h = onHash(Object.keys(h).sort().map(k => k + h[k]).join()).toString(36); G.on.hs = h; return h;
 }
 function onAsk() { const o = G.on; if (o.ask) return; o.ask = 1; onSend('pede', { rd: o.rd }); }
