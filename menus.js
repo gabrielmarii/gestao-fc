@@ -16,11 +16,11 @@
 // placa: fundo dos quadros do topo; nav: [fundo do menu, item aberto, letra do item aberto, demais itens]
 const MN_COR = {
   lib: { p: '#0b0804' }, sula: { p: '#04103f' }, mund: { p: '#0c0904' }, inter: { p: '#150c07' }, sup: { p: '#0b0c0d' }, rec: { p: '#04205f' }, ucl: { p: '#04055c' }, uel: { p: '#0a0504' }, epl: { p: '#2a002e' }, sec: { p: '#00005e' },
-  copa: { p: '#ffffff', n: ['#0a1f57', '#ff7d18', '#0a1f57', '#ffd3a8'] }, pau: { p: '#0d0878' }, esp: { p: '#03031f' }, rey: { p: '#1d172c' }, spe: { p: '#14151f' }, kl: { p: '#0a0a0b' }, wc: { p: '#0b1038' }, cop: { p: '#5a0099', n: ['#6a00ad', '#ffe128', '#5a0099', '#ecdcff'] }, bz: { p: '#0b0560' }
+  copa: { p: '#ffffff', n: ['#0a1f57', '#ff7d18', '#0a1f57', '#ffd3a8'] }, pau: { p: '#0d0878' }, esp: { p: '#03031f' }, rey: { p: '#1d172c' }, spe: { p: '#14151f' }, kl: { p: '#0a0a0b' }, wc: { p: '#0b1038' }, cop: { p: '#5a0099', n: ['#6a00ad', '#ffe128', '#5a0099', '#ecdcff'] }, bz: { p: '#0b0560' }, fz: { p: '#03003a', n: ['#03003a', '#eeb128', '#03003a', '#cfd2f5'] }
 };
 const _mnO = {};
 function mnOf(k) {
-  k = bjKey(k); const id = (k === 'cc' ? 'cc' + TH.cc.c[0] : k) + (ofOn() ? '' : '-'); if (_mnO[id]) return _mnO[id];
+  k = bjKey(k); const id = (k === 'cc' ? 'cc' + TH.cc.c[0] : k) + (k === 'fz' ? fzId() : '') + (ofOn() ? '' : '-'); if (_mnO[id]) return _mnO[id];
   if (k === 'cc') delete _arO.cc;   // o criador de campeonato troca de cor
   const B = bjOf(k), f = B.f, M = MN_COR[f] || {}, g = f === 'kl' ? kgBg(0) : arOf(f === 'copa' ? 'copaz' : k).bg,   // g: fundo da tela; a: arte do topo
     a = f === 'copa' ? arOf(k).bg : f === 'cop' ? coTopo() : f === 'esp' && ofOn() ? esUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 107 100"><path fill="#ff4b44" d="${ES_M.ll[2]}"/></svg>`) + ' right -74px top -62px/300px no-repeat,#03031f' : g, p = M.p || /--bt:([^;]+)/.exec(B.s)[1], n = M.n || [p, 'var(--bb)', 'var(--bt)', 'var(--b2)'];
