@@ -2504,7 +2504,7 @@ function ambTalk(wx, pub, nm, x) {   // comentários do primeiro minuto
 const VWHY = { an: ['impedimento', 'impedimento', 'impedimento', 'toque de mão no ataque', 'falta no início da jogada'], pen: ['toque de mão na área', 'calço dentro da área', 'puxão na área'], pc: ['o defensor tocou só na bola', 'o contato foi fora da área', 'não houve contato'], ok: ['posição legal', 'sem falta na jogada'], rd: ['entrada com força excessiva', 'solada', 'chance clara de gol impedida'], rc: ['o lance não era para expulsão'] };
 VWHY.pm = VWHY.pen;
 const varMk = (e, k) => { e.vk = k; e.why = R.pick(VWHY[k]); return e; };
-const varHas = (k, opt) => ambOn('v') && !opt.fr && k !== 'c' && k !== 'd';
+const varHas = (k, opt) => !(G && G.hy) && ambOn('v') && !opt.fr && k !== 'c' && k !== 'd';
 function varDeco(ev, dur, who, kl) {   // partidas dos times extras: os gols já estão sorteados; s = lado, q = lado de um lance sem gol
   if (!ambOn('v')) return ev; const L = ev.slice(), add = (s, k) => L.push(varMk({ m: R.rnd(3, dur - 2), q: s, n: who(s) }, k));
   L.forEach(e => { if (e.s == null || e.t || e.vk) return; const r = Math.random(); if (r < .1) varMk(e, 'ok'); else if (r < .17 && !kl) varMk(e, 'pen'); });
@@ -8022,7 +8022,7 @@ const unpackSave = s => JSON.parse(s.charAt(0) === 'Z' ? lzUnpack(s.slice(1)) : 
 let saveT = null;
 // Comprimir leva de 2 a 3 segundos num celular e trava a tela. O save online é gravado a toda hora e fica só no IndexedDB, que tem espaço: vai sem comprimir.
 const svPack = g => g.on && typeof SVDB !== 'undefined' && SVDB.db ? JSON.stringify(g) : packSave(g);
-const svKey = () => G && G.av ? AVLS + G.av.k : G && G.on ? ONKEY : G && G.mode ? (G.mode === 'cc' ? ccKey(G.cc.id) : MDK[G.mode]) : SKEY;   // carreiras próprias (feminino e Kings League) têm save separado
+const svKey = () => G && G.hy ? HYIX : G && G.av ? AVLS + G.av.k : G && G.on ? ONKEY : G && G.mode ? (G.mode === 'cc' ? ccKey(G.cc.id) : MDK[G.mode]) : SKEY;   // carreiras próprias (feminino e Kings League) têm save separado
 function save(now) {   // agrupa gravações seguidas (a compressão leva uma fração de segundo); save(true) grava na hora
   if (LVP && LVP.st === 'probe') return true;   // ensaio do dia: nada é gravado
   if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } svWrite(svKey(), svPack(G), G); return true; } } catch (e) { svFail(e); } return false; }
@@ -8123,7 +8123,7 @@ const ICON = { liga: LGO.liga, copa: LGO.copa, b: LGO.b, est: LGO.est, lib: LGO.
 Object.keys(COMPS).forEach(k => { if (!ICON[k]) ICON[k] = COMPS[k].ic; });
 const NICON = { result: '⚽', injury: '🏥', market: '💼', title: '🏆', club: '🏟️' };
 const GLAB = { A: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], M: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], D: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], G: ['Reflexos', 'Passe', 'Agilidade', 'Posicionamento', 'Físico', 'Saída de bola'] };
-let queue = [], lastPage = null, liveTimer = null, AVU = null, CCU = null;   // AVU: telas de lista, espera e escolha dos campeonatos avulsos (avulso.js)
+let queue = [], lastPage = null, liveTimer = null, AVU = null, CCU = null, HYU = null;   // AVU: telas de lista, espera e escolha dos campeonatos avulsos (avulso.js)
 // CCU: tela do criador de campeonato (campeonato.js)
 
 function ui() { const u = G.ui = G.ui || {}; u.page = u.page || 'home'; u.tab = (u.tab && u.tab !== 'press') ? u.tab : 'next'; u.sub = u.sub || { squad: 'list', fin: 'gas', comp: 'table' }; u.mk = u.mk || { g: 'all', age: 40, ovr: 50, sort: 'ovr', src: 'all' }; u.champ = u.champ || 'liga'; return u; }
@@ -8384,6 +8384,23 @@ const OFC = {
   'Bataguassu': 'p2/24/Bataguassu-MS.png', 'Naviraiense': 'p1/18/CE_Naviraiense_escudo.png', 'Cametá': 'p3/3b/CametaSC.png', 'Capitão Poço': 'p0/02/Escudo_CPEC.png',
   'São Joseense': 'c5/5d/São_Joseense_2021_logo.png', 'Atlético-PI': 'p9/9a/Escudo_Atlético_Piauiense.png', 'Piauí': 'p3/35/PiauiEC.png', 'Ji-Paraná': 'P5/54/Ji-ParanáFutebolClube.png',
   'Guaporé': 'Pb/b1/Guaporé_FC.png', 'Baré': 'c8/8c/BaréEC_logo.png', 'União São João': 'P8/83/União_São_João.png', 'União-TO': 'p9/93/União_Atlético_Clube_(Tocantins).png',
+  // clubes dos Anos Históricos
+  'Desportiva': 'ce/e4/EscudoDesportivaFerroviária.png', 'Rio Negro-AM': 'c7/73/A._Rio_Negro_C..png', 'Vasco-AC': 'pa/ac/ADVascoAC.png', 'Picos': 'cd/da/Picos.png',
+  'Fluminense de Feira': 'cb/b0/Fluminense-de-feira.png', 'Matonense': 'Pd/d7/SEMatonense.png', 'Friburguense': 'p0/00/Friburguense.png', 'Olaria': 'pd/d4/Olaria_Atlético_Clube.svg',
+  'Itaperuna': 'c6/6c/Itaperuna_Esporte_Clube_logo.png', 'Valeriodoce': 'p5/57/ValeriodoceEC.png', 'Rio Branco-MG': 'cb/b2/Rio_Branco_Andradas-MG.png', 'Social': 'p8/83/Social_logo.gif',
+  'Veranópolis': 'p4/40/Safe_image.png', 'Santo Ângelo': 'pa/a8/AERSantoÂngelo.png', 'Santa Cruz-RS': 'p6/69/FC-Santa-CruzRS.png', '15 de Novembro': 'c7/7f/15_de_Novembro.svg',
+  'Passo Fundo': 'c8/8a/Esporte_Clube_Passo_Fundo_logo.svg', 'Guarani-VA': 'P3/3e/Guarani-VA.png', 'Esportivo': 'c3/36/Clube_Esportivo_Bento_Gonçalves_logo.svg',
+  'Lajeadense': 'c6/6e/CE_Lejaedense_(RS).svg', 'Francisco Beltrão': 'p6/6b/FranciscoBeltrão.svg', 'União Bandeirante': 'Pb/b8/União_Bandeitantes.png', 'Apucarana': 'cb/b9/Apucarana_AAC.png',
+  'Batel': 'p9/98/Escudo_Batel_Guarapuava.png', 'Iraty': 'p3/32/IratySC.png', 'Matsubara': 'c7/7f/Escudo_da_SE_Matsubara.png', 'Juazeiro': 'p2/21/JuazeiroSC.png',
+  'Ypiranga-BA': 'cb/ba/EC_YpirangaBA.png', 'Conquista': 'C0/06/Conquita_fc_ba.png', 'Galícia': 'cb/bb/Galícia_Esporte_Clube_logo.svg', 'Camaçari': 'p1/1d/Escudo_do_Camaça.png',
+  'Vitória-PE': 'p1/1e/AADVitoriaT.png', 'Porto-PE': 'pf/fd/Clube_Atlético_do_Porto.png', 'Ferroviário-PE': 'p1/1e/Escudo_do_Ferroviário_do_Cabo.png',
+  'Flamengo-PE': 'cf/f3/Logo-fla-de-arcoverde_2022-logo-frame.png', 'Luziânia': 'p2/23/AALuziania2020.png', 'Guará': 'p4/47/CLUBE_DE_REGATAS_GUARÁ.png',
+  'Brasília': 'c6/6b/BrasiliaFC_(2020_logo).png', 'Ceilandense': 'p2/23/SECeilandense2019.png', 'Taguatinga': 'p0/09/Taguatinga_EC.png', 'Rioverdense': 'cc/c6/ESPORTE_CLUBE_RIO_VERDE.png',
+  'CRAC': 'cd/d2/Escudo_do_Clube_Recreativo_e_Atlético_Catalano_(CRAC).svg', 'Jataiense': 'cc/c9/Associação_Esportiva_Jataiense_2025(1).png', 'Itumbiara': 'pe/e7/ItumbiaraEC.png',
+  'Bom Jesus': 'p5/5b/BomJesusEC_(2023).png', 'Ubiratan': 'pf/f1/UbiratanEC.png', 'Sinop': 'p0/05/SinopFCMT.png', 'Interporto': 'p0/0d/InterportoFC.png',
+  'Independência': 'ca/ad/Escudoindependenciafc.png', 'Atlético-RR': 'c5/5d/ARCRoraima_2018.png', 'Tubarão': 'p3/33/Tubarao_FC.svg', 'Grêmio Maringá': 'cd/d1/Grêmio_de_Esportes_Maringá.png',
+  'Baraúnas': 'p1/1d/ACECBaraunas.png', 'São Mateus': 'ca/af/AA_São_Mateus_(2023).png', 'Independiente Petrolero': 'cc/cf/Escudo_Club_Independiente_Petrolero.png',
+  'Deportes Concepción': 'p4/49/DeportesConcepcion.png', 'Estudiantes de Mérida': 'ce/e4/Logo_de_Estudiantes_de_Mérida.png',
   // competições (c:chave; estadual por UF) e bandeiras das seleções (b:nome)
   'c:liga': 'L85', 'c:b': 'L2299', 'c:copa': 'l528', 'c:lib': 'L58', 'c:libp': 'L58', 'c:sula': 'l1208', 'c:sulap': 'l1208', 'c:rec': 'L2335', 'c:ucl': 'L2', 'c:uel': 'L2310',
   'c:uecl': 'L20296', 'c:usup': 'L1272', 'c:ENG': 'L23', 'c:ESP': 'L15', 'c:ITA': 'L12', 'c:GER': 'L10', 'c:FRA': 'L9', 'c:facup': 'L40', 'c:eflc': 'L41', 'c:cdr': 'L80', 'c:sesp': 'l431',
@@ -8878,10 +8895,12 @@ function actBar() {
   return `<div ${bjA(bk)}>${nm && nm.idx === G.ci ? crest(T(nm.h === G.me ? nm.a : nm.h), 30) : ''}<div class="t"><b>${t1}</b><span class="mu">${t2}</span></div>${bjCup(bk)}${yq}<button class="btn gold" data-a="play">${bt}</button>${PCKH}</div>`;
 }
 function render() {
+  if (HYU) { hyScreen(); return; }   // Anos Históricos (historico.js)
   if (AVU) { avScreen(); return; }   // campeonatos avulsos (avulso.js)
   if (CCU) { ccScreen(); return; }   // criador de campeonato (campeonato.js)
   if (!G) { applyTheme(null); startScreen(); if (lastPage !== 'start') { window.scrollTo(0, 0); lastPage = 'start'; } return; }
   if (G.av) { avRender(); return; }
+  if (G.hy) { hyRender(); return; }
   if (G.mode === 'cc') { ccRender(); return; }
   if (G.mode) { mdRender(); return; }
   abSync();
@@ -8901,7 +8920,7 @@ const panel = (title, icon, body, right) => `<div class="panel"><div class="ph">
 const panelNP = (title, icon, body, right) => `<div class="panel"><div class="ph"><span style="font-size:20px">${icon}</span><h2>${title}</h2>${right ? `<span class="r">${right}</span>` : ''}</div>${body}</div>`;
 const subs = (arr, cur, key) => `<div class="subs">${arr.map(([k, l]) => `<div class="chip ${cur === k ? 'on' : ''}" data-a="sub" data-k="${key}" data-v="${k}">${l}</div>`).join('')}</div>`;
 const formChips = l => `<div class="form">${l.map(r => `<i class="${r}">${r}</i>`).join('') || '<span class="mu">—</span>'}</div>`;
-const stBadge = p => fgBadge(p) + (p.inj ? `<span class="badge b-i">🏥 ${p.inj}s</span> ` : '') + (p.susp ? `<span class="badge b-s">🟥 susp</span> ` : '') + (p.bidd && p.bidd >= G.date ? `<span class="badge b-c">aguarda BID</span> ` : '') + (p.contract <= 1 && p.club === G.me && !p.loan && !G.av ? `<span class="badge b-c">⚠ contrato</span> ` : '') + (p.loan ? `<span class="badge b-c">empréstimo</span> ` : '') + (p.listed ? `<span class="badge b-c">à venda</span>` : '');
+const stBadge = p => fgBadge(p) + (p.inj ? `<span class="badge b-i">🏥 ${p.inj}s</span> ` : '') + (p.susp ? `<span class="badge b-s">🟥 susp</span> ` : '') + (p.bidd && p.bidd >= G.date ? `<span class="badge b-c">aguarda BID</span> ` : '') + (p.contract <= 1 && p.club === G.me && !p.loan && !G.av && !G.hy ? `<span class="badge b-c">⚠ contrato</span> ` : '') + (p.loan ? `<span class="badge b-c">empréstimo</span> ` : '') + (p.listed ? `<span class="badge b-c">à venda</span>` : '');
 
 // ---------- INÍCIO ----------
 function pHome() {
@@ -10268,11 +10287,11 @@ function pSet() {
 
 // ---------- MODAIS: jogador / clube / escalação ----------
 function playerModal(id) {
-  const p = P(id); if (!p) return; const mine = p.club === G.me; const g = POSG[p.pos]; const t = p.club ? T(p.club) : null;
+  const p = P(id); if (!p) return; if (G.hy) { hyPlModal(p); return; } const mine = p.club === G.me; const g = POSG[p.pos]; const t = p.club ? T(p.club) : null;
   const bars = p.at.map((v, i) => `<div class="att"><div><div style="display:flex;justify-content:space-between"><span>${GLAB[g][i]}</span><span>${v}</span></div><div class="bar"><i style="width:${v}%"></i></div></div></div>`).join('');
   let spark = ''; const hs = p.hist.length ? p.hist.map(x => x[1]) : p.o0 != null ? [p.o0] : []; if (hs.length && evD(p)) hs.push(p.ovr); if (hs.length > 1) { const pts = hs; const mn = Math.min(...pts) - 2, mx = Math.max(...pts) + 2; spark = `<svg viewBox="0 0 200 50" width="100%"><polyline fill="none" stroke="#2dff5a" stroke-width="2" points="${pts.map((v, i) => `${8 + i * (184 / (pts.length - 1))},${44 - (v - mn) / (mx - mn) * 38}`).join(' ')}"/></svg>`; }
   let act = '', adv = '';
-  if (G.av) act = '';
+  if (G.av || G.hy) act = '';
   else if (mine && p.loan) act = `<div class="msg">Emprestado por ${T(p.loan.from).name}: volta ao clube de origem no fim da temporada.</div>`;
   else if (mine) act = `<div class="grid2">${p.contract <= 3 ? `<button class="btn sm" data-a="renewui" data-id="${p.id}">✍️ Renovar</button>` : ''}<button class="btn sm ghost" data-a="list" data-id="${p.id}">${p.listed ? 'Tirar da lista' : '🏷️ Listar p/ venda'}</button>${p.loan ? '' : `<button class="btn sm ghost" data-a="loanout" data-id="${p.id}">↗ Emprestar</button>`}<button class="btn sm red" data-a="release" data-id="${p.id}">Dispensar</button></div>`;
   else { const ask = askMe(p); act = `<div class="lab">Proposta (R$ milhões) ${p.club ? '• pedida ~' + money(ask) : '• jogador livre'}</div><div class="grid2"><input type="number" step="0.1" id="off" value="${p.club ? (Math.ceil(ask * 10) / 10) : 0}" ${p.club ? '' : 'disabled'}><select class="sel" id="yrs" style="max-width:100%"><option value="1">1 ano</option><option value="2">2 anos</option><option value="3" selected>3 anos</option><option value="4">4 anos</option></select></div>${mwTx(p)}<div class="sp"></div><div class="grid2"><button class="btn" data-a="buy" data-id="${p.id}"${p.club && !hum(p.club) && !mwNo(p, true) ? '' : ' style="grid-column:1/-1"'}>${p.club && hum(p.club) ? '📨 Mandar proposta' : '💼 Contratar'}</button>${p.club && !hum(p.club) && !mwNo(p, true) ? `<button class="btn ghost" data-a="loanin" data-id="${p.id}">🔁 Empréstimo (${money(plVal(p) * .1)})</button>` : ''}</div><div id="msg"></div>`; adv = rfAdvice(p) + ctBox(p); }
@@ -10282,6 +10301,7 @@ function playerModal(id) {
   <div class="grid3" style="margin-bottom:8px"><div class="tile"><b>${p.as || 0}</b><span>Assist. (temp.)</span></div><div class="tile"><b>${p.cas || 0}</b><span>Assist. (carreira)</span></div>${p.pos === 'GL' ? `<div class="tile"><b>${p.cs || 0}</b><span>Sem sofrer gol (temp.)</span></div>` : `<div class="tile"><b>${p.aw || 0}</b><span>Prêmios</span></div>`}</div>${p.pos === 'GL' && p.aw ? `<div class="mu" style="margin-bottom:6px">🏅 ${p.aw} prêmio(s) individual(is)</div>` : ''}${pmPlayer(p)}${G.mode ? '' : evBox(p)}<div class="lab">Atributos</div>${bars}${spark ? `<div class="lab">Evolução do overall</div>${spark}` : ''}<div class="sp"></div>${act}`);
 }
 function clubModal(id) {
+  if (G.hy) { A.hyclub({ id }); return; }
   const t = T(id), c = titlesOf(t); const xt = KEYS.filter(k => !['lib', 'sula', 'liga', 'copa', 'est', 'b'].includes(k) && c[k].length).map(k => ' • ' + ICON[k] + ' ' + c[k].length + ' ' + CN[k]).join(''); const top = t.squad.map(P).sort((a, b) => b.ovr - a.ovr).slice(0, 5); const h = me().h2h[id];
   openModal(`${X()}<div class="cl">${crest(t, 56)}<div><h3>${t.name}</h3><div class="mu">${t.uf} • ${clubKind(t)} • ${t.arena} (${(t.cap / 1000).toFixed(1).replace('.', ',')}k)</div></div></div>
   <div class="grid3" style="margin:12px 0"><div class="tile"><b>${Math.round(teamOvr(t))}</b><span>Força</span></div><div class="tile"><b>${Math.round(t.rep)}</b><span>Reputação</span></div><div class="tile"><b>${t.s.p}</b><span>Pontos</span></div></div>
@@ -11092,6 +11112,7 @@ function svInfoG(g, raw) {   // resumo do save direto do jogo aberto (sem descom
 // localStorage; a cópia no localStorage é só para abrir rápido. Se o save não couber mais no localStorage, a cópia de lá é apagada
 // (para nunca ficar uma versão velha valendo) e o jogo segue só com o IndexedDB.
 function svWrite(k, raw, g) {
+  if (g && g.hy) { hyWrite(raw, g); return; }   // Anos Históricos: um save por ano (historico.js)
   if (g && g.av) { avWrite(raw, g); return; }   // campeonato avulso: banco próprio (avulso.js)
   if (k === ONKEY && SVDB.db) {   // a temporada online cresce a cada ano: também vai para o IndexedDB
     SVDB.raw.on = raw; svIdb('readwrite', st => st.put({ n: 'on', raw }, 'on')).then(() => { try { localStorage.removeItem(k); } catch (e) { } })   // a cópia antiga do localStorage só sai depois de gravar aqui
@@ -11179,7 +11200,7 @@ function startScreen() {
   <div class="feat"><span>🏆 ${ncomp} competições</span><span>🌎 Brasil • Europa • Mundo</span><span>💰 Mercado e finanças</span></div></div>
   ${typeof onCard === 'function' ? onCard() : ''}${slotCards()}
   <button class="btn sm ghost" data-a="importsave" style="width:100%;margin-bottom:10px">📂 Restaurar backup no Save ${SLOT}</button>
-  ${typeof flCard === 'function' ? flCard() : ''}${typeof avCard === 'function' ? `<div class="stit">Um campeonato de cada vez<i></i></div>` + avCard() : ''}${mdCards()}${typeof ccCard === 'function' ? ccCard() : ''}
+  ${typeof flCard === 'function' ? flCard() : ''}${typeof hyCard === 'function' ? `<div class="stit">Jogue o passado<i></i></div>` + hyCard() : ''}${typeof avCard === 'function' ? `<div class="stit">Um campeonato de cada vez<i></i></div>` + avCard() : ''}${mdCards()}${typeof ccCard === 'function' ? ccCard() : ''}
   <div class="stit">Seu perfil<i></i></div><div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" id="coach" value="${pick.coach.replace(/"/g, '&quot;')}" maxlength="24" data-c="pcoach" autocomplete="off">
   <div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${pick.diff == i ? 'on' : ''}" data-a="pdiff" data-v="${i}"><b>${d[0]}</b><small>${d[1]}</small></div>`).join('')}</div>
   ${typeof elChips === 'function' ? `<div class="lab">Seu elenco</div>${elChips('pel', pick.el)}` : ''}
@@ -11246,6 +11267,7 @@ const A = {
   playq() { A.play(null, null, true); },   // jogo da base: simula na hora e mostra só os resultados
   play(d, e, quick) {
     if (G.av) { avGo(false); return; }
+    if (G.hy) { hyGo(false); return; }
     if (G.fired) { firedModal(); return; }
     try { if (!AR_SEEN.has(G)) arCheck(1); } catch (e) { }
     if (!quick && finGate()) return;   // final do seu time: cerimônia de pré-jogo antes de jogar
@@ -13015,6 +13037,8 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="campeao.js"></script>
 <script src="menus.js"></script>
 <script src="extintos.js"></script>
+<script src="historico.js"></script>
+<script src="historico-1999.js"></script>
 <script src="movimento.js"></script>
 <script src="pwa.js" defer></script>
 </body></html>
