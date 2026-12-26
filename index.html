@@ -1085,7 +1085,16 @@ html.land .lvq .mu{display:none}
 .nav>div{position:relative}
 .dh{display:grid;gap:12px;padding:12px 16px 0;grid-template-columns:minmax(0,1fr)}
 .dh .panel{margin:0;border-radius:8px;background:color-mix(in srgb,var(--s1) 88%,transparent)}
-:is(.dh-sd,.dh-l){display:contents}.dh-hd{order:1}.dh-nx{order:2}.dh-cp{order:3}.dh-rs{order:4}.dh-tb{order:5}.dh-cl{order:6}.dh-as{order:7}
+:is(.dh-sd,.dh-l,.dh-n){display:contents}:is(.dh-hd,.dh-sq){order:1}.dh-nx{order:2}.dh-cp{order:3}.dh-rs{order:4}.dh-tb{order:5}.dh-cl{order:6}.dh-as{order:7}
+/* sequências do time (sequencias.js): duas por vez, número grande e o que ele conta */
+.dh-sq{container:sq/inline-size;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;width:100%;padding:0;overflow:hidden;background:var(--bd)!important;color:var(--tx);font:inherit;text-align:left;cursor:pointer}.dh-sq.md{width:calc(100% - 32px);margin:10px 16px 0}
+.sqt{display:flex;align-items:center;gap:10px;min-width:0;min-height:66px;padding:8px 12px;background:var(--s1)}.dh-sq:hover .sqt{background:var(--s2)}.sqt:only-child{grid-column:1/-1}
+.sqt>b,.sql>b{flex:none;font:700 36px/1 var(--disp);font-variant-numeric:tabular-nums}.sqt>span{min-width:0}.sqt strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:600;line-height:1.2}.sqt small,.sql small{display:block;margin-top:2px;font-size:12px;line-height:1.25;color:var(--tx2)}
+@container sq (max-width:365px){.sqt{gap:8px;padding-left:9px;padding-right:8px}.dh-sq .sqt>b{font-size:28px}.dh-sq .sqt strong{font-size:13px}}
+@container sq (max-width:330px){.dh-sq .sqt>b{font-size:26px}.dh-sq .sqt strong{font-size:12.5px;-webkit-line-clamp:3}.sqt:not(.f) small{display:none}.dh-sq .sqt i.cr{width:19px;height:19px;font-size:10px}.sqf{gap:3px}}
+:is(.sqt,.sql).g>b{color:#5FDB8B}:is(.sqt,.sql).y>b{color:#F2C84B}:is(.sqt,.sql).r>b{color:#FF7B72}
+.sqf{display:flex;gap:4px;flex-wrap:wrap}.sqt.f{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}.sqt.f .sqf{flex-wrap:nowrap}.sqt.f small{margin:0}
+.sql{display:flex;align-items:center;gap:14px;padding:9px 0;border-top:1px solid var(--bd)}.sql>b{min-width:44px;text-align:center}.sql strong{font-size:15px;font-weight:600}
 /* seus campeonatos (menus.js): um por linha, com a situação do time */
 .scl{padding:0 14px 8px}.scl>div{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 2px;border-top:1px solid var(--ln,rgba(255,255,255,.08));cursor:pointer}.scl>div:first-child{border-top:0}.scl>div:hover{background:var(--s2)}
 .scl i{flex:0 0 26px;height:26px;display:grid;place-items:center;font-style:normal;font-size:21px;line-height:1}.scl i :is(svg,img){width:26px;height:26px}
@@ -1170,18 +1179,19 @@ html.land .lvq .mu{display:none}
   .dh-nx{grid-template-columns:1fr 1fr;gap:8px}.gsb{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px}.gsb span{display:inline;font-size:15px}.gsb.l{order:1}.gsb.r{order:2}
   .gst{--w:min(74%,290px);order:3;grid-column:1/-1;scroll-padding:0 16px;margin:0 -16px;padding:0 16px}.gst>.dnx.nt{flex-basis:var(--w)}
 }
-@media (min-width:600px) and (max-width:899px){.dh{grid-template-columns:repeat(2,minmax(0,1fr))}.dh-hd,.dh-nx,.dh-cp,.dh-rs{grid-column:1/-1}.dh-tb{grid-row:span 2}.dh-hd{height:320px}}
+@media (min-width:600px) and (max-width:899px){.dh{grid-template-columns:repeat(2,minmax(0,1fr))}.dh-hd,.dh-sq,.dh-nx,.dh-cp,.dh-rs{grid-column:1/-1}.dh-tb{grid-row:span 2}.dh-hd{height:320px}}
 @media (min-width:900px){
   /* o painel ocupa exatamente a altura da janela: a linha de cima estica e a faixa de jogos fica sempre à vista, acima do rodapé */
   #app.game.fit{min-height:100vh;min-height:100dvh;padding-bottom:var(--fh)}
   #app.game.fit>main{display:flex;flex-direction:column}#app.game.fit>main>.tabs{width:100%;flex:none}.dal{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;padding:0 16px}.dal .msg{margin:12px 0 0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .dh{flex:1;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,7fr) minmax(0,4.6fr);grid-template-rows:minmax(214px,1fr) auto;padding:14px 16px;gap:12px}
-  .dh-l>.dh-cl,.dh>.dh-tb,.dh>.dh-hd{height:auto;min-height:0}
-  .dh-l{order:1;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}.dh-l>.dh-cl{order:0;flex:1 1 40%}.dh-l>.dh-cp{order:1;flex:1 1 60%;min-height:0;overflow:hidden}.dh-tb{order:2}.dh-hd{order:3}.dh-nx{order:5;grid-column:1/-1}
+  .dh-l>.dh-cl,.dh>.dh-tb,.dh-n>.dh-hd{height:auto;min-height:0}
+  .dh-l{order:1;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}.dh-l>.dh-cl{order:0;flex:1 1 40%}.dh-l>.dh-cp{order:1;flex:1 1 60%;min-height:0;overflow:hidden}.dh-tb{order:2}.dh-n{order:3;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}.dh-n>.dh-hd{order:0;flex:1}.dh-n>.dh-sq{order:1;flex:none}.sqt{min-height:62px;padding:5px 12px}.dh-nx{order:5;grid-column:1/-1}
   .dh-sd{order:4;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
   .dh-hd,.dh-tb,.dh-rs,.dh-cp,.dh-cl{container-type:size}
   .scl{padding:0 6px 0 12px;height:calc(100cqh - 34px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--s3) transparent}.dh .dh-cp .ph h2{white-space:nowrap;font-size:min(17px,7.2cqw)}.dh-cp .ph{gap:8px}@container (max-width:250px){.scl em{display:none}}.scl>div{min-height:clamp(23px,calc((100cqh - 38px)/var(--n)),44px);padding:0 2px;gap:8px}.scl i{flex-basis:20px;height:20px;font-size:16px}.scl i :is(svg,img){width:20px;height:20px}.scl b{font-size:13px}.scl span{font-size:12px}
   @container (max-height:190px){.dcx .dcp{padding:8px 14px 9px}.dcx .dcp b{font-size:15px;-webkit-line-clamp:2}.dcx .dcl{display:none}.dcx .dcp small{margin-top:3px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+  @container (max-height:200px){.hns .dcp{min-height:0;padding:9px 16px 28px}.hns .dcp b{font-size:18px}.hns .dcp p{display:none}.hns .nart{padding-bottom:78px}}
   @container (min-height:300px){.scl i{flex-basis:26px;height:26px}.scl i :is(svg,img){width:26px;height:26px}.scl b{font-size:15px}.scl span{font-size:13px}}
   .dh .ph{padding:8px 14px 4px}.dh .ph h2{font-size:17px}
   .dh .dtb th{height:22px;padding:0 3px}.dh .dtb td{height:calc((100cqh - 66px)/10);line-height:1.2}.dh .dtb td svg{width:auto;height:min(26px,calc((100cqh - 86px)/10))}.dh .dtb td{font-size:min(13px,calc((100cqh - 66px)/13))}.dh .dtb td:last-child b{font-size:min(17px,calc((100cqh - 66px)/12));line-height:1}
@@ -1203,11 +1213,11 @@ html.land .lvq .mu{display:none}
   .tabs{padding-top:0}.tab{padding:8px 2px}
   #app.game>.act .btn{min-height:38px}
   .dal .msg{margin-top:8px!important;padding:5px 12px}
-  .dh{padding-top:10px;padding-bottom:10px;gap:10px}.dh-sd,.dh-l{gap:10px}
+  .dh{padding-top:10px;padding-bottom:10px;gap:10px}.dh-sd,.dh-l,.dh-n{gap:10px}.sqt{min-height:60px;padding:4px 12px}.sqt>b{font-size:32px}
   .dh-as{display:grid;grid-template-columns:1fr minmax(0,auto);align-items:center;gap:8px;padding:8px 12px 10px}.dh-as .bt{grid-column:1/-1}.dh-as .rw{gap:8px;min-width:0}.dh-as .dsp{max-width:112px}.dh-as .dsp+div{display:none}.dh-as .rw svg{width:28px;height:31px}.dh-as .rw b{font-size:20px}.dh-as .btn{min-height:32px}.dsp{padding:4px 10px;font-size:14px}
   .dnx{padding:6px 8px 8px}.dnx .cp{height:26px;font-size:23px}.dnx .mt{margin:2px 0 4px}.dnx .mt svg{width:34px;height:37px}.dnx .mt b{font-size:20px}.dnx div.st1{font-size:12.5px;line-height:1.3}.dnx small{font-size:11.5px;line-height:1.3}
 }
-@media (min-width:900px) and (max-width:1179px){#app.game>.hd .board{flex:0 0 310px}#app.game>.hd .top{flex:1}#app.game>.hd .coach{flex-wrap:nowrap;white-space:nowrap}#app.game>.hd .idt{column-gap:10px}.tabs{column-gap:15px}.tab{font-size:15px}.dh{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr)}.dh-l>.dh-cl,.dh-rs,.dnx em{display:none}.dh>:is(.dh-tb,.dh-hd){grid-row:1/3}.dh-tb{grid-column:1}.dh-hd{grid-column:2}.dh-l{grid-area:1/3}.dh-sd{grid-area:2/3}.dh-nx{grid-row:3}#app.game .dh{grid-template-rows:minmax(110px,1fr) auto auto}.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tab{flex:none}.dnx i.cr{left:4px;top:4px;width:18px;height:18px;font-size:10px}.dnx .jki{width:14px;height:14px;right:5px!important;top:5px!important}.dnx .mt svg{width:30px;height:33px}.dnx .mt b{font-size:17px}.dh-nx{grid-template-columns:24px minmax(0,1fr) 24px}.gst{--g:6px}.dnx{padding-left:5px;padding-right:5px}}
+@media (min-width:900px) and (max-width:1179px){#app.game>.hd .board{flex:0 0 310px}#app.game>.hd .top{flex:1}#app.game>.hd .coach{flex-wrap:nowrap;white-space:nowrap}#app.game>.hd .idt{column-gap:10px}.tabs{column-gap:15px}.tab{font-size:15px}.dh{grid-template-columns:minmax(0,5fr) minmax(0,6fr) minmax(0,5fr)}.dh-l>.dh-cl,.dh-rs,.dnx em{display:none}.dh>:is(.dh-tb,.dh-n){grid-row:1/3}.dh-tb{grid-column:1}.dh-n{grid-column:2}.dh-l{grid-area:1/3}.dh-sd{grid-area:2/3}.dh-nx{grid-row:3}#app.game .dh{grid-template-rows:minmax(110px,1fr) auto auto}.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tab{flex:none}.dnx i.cr{left:4px;top:4px;width:18px;height:18px;font-size:10px}.dnx .jki{width:14px;height:14px;right:5px!important;top:5px!important}.dnx .mt svg{width:30px;height:33px}.dnx .mt b{font-size:17px}.dh-nx{grid-template-columns:24px minmax(0,1fr) 24px}.gst{--g:6px}.dnx{padding-left:5px;padding-right:5px}}
 @media (min-width:900px) and (max-height:660px){.dh{grid-template-rows:minmax(200px,1fr) auto}}
 
 /* celular deitado: mesmo layout do notebook, em telas de 500 a 580 px de altura (ver o script da viewport no topo) */
@@ -1219,7 +1229,7 @@ html.land .lvq .mu{display:none}
   html.land #app.game>.nav>div{height:38px;font-size:18px}
   html.land .tab{padding:6px 2px;font-size:16.5px}html.land .tabs{padding-top:2px}
   html.land #app.game>.act .btn{min-height:40px}html.land #app.game>.act .pck [data-a=pckeys],html.land .pck kbd{display:none}
-  html.land .dh{padding-top:7px;padding-bottom:7px;gap:8px;grid-template-rows:minmax(194px,1fr) auto}html.land .dh-sd{gap:8px}html.land .dh-l>.dh-cl{display:none}html.land .scl{padding:0 6px 0 10px}html.land .scl>div{gap:6px}html.land .scl :is(b,span){font-size:12px}
+  html.land .dh{padding-top:7px;padding-bottom:7px;gap:8px;grid-template-rows:minmax(194px,1fr) auto}html.land :is(.dh-sd,.dh-n){gap:8px}html.land .sqt{min-height:54px;padding:4px 10px}html.land .sqt>b{font-size:28px}html.land .sqt strong{font-size:13px}html.land .sqt small{font-size:11.5px;margin-top:1px}html.land .sqt.f i.cr{width:18px;height:18px;font-size:10px}html.land .dh-l>.dh-cl{display:none}html.land .scl{padding:0 6px 0 10px}html.land .scl>div{gap:6px}html.land .scl :is(b,span){font-size:12px}
   html.land .dh .dtb td{height:calc((100cqh - 62px)/7);font-size:min(14px,calc((100cqh - 62px)/9.5))}
   html.land .dh .dtb td svg{height:min(24px,calc((100cqh - 76px)/7))}html.land .dh .dtb td:last-child b{font-size:min(17px,calc((100cqh - 62px)/9))}
   html.land .drr{height:calc((100cqh - 36px)/3)}html.land .drr .mt svg{height:min(26px,calc((100cqh - 46px)/3))}
@@ -2849,7 +2859,11 @@ function attendance(me, opp, nz) {   // nz = 0: sem a variação do dia (previs�
   const fill = R.clamp(demand * el + R.f(-.03, .03) * (nz == null ? 1 : nz), .12, 1);
   return Math.round(me.cap * fill);
 }
-const keepRes = () => { if ((G.mlog || []).length) G.mlogP = G.mlog.slice(0, 15); };   // últimos jogos da temporada que acabou, para o painel não ficar vazio na virada
+const keepRes = () => {   // últimos jogos da temporada que acabou, para o painel não ficar vazio na virada; sqP: jogos oficiais resumidos, para as sequências (sequencias.js) emendarem de um ano no outro
+  if (!(G.mlog || []).length) return;
+  G.sqP = G.mlog.concat(G.sqP || G.mlogP || []).filter(m => !m.fr && !m.yth).slice(0, 120).map(m => Object.assign({ date: m.date, comp: m.comp, h: m.h, a: m.a, hg: m.hg, ag: m.ag, r: m.r }, m.neu ? { neu: 1 } : null));
+  G.mlogP = G.mlog.slice(0, 15);
+};
 function formList() { return (G.mlog || []).filter(m => !m.fr).slice(0, 5).map(m => m.r); }
 function formScore() { const f = (G.mlog || []).filter(m => !m.fr).slice(0, 5); if (!f.length) return 0; return f.reduce((s, m) => s + (m.r === 'V' ? 1 : m.r === 'D' ? -1 : 0), 0) / f.length; }
 
@@ -2857,7 +2871,7 @@ function userResult(res, compName, round, div, fr) {
   const me = T(G.me); const home = res.h === me.id; const opp = T(home ? res.a : res.h);
   const gf = home ? res.hg : res.ag, gc = home ? res.ag : res.hg;
   let r = gf > gc ? 'V' : gf < gc ? 'D' : 'E'; if (res.pen) r = res.w === me.id ? 'V' : 'D';
-  const m = { date: G.cal[G.ci].date, comp: compName, round, h: res.h, a: res.a, hg: res.hg, ag: res.ag, pen: res.pen, r, home };
+  const m = { date: G.cal[G.ci].date, comp: compName, round, h: res.h, a: res.a, hg: res.hg, ag: res.ag, pen: res.pen, r, home }; if (res.neu) m.neu = 1;
   if (fr) {   // amistoso: só renda de bilheteria (público menor); não mexe em torcida, diretoria, retrospecto nem média de público
     m.fr = true; G.mlog.unshift(m); chargeTrip(m, res, me, opp);
     if (home) { const att = Math.round((res.pub && res.pub.n || attendance(me, opp)) * .55); if (res.pub) { res.pub.n = att; res.pub.fr = 1; } m.att = att; res.att = att; fin('ing', att * me.price / 1e6); fin('stad', -(me.cap * 10 / 1e6)); }
@@ -8966,7 +8980,7 @@ function folStep(t) {   // vaivém dos seguidores com o Painel aberto: a torcida
 }
 // ---------- painel vivo: classificação de todos os campeonatos, resultados e notícias que se alternam sozinhos ----------
 const DL = { key: '', tk: '', pass: {}, ci: 0, hi: 0, ri: 0, at: {} };   // o que está na tela agora e a hora da próxima troca de cada quadro
-const DLT = { tab: 8000, club: 9000, hero: 7000, res: 4500 };
+const DLT = { tab: 8000, club: 9000, hero: 7000, res: 4500, sq: 6000 };
 const dlRows = () => gfcLand() ? 7 : 10;
 const dlKeys = () => { const own = DK[me().div] || me().lg, l = [].concat(...['BR', 'UF', 'SA', 'EU', 'WD', 'FE', 'KL', 'SE'].map(compList)).filter(k => isUF(k) ? BIGUF.includes(k) && getC(k) && !getC(k).champ : COMPS[k] || ['wc', 'wwc', 'ca', 'euro', 'fz', 'elim', 'oly'].includes(k)); const mine = l.filter(k => { const C = k === 'copa' ? G.cup : getC(k); return k !== own && C && C.teams && C.teams.includes(G.me); }); return [...new Set([own].concat(mine, l))]; };
 function dlBlocks(k) {   // campeonato em blocos: t = título do bloco, r = linhas prontas da tabela; k = 1 quando são confrontos de mata-mata
@@ -9093,6 +9107,7 @@ function dlTick() {
   if (e = on('club', '.dh-cl')) { const n = dlClub().length; if (n > 1) { DL.ci = (DL.ci + 1) % n; dlSwap(e.querySelector('.dcx'), dlClubTx()); } }
   if (on('hero', '.dh-hd')) { const h = $('#hnt'), n = document.querySelectorAll('.hnd button').length; if (h && n > 1) h.scrollTo({ left: h.clientWidth * (Math.round(h.scrollLeft / (h.clientWidth || 1)) + 1), behavior: noMotion() ? 'auto' : 'smooth' }); }
   if (on('res', '.dh-rs')) dlRoll();
+  if (e = on('sq', '.dh-sq')) sqRoda(e);
   if (now >= (DL.at.fol || 0)) { dlFol(); dlWait('fol', 5000 + Math.random() * 11000); }
 }
 setInterval(() => { try { dlTick(); } catch (e) { } }, 500);
@@ -9206,7 +9221,7 @@ function tDash() {
   const lr = dlRes(), rn = Math.min(lr.length, dlResN()), res = panelNP('Resultados', '🕑', rn ? `<div class="drw"><div class="drs">${Array.from({ length: rn }, (x, i) => dlResRow(lr[(DL.ri + i) % lr.length])).join('')}</div></div>` : '<div class="pb mu">Os resultados aparecem aqui depois da primeira partida.</div>', '<span data-a="dres" style="cursor:pointer">Ver no calendário</span>').replace('class="panel"', 'class="panel dh-rs"');
   const as = `<div class="dh-as"><div class="rw" data-a="tab" data-v="stats">${crest(t, 38)}<div><small>Seguidores</small><div class="fol"><b id="fol">${folNow(t).toLocaleString('pt-BR')}</b><span class="fdt"></span></div></div></div>${t.spon ? `<div class="rw" data-a="go" data-p="fin" data-f="spon"><span class="dsp">${nwe(t.spon.name)}</span><div><small>Patrocinador</small>${money(t.spon.val)}/ano</div></div>` : ''}<div class="bt"><button class="btn sm" data-a="go" data-p="squad" data-s="lineup">📋 Escalação</button><button class="btn sm" data-a="go" data-p="squad" data-s="market">🔁 Mercado</button></div></div>`;
   const al = ban + cmFaixa() + fzFaixa() + (G.fired || sl[1] !== 'red' ? '' : sackPanel());
-  return (al ? `<div class="dal">${al}</div>` : '') + `<div class="dh"><div class="dh-l">${club}${scPainel()}</div>${tab}${news}${nx}<div class="dh-sd">${res}${as}</div></div>`;
+  return (al ? `<div class="dal">${al}</div>` : '') + `<div class="dh"><div class="dh-l">${club}${scPainel()}</div>${tab}<div class="dh-n">${news}${sqPainel()}</div>${nx}<div class="dh-sd">${res}${as}</div></div>`;
 }
 document.addEventListener('scroll', e => {   // carrossel de manchetes: marca a bolinha da manchete visível
   const h = e.target; if (!h || h.id !== 'hnt') return; const n = document.querySelectorAll('.hnd button').length || 1, x = h.scrollLeft / (h.clientWidth || 1), i = Math.round(x) % n;
@@ -11991,7 +12006,7 @@ function xGoals(hn, an, dur) { const ev = []; hn.forEach(n => ev.push({ m: R.rnd
 function xRes(x) { const g = x.side === 0 ? [x.hg, x.ag] : [x.ag, x.hg]; if (x.pen) return (x.pen[0] > x.pen[1] ? 0 : 1) === x.side ? 'V' : 'D'; return g[0] > g[1] ? 'V' : g[0] < g[1] ? 'D' : 'E'; }
 function xPush(x) {
   x.date = G.cal && G.cal[G.ci] ? G.cal[G.ci].date : G.date; XQ.push(x); if (XQ.length > 12) XQ.shift();
-  const L = xt().log; L.unshift({ y: G.year, d: x.date, tag: x.tag, comp: x.comp, round: x.round, h: x.H.n, a: x.A.n, hg: x.hg, ag: x.ag, pen: x.pen, side: x.side }); if (L.length > 20) L.length = 20;
+  const L = xt().log; L.unshift({ y: G.year, d: x.date, tag: x.tag, comp: x.comp, round: x.round, h: x.H.n, a: x.A.n, hg: x.hg, ag: x.ag, pen: x.pen, side: x.side }); if (L.length > 60) L.length = 60;
   if (x.tag !== 'Seleção') { const r = xRes(x), my = x.side === 0 ? x.H : x.A, op = x.side === 0 ? x.A : x.H, g = x.side === 0 ? [x.hg, x.ag] : [x.ag, x.hg];
     pushNews(x.tag + ' (' + my.n + '): ' + (r === 'V' ? 'vitória' : r === 'D' ? 'derrota' : 'empate') + ' por ' + g[0] + 'x' + g[1] + (x.side === 0 ? ' contra ' : ' em ') + op.n + ' (' + x.comp + (x.round ? ' • ' + x.round : '') + ').', 'result'); }
   return x;
@@ -12532,7 +12547,7 @@ function mdHome() {
     + (n.wx ? `<div class="info">${ambInfo({ wx: n.wx, x: 1 })}</div>` : '') : `<div class="mu">${G.md.r >= mdLen() ? 'Temporada encerrada. Toque em Resumo para começar a próxima.' : 'Sem jogo marcado na tabela agora. Toque em Jogar para avançar até o próximo compromisso.'}</div>`;
   const nw = (G.nw || []).slice(0, 6).map(x => `<div style="padding:6px 0;border-bottom:1px solid var(--ln,rgba(255,255,255,.08))"><b style="font-size:13px">${nwe(x.h)}</b><div class="mu" style="font-size:12px">${nwe(x.b || '')}</div></div>`).join('');
   const sl = mdSackLevel(), cof = (G.md.cand && G.md.cand.of || []).length;
-  return (cof && !G.md.fired ? `<div class="msg ok" data-a="mdnav" data-p="prof" style="cursor:pointer;margin:10px 16px 0">💼 ${cof} time(s) querem você. Toque para ver em Perfil.</div>` : '')
+  return sqMd() + (cof && !G.md.fired ? `<div class="msg ok" data-a="mdnav" data-p="prof" style="cursor:pointer;margin:10px 16px 0">💼 ${cof} time(s) querem você. Toque para ver em Perfil.</div>` : '')
     + (G.md.fired ? '' : `<div class="msg ${sl[1] === 'red' ? 'err' : ''}" style="margin:10px 16px 0;font-size:13px">🪑 Situação no cargo: <b class="${sl[1]}">${sl[0]}</b> <span class="mu">• ${sl[2]}</span></div>`)
     + `<div class="g2"><div class="gc">` + (k === 'kl' && G.md.r < mdLen() ? kgNext(i) : mdNxP(k, n, nx + `<div class="mu" style="font-size:12px;margin-top:8px">${mdStatRow(k, i)}</div>`))
     + (nw ? panel('Notícias', '📰', nw) : '') + '</div><div class="gc">'
@@ -13045,6 +13060,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="aovivo.js"></script>
 <script src="campeao.js"></script>
 <script src="menus.js"></script>
+<script src="sequencias.js"></script>
 <script src="extintos.js"></script>
 <script src="historico.js"></script>
 <script src="historico-desafios.js"></script>
