@@ -51,7 +51,7 @@ const onPriv = f => function (...a) { return priv(() => f.apply(this, a)); };
   nwKO = onPriv(nwKO); nwFinal = onPriv(nwFinal); nwGroups = onPriv(nwGroups); nwPreview = onPriv(nwPreview); nwAfter = onPriv(nwAfter); nwBack = onPriv(nwBack); nwLowPhase = onPriv(nwLowPhase); jrBuild = onPriv(jrBuild);
   marketTick = onPriv(marketTick); scTick = onPriv(scTick); scSeason = onPriv(scSeason); pressCheck = onPriv(pressCheck); jobExpire = onPriv(jobExpire); genYouth = onPriv(genYouth); chargeTrip = onPriv(chargeTrip); achCheck = onPriv(achCheck);
   nwSeasonEnd = onPriv(nwSeasonEnd); nwQual = onPriv(nwQual); nwRetire = onPriv(nwRetire); nwLowRel = onPriv(nwLowRel); computeAwards = onPriv(computeAwards);   // virada de ano
-  sqAlert = onPriv(sqAlert); jurNewsD = onPriv(jurNewsD); jurNewsJ = onPriv(jurNewsJ); finPre = onPriv(finPre); finPost = onPriv(finPost); sedeNews = onPriv(sedeNews); regAnnounce = onPriv(regAnnounce); }
+  sqAlert = onPriv(sqAlert); jurNewsD = onPriv(jurNewsD); jurNewsJ = onPriv(jurNewsJ); finPre = onPriv(finPre); finPost = onPriv(finPost); sedeNews = onPriv(sedeNews); regAnnounce = onPriv(regAnnounce); evNews = onPriv(evNews); }
 
 // ---------- quem é quem ----------
 // Lugar = posição em ids, nicks, done, px e gone. Os outros técnicos: onSl() dá os lugares, onOts() os clubes; onNi/onNm dão o nome pelo lugar e pelo clube.
@@ -196,7 +196,7 @@ function onBack(d) {   // este aparelho estava em outra rodada: volta para a de 
 function onVer(r) { const o = G.on, c = o.cvl = o.cvl || {}; c[r.l] = r.d.cv !== onCv() ? 1 : 0; o.cvx = onSl().some(i => c[i] && !onGone(i)) ? 1 : 0; }   // o amigo está em outra versão do jogo?
 
 // ---------- rodada ----------
-const ONV = 7;   // aumentar quando este arquivo mudar as regras da sala
+const ONV = 8;   // aumentar quando este arquivo mudar as regras da sala
 let ONCV = 0; const onCv = () => ONCV || (ONCV = onHash(ONV + [...document.scripts].filter(s => !s.src && s.text.length > 5e4).map(s => s.text).join('')));   // versão do jogo (todos precisam ter a mesma)
 const ONTK = ['form', 'style', 'lineup', 'cap', 'youthLvl'];
 function onCard1(id) { const t = T(id || G.me), c = { money: t.money, pop: t.pop, price: t.price }; ONTK.forEach(k => { c[k] = t[k]; }); c.pl = t.squad.map(P).map(p => [p.id, p.contract, p.wage, p.fg || 0, p.listed ? 1 : 0]); return c; }
@@ -595,7 +595,7 @@ function onSum() {   // resumo do mundo: igual em todos os aparelhos quando est�
   if (G.cx.inter && G.cx.inter.v2) interPrep(G.cx.inter);   // o confronto é montado por quem olhar primeiro: aqui fica igual em todos
   const h = {}, on = id => G.on.ids.includes(id); Object.keys(G).sort().forEach(k => { if (!ONMY.has(k) && !(k === 'seasonHist' && G[k].length) && !['players', 'teams', 'ys', 'yr'].includes(k)) h[k] = onHash(onHs(G[k])); });
   h.jd = onHash(onHs(ONJD.map(k => (jd()[k])))); h.nid = G.on.wn; h.sc = onHash(onHs([G.on.sc, G.on.du, G.on.last]));
-  if (G.on.hist) h.hi = onHash(onHs(G.on.hist)); let s = ''; Object.values(G.players).forEach(p => { s += [p.id, p.name, p.club, p.ovr, p.inj, p.susp, p.g, p.gl, p.as, p.y, p.ca, on(p.club) ? '' : p.contract].join() + ';'; }); h.pl = onHash(s); if (ONS.dbg) ONS.dbg.pl = s;
+  if (G.on.hist) h.hi = onHash(onHs(G.on.hist)); let s = ''; Object.values(G.players).forEach(p => { s += [p.id, p.name, p.club, p.ovr, p.pot, p.inj, p.susp, p.g, p.gl, p.as, p.y, p.ca, on(p.club) ? '' : p.contract].join() + ';'; }); h.pl = onHash(s); if (ONS.dbg) ONS.dbg.pl = s;
   s = ''; G.teams.forEach(t => { s += [t.id, t.div, t.rep, onHs(t.s), t.squad.slice().sort((a, b) => a - b).join('.'), on(t.id) ? '' : [t.money.toPrecision(8), t.form, t.style].join()].join() + ';'; }); h.tm = onHash(s); if (ONS.dbg) ONS.dbg.tm = s;
   h.h = onHash(Object.keys(h).sort().map(k => k + h[k]).join()).toString(36); G.on.hs = h; return h;
 }
