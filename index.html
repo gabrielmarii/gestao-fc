@@ -2464,7 +2464,7 @@ function ambTalk(wx, pub, nm, x) {   // comentários do primeiro minuto
 const VWHY = { an: ['impedimento', 'impedimento', 'impedimento', 'toque de mão no ataque', 'falta no início da jogada'], pen: ['toque de mão na área', 'calço dentro da área', 'puxão na área'], pc: ['o defensor tocou só na bola', 'o contato foi fora da área', 'não houve contato'], ok: ['posição legal', 'sem falta na jogada'], rd: ['entrada com força excessiva', 'solada', 'chance clara de gol impedida'], rc: ['o lance não era para expulsão'] };
 VWHY.pm = VWHY.pen;
 const varMk = (e, k) => { e.vk = k; e.why = R.pick(VWHY[k]); return e; };
-const varHas = (k, opt) => ambOn('v') && !opt.fr && k !== 'c' && k !== 'd';
+const varHas = (k, opt) => !(G && G.hy) && ambOn('v') && !opt.fr && k !== 'c' && k !== 'd';
 function varDeco(ev, dur, who, kl) {   // partidas dos times extras: os gols já estão sorteados; s = lado, q = lado de um lance sem gol
   if (!ambOn('v')) return ev; const L = ev.slice(), add = (s, k) => L.push(varMk({ m: R.rnd(3, dur - 2), q: s, n: who(s) }, k));
   L.forEach(e => { if (e.s == null || e.t || e.vk) return; const r = Math.random(); if (r < .1) varMk(e, 'ok'); else if (r < .17 && !kl) varMk(e, 'pen'); });
@@ -7920,7 +7920,7 @@ const unpackSave = s => JSON.parse(s.charAt(0) === 'Z' ? lzUnpack(s.slice(1)) : 
 let saveT = null;
 // Comprimir leva de 2 a 3 segundos num celular e trava a tela. O save online é gravado a toda hora e fica só no IndexedDB, que tem espaço: vai sem comprimir.
 const svPack = g => g.on && typeof SVDB !== 'undefined' && SVDB.db ? JSON.stringify(g) : packSave(g);
-const svKey = () => G && G.av ? AVLS + G.av.k : G && G.on ? ONKEY : G && G.mode ? (G.mode === 'cc' ? ccKey(G.cc.id) : MDK[G.mode]) : SKEY;   // carreiras próprias (feminino e Kings League) têm save separado
+const svKey = () => G && G.hy ? HYIX : G && G.av ? AVLS + G.av.k : G && G.on ? ONKEY : G && G.mode ? (G.mode === 'cc' ? ccKey(G.cc.id) : MDK[G.mode]) : SKEY;   // carreiras próprias (feminino e Kings League) têm save separado
 function save(now) {   // agrupa gravações seguidas (a compressão leva uma fração de segundo); save(true) grava na hora
   if (LVP && LVP.st === 'probe') return true;   // ensaio do dia: nada é gravado
   if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } svWrite(svKey(), svPack(G), G); return true; } } catch (e) { svFail(e); } return false; }
@@ -8021,7 +8021,7 @@ const ICON = { liga: LGO.liga, copa: LGO.copa, b: LGO.b, est: LGO.est, lib: LGO.
 Object.keys(COMPS).forEach(k => { if (!ICON[k]) ICON[k] = COMPS[k].ic; });
 const NICON = { result: '⚽', injury: '🏥', market: '💼', title: '🏆', club: '🏟️' };
 const GLAB = { A: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], M: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], D: ['Finalização', 'Passe', 'Velocidade', 'Defesa', 'Físico', 'Técnica'], G: ['Reflexos', 'Passe', 'Agilidade', 'Posicionamento', 'Físico', 'Saída de bola'] };
-let queue = [], lastPage = null, liveTimer = null, AVU = null, CCU = null;   // AVU: telas de lista, espera e escolha dos campeonatos avulsos (avulso.js)
+let queue = [], lastPage = null, liveTimer = null, AVU = null, CCU = null, HYU = null;   // AVU: telas de lista, espera e escolha dos campeonatos avulsos (avulso.js)
 // CCU: tela do criador de campeonato (campeonato.js)
 
 function ui() { const u = G.ui = G.ui || {}; u.page = u.page || 'home'; u.tab = (u.tab && u.tab !== 'press') ? u.tab : 'next'; u.sub = u.sub || { squad: 'list', fin: 'gas', comp: 'table' }; u.mk = u.mk || { g: 'all', age: 40, ovr: 50, sort: 'ovr', src: 'all' }; u.champ = u.champ || 'liga'; return u; }
@@ -8769,10 +8769,12 @@ function actBar() {
   return `<div ${bjA(bk)}>${nm && nm.idx === G.ci ? crest(T(nm.h === G.me ? nm.a : nm.h), 30) : ''}<div class="t"><b>${t1}</b><span class="mu">${t2}</span></div>${bjCup(bk)}${yq}<button class="btn gold" data-a="play">${bt}</button>${PCKH}</div>`;
 }
 function render() {
+  if (HYU) { hyScreen(); return; }   // Anos Históricos (historico.js)
   if (AVU) { avScreen(); return; }   // campeonatos avulsos (avulso.js)
   if (CCU) { ccScreen(); return; }   // criador de campeonato (campeonato.js)
   if (!G) { applyTheme(null); startScreen(); if (lastPage !== 'start') { window.scrollTo(0, 0); lastPage = 'start'; } return; }
   if (G.av) { avRender(); return; }
+  if (G.hy) { hyRender(); return; }
   if (G.mode === 'cc') { ccRender(); return; }
   if (G.mode) { mdRender(); return; }
   abSync();
@@ -10975,6 +10977,7 @@ function svInfoG(g, raw) {   // resumo do save direto do jogo aberto (sem descom
 // localStorage; a cópia no localStorage é só para abrir rápido. Se o save não couber mais no localStorage, a cópia de lá é apagada
 // (para nunca ficar uma versão velha valendo) e o jogo segue só com o IndexedDB.
 function svWrite(k, raw, g) {
+  if (g && g.hy) { hyWrite(raw, g); return; }   // Anos Históricos: um save por ano (historico.js)
   if (g && g.av) { avWrite(raw, g); return; }   // campeonato avulso: banco próprio (avulso.js)
   if (k === ONKEY && SVDB.db) {   // a temporada online cresce a cada ano: também vai para o IndexedDB
     SVDB.raw.on = raw; svIdb('readwrite', st => st.put({ n: 'on', raw }, 'on')).then(() => { try { localStorage.removeItem(k); } catch (e) { } })   // a cópia antiga do localStorage só sai depois de gravar aqui
@@ -11062,7 +11065,7 @@ function startScreen() {
   <div class="feat"><span>🏆 ${ncomp} competições</span><span>🌎 Brasil • Europa • Mundo</span><span>💰 Mercado e finanças</span></div></div>
   ${typeof onCard === 'function' ? onCard() : ''}${slotCards()}
   <button class="btn sm ghost" data-a="importsave" style="width:100%;margin-bottom:10px">📂 Restaurar backup no Save ${SLOT}</button>
-  ${typeof flCard === 'function' ? flCard() : ''}${typeof avCard === 'function' ? `<div class="stit">Um campeonato de cada vez<i></i></div>` + avCard() : ''}${mdCards()}${typeof ccCard === 'function' ? ccCard() : ''}
+  ${typeof flCard === 'function' ? flCard() : ''}${typeof hyCard === 'function' ? `<div class="stit">Jogue o passado<i></i></div>` + hyCard() : ''}${typeof avCard === 'function' ? `<div class="stit">Um campeonato de cada vez<i></i></div>` + avCard() : ''}${mdCards()}${typeof ccCard === 'function' ? ccCard() : ''}
   <div class="stit">Seu perfil<i></i></div><div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" id="coach" value="${pick.coach.replace(/"/g, '&quot;')}" maxlength="24" data-c="pcoach" autocomplete="off">
   <div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${pick.diff == i ? 'on' : ''}" data-a="pdiff" data-v="${i}"><b>${d[0]}</b><small>${d[1]}</small></div>`).join('')}</div>
   ${typeof elChips === 'function' ? `<div class="lab">Seu elenco</div>${elChips('pel', pick.el)}` : ''}
@@ -12864,6 +12867,8 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="avulso.js"></script>
 <script src="ligas-dados.js"></script>
 <script src="ligas.js"></script>
+<script src="historico.js"></script>
+<script src="historico-1999.js"></script>
 <script src="rivais.js"></script>
 <script src="base-real.js"></script>
 <script src="evolucao.js"></script>
