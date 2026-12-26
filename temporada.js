@@ -8,7 +8,9 @@
      prox  "quero a próxima temporada", com contratos e caixa; com todos, o ano vira igual em cada aparelho (onYear)
      pede / mundo  se algum dia os mundos ficarem diferentes, quem entrou recebe o mundo de quem criou a sala (onBoss);  sair  desistência
    A rodada vira quando todos terminam. O estado fica em G.on, com uma posição por lugar (0 criou a sala, 1 e 2 entraram); no resto do jogo, hum(id) diz se o
-   clube é de um dos técnicos. O tamanho da sala vai no texto do clube de quem criou ("Flamengo|200|3"); sem ele, a sala é de dois. */
+   clube é de um dos técnicos. O tamanho da sala vai no texto do clube de quem criou ("Flamengo|200|3"); sem ele, a sala é de dois.
+   O quarto campo com L ("Flamengo|200|3|L|") é o modo livre, com todas as competições na mesma temporada (livre.js). O quinto com E ("Palmeiras||3||E")
+   diz que aquele técnico vai montar o elenco um por um antes de começar (elenco.js). Esta versão manda sempre os cinco campos: quem manda menos está desatualizado. */
 'use strict';
 const TSB = { url: 'https://oksowsgbbyxnwispgzir.supabase.co', key: 'sb_publishable_3LuDylFJ8_7oa2NV-VoXjA_Ruj_q7G-' };   // chave pública: só permite chamar as funções ts_*
 const ONLOB = 'gestaofc5_sala', ONINF = 'gestaofc5_on_i', ONSITE = 'https://gabrielmarii.github.io/gestao-fc/', ONFAR = 90;   // ONFAR: segundos sem sinal para considerar que o amigo saiu
@@ -73,20 +75,22 @@ const onPos = id => { const t = T(id), l = standings(lkey(t)), i = l.indexOf(t);
 
 // Dinheiro inicial: quem cria a sala escolhe e ele vai junto do clube na sala ("Flamengo|200"); sem valor, cada clube começa com o seu normal.
 // O terceiro campo é o número de jogadores ("Flamengo|200|3"). Quem entra numa sala de 3 manda o seu clube como "Palmeiras||3": é assim que o servidor sabe que a versão do jogo aceita 3.
-const ONMX = 3, onSize = room => { const j = room.jogadores.find(x => x.lugar === 0), n = j ? +j.clube.split('|')[2] : 0; return n > 2 ? Math.min(ONMX, n) : 2; }, onClubN = j => j.clube.split('|')[0];
+const ONMX = 3, onSize = room => { const j = room.jogadores.find(x => x.lugar === 0), n = j ? +j.clube.split('|')[2] : 0; return n > 2 ? Math.min(ONMX, n) : 2; }, onLv = room => room.jogadores.some(x => x.lugar === 0 && x.clube.split('|')[3] === 'L'), onDr = j => j.clube.split('|')[4] === 'E', onClubN = j => j.clube.split('|')[0];
 const ONMON = [0, 50, 100, 200, 500, 1000], onCaixa = room => { const j = room.jogadores.find(x => x.lugar === 0); return j ? injClean(j.clube.split('|')[1]) : 0; };
+const onTxt = z => '|' + (z.cx || '') + '|' + (z.n || 2) + '|' + (z.fl ? 'L' : '') + '|' + (z.dr ? 'E' : '');   // o que vai junto do nome do clube
 const onMonTx = v => v ? 'Todos começam com <b>' + money(v) + '</b> em caixa.' : 'Cada clube começa com o seu orçamento normal.';
 // ---------- começo e retomada ----------
 function onStart(L, room) {   // todos entraram: cada aparelho cria o mesmo mundo a partir da semente
   if (G) { save(true); G = null; }
+  if ((onLv(room) || room.jogadores.some(onDr)) && room.jogadores.some(j => j.clube.split('|').length < 5)) { try { localStorage.removeItem(ONLOB); } catch (e) { } $('#modal').innerHTML = ''; render(); alert2('Alguém entrou com uma versão antiga do jogo, que não tem o modo livre nem a montagem do elenco. Atualizem todos os aparelhos e criem outra sala.'); return; }
   const js = room.jogadores.slice().sort((a, b) => a.lugar - b.lugar), ids = js.map(j => onClubs.find(c => c.n === j.clube.split('|')[0]).id), cx = onCaixa(room);
-  ONB = { code: room.codigo, tok: L.token, slot: L.lugar, ids, nicks: js.map(j => j.nick), seed: +room.semente, seq: 0, rd: 0, done: ids.map(() => null), out: [], props: [], last: {}, lm: {}, sc: {}, du: [], ops: [], h: '', hs: {}, wn: 1, pn: 1e6 * (L.lugar + 1) + 1, log: [] };
+  ONB = { code: room.codigo, tok: L.token, slot: L.lugar, ids, nicks: js.map(j => j.nick), seed: +room.semente, seq: 0, rd: 0, done: ids.map(() => null), out: [], props: [], last: {}, lm: {}, sc: {}, du: [], ops: [], h: '', hs: {}, wn: 1, pn: 1e6 * (L.lugar + 1) + 1, log: [] }; if (onLv(room)) ONB.fl = 1; if (js.some(onDr)) { ONB.dr = js.map(j => onDr(j) ? 1 : 0); ONB.dp = js.map(() => []); }
   ids.forEach(id => { ONB.sc[id] = { j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0 }; });
   Math.random = lvRng(+room.semente); ONW = true;
   try { newGame(ids[L.lugar], js[L.lugar].nick, 1); if (cx) ids.forEach(id => { T(id).money = cx; }); onSide(false); } finally { Math.random = ONR; ONW = false; ONB = null; }
   G.on.lc = ids.map(onCard1); G.sack = 0; G.ycfg = { auto: 1 }; xt().auto = 1; G.on.h = onSum().h;
   try { localStorage.removeItem(ONLOB); } catch (e) { } save(true); onInf(); queue = []; lastPage = null; ONS.q = []; ONS.room = room; $('#modal').innerHTML = ''; render(); onKick();
-  openModal(`${X()}<h3>👥 Começou a temporada!</h3><div class="msg ok">Você comanda o <b>${me().name}</b>. ${onSl().map(i => `${onNi(i)} comanda o <b>${T(G.on.ids[i]).name}</b>.`).join(' ')} ${onMonTx(cx)}</div><div class="mu" style="font-size:14px">• O mercado é um só: quem contratar primeiro leva.<br>• A rodada vira quando ${onTds()} terminam o jogo do dia.<br>• Para levar um jogador de um amigo, mande uma proposta: ele aceita ou recusa.<br>• No confronto direto os dois técnicos jogam a mesma partida ao vivo: cada um comanda o seu time.${onTri() ? ' Quem está de fora acompanha o placar.' : ''}</div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="close">Bora!</button>`);
+  openModal(`${X()}<h3>${flOn() ? '🔥 Começou o modo livre!' : '👥 Começou a temporada!'}</h3><div class="msg ok">Você comanda o <b>${me().name}</b>. ${onSl().map(i => `${onNi(i)} comanda o <b>${T(G.on.ids[i]).name}</b>.`).join(' ')} ${onMonTx(cx)}</div><div class="mu" style="font-size:14px">${flOn() ? `• O seu clube está em <b>${flNum()} competições</b> nesta temporada. A lista fica em Início › ${onTri() ? 'Disputa' : 'Duelo'}.<br>• É no máximo um jogo por dia, e o elenco descansa mais rápido.<br>• Não quer jogar todos? Toque em ⏩ para simular só um jogo ou vários de uma vez.<br>` : ''}• O mercado é um só: quem contratar primeiro leva.<br>• A rodada vira quando ${onTds()} terminam o jogo do dia.<br>• Para levar um jogador de um amigo, mande uma proposta: ele aceita ou recusa.<br>• No confronto direto os dois técnicos jogam a mesma partida ao vivo: cada um comanda o seu time.${onTri() ? ' Quem está de fora acompanha o placar.' : ''}</div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="${elOpen() ? 'elgo' : 'close'}">${elOpen() ? 'Montar meu elenco' : 'Bora!'}</button>`);
 }
 function onInf() { try { localStorage.setItem(ONINF, JSON.stringify({ c: me().name, o: onJoin(onSl().map(i => G.on.nicks[i])), ocs: onOts().map(id => T(id).name), code: G.on.code, d: G.date, over: G.on.over || 0 })); } catch (e) { } }
 const onInfo = () => { try { return localStorage.getItem(ONKEY) || SVDB.raw.on ? JSON.parse(localStorage.getItem(ONINF)) || {} : null; } catch (e) { return null; } };
@@ -120,19 +124,19 @@ async function onLoop() {
 // onBoss() cria ('sala' com o código), os outros entram e confirmam ('salaok'). A mudança acontece na virada do ano, no mesmo ponto da
 // fila para todos. o.nx = sala combinada {c: código, n: tamanho, tok, sl: meu lugar nela, mp, ok}; o.sb = jogadas das salas anteriores (o.seq
 // continua contando dali); o.mp = [lugar no servidor] -> lugar na disputa, porque a ordem de entrada pode mudar (o.lg é a forma antiga, só para dois).
-const ONTROCA = 2500, onSq = () => G.on.seq - (G.on.sb || 0);
+const ONTROCA = () => flOn() ? 400 : 2500, onSq = () => G.on.seq - (G.on.sb || 0);
 const onSlot = l => { const o = G.on; return o.mp ? o.mp[l] == null ? l : o.mp[l] : o.lg == null ? l : l === o.lg ? o.slot : 1 - o.slot; };
 const onIn = r => { const b = G.on.sb || 0; return r.jogadas.map(x => Object.assign(x, { s: x.s + b, l: onSlot(x.l) })); };
 const onBase = i => onClubs.find(c => c.id === G.on.ids[i]).n;
 async function onNova(off) {   // combina a próxima sala, só perto do fim da temporada (sala parada por 60 dias é apagada)
   const o = G.on, x = o.nx, lv = onLive(), boss = lv[0] === o.slot, lone = lv.length < 2;
   if (x && x.tok) { const k = x.c + (o.over ? 1 : 0); if (boss && !x.ok && ONS.nxs !== k) { ONS.nxs = k; onSend('sala', { c: x.c, n: x.n }); } return; }   // repete o convite: o amigo pode ter recebido numa versão antiga
-  if (!(x || onSq() > ONTROCA && ONS.err !== 2 && (o.over || +G.date.slice(5, 7) >= 11))) return;
+  if (!(x || onSq() > ONTROCA() && ONS.err !== 2 && (o.over || +G.date.slice(5, 7) >= 11))) return;
   try {
     if (!x && boss) {
-      const n = lv.length, r = await onRpc('ts_criar', { p_nick: o.nicks[o.slot], p_clube: onBase(o.slot) + (n > 2 ? '|0|' + n : '') }); if (off()) return; o.nx = { c: r.sala.codigo, tok: r.token, n, sl: 0, mp: { 0: o.slot } };
+      const n = lv.length, r = await onRpc('ts_criar', { p_nick: o.nicks[o.slot], p_clube: onBase(o.slot) + onTxt({ cx: 0, n, fl: o.fl }) }); if (off()) return; o.nx = { c: r.sala.codigo, tok: r.token, n, sl: 0, mp: { 0: o.slot } };
       if (lone) { o.nx.ok = 1; save(true); if (ONS.em && ONS.em.isConnected) onEndModal(); } else { ONS.nxs = o.nx.c + (o.over ? 1 : 0); onSend('sala', { c: o.nx.c, n }); save(true); }
-    } else if (x && !boss) { const r = await onRpc('ts_entrar', { p_codigo: x.c, p_nick: o.nicks[o.slot], p_clube: onBase(o.slot) + (x.n > 2 ? '||' + x.n : '') }); if (off()) return; x.tok = r.token; x.sl = r.lugar; onSend('salaok', { c: x.c, l: x.sl }); save(true); }
+    } else if (x && !boss) { const r = await onRpc('ts_entrar', { p_codigo: x.c, p_nick: o.nicks[o.slot], p_clube: onBase(o.slot) + onTxt({ n: x.n }) }); if (off()) return; x.tok = r.token; x.sl = r.lugar; onSend('salaok', { c: x.c, l: x.sl }); save(true); }
   } catch (e) { if (!off() && x && (e.message === 'sala_cheia' || e.message === 'sala_nao_existe')) { o.nx = null; onSend('salano', { c: x.c }); } }   // a entrada se perdeu no caminho: pede outra sala
 }
 function onTroca() {   // na virada do ano: passa para a sala combinada
@@ -144,7 +148,9 @@ function onDrain() {
   while (ONS.q.length && !LVS) { const r = ONS.q.shift(); if (r.s <= o.seq) continue; if (r.t !== 'lv') lv = false; try { onApply(r); } catch (e) { NWERR.push('jogada ' + r.t + ': ' + e.message + ' ' + (e.stack || '').split('\n')[1]); } o.seq = r.s; if (o.vira) { delete o.vira; onTroca(); save(true); } ch = true; }
   if (!ONS.fresh) return;
   if (ch) { save(); onInf(); }
+  if (elOpen()) { if (ch) onDraw(); return; }   // montando o elenco: a primeira rodada espera
   if (!o.over && !o.done[o.slot] && !onMine()) { onReady(null); ch = true; }   // dia sem jogo do seu clube: não faz o amigo esperar
+  else if (ONS.sim && onSimGo()) ch = true;
   if (ch && !(lv && d0 && o.duel === d0 && !ddMy())) onDraw();   // de fora do confronto, cada lance só atualiza o placar (ddWatch)
   if (ddMy() && (!DV || DV.D !== o.duel || !ddEl())) ddOpen();   // a tela pode ter ficado presa no confronto anterior
 }
@@ -156,7 +162,7 @@ const onAway = i => onLonge(i) > ONFAR, onAways = () => onSl().map(i => +onAway(
 
 function onApply(r) {
   const o = G.on, mine = r.l === o.slot, d = r.d;
-  if (r.t === 'op') { onOp(r, mine, d); return; }
+  if (r.t === 'op') { if (d.f === 'pega') elOn(r, mine, d); else onOp(r, mine, d); return; }
   if (r.t === 'prop') {
     const p = P(d.pid), own = d.to || o.ids.find((id, i) => i !== r.l); if (!p || p.club !== own || p.loan) { if (mine) onDone(r.k, { st: 'err', msg: 'O jogador não está mais disponível.' }); return; }
     if (mine) { o.props = o.props.filter(x => x.pid !== d.pid); o.props.push({ pid: d.pid, fee: d.fee, rd: o.rd }); onDone(r.k, { st: 'ok', msg: 'Proposta de ' + money(d.fee) + ' enviada para ' + onNm(own) + '. Você será avisado da resposta.' }); }
@@ -190,7 +196,7 @@ function onBack(d) {   // este aparelho estava em outra rodada: volta para a de 
 function onVer(r) { const o = G.on, c = o.cvl = o.cvl || {}; c[r.l] = r.d.cv !== onCv() ? 1 : 0; o.cvx = onSl().some(i => c[i] && !onGone(i)) ? 1 : 0; }   // o amigo está em outra versão do jogo?
 
 // ---------- rodada ----------
-const ONV = 7;   // aumentar quando este arquivo mudar as regras da sala
+const ONV = 8;   // aumentar quando este arquivo mudar as regras da sala
 let ONCV = 0; const onCv = () => ONCV || (ONCV = onHash(ONV + [...document.scripts].filter(s => !s.src && s.text.length > 5e4).map(s => s.text).join('')));   // versão do jogo (todos precisam ter a mesma)
 const ONTK = ['form', 'style', 'lineup', 'cap', 'youthLvl'];
 function onCard1(id) { const t = T(id || G.me), c = { money: t.money, pop: t.pop, price: t.price }; ONTK.forEach(k => { c[k] = t[k]; }); c.pl = t.squad.map(P).map(p => [p.id, p.contract, p.wage, p.fg || 0, p.listed ? 1 : 0]); return c; }
@@ -217,11 +223,11 @@ function onTurn(dl) {   // o dia vale para todos; dl: placar do confronto direto
   });
   if (DV && dl) DV.out = out;
   o.props = o.props.filter(x => o.rd - x.rd < 6 && P(x.pid) && onIsOt(P(x.pid).club)); G.offers = G.offers.filter(x => !x.on || o.rd - x.rd < 6);
-  o.h = onSum().h; o.ops = []; const more = ONS.q.length > 3;
+  const qk = ONS.qk; ONS.qk = 0; o.h = onSum().h; o.ops = []; const more = ONS.q.length > 3 || !!(ONS.sim && !(DV && dl));   // more: atrasado na fila ou simulando em sequência, sem telas
   if (o.over) { queue.push(onEndModal); }
-  playDay(out, ev0, more, false); if (more) { queue = queue.filter(f => f === onEndModal); ONS.skip++; if (o.over && ONS.q.length) return; if (!o.over) return; }
+  playDay(out, ev0, more, false); if (more) { queue = queue.filter(f => f === onEndModal); ONS.skip++; if (ONS.sim) onSimTx(ev0); if (o.over && ONS.q.length) return; if (!o.over) return; }
   const f = () => onRound(out, ev0);
-  if (um && out.user && !live && !more && !o.miss) queue.unshift(() => liveMatch(out), f); else if (um) queue.unshift(f);
+  if (um && out.user && !live && !more && !o.miss && !qk) queue.unshift(() => liveMatch(out), f); else if (um) queue.unshift(f);
   else if (!o.over) { const l = onDay(ev0.date); if (l.length) onToast('⚽ ' + l.map(onRs).join('<br>')); }
   o.miss = 0; if (!document.querySelector('#modal .ov') && queue.length) nextModal(queue.shift());
 }
@@ -234,7 +240,7 @@ function onRound(out, ev0) {
   ONS.out = out;
 }
 function onEnd() {   // fim da temporada: o ano só vira quando todos pedirem a próxima
-  const o = G.on; o.over = 1; [[1, 'liga'], [2, 'b']].forEach(([d, k]) => { const c = standings(d)[0]; if (c && !(c.tl = c.tl || []).some(x => x[0] === G.year && x[1] === k)) c.tl.push([G.year, k]); });
+  const o = G.on; o.over = 1; [[1, 'liga'], [2, 'b']].concat(flOn() ? LGS.map(l => [l, l]) : []).forEach(([d, k]) => { const c = standings(d)[0]; if (c && !(c.tl = c.tl || []).some(x => x[0] === G.year && x[1] === k)) c.tl.push([G.year, k]); });
 }
 const onTop = p => { const m = Math.max(...p); return p.map((v, i) => v === m ? i : -1).filter(i => i >= 0); };   // lugares com mais pontos (mais de um = empate)
 const onWon = () => (G.on.hist || []).reduce((w, h) => { const t = onTop(h.p); if (t.length === 1) w[t[0]]++; return w; }, G.on.ids.map(() => 0));   // temporadas vencidas por lugar
@@ -595,7 +601,7 @@ function onSum() {   // resumo do mundo: igual em todos os aparelhos quando est�
 }
 function onAsk() { const o = G.on; if (o.ask) return; o.ask = 1; onSend('pede', { rd: o.rd }); }
 const ONTP = ['money', 'pop', 'price', 'cap', 'form', 'style', 'lineup', 'spon', 'youthLvl', 'h2h', 'attSum', 'attN', 'coach'], ONPP = ['contract', 'wage', 'fg', 'listed', 'focus', 'bn'];
-function onWorld() { const w = { on: {} }; Object.keys(G).forEach(k => { if (!ONMY.has(k) && k !== 'seasonHist') w[k] = G[k]; }); w.jd = {}; ONJD.forEach(k => { w.jd[k] = jd()[k]; }); ['wn', 'sc', 'du', 'last', 'lm', 'h', 'hist'].forEach(k => { if (G.on[k] !== undefined) w.on[k] = G.on[k]; }); return packSave(w); }
+function onWorld() { const w = { on: {} }; Object.keys(G).forEach(k => { if (!ONMY.has(k) && k !== 'seasonHist') w[k] = G[k]; }); w.jd = {}; ONJD.forEach(k => { w.jd[k] = jd()[k]; }); ['wn', 'sc', 'du', 'last', 'lm', 'h', 'hist', 'dp'].forEach(k => { if (G.on[k] !== undefined) w.on[k] = G.on[k]; }); return packSave(w); }
 function onSet(raw) {   // recebe o mundo de quem criou a sala, sem perder o que é só seu
   const w = unpackSave(raw), t0 = me(), pl = {}; t0.squad.forEach(i => { const p = P(i); if (p) pl[i] = ONPP.map(k => p[k]); });
   Object.keys(w).forEach(k => { if (k !== 'on' && k !== 'jd') G[k] = w[k]; }); Object.assign(jd(), w.jd); Object.assign(G.on, w.on);
@@ -614,12 +620,12 @@ function onTable() {
 }
 function onStatus() {   // bolinha e texto sobre os amigos
   const o = G.on; if (ONS.err === 2) return '🔴 sala encerrada'; if (ONS.err) return '🔴 você está sem conexão'; if (!ONS.room) return '⚪ conectando…';
-  return onSl().map(i => { const n = onNi(i), D = o.duel; return onGone(i) ? `⚫ ${n} saiu` : onAway(i) ? `⚪ ${n} está offline` : `🟢 ${n}${o.over ? ' online' : D && D.ids.includes(o.ids[i]) && !ddMy() ? ' em campo' : o.done[i] ? ' já terminou' : ' ainda joga'}`; }).join(' • ');
+  return onSl().map(i => { const n = onNi(i), D = o.duel; return onGone(i) ? `⚫ ${n} saiu` : onAway(i) ? `⚪ ${n} está offline` : `🟢 ${n}${o.over ? ' online' : D && D.ids.includes(o.ids[i]) && !ddMy() ? ' em campo' : o.done[i] ? ' já terminou' : o.dr && o.dr[i] && !o.rd ? ' monta o elenco' : ' ainda joga'}`; }).join(' • ');
 }
 function onTab() {
   const o = G.on, nx = []; for (let i = G.ci; i < G.cal.length && nx.length < 3; i++) { const ev = G.cal[i], m = onDuo(ev); if (m) nx.push([ev, m]); }
   const cn = id => id == null ? 'Livre' : id === G.me ? 'Você' : onIsOt(id) ? onNm(id) : T(id).name;
-  return (o.hist && o.hist.length ? panel('Placar geral', '🏆', onHist()) : '') + panel((onTri() ? 'Disputa ' : 'Duelo ') + G.year + ' com ' + onNks(onSl()), '👥', `<div class="mu">${onStatus()}</div>${o.cvx ? '<div class="msg err">Vocês estão com versões diferentes do jogo. Atualizem todos os aparelhos para evitar diferenças.</div>' : ''}${onTable()}`)
+  return (o.hist && o.hist.length ? panel('Placar geral', '🏆', onHist()) : '') + panel((onTri() ? 'Disputa ' : 'Duelo ') + G.year + ' com ' + onNks(onSl()), '👥', `<div class="mu">${onStatus()}</div>${o.cvx ? '<div class="msg err">Vocês estão com versões diferentes do jogo. Atualizem todos os aparelhos para evitar diferenças.</div>' : ''}${onTable()}`) + (flOn() ? flPanel() : '')
     + panel(onTri() ? 'Confrontos diretos' : 'Confronto direto', '⚔️', (o.du.map(m => `<div class="rowb" style="cursor:default"><div class="g"><b>${onRs(m)}</b><div><small>${fd(m.d)} • ${CONTN[m.k] || ONTN[m.k] || ''}</small></div></div></div>`).join('') + nx.map(([ev, m]) => `<div class="rowb" style="cursor:default"><div class="g"><b>${T(m.h).name} x ${T(m.a).name}</b><div><small>${fd(ev.date)} • ${m.comp}</small></div></div><span class="badge b-c">marcado</span></div>`).join('')) || '<div class="mu">Nenhum jogo entre vocês marcado por enquanto. Pode sair nas copas.</div>')
     + panel('Suas propostas em aberto', '📨', o.props.map(z => `<div class="rowb" data-a="player" data-id="${z.pid}"><div class="g"><b>${P(z.pid).name}</b><div><small>${money(z.fee)} • esperando ${onNm(P(z.pid).club)}</small></div></div></div>`).join('') || `<div class="mu">Abra um jogador do ${onJoin(onOts().map(id => T(id).name), ' ou do ')} para mandar uma proposta.</div>`)
     + panel(onTri() ? 'Mercado dos três' : 'Mercado dos dois', '🔁', o.log.slice(0, 15).map(z => `<div class="rowb" style="cursor:default"><div class="g"><b>${z.n}</b> <small>${z.pos} • ${z.ov}</small><div><small>${cn(z.f)} → ${cn(z.t)} • ${fd(z.d).slice(0, 5)}</small></div></div></div>`).join('') || '<div class="mu">Ninguém se mexeu ainda.</div>')
@@ -629,7 +635,9 @@ function onTab() {
   const b = actBar; actBar = function () {
     if (!G.on) return b(); const o = G.on, bar = (t1, t2, bt) => `<div class="act"><div class="t"><b>${t1}</b><span class="mu">${t2}</span></div>${bt}</div>`;
     if (o.over) { const px = o.px || [], pd = onPend(px), l = onSl().filter(i => !onGone(i) && px[i]); return bar(px[o.slot] ? 'Esperando ' + onNks(pd) : 'Temporada encerrada', px[o.slot] ? 'para começar ' + (G.year + 1) : l.length ? onNks(l) + (l.length > 1 ? ' já querem' : ' já quer') + ' jogar ' + (G.year + 1) : 'Resultado e próxima temporada', '<button class="btn gold" data-a="onend">🏁 Resultado</button>'); }
-    const my = o.done[o.slot] || o.sent === o.rd; if (!my && onMine()) return b();
+    if (elOpen()) return bar('Monte o seu elenco', elNum(), '<button class="btn gold" data-a="elgo">Escolher</button>');
+    const my = o.done[o.slot] || o.sent === o.rd; if (ONS.sim) return bar('⏩ Simulando', onSimTo(), '<button class="btn red" data-a="onsimx">Parar</button>');
+    if (!my && onMine()) return flOn() && !onPvp(onMine()) ? b().replace(/<button class="btn gold" data-a="play">/, m => '<button class="btn ghost" data-a="onsim" title="Simular" aria-label="Simular" style="margin-right:6px">⏩<span class="bjs">Simular</span></button>' + m) : b();
     if (o.duel && !ddMy()) return bar(onJoin(o.duel.nk.map(nwe), ' x '), `<span id="ddw">${ddWTx(o.duel)}</span>`, '<span class="onsp" aria-hidden="true"></span>');
     const pd = onPend(o.done), far = o.done[o.slot] && (onFar(pd) || ONS.err === 2);
     return bar(o.done[o.slot] ? 'Esperando ' + onNks(pd) : 'Enviando…', far ? onNks(pd) + (pd.length > 1 ? ' estão offline' : ' está offline') : 'Enquanto isso, mexa no elenco e no mercado', far && ONS.err !== 2 ? '<button class="btn gold" data-a="onauto">⏩ Seguir</button>' : '<span class="onsp" aria-hidden="true"></span>');
@@ -640,7 +648,7 @@ const onNo = () => alert2('Isso fica desligado na temporada online, para todos j
   W('newgame', () => A.slotswap());
   W('renewgo', (d, e, x, f) => { if (G.on.px && G.on.px[G.on.slot]) { alert2('Você já pediu a próxima temporada. Agora só depois da virada.'); return; } f.call(A, d, e, x); if (G.on.over) onCtList(); });
   W('play', () => {
-    const o = G.on, um = onMine(), ev = G.cal[G.ci]; if (o.over) { onEndModal(); return; } if (!um || o.done[o.slot] || o.sent === o.rd) return;
+    const o = G.on, um = onMine(), ev = G.cal[G.ci]; if (o.over) { onEndModal(); return; } if (elOpen()) { elModal(); return; } if (!um || o.done[o.slot] || o.sent === o.rd) return;
     if (finGate()) return; onPrep(ev, um); const pvp = onPvp(um), g = G;
     if (!pvp && lvStart(() => advance(), () => ({}))) { const rd = o.rd; if (LVS) LVS.send = pl => { if (G !== g) return; if (o.rd === rd) onReady(pl); }; return; }
     onReady(null); render(); if (pvp) onToast('⚔️ Você está em campo. O jogo começa quando ' + (onTri() ? 'todos terminarem a parte deles.' : onNks(onSl()) + ' também tocar em Jogar.'));
@@ -658,9 +666,9 @@ const onNo = () => alert2('Isso fica desligado na temporada online, para todos j
 // ---------- sala: criar, entrar, esperar ----------
 function onCard() {
   if (!TSB.url) return ''; const s = onInfo(), l = onLob(), x = v => nwe(String(v == null ? '' : v)), oc = s ? s.ocs || [s.oc] : []; let b;
-  if (l) b = `<div class="cont" data-a="onlobby"><div style="font-size:28px;width:36px;text-align:center">⏳</div><div class="g"><b>Sala ${x(l.codigo)}</b><div class="mu" style="font-size:12px">${l.n > 2 ? 'Esperando seus amigos entrarem' : 'Esperando seu amigo entrar'}</div></div><span class="gold" style="font-size:22px">›</span></div>`;
+  if (l) b = `<div class="cont" data-a="onlobby"><div style="font-size:28px;width:36px;text-align:center">⏳</div><div class="g"><b>Sala ${x(l.codigo)}${l.fl ? ' • 🔥 Modo livre' : ''}</b><div class="mu" style="font-size:12px">${l.n > 2 ? 'Esperando seus amigos entrarem' : 'Esperando seu amigo entrar'}</div></div><span class="gold" style="font-size:22px">›</span></div>`;
   else b = (s ? `<div class="cont" data-a="onresume" style="margin-bottom:8px">${oc.concat(s.c).every(onTm) ? `<div style="display:flex;gap:4px">${[s.c].concat(oc).map(c => onCr(c, 30)).join('')}</div>` : '<div style="font-size:28px;width:36px;text-align:center">👥</div>'}<div class="g"><b>${[s.c].concat(oc).map(x).join(' x ')}</b><div class="mu" style="font-size:12px">${s.over ? 'Encerrada' : 'Continuar'} • contra ${x(s.o)}</div></div><span class="btn gold sm">▶ Jogar</span></div>` : '')
-    + `<div class="grid2"><button class="btn ${s ? 'ghost' : 'gold'}" data-a="onnew">Criar sala</button><button class="btn ghost" data-a="onjoin">Entrar com código</button></div>`;
+    + `<div class="grid2"><button class="btn ${s ? 'ghost' : 'gold'}" data-a="onnew">Criar sala</button><button class="btn ghost" data-a="onjoin">Entrar com código</button></div><div class="cont flbt" data-a="onlivre" role="button"><div class="fli">🔥</div><div class="g"><b>Modo livre</b><div class="mu" style="font-size:12px">Todas as competições numa temporada só</div></div><span class="gold" style="font-size:22px">›</span></div>`;
   return `<div class="stit">Temporada online com amigos<i></i></div>${b}<div class="mu" style="font-size:12px;margin:6px 0 10px">De 2 a 3 jogadores no mesmo campeonato, uma temporada depois da outra, e com um mercado só: se um levar o jogador, ninguém mais leva.</div>`;
 }
 // escolha do clube, com escudo: o clube escolhido fica em #onc (nome) e a lista mostra uma série por vez
@@ -671,22 +679,22 @@ function onRows() { const q = norm(OCP.q), v = $('#onc').value, l = onClubs.filt
 const onSelIn = () => { const n = $('#onc').value, c = onClubs.find(x => x.n === n); return `${onCr(n, 44)}<div class="g"><b style="font-size:18px">${n}</b><div class="mu" style="font-size:12px">Série ${'ABCD'[c.d - 1]} • ${onTm(n).uf}</div></div>`; };
 function onPk(keep) { const e = $('#onl'); if (!e) return; const y = e.scrollTop; $('#onsel').innerHTML = EI(onSelIn()); e.innerHTML = EI(onRows()); e.scrollTop = keep ? y : 0; document.querySelectorAll('#onser .chip').forEach(c => c.classList.toggle('on', !OCP.q && +c.dataset.v === OCP.d)); }
 const onSel = () => { const c = onClubs.find(x => x.id === pick.id) || onClubs[0]; OCP.d = c.d; OCP.q = ''; OCP.busy = []; return `<input type="hidden" id="onc" value="${c.n}"><div class="onsel" id="onsel"></div><div class="subs" id="onser" style="padding:8px 0 6px">${[1, 2, 3, 4].map(d => `<div class="chip" data-a="onser" data-v="${d}">Série ${'ABCD'[d - 1]}</div>`).join('')}</div><input type="text" id="onq" placeholder="Buscar clube ou estado" autocomplete="off"><div class="onl" id="onl"></div>`; };
-function onForm(code) {
+function onForm(code, fl) {
   const j = code != null, s = onInfo();
-  openModal(`${X()}<h3>${j ? 'Entrar na sala do amigo' : 'Criar sala'}</h3>${s && !s.over ? '<div class="msg err">Você já tem uma temporada online em andamento. Ao começar outra, ela será substituída.</div>' : ''}${j ? `<div class="lab">Código da sala</div><input type="text" id="onk" maxlength="6" autocapitalize="characters" autocomplete="off" value="${nwe(code)}" style="text-transform:uppercase;letter-spacing:4px;font-size:20px">` : ''}
-  ${j ? '' : `<div class="lab">Quantos jogadores na sala?</div><div class="subs" id="onqt" style="padding:0 0 6px">${[2, 3].map(v => `<div class="chip ${v === 2 ? 'on' : ''}" data-a="onqtd" data-v="${v}">${v} jogadores</div>`).join('')}</div>`}<div class="lab">Seu nome</div><input type="text" id="onn" maxlength="16" autocomplete="off" value="${nwe(pick.coach || '')}"><div class="lab">Seu clube</div>${onSel()}${j ? '<div id="oni"></div>' : `<div class="lab">Com quantos milhões todos começam?</div><div class="subs" id="onmc" style="padding:0 0 6px;flex-wrap:wrap">${ONMON.map(v => `<div class="chip ${v ? '' : 'on'}" data-a="onmon" data-v="${v}">${v === 1000 ? 'R$1 bi' : v ? money(v) : 'Normal do clube'}</div>`).join('')}</div><input type="number" id="onmv" inputmode="numeric" min="1" max="${INJ_MAX}" placeholder="Outro valor, em R$ milhões (máx. ${INJ_MAX})" autocomplete="off">`}<div class="sp"></div><div id="onm"></div><button class="btn gold" style="width:100%" id="ongo" data-a="${j ? 'onjoingo' : 'onnewgo'}">${j ? 'Entrar na sala' : 'Criar sala'}</button><div class="mu" style="font-size:12px;margin-top:8px">${j ? 'O dinheiro inicial é o que seu amigo escolheu ao criar a sala.' : 'O valor é o mesmo para todos, e os amigos veem antes de entrar.'} Dificuldade normal.</div>`); onPk(); const e = $('#onl .on'); if (e) $('#onl').scrollTop = Math.max(0, e.offsetTop - $('#onl').offsetTop - 60);
+  openModal(`${X()}<h3>${j ? 'Entrar na sala do amigo' : fl ? '🔥 Modo livre' : 'Criar sala'}</h3>${fl ? flIntro() : ''}<input type="hidden" id="onfl" value="${fl ? 1 : ''}">${s && !s.over ? '<div class="msg err">Você já tem uma temporada online em andamento. Ao começar outra, ela será substituída.</div>' : ''}${j ? `<div class="lab">Código da sala</div><input type="text" id="onk" maxlength="6" autocapitalize="characters" autocomplete="off" value="${nwe(code)}" style="text-transform:uppercase;letter-spacing:4px;font-size:20px">` : ''}
+  ${j ? '' : `<div class="lab">Quantos jogadores na sala?</div><div class="subs" id="onqt" style="padding:0 0 6px">${[2, 3].map(v => `<div class="chip ${v === 2 ? 'on' : ''}" data-a="onqtd" data-v="${v}">${v} jogadores</div>`).join('')}</div>`}<div class="lab">Seu nome</div><input type="text" id="onn" maxlength="16" autocomplete="off" value="${nwe(pick.coach || '')}"><div class="lab">Seu clube</div>${onSel()}<div class="lab">Seu elenco</div><div class="subs" id="ondr" style="padding:0 0 4px"><div class="chip on" data-a="ondrs" data-v="n">Time normal</div><div class="chip" data-a="ondrs" data-v="e">Escolher um por um</div></div><div class="mu" id="ondrt" style="font-size:12px">${elTx('n')}</div>${j ? '<div id="oni"></div>' : `<div class="lab">Com quantos milhões todos começam?</div><div class="subs" id="onmc" style="padding:0 0 6px;flex-wrap:wrap">${ONMON.map(v => `<div class="chip ${v ? '' : 'on'}" data-a="onmon" data-v="${v}">${v === 1000 ? 'R$1 bi' : v ? money(v) : 'Normal do clube'}</div>`).join('')}</div><input type="number" id="onmv" inputmode="numeric" min="1" max="${INJ_MAX}" placeholder="Outro valor, em R$ milhões (máx. ${INJ_MAX})" autocomplete="off">`}<div class="sp"></div><div id="onm"></div><button class="btn gold" style="width:100%" id="ongo" data-a="${j ? 'onjoingo' : 'onnewgo'}">${j ? 'Entrar na sala' : 'Criar sala'}</button><div class="mu" style="font-size:12px;margin-top:8px">${j ? 'O dinheiro inicial é o que seu amigo escolheu ao criar a sala.' : 'O valor é o mesmo para todos, e os amigos veem antes de entrar.'} Dificuldade normal.</div>`); onPk(); const e = $('#onl .on'); if (e) $('#onl').scrollTop = Math.max(0, e.offsetTop - $('#onl').offsetTop - 60);
 }
 async function onGo(fn, body, then) {
   const b = $('#ongo'), m = $('#onm'), say = t => { if ($('#onm')) $('#onm').innerHTML = `<div class="msg err">${t}</div>`; }, nk = $('#onn').value.replace(/[<>&"'`\\]/g, '').trim(); if (!nk) { say('Digite o seu nome.'); return; }
   b.disabled = true; m.innerHTML = '<div class="msg">Falando com o servidor…</div>'; try {
-    let sf = body.cx || body.n > 2 ? '|' + (body.cx || '') + (body.n > 2 ? '|' + body.n : '') : ''; if (fn === 'ts_entrar') { const v = await onRpc('ts_ver', { p_codigo: body.p_codigo }); if (v && v.jogadores.some(j => onClubN(j) === $('#onc').value)) throw new Error('clube_ocupado'); if (v && onSize(v) > 2) sf = '||' + onSize(v); }
-    const r = await onRpc(fn, Object.assign({}, body, { cx: undefined, n: undefined }, { p_nick: nk, p_clube: $('#onc').value + sf })); then(r); } catch (e) { say(onMsg(e)); if ($('#ongo')) $('#ongo').disabled = false; }
+    const dr = !!$('#ondr .on[data-v=e]'); let sf = onTxt(Object.assign({}, body, { dr })); if (fn === 'ts_entrar') { const v = await onRpc('ts_ver', { p_codigo: body.p_codigo }); if (v && v.jogadores.some(j => onClubN(j) === $('#onc').value)) throw new Error('clube_ocupado'); if (v) sf = onTxt({ n: onSize(v), dr }); }
+    const r = await onRpc(fn, Object.assign({}, body, { cx: undefined, n: undefined, fl: undefined }, { p_nick: nk, p_clube: $('#onc').value + sf })); then(r); } catch (e) { say(onMsg(e)); if ($('#ongo')) $('#ongo').disabled = false; }
 }
-const onLobSet = (r, room) => localStorage.setItem(ONLOB, JSON.stringify({ token: r.token, lugar: r.lugar, codigo: room.codigo, cx: onCaixa(room), n: onSize(room), js: room.jogadores.map(j => ({ l: j.lugar, k: j.nick, c: onClubN(j) })) }));
-const onLobL = l => (l.js || []).map(j => `<div class="rowb" style="cursor:default">${onCr(j.c, 30)}<div class="g"><b>${l.lugar === j.l ? 'Você' : nwe(j.k)}</b><div><small>${nwe(j.c)}</small></div></div><span class="neon">✓</span></div>`).join('') + `<div class="msg" style="margin-top:10px">⏳ ${(l.n || 2) - (l.js || [0]).length > 1 ? 'Faltam 2 amigos' : 'Falta 1 amigo'}. A temporada começa sozinha quando a sala ficar completa.</div>`;
+const onLobSet = (r, room) => localStorage.setItem(ONLOB, JSON.stringify({ token: r.token, lugar: r.lugar, codigo: room.codigo, cx: onCaixa(room), n: onSize(room), fl: onLv(room) ? 1 : 0, js: room.jogadores.map(j => ({ l: j.lugar, k: j.nick, c: onClubN(j), e: onDr(j) ? 1 : 0 })) }));
+const onLobL = l => (l.js || []).map(j => `<div class="rowb" style="cursor:default">${onCr(j.c, 30)}<div class="g"><b>${l.lugar === j.l ? 'Você' : nwe(j.k)}</b><div><small>${nwe(j.c)}${j.e ? ' • vai montar o elenco' : ''}</small></div></div><span class="neon">✓</span></div>`).join('') + `<div class="msg" style="margin-top:10px">⏳ ${(l.n || 2) - (l.js || [0]).length > 1 ? 'Faltam 2 amigos' : 'Falta 1 amigo'}. A temporada começa sozinha quando a sala ficar completa.</div>`;
 function onLobby() {
-  const l = onLob(); if (!l) return; const cx = l.cx || 0, tri = l.n > 2, tx = 'Bora jogar uma temporada ' + (tri ? 'de 3 jogadores' : 'um contra o outro') + ' no Brassfut? Entra na minha sala: ' + l.codigo + (cx ? '. Todos começam com ' + money(cx) + '.' : '') + '\n' + ONSITE + '?sala=' + l.codigo;
-  openModal(`${X()}<h3>${l.lugar ? 'Você entrou na sala' : 'Sala criada'}</h3><div class="mu">Passe este código para ${tri ? l.lugar ? 'quem falta' : 'os seus 2 amigos' : 'o seu amigo'}:</div><div class="num" style="font-size:44px;letter-spacing:8px;text-align:center;font-weight:700;margin:10px 0" id="oncode">${nwe(l.codigo)}</div><div class="grid2"><a class="btn gold" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(tx)}">WhatsApp</a><button class="btn ghost" data-a="oncopy">Copiar convite</button></div><div class="mu" style="margin:10px 0;text-align:center">💰 ${onMonTx(cx)}</div><div id="onlj">${onLobL(l)}</div><button class="btn ghost sm" style="width:100%" data-a="oncancel">${l.lugar ? 'Sair da sala' : 'Cancelar sala'}</button>`);
+  const l = onLob(); if (!l) return; const cx = l.cx || 0, tri = l.n > 2, tx = 'Bora jogar uma temporada ' + (tri ? 'de 3 jogadores' : 'um contra o outro') + (l.fl ? ' no modo livre do Brassfut, com todas as competições?' : ' no Brassfut?') + ' Entra na minha sala: ' + l.codigo + (cx ? '. Todos começam com ' + money(cx) + '.' : '') + '\n' + ONSITE + '?sala=' + l.codigo;
+  openModal(`${X()}<h3>${l.lugar ? 'Você entrou na sala' : 'Sala criada'}</h3>${l.fl ? '<div class="msg ok">🔥 <b>Modo livre</b>: todas as competições na mesma temporada.</div>' : ''}<div class="mu">Passe este código para ${tri ? l.lugar ? 'quem falta' : 'os seus 2 amigos' : 'o seu amigo'}:</div><div class="num" style="font-size:44px;letter-spacing:8px;text-align:center;font-weight:700;margin:10px 0" id="oncode">${nwe(l.codigo)}</div><div class="grid2"><a class="btn gold" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(tx)}">WhatsApp</a><button class="btn ghost" data-a="oncopy">Copiar convite</button></div><div class="mu" style="margin:10px 0;text-align:center">💰 ${onMonTx(cx)}</div><div id="onlj">${onLobL(l)}</div><button class="btn ghost sm" style="width:100%" data-a="oncancel">${l.lugar ? 'Sair da sala' : 'Cancelar sala'}</button>`);
   ONS.inv = tx; onLobT();
 }
 function onLobT() { clearTimeout(ONS.lob); ONS.lob = setTimeout(async () => { const l = onLob(); if (!l || G) return;
@@ -697,14 +705,15 @@ async function onLobX() {   // desiste antes de começar: libera o lugar (quem c
   if (!ok) try { await onRpc('ts_enviar', { p_token: l.token, p_tipo: 'sair', p_chave: 'sair', p_dados: {} }); } catch (e) { }
 }
 Object.assign(A, {
-  onnew() { onForm(); }, onjoin() { onForm(''); }, onlobby() { onLobby(); }, onresume() { onResume(); }, onend() { onEndModal(); }, onct() { onCtList(); },
+  onnew() { onForm(); }, onlivre() { onForm(null, 1); }, onsim() { onSimAsk(); }, onsimgo(d) { closeModal(); onSimOn(d.v); }, onsimx() { onSimOff(); render(); }, onjoin() { onForm(''); }, onlobby() { onLobby(); }, onresume() { onResume(); }, onend() { onEndModal(); }, onct() { onCtList(); },
   onnext() { const o = G.on; if (!o.over || o.px && o.px[o.slot] || o.out.some(x => x.t === 'prox')) return; onSend('prox', { y: G.year, cv: onCv(), card: onCard1() }, 'x' + G.year); onEndModal(); render(); },
   onnexta() { const o = G.on; if (o.over) onPend(o.px).filter(onAway).forEach(w => onSend('prox', { y: G.year, a: 1, w }, 'xa' + G.year + '.' + w)); },
+  ondrs(d) { document.querySelectorAll('#ondr .chip').forEach(c => c.classList.toggle('on', c.dataset.v === d.v)); $('#ondrt').textContent = elTx(d.v); },
   onqtd(d) { document.querySelectorAll('#onqt .chip').forEach(c => c.classList.toggle('on', c.dataset.v === d.v)); },
   onser(d) { OCP.d = +d.v; OCP.q = $('#onq').value = ''; onPk(); }, onpick(d) { const c = onClubs.find(x => x.id === +d.id); if (OCP.busy.includes(c.n)) return; $('#onc').value = c.n; onPk(true); },
   onres() { if (ONS.out) resultsModal(ONS.out); },
   onmon(d) { document.querySelectorAll('#onmc .chip').forEach(c => c.classList.toggle('on', c.dataset.v === d.v)); $('#onmv').value = ''; },
-  onnewgo() { const on = document.querySelector('#onmc .on'), cx = injClean($('#onmv').value) || (on ? +on.dataset.v : 0), n = +document.querySelector('#onqt .on').dataset.v; onGo('ts_criar', { cx, n }, r => { onLobSet(r, r.sala); render(); onLobby(); }); },
+  onnewgo() { const on = document.querySelector('#onmc .on'), cx = injClean($('#onmv').value) || (on ? +on.dataset.v : 0), n = +document.querySelector('#onqt .on').dataset.v; onGo('ts_criar', { cx, n, fl: !!$('#onfl').value }, r => { onLobSet(r, r.sala); render(); onLobby(); }); },
   onjoingo() { const k = $('#onk').value.trim().toUpperCase(); if (k.length !== 6) { $('#onm').innerHTML = '<div class="msg err">O código tem 6 letras e números.</div>'; return; } onGo('ts_entrar', { p_codigo: k }, r => { if (r.sala.jogadores.length >= onSize(r.sala)) { onStart(r, r.sala); return; } onLobSet(r, r.sala); render(); onLobby(); }); },
   oncopy() { nwCopy(ONS.inv); }, oncancel() { onLobX(); },
   onauto() { const o = G.on; onPend(o.done).filter(onAway).forEach(w => onSend('auto', { rd: o.rd, w }, 'a' + o.rd + '.' + w)); render(); },
@@ -715,7 +724,7 @@ Object.assign(A, {
 // ao digitar o código, mostra a sala (quem criou, clube e dinheiro inicial) antes de entrar
 async function onPeek() { const k = $('#onk'), e = $('#oni'); if (!k || !e) return; const c = k.value.trim().toUpperCase(); e.innerHTML = ''; if (c.length !== 6) { if (OCP.busy.length) { OCP.busy = []; onPk(true); } return; }
   try { const r = await onRpc('ts_ver', { p_codigo: c }); if (!$('#oni') || $('#onk').value.trim().toUpperCase() !== c) return; const js = r ? r.jogadores : [], j = js[0], n = j ? onSize(r) : 2; OCP.busy = js.map(onClubN); if (OCP.busy.includes($('#onc').value)) $('#onc').value = onClubs.find(x => !OCP.busy.includes(x.n)).n; onPk(true);
-    $('#oni').innerHTML = EI(!j ? `<div class="msg err" style="margin-top:10px">${ONERR.sala_nao_existe}</div>` : js.length >= n ? `<div class="msg err" style="margin-top:10px">${ONERR.sala_cheia}</div>` : `<div class="msg ok" style="margin-top:10px;display:flex;align-items:center;gap:10px">${js.map(x => onCr(onClubN(x), 40)).join('')}<div>Sala de <b>${nwe(j.nick)}</b> para ${n} jogadores. ${js.map(x => `${nwe(x.nick)} vai de <b>${nwe(onClubN(x))}</b>.`).join(' ')} 💰 ${onMonTx(onCaixa(r))}</div></div>`); } catch (x) { } }
+    $('#oni').innerHTML = EI(!j ? `<div class="msg err" style="margin-top:10px">${ONERR.sala_nao_existe}</div>` : js.length >= n ? `<div class="msg err" style="margin-top:10px">${ONERR.sala_cheia}</div>` : `<div class="msg ok" style="margin-top:10px;display:flex;align-items:center;gap:10px">${js.map(x => onCr(onClubN(x), 40)).join('')}<div>${onLv(r) ? '🔥 <b>Modo livre</b>: todas as competições numa temporada só.<br>' : ''}Sala de <b>${nwe(j.nick)}</b> para ${n} jogadores. ${js.map(x => `${nwe(x.nick)} vai de <b>${nwe(onClubN(x))}</b>${onDr(x) ? ' e vai montar o elenco' : ''}.`).join(' ')} 💰 ${onMonTx(onCaixa(r))}</div></div>`); } catch (x) { } }
 document.addEventListener('input', e => { if (e.target.id === 'onk') onPeek(); else if (e.target.id === 'onq') { OCP.q = e.target.value.trim(); onPk(); } else if (e.target.id === 'onmv') document.querySelectorAll('#onmc .chip').forEach(c => c.classList.toggle('on', !e.target.value && c.dataset.v === '0')); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && G && G.on) onKick(); });
 if (!G) { render(); if (onLob()) onLobT(); const m = /[?&]sala=([A-Za-z0-9]{6})\b/.exec(location.search); if (m) { try { history.replaceState(null, '', location.pathname); } catch (e) { } if (!onLob()) { onForm(m[1].toUpperCase()); onPeek(); } } }

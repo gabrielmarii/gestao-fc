@@ -29,10 +29,10 @@ const supFan = () => `<div class="su-g">${supEm(520)}</div>`;   // o emblema gig
 
 // ===================== dados =====================
 const supC = () => getC('sup');
-const supEv = () => G.cal.find(e => e.type === 'x' && e.k === 'sup');
+const supEv = () => G.cal.find(e => e.type === 'x' && e.k === 'sup' && (!flOn() || e.stage === 1));   // modo livre: a final vem depois da semifinal
 const supDias = d => Math.round((new Date(d + 'T12:00:00') - new Date(G.date + 'T12:00:00')) / 864e5);
 const supQd = d => { const n = supDias(d); return n <= 0 ? 'É hoje' : n === 1 ? 'É amanhã' : `Faltam ${n} dias`; };
-const supTie = () => { const C = supC(); return C && !C.champ && C.ties && C.ties[0] ? C.ties[0] : null; };   // o confronto, enquanto não foi jogado
+const supTie = () => { const C = supC(); return C && !C.champ && C.ties && C.ties[0] && !(flOn() && C.stage === 0) ? C.ties[0] : null; };   // o confronto, enquanto não foi jogado
 const supOnde = id => [T(id).arena, atLoc(id)].filter(Boolean).join(' • ');
 const supH = (k, y) => (G.hist[k] || []).find(x => x.y === y);
 const supCr = (id, s, w) => `<div class="art" style="--n:${Math.max(...tn(id).split(/[ -]/).map(x => x.length))}">${atC(id, s)}<b>${nwe(tn(id))}</b>${w ? `<small>${nwe(w)}</small>` : ''}</div>`;
