@@ -2227,11 +2227,11 @@ function drawCup() {
   c.ties = ties;
 }
 function genYouth() {
-  const me = T(G.me); G.youth = [];
+  const me = T(G.me), rl = ybYoung(me, G.youth); G.youth = []; if (!G.on) G.yrl = 1;
   for (let i = 0; i < 5; i++) {
-    const pos = R.pick(POS), ovr = R.rnd(26, 40) + me.youthLvl * 2;
-    const p = { id: 'y' + G.nid++, name: R.pick(FN) + ' ' + R.pick(LN), pos, age: R.rnd(15, 18), ovr, pot: R.clamp(ovr + R.rnd(15, 28) + me.youthLvl * 3 + (Math.random() < .12 ? 12 : 0), 45, 97) };
-    G.youth.push(p);
+    const y = rl[i], pos = y ? y.pos : R.pick(POS), ovr = R.rnd(26, 40) + me.youthLvl * 2;
+    const p = { id: 'y' + G.nid++, name: y ? y.n : R.pick(FN) + ' ' + R.pick(LN), pos, age: y ? y.age : R.rnd(15, 18), ovr, pot: R.clamp(ovr + R.rnd(15, 28) + me.youthLvl * 3 + (Math.random() < .12 ? 12 : 0), 45, 97) };
+    if (y) p.rl = 1; G.youth.push(p);
   }
   yBuild();
 }
@@ -3487,9 +3487,7 @@ function yRoster(k, id) {
   k = YK(k); const r = (G.yr = G.yr || {}), key = k + id; if (r[key]) return r[key];
   const out = [], wp = { A: 3.2, M: 1.7, D: .5, G: .05 };
   if (id === G.me && !G.on) (G.youth || []).filter(y => k !== 'sub17' || y.age <= 17).forEach(y => out.push({ n: y.name, w: wp[POSG[y.pos]] * Math.pow(y.ovr / 40, 2) }));
-  const gs = 'AAAMMMDDD';
-  while (out.length < 11) out.push({ n: R.pick(FN) + ' ' + R.pick(LN), w: wp[gs[out.length % 9]] * R.f(.7, 1.5) });
-  return (r[key] = out);
+  return (r[key] = ybRoster(k, T(id), out));   // base-real.js: nomes reais onde há lista do clube
 }
 // ---------- time da base jogável ----------
 // O clube do técnico tem um elenco de base para o Sub-20 (e Copa Sub-20) e outro para o Sub-17: 17 jogadores + as promessas da aba Base.
@@ -3499,9 +3497,9 @@ const yAuto = () => !!G.on || !!(G.ycfg && G.ycfg.auto);
 function yBuild() {
   const me = T(G.me); if (!me) return; G.yt = {}; G.ylu = {}; G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || [];
   ['sub20', 'sub17'].forEach(k => {
-    const s = youthStr(k, me), ag = k === 'sub17' ? [15, 17] : [16, 20];
-    const sq = YSQ.map(pos => ({ id: 'yq' + G.nid++, n: R.pick(FN) + ' ' + R.pick(LN), pos, age: R.rnd(ag[0], ag[1]), ovr: Math.round(R.clamp(s + R.f(-6, 6), 22, 80)) }));
-    (G.youth || []).filter(y => k !== 'sub17' || y.age <= 17).forEach(y => sq.push({ id: 'yq' + G.nid++, n: y.name, pos: y.pos, age: y.age, ovr: Math.round(R.clamp(s + R.f(-1, 6), 22, 80)), pr: y.id }));
+    const s = youthStr(k, me), ex = new Set((G.youth || []).map(y => ybN(y.name)));
+    const sq = ybSquad(k, me, YSQ, ex).map((p, i) => Object.assign({ id: 'yq' + G.nid++ }, p, { ovr: Math.round(R.clamp(s + (i < YSQ.length ? R.f(-6, 6) : R.f(-9, 0)), 22, 80)) }));   // os reais além dos 17 são reservas
+    (G.youth || []).filter(y => k !== 'sub17' || y.age <= 17).forEach(y => sq.push({ id: 'yq' + G.nid++, n: y.name, pos: y.pos, age: y.age, ovr: Math.round(R.clamp(s + R.f(-1, 6), 22, 80)), pr: y.id, rl: y.rl }));
     G.yt[k] = sq;
   });
 }
@@ -7453,6 +7451,7 @@ function loanOut(pid) {
 function promoteYouth(yid) {
   const y = G.youth.find(x => x.id === yid), me = T(G.me); if (!y) return 'Indisponível.'; if (me.squad.length >= 32) return 'Elenco cheio.';
   const p = mkPlayer(y.pos, y.ovr, y.age, G.me, { pot: y.pot, name: y.name, contract: 3 }); p.wage = Math.max(.04, wageOf(p)); me.squad.push(p.id);
+  if (y.rl && !G.on) { const u = (G.yup = G.yup || {}); (u[G.me] = u[G.me] || []).push(y.name); }   // o promovido não volta para a base
   G.youth = G.youth.filter(x => x.id !== yid); Object.keys(G.yt || {}).forEach(q => { G.yt[q] = G.yt[q].filter(x => x.pr !== yid); }); G.ylu = {}; pushNews('Base: ' + p.name + ' (' + p.age + ') é promovido ao profissional.', 'club'); nwNow('upromo', { A: tmv(T(G.me)), P: p.name, age: p.age }, 'base', [G.me], 1); return null;
 }
 // ===================== JURÍDICO: BID DA CBF, TRANSFER BAN E STJD =====================
@@ -7789,7 +7788,7 @@ function histClean() {
   (G.teams || []).forEach(t => { if (t.tl) t.tl = t.tl.filter(x => x[0] >= Y0); });
   SUPER2.forEach(k => { if (G.euRec && G.euRec.r) delete G.euRec.r[k]; (G.champs || []).forEach(r => { const h = (H[k] || []).find(x => x.y === r.year); if (!h) delete r[k]; else if (r[k]) r[k] = h.champ; }); });
 }
-function load() { try { const s = localStorage.getItem(SKEY) || (typeof SVDB === 'undefined' ? null : SKEY === ONKEY ? SVDB.raw.on : SKEY === svSlotKey(SLOT) ? SVDB.raw[SLOT] : null); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); frMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); try { nwOldFix(); } catch (e) { NWERR.push('matérias antigas: ' + e.message); } return true; } catch (e) { return false; } }
+function load() { try { const s = localStorage.getItem(SKEY) || (typeof SVDB === 'undefined' ? null : SKEY === ONKEY ? SVDB.raw.on : SKEY === svSlotKey(SLOT) ? SVDB.raw[SLOT] : null); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); frMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); try { ybMigrate(); } catch (e) { NWERR.push('base real: ' + e.message); } try { nwOldFix(); } catch (e) { NWERR.push('matérias antigas: ' + e.message); } return true; } catch (e) { return false; } }
 </script>
 <script>
 'use strict';
@@ -9380,7 +9379,7 @@ const QTXT = {
   uel: '4º/5º de Inglaterra, Espanha e Itália, 3º/4º da Alemanha, 3º da França, campeão da Conference League e convidados europeus.',
   uecl: '6º/7º da Inglaterra e da Espanha, 6º da Itália, 5º da Alemanha, 4º/5º da França e convidados europeus.',
   mund: '16 clubes: campeões e finalistas continentais do ano anterior (UEFA 4, CONMEBOL 3, Ásia 3, África 3, Concacaf 2, Oceania 1). Mata-mata em jogo único, no meio da temporada.',
-  sub20: '16 clubes (os melhores do país por reputação, mais o seu). 4 grupos em turno único e mata-mata a partir das quartas. Você joga as partidas do seu time de base (ao vivo ou simulando na hora; escalação na aba Base) e as demais são simuladas. A força do time depende do nível das Categorias de Base e dos jogadores que você escalar.',
+  sub20: '16 clubes (os melhores do país por reputação, mais o seu). 4 grupos em turno único e mata-mata a partir das quartas. Você joga as partidas do seu time de base (ao vivo ou simulando na hora; escalação na aba Base) e as demais são simuladas. A força do time depende do nível das Categorias de Base e dos jogadores que você escalar. Os principais clubes entram com os garotos reais da base; quem já passou da idade dá lugar a nomes criados pelo jogo.',
   copa20: '32 clubes de base (os melhores do país por reputação, mais o seu), em mata-mata de jogo único com pênaltis em caso de empate: primeira fase, oitavas, quartas, semifinal e final. Joga com o mesmo time do Brasileiro Sub-20, e as suas partidas também podem ser jogadas.',
   cop: '128 clubes de base em 32 grupos de 4 (turno único, 3 jogos); os 2 primeiros de cada grupo avançam ao mata-mata de jogo único com pênaltis (segunda fase, terceira fase, oitavas, quartas, semifinal e final), de 2 a 25 de janeiro. Os clubes são os melhores do país por reputação, mais o seu: você joga as partidas do seu time de base e as demais são simuladas. Final no Pacaembu.',
   uyl: 'Fase de liga com os 36 clubes da Champions League (Sub-19, 6 rodadas); os 22 melhores avançam e se juntam a 10 campeões nacionais da trilha doméstica (caminho abreviado). Mata-mata em jogo único a partir dos 16 avos de final, com semifinais e final em sede única (Lausanne). Formato adaptado; só clubes europeus. Se você treina um clube europeu da Champions, joga as partidas do seu time de base (Sub-20 da aba Base), ao vivo ou simulando na hora; as demais são simuladas.',
@@ -9822,7 +9821,7 @@ function yTeamPanel() {
   const bench = sq.filter(p => !lu.includes(p.id)).sort((a, b) => b.ovr - a.ovr);
   const log = (G.ylog || []).slice(0, 6).map(x => `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;font-size:13px"><span>${T(x.h).short} <b>${x.hg} x ${x.ag}</b> ${T(x.a).short}${x.pen ? ' (' + x.pen[0] + '-' + x.pen[1] + ')' : ''}</span><span class="mu" style="font-size:11px">${x.y} • ${x.comp.replace('Brasileiro ', '').replace('Copa do Brasil ', 'Copa ')}</span></div>`).join('');
   return panel('Time da base', '🎓', `<div class="mu" style="font-size:13px">Você joga as partidas do Brasileiro Sub-20, da Copa do Brasil Sub-20 e do Brasileiro Sub-17 com este elenco, junto com a carreira do time principal. Na barra de baixo, escolha <b>Jogar</b> (ao vivo) ou <b>Simular</b> (resultado na hora).</div><div class="sp"></div>
-  ${subs([['sub20', 'Sub-20 e Copa Sub-20'], ['sub17', 'Sub-17']], kk, 'ysq')}<div class="grid3" style="margin:6px 0"><div class="tile"><b>${Math.round(yMyStr(kk))}</b><span>Força</span></div><div class="tile"><b>${sq.length}</b><span>Jogadores</span></div><div class="tile"><b>4-4-2</b><span>Formação</span></div></div>
+  ${subs([['sub20', 'Sub-20 e Copa Sub-20'], ['sub17', 'Sub-17']], kk, 'ysq')}<div class="grid3" style="margin:6px 0"><div class="tile"><b>${Math.round(yMyStr(kk))}</b><span>Força</span></div><div class="tile"><b>${sq.length}</b><span>Jogadores</span></div><div class="tile"><b>4-4-2</b><span>Formação</span></div></div>${ybLine(kk)}
   <div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn sm" data-a="ylauto" style="flex:1">Escalação automática</button><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto" style="flex:1">${yAuto() ? '⏩ Base automática' : '▶ Jogo a jogo'}</button></div>
   <div class="mu" style="font-size:12px">Toque numa posição para trocar o jogador.${yAuto() ? ' A base está no automático: os jogos são simulados sem parar o calendário.' : ''}</div>${rows}`)
     + panelNP('Reservas da base', '🪑', `<table class="tbl">${bench.map(p => `<tr><td class="l">${pp(p.pos)}</td><td class="l n">${p.n}${p.pr ? ' ⭐' : ''}</td><td>${p.age}</td><td>${ov(p.ovr)}</td></tr>`).join('')}</table>`)
@@ -12679,6 +12678,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="ligas-dados.js"></script>
 <script src="ligas.js"></script>
 <script src="rivais.js"></script>
+<script src="base-real.js"></script>
 <script src="evolucao.js"></script>
 <script src="reforcos.js"></script>
 <script src="contratacoes.js"></script>
