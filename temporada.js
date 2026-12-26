@@ -90,7 +90,7 @@ function onStart(L, room) {   // todos entraram: cada aparelho cria o mesmo mund
   try { newGame(ids[L.lugar], js[L.lugar].nick, 1); if (cx) ids.forEach(id => { T(id).money = cx; }); onSide(false); } finally { Math.random = ONR; ONW = false; ONB = null; }
   G.on.lc = ids.map(onCard1); G.sack = 0; G.ycfg = { auto: 1 }; xt().auto = 1; G.on.h = onSum().h;
   try { localStorage.removeItem(ONLOB); } catch (e) { } save(true); onInf(); queue = []; lastPage = null; ONS.q = []; ONS.room = room; $('#modal').innerHTML = ''; render(); onKick();
-  openModal(`${X()}<h3>${flOn() ? '🔥 Começou o modo livre!' : '👥 Começou a temporada!'}</h3><div class="msg ok">Você comanda o <b>${me().name}</b>. ${onSl().map(i => `${onNi(i)} comanda o <b>${T(G.on.ids[i]).name}</b>.`).join(' ')} ${onMonTx(cx)}</div><div class="mu" style="font-size:14px">${flOn() ? `• O seu clube está em <b>${flNum()} competições</b> nesta temporada. A lista fica em Início › Online.<br>• É no máximo um jogo por dia, e o elenco descansa mais rápido.<br>• Não quer jogar todos? Toque em ⏩ para simular só um jogo ou vários de uma vez.<br>` : ''}• O mercado é um só: quem contratar primeiro leva.<br>• A rodada vira quando ${onTds()} terminam o jogo do dia.<br>• Para levar um jogador de um amigo, mande uma proposta: ele aceita ou recusa.<br>• No confronto direto os dois técnicos jogam a mesma partida ao vivo: cada um comanda o seu time.${onTri() ? ' Quem está de fora acompanha o placar.' : ''}</div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="${elOpen() ? 'elgo' : 'close'}">${elOpen() ? 'Montar meu elenco' : 'Bora!'}</button>`);
+  openModal(`${X()}<h3>${flOn() ? '🔥 Começou o modo livre!' : '👥 Começou a temporada!'}</h3><div class="msg ok">Você comanda o <b>${me().name}</b>. ${onSl().map(i => `${onNi(i)} comanda o <b>${T(G.on.ids[i]).name}</b>.`).join(' ')} ${onMonTx(cx)}</div><div class="mu" style="font-size:14px">${flOn() ? `• O seu clube está em <b>${flNum()} competições</b> nesta temporada. A lista fica em Início › ${onTri() ? 'Disputa' : 'Duelo'}.<br>• É no máximo um jogo por dia, e o elenco descansa mais rápido.<br>• Não quer jogar todos? Toque em ⏩ para simular só um jogo ou vários de uma vez.<br>` : ''}• O mercado é um só: quem contratar primeiro leva.<br>• A rodada vira quando ${onTds()} terminam o jogo do dia.<br>• Para levar um jogador de um amigo, mande uma proposta: ele aceita ou recusa.<br>• No confronto direto os dois técnicos jogam a mesma partida ao vivo: cada um comanda o seu time.${onTri() ? ' Quem está de fora acompanha o placar.' : ''}</div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="${elOpen() ? 'elgo' : 'close'}">${elOpen() ? 'Montar meu elenco' : 'Bora!'}</button>`);
 }
 function onInf() { try { localStorage.setItem(ONINF, JSON.stringify({ c: me().name, o: onJoin(onSl().map(i => G.on.nicks[i])), ocs: onOts().map(id => T(id).name), code: G.on.code, d: G.date, over: G.on.over || 0 })); } catch (e) { } }
 const onInfo = () => { try { return localStorage.getItem(ONKEY) || SVDB.raw.on ? JSON.parse(localStorage.getItem(ONINF)) || {} : null; } catch (e) { return null; } };
@@ -124,14 +124,14 @@ async function onLoop() {
 // onBoss() cria ('sala' com o código), os outros entram e confirmam ('salaok'). A mudança acontece na virada do ano, no mesmo ponto da
 // fila para todos. o.nx = sala combinada {c: código, n: tamanho, tok, sl: meu lugar nela, mp, ok}; o.sb = jogadas das salas anteriores (o.seq
 // continua contando dali); o.mp = [lugar no servidor] -> lugar na disputa, porque a ordem de entrada pode mudar (o.lg é a forma antiga, só para dois).
-const ONTROCA = 2500, onSq = () => G.on.seq - (G.on.sb || 0);
+const ONTROCA = () => flOn() ? 400 : 2500, onSq = () => G.on.seq - (G.on.sb || 0);
 const onSlot = l => { const o = G.on; return o.mp ? o.mp[l] == null ? l : o.mp[l] : o.lg == null ? l : l === o.lg ? o.slot : 1 - o.slot; };
 const onIn = r => { const b = G.on.sb || 0; return r.jogadas.map(x => Object.assign(x, { s: x.s + b, l: onSlot(x.l) })); };
 const onBase = i => onClubs.find(c => c.id === G.on.ids[i]).n;
 async function onNova(off) {   // combina a próxima sala, só perto do fim da temporada (sala parada por 60 dias é apagada)
   const o = G.on, x = o.nx, lv = onLive(), boss = lv[0] === o.slot, lone = lv.length < 2;
   if (x && x.tok) { const k = x.c + (o.over ? 1 : 0); if (boss && !x.ok && ONS.nxs !== k) { ONS.nxs = k; onSend('sala', { c: x.c, n: x.n }); } return; }   // repete o convite: o amigo pode ter recebido numa versão antiga
-  if (!(x || onSq() > ONTROCA && ONS.err !== 2 && (o.over || +G.date.slice(5, 7) >= 11))) return;
+  if (!(x || onSq() > ONTROCA() && ONS.err !== 2 && (o.over || +G.date.slice(5, 7) >= 11))) return;
   try {
     if (!x && boss) {
       const n = lv.length, r = await onRpc('ts_criar', { p_nick: o.nicks[o.slot], p_clube: onBase(o.slot) + onTxt({ cx: 0, n, fl: o.fl }) }); if (off()) return; o.nx = { c: r.sala.codigo, tok: r.token, n, sl: 0, mp: { 0: o.slot } };
