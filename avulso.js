@@ -454,7 +454,7 @@ function avHist() {
 }
 function avSet() {
   const v = G.av, D = ['Fácil', 'Normal', 'Difícil'];
-  return panel('Seu perfil', '👤', `<div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" value="${nwe(G.coach.name).replace(/"/g, '&quot;')}" maxlength="24" data-c="mdname" autocomplete="off">${avClub(v.f) ? `<div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${G.diff === i ? 'on' : ''}" data-a="avdiff" data-v="${i}" role="button"><b>${d}</b></div>`).join('')}</div>` : `<div class="lab">Postura do time</div>${xPsSel(v.f === 'f' ? 'fem' : 'sel')}`}`) + lvSetPanel() + dzSetPanel() + ambPanel()
+  return panel('Seu perfil', '👤', `<div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" value="${nwe(G.coach.name).replace(/"/g, '&quot;')}" maxlength="24" data-c="mdname" autocomplete="off">${avClub(v.f) ? `<div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${G.diff === i ? 'on' : ''}" data-a="avdiff" data-v="${i}" role="button"><b>${d}</b></div>`).join('')}</div>` : `<div class="lab">Postura do time</div>${xPsSel(v.f === 'f' ? 'fem' : 'sel')}`}`) + lvSetPanel() + smPanel() + ambPanel()
     + panel('Este campeonato', '⚙️', `<div class="mu" style="font-size:13px;margin-bottom:10px">Ele salva sozinho neste aparelho, separado da carreira e dos outros campeonatos.</div><div class="grid2"><button class="btn" data-a="avexit">🏠 Sair</button><button class="btn red" data-a="avdel" data-k="${v.k}">🗑️ Apagar</button></div>`);
 }
 function avAct() {

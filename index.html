@@ -478,7 +478,7 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 .sheet.live.dz{position:relative;background:radial-gradient(120% 42% at 50% 0,color-mix(in srgb,var(--dz) 26%,var(--s1)),var(--s1) 100%);border-color:color-mix(in srgb,var(--dz) 55%,var(--bd))}
 .dzb{display:flex;justify-content:center;margin:0 40px 4px}.dzb span{display:flex;align-items:center;gap:7px;max-width:100%;padding:3px 14px;background:var(--dz);color:var(--dzk);font:700 15px/1.25 var(--disp);clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}.dzb svg{flex:0 0 auto}
 .sheet.live.dz .scoreb .sc{color:var(--dz)}.sheet.live.dz .lvag{border-color:var(--dz);background:color-mix(in srgb,var(--dz) 16%,var(--s1))}.sheet.live.dz .lvag b{color:var(--dz)}
-.sheet.live.dz>.dzm{position:absolute;top:calc(2px + env(safe-area-inset-top));right:4px;z-index:3}.dzm{width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;cursor:pointer}
+.sheet.live{position:relative}.sheet.live>.dzm{position:absolute;top:calc(2px + env(safe-area-inset-top));right:4px;z-index:3}.dzm{width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;cursor:pointer}
 .sheet.live>.dzv{position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:inherit;opacity:0}
 .dzhot>.dzv{animation:dzhb .86s ease-out infinite;box-shadow:inset 0 0 70px color-mix(in srgb,var(--dz) 75%,transparent)}@keyframes dzhb{0%{opacity:.25}14%{opacity:1}30%{opacity:.45}42%{opacity:.85}100%{opacity:.25}}
 .dzgol .scoreb{animation:dzgl 1.3s ease-out}@keyframes dzgl{0%{background:var(--dzc)}100%{background:transparent}}
@@ -1103,7 +1103,7 @@ i.cr{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;pla
 .sheet.live.al{--px:12px;--pt:calc(6px + env(safe-area-inset-top))}
 .al>.lvh{position:relative;isolation:isolate;overflow:hidden;margin:calc(-8px - env(safe-area-inset-top)) calc(var(--px)*-1) 8px;background:var(--abg);color:#fff}
 .alo{position:absolute;z-index:-1;top:0;left:0;height:100%;width:auto;aspect-ratio:3/4;pointer-events:none}.alo.r{left:auto;right:0;transform:scaleX(-1)}
-.alt{display:flex;align-items:center;gap:9px;min-height:40px;padding:var(--pt) 12px 5px;background:var(--asb)}.dz .alt{padding-right:46px}
+.alt{display:flex;align-items:center;gap:9px;min-height:40px;padding:var(--pt) 12px 5px;background:var(--asb)}.al .alt{padding-right:46px}
 .alt i{flex:0 0 auto;display:grid;place-items:center;width:32px;height:30px;font-style:normal}.alt i>svg,.alt i>img{width:30px;height:30px;object-fit:contain}.alt p{min-width:0;margin:0;flex:1;display:flex;flex-direction:column;gap:2px}
 .alt b,.alt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alt b{font:var(--afw) calc(var(--anz)*1.02)/1.05 var(--afn);font-stretch:var(--afs)}.alt b.m{font-size:calc(var(--anz)*.84)}.alt span{font:500 12px/1.2 var(--ui);color:rgba(255,255,255,.86)}
 .alq{display:grid;place-items:center;width:32px;height:30px;background:#ff4b44;font-style:normal}.alt p .es-m{display:block}
@@ -9949,7 +9949,7 @@ function pSet() {
   <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">💾 Salvar</button><button class="btn red" data-a="newgame">🔄 Novo jogo</button></div><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="slotswap">🔁 Trocar de save (você está no Save ${SLOT})</button><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva automaticamente após cada rodada (neste aparelho). Você tem ${NSLOT} saves para carreiras diferentes: a tela inicial mostra todos.</div>`)
     + abPanel()
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
-    + lvSetPanel() + dzSetPanel()
+    + lvSetPanel() + smPanel()
     + panel('Campo animado', '🏟️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Campo visto de cima durante as partidas ao vivo: os jogadores se movem, a bola rola e os lances (gols, chances, escanteios, faltas, cartões e a pausa para hidratação) aparecem no gramado. O resultado não muda. Também dá para ligar ou desligar durante o jogo, no botão 🏟️.</div><button class="btn sm ${pchOn() ? 'gold' : 'ghost'}" data-a="pchset">${pchOn() ? 'Ligado' : 'Desligado'}</button></div>`)
     + mvPanel() + oriPanel()
     + ambPanel()
@@ -10056,7 +10056,7 @@ function pchMake(o) {
   const setKick = (s, snap) => { mode = 'kick'; pos = s; hold = null; rcv = null; ALL.forEach(p => { p.tg = null; if (snap) { const k = kickPos(p, p.s === s); p.x = k[0]; p.y = k[1]; } }); ball.x = ball.tx = .5; ball.y = ball.ty = .5; ball.t = 1; ball.z = 0; ball.cb = null; };
   const startPlay = s => { mode = 'play'; pos = s; hold = kickers(s)[0]; tAct = rnd(.3, .6); };
   const say = (txt, col, t) => { cap = { txt, col: col || '#fff', t: t || 1.6 }; };
-  const passTo = (x, y, d, arc, cb) => { if (hold) J.pop(hold); hold = null; ball.fx = ball.x; ball.fy = ball.y; ball.tx = x; ball.ty = y; ball.t = 0; ball.d = d; ball.arc = arc || 0; ball.cb = cb || null; };
+  const passTo = (x, y, d, arc, cb) => { if (hold) { J.pop(hold); if (sc || mode === 'play') SM.ev('toque', pos, ball.x); } hold = null; ball.fx = ball.x; ball.fy = ball.y; ball.tx = x; ball.ty = y; ball.t = 0; ball.d = d; ball.arc = arc || 0; ball.cb = cb || null; };
   const passP = (p, d, arc) => { const tx = clamp(p.x + D(p.s) * .02, -.02, 1.02), ty = p.y; rcv = p; passTo(tx, ty, d || clamp(Math.hypot(tx - ball.x, ty - ball.y) / .8, .2, .85), arc != null ? arc : Math.hypot(tx - ball.x, ty - ball.y) > .3 ? .05 : 0, () => { hold = rcv; rcv = null; if (hold) pos = hold.s; }); };
   // roteiro de um lance: lista de [duração, função de início]
   const run = (steps, done) => { sc = { q: steps.slice(), t: 0, done }; nextStep(); };
@@ -10067,7 +10067,7 @@ function pchMake(o) {
   const helper = (s, not) => { const l = atkOf(s).filter(p => p !== not).sort((a, b) => b.bx - a.bx); return pickR(l.slice(1, Math.min(5, l.length))) || l[0]; };
   const gkOf = s => TM[s][0];
   // lance de VAR em três etapas (cb): revisão com o painel do VAR, decisão e reinício; se o usuário pular, as etapas que faltam são aplicadas
-  const vShow = (st, txt, sub, col) => { vr = { st, txt, sub, col, t: 0 }; };
+  const vShow = (st, txt, sub, col) => { if (!st) SM.ev('var', 0); vr = { st, txt, sub, col, t: 0 }; };
   const vrun = (steps, cb, done) => { let i = 0; const upTo = k => { while (i <= k && i < cb.length) cb[i++](); }; const all = () => { vr = null; upTo(9); };
     run(steps(upTo), () => { all(); if (done) done(); }); if (sc) { sc.hit = all; sc.usr = done; } };
   const freeze = () => { hold = null; rcv = null; ball.t = 1; ball.cb = null; ALL.forEach(p => { p.tg = [p.x, p.y]; }); };
@@ -10083,21 +10083,21 @@ function pchMake(o) {
       vrun(up => [[.45, () => { pos = 1 - s; hold = vt; of.tg = [vt.x, vt.y]; vt.tg = [vt.x + D(vt.s) * .02, vt.y]; }],
         [1.1, () => { freeze(); ball.x = vt.x; ball.y = vt.y; marks.push({ p: vt, k: 'x', t: .8 }); up(0); if (k === 'rc') { marks.push({ p: of, k: 'r', t: 1 }); say('🟥 Vermelho: ' + (nm || NM[s]), no, 1.2); } else say('Entrada dura do ' + NM[s], '#fff', 1.2); }],
         [1.7, () => { up(1); vShow(0, REV, 'Cartão vermelho?'); }],
-        [1.5, () => { up(2); marks.push({ p: of, k: k === 'rd' ? 'r' : 'y', t: 1.5 }); if (k === 'rd') vShow(1, 'EXPULSÃO', nm || NM[s], no); else vShow(1, 'VIROU AMARELO', nm || NM[s], '#ffd23f'); }],
+        [1.5, () => { up(2); marks.push({ p: of, k: k === 'rd' ? 'r' : 'y', t: 1.5 }); SM.ev(k === 'rd' ? 'r' : 'y', s); if (k === 'rd') vShow(1, 'EXPULSÃO', nm || NM[s], no); else vShow(1, 'VIROU AMARELO', nm || NM[s], '#ffd23f'); }],
         [0, () => { vr = null; if (k === 'rd') of.off = 1; hold = vt; pos = 1 - s; mode = 'play'; tAct = .4; }]], cb, done); return;
     }
     const spot = [ab(s, KL ? .85 : 1 - 11 / 105), .5];   // pênaltis: s = time que ataca
     vrun(up => [[.7, () => { say('Lance na área do ' + NM[1 - s] + '!', kit[s][0], 1.2); pos = s; hold = null; sh.tg = [ab(s, .9), rnd(.38, .62)]; passTo(sh.tg[0], sh.tg[1], .6, .05, null); near().tg = [sh.tg[0] + D(s) * .01, sh.tg[1]]; }],
-      [k === 'pc' ? 1.1 : .5, () => { const d = near(); freeze(); marks.push({ p: sh, k: 'x', t: .8 }); if (k === 'pc') { up(0); say('Pênalti para o ' + NM[s] + '!', kit[s][0], 1.2); } d.tg = [d.x, d.y]; }],
+      [k === 'pc' ? 1.1 : .5, () => { const d = near(); freeze(); marks.push({ p: sh, k: 'x', t: .8 }); if (k === 'pc') { up(0); SM.ev('pen', s); say('Pênalti para o ' + NM[s] + '!', kit[s][0], 1.2); } d.tg = [d.x, d.y]; }],
       [1.7, () => { up(k === 'pc' ? 1 : 0); vShow(0, REV, 'Pênalti para o ' + NM[s] + '?'); }],
-      [1.4, () => { up(k === 'pc' ? 2 : 1); if (k === 'pc') vShow(1, 'PÊNALTI CANCELADO', NM[s], no); else vShow(1, 'PÊNALTI!', NM[s], ok); }],
+      [1.4, () => { up(k === 'pc' ? 2 : 1); if (k === 'pc') vShow(1, 'PÊNALTI CANCELADO', NM[s], no); else { SM.ev('pen', s); vShow(1, 'PÊNALTI!', NM[s], ok); } }],
       ...(k === 'pc' ? [[.5, () => { vr = null; ALL.forEach(p => { p.tg = null; }); passTo(ab(1 - s, .07), .5, .45, .02, null); gk.tg = [ab(1 - s, .06), .5]; }], [0, () => gkBall(1 - s)]] : [
         [1.5, () => { vr = null; say('🎯 ' + (nm || NM[s]) + ' na cobrança', kit[s][0], 1.6); passTo(spot[0], spot[1], .4, 0, null); ALL.forEach(p => { p.tg = [ab(s, Math.min(.79, aX2(p, s))), p.y]; }); sh.tg = [ab(s, KL ? .81 : .865), .5]; gk.tg = [ab(s, .985), .5]; }],
-        [.32, () => { const y = Math.random() < .5 ? rnd(.455, .47) : rnd(.53, .545), g = k === 'pen'; gk.x = ab(s, .985); passTo(ab(s, g ? 1.015 : .978), y, .28, .01, null); gk.tg = [ab(s, .98), g ? 1 - y : y]; sh.tg = [spot[0], .5]; }],
-        ...(k === 'pen' ? [...netSteps(s, nm, sh, () => up(2)), ...backKick(s)] : [[1.1, () => { up(2); say('🧤 Defendeu o pênalti!', kit[1 - s][0], 1.4); ball.t = 1; hold = gk; pos = 1 - s; }], [0, () => gkBall(1 - s)]])])], cb, done);
+        [.32, () => { SM.ev('chute', s, spot[0]); const y = Math.random() < .5 ? rnd(.455, .47) : rnd(.53, .545), g = k === 'pen'; gk.x = ab(s, .985); passTo(ab(s, g ? 1.015 : .978), y, .28, .01, null); gk.tg = [ab(s, .98), g ? 1 - y : y]; sh.tg = [spot[0], .5]; }],
+        ...(k === 'pen' ? [...netSteps(s, nm, sh, () => up(2)), ...backKick(s)] : [[1.1, () => { SM.ev('sv', s, ball.x); up(2); say('🧤 Defendeu o pênalti!', kit[1 - s][0], 1.4); ball.t = 1; hold = gk; pos = 1 - s; }], [0, () => gkBall(1 - s)]])])], cb, done);
   };
   // finalização: out = 'g' (gol), 'sv' (defesa), 'wd' (para fora), 'pt' (na trave)
-  const netSteps = (s, nm, sh, hit) => [[1.25, () => { hit(); net = 1; nety = ball.y; J.party(s, ball.x, ball.y); big = { txt: 'GOL!', sub: nm || NM[s], col: kit[s][0], c2: kit[s][1], t: 0 }; say('⚽ GOL do ' + NM[s] + '!', kit[s][0], 2.2);
+  const netSteps = (s, nm, sh, hit) => [[1.25, () => { SM.ev('rede', s, ball.x); hit(); net = 1; nety = ball.y; J.party(s, ball.x, ball.y); big = { txt: 'GOL!', sub: nm || NM[s], col: kit[s][0], c2: kit[s][1], t: 0 }; say('⚽ GOL do ' + NM[s] + '!', kit[s][0], 2.2);
     const cy = Math.random() < .5 ? .1 : .9, cxp = ab(s, .9); atkOf(s).forEach((p, i) => { p.tg = [cxp + rnd(-.05, .05) * (i % 3), cy + (cy < .5 ? 1 : -1) * rnd(0, .1)]; }); sh.tg = [ab(s, .96), cy]; }]];
   const backKick = s => [[.75, () => { big = null; vr = null; passTo(.5, .5, .7, .06, null); ALL.forEach(p => { const k = kickPos(p, p.s !== s); p.tg = k; }); }], [0, () => { setKick(1 - s, 0); startPlay(1 - s); }]];
   const shotSteps = (s, nm, onNet) => shot(s, 'g', nm, onNet, null, false, true);
@@ -10105,39 +10105,39 @@ function pchMake(o) {
     const sh = shooter(s, nm), as = helper(s, sh), gk = gkOf(1 - s), gy = rnd(.44, .56), sy = rnd(.3, .7);
     let netDone = false; const hit = () => { if (!netDone) { netDone = true; if (onNet) onNet(); } };
     const steps = viaCorner ? [] : [
-      [.55, () => { say(out === 'g' || Math.random() < .5 ? 'Ataque perigoso do ' + NM[s] + '!' : 'Ataque do ' + NM[s], kit[s][0], 1.2); as.tg = [ab(s, rnd(.6, .7)), rnd(.25, .75)]; sh.tg = [ab(s, rnd(.8, .86)), sy]; pos = s; passP(as, .5, .06); as.x += (as.tg[0] - as.x) * .5; as.y += (as.tg[1] - as.y) * .5; }],
+      [.55, () => { SM.ev('atk', s); say(out === 'g' || Math.random() < .5 ? 'Ataque perigoso do ' + NM[s] + '!' : 'Ataque do ' + NM[s], kit[s][0], 1.2); as.tg = [ab(s, rnd(.6, .7)), rnd(.25, .75)]; sh.tg = [ab(s, rnd(.8, .86)), sy]; pos = s; passP(as, .5, .06); as.x += (as.tg[0] - as.x) * .5; as.y += (as.tg[1] - as.y) * .5; }],
       [.45, () => { sh.tg = [ab(s, rnd(.81, .86)), sy]; passP(sh, .42, 0); }]];
     if (viaCorner) steps.push([0, () => { rcv = null; hold = sh; }]);
     steps.push([out === 'g' ? .3 : .34, () => {
-      hold = null; rcv = null; const tgy = out === 'g' ? gy : out === 'sv' ? rnd(.46, .54) : out === 'pt' ? (Math.random() < .5 ? .446 : .554) : (Math.random() < .5 ? rnd(.32, .4) : rnd(.6, .68));
+      SM.ev('chute', s, sh.x);      hold = null; rcv = null; const tgy = out === 'g' ? gy : out === 'sv' ? rnd(.46, .54) : out === 'pt' ? (Math.random() < .5 ? .446 : .554) : (Math.random() < .5 ? rnd(.32, .4) : rnd(.6, .68));
       const tx = out === 'g' ? ab(s, 1.015) : out === 'sv' ? ab(s, .975) : out === 'pt' ? ab(s, 1) : ab(s, 1.035);
       gk.tg = out === 'g' ? [ab(s, .985), gy < .5 ? gy + .07 : gy - .07] : [ab(s, .975), tgy];
       passTo(tx, tgy, out === 'g' ? .28 : .3, out === 'wd' ? .04 : .015, null); sh.tg = [sh.x + D(s) * .01, sh.y];
     }]);
     if (only) return steps.concat(netSteps(s, nm, sh, hit));   // gol que o VAR vai revisar: o resto do roteiro é do VAR
     if (out === 'g') steps.push(...netSteps(s, nm, sh, hit), ...backKick(s));
-    else if (out === 'sv') steps.push([.75, () => { say('🧤 Defesa do goleiro!', kit[1 - s][0], 1.3); hold = gk; pos = 1 - s; }], [0, () => { mode = 'play'; tAct = .3; }]);
-    else steps.push([.6, () => { say(out === 'pt' ? '😱 Na trave!' : 'Pra fora!', '#fff', 1.2); if (out === 'pt') passTo(ab(s, 1.04), rnd(.2, .8), .4, .03, null); }],
+    else if (out === 'sv') steps.push([.75, () => { SM.ev('sv', s, ball.x); say('🧤 Defesa do goleiro!', kit[1 - s][0], 1.3); hold = gk; pos = 1 - s; }], [0, () => { mode = 'play'; tAct = .3; }]);
+    else steps.push([.6, () => { SM.ev(out, s, ball.x); say(out === 'pt' ? '😱 Na trave!' : 'Pra fora!', '#fff', 1.2); if (out === 'pt') passTo(ab(s, 1.04), rnd(.2, .8), .4, .03, null); }],
       [.5, () => { passTo(ab(1 - s, .07), rnd(.4, .6), .45, .02, () => { hold = gk; }); pos = 1 - s; gk.tg = [ab(1 - s, .06), .5]; }], [0, () => { hold = gk; pos = 1 - s; mode = 'play'; tAct = .4; }]);
     run(steps, () => { hit(); if (done) done(); }); if (sc) { sc.hit = hit; sc.usr = done; }
   };
   const corner = s => {
     const cy = Math.random() < .5 ? .005 : .995, tk = helper(s), sh = shooter(s), dfs = atkOf(1 - s);
-    run([[.7, () => { say('🚩 Escanteio para o ' + NM[s], kit[s][0], 1.4); tk.tg = [ab(s, .995), cy]; passTo(ab(s, .995), cy, .6, .05, null); pos = s;
+    run([[.7, () => { SM.ev('cn', s); say('🚩 Escanteio para o ' + NM[s], kit[s][0], 1.4); tk.tg = [ab(s, .995), cy]; passTo(ab(s, .995), cy, .6, .05, null); pos = s;
       atkOf(s).filter(p => p !== tk).forEach((p, i) => { p.tg = [ab(s, rnd(.8, .9)), rnd(.38, .62)]; }); dfs.forEach(p => { p.tg = [ab(s, rnd(.84, .93)), rnd(.36, .64)]; }); }],
     [.35, () => { hold = tk; }],
-    [.55, () => { hold = null; const y = rnd(.42, .58); sh.tg = [ab(s, .9), y]; passTo(ab(s, .9), y, .55, .12, null); }],
+    [.55, () => { SM.ev('cruz', s, ball.x); hold = null; const y = rnd(.42, .58); sh.tg = [ab(s, .9), y]; passTo(ab(s, .9), y, .55, .12, null); }],
     [0, () => { const r = Math.random(); if (r < .45) { const d = pickR(dfs); say('Zaga afasta', kit[1 - s][0], 1); passTo(ab(s, rnd(.55, .65)), rnd(.25, .75), .5, .07, null); run([[.5, () => { }], [0, () => { hold = d; d.x = ball.tx; d.y = ball.ty; pos = 1 - s; mode = 'play'; tAct = .3; }]]); }
       else { ball.x = ball.tx; ball.y = ball.ty; hold = fsh = sh; shot(s, r < .75 ? 'wd' : 'sv', '', null, null, true); fsh0(); } }]]);
   };
   const foul = (s, card, nm) => {   // s: time que comete a falta
     const vt = hold && hold.s !== s ? hold : pickR(atkOf(1 - s)), of = (card && J.find(s, nm)) || atkOf(s).sort((a, b) => dist(a, vt) - dist(b, vt))[0] || TM[s][1];
     run([[.45, () => { pos = 1 - s; hold = vt; of.tg = [vt.x, vt.y]; vt.tg = [vt.x + D(vt.s) * .02, vt.y]; }],
-    [card ? 1.4 : .8, () => { hold = null; ball.x = vt.x; ball.y = vt.y; marks.push({ p: vt, k: 'x', t: .8 }); of.tg = [of.x, of.y]; vt.tg = [vt.x, vt.y];
+    [card ? 1.4 : .8, () => { SM.ev(card || 'fl', s, vt.x); hold = null; ball.x = vt.x; ball.y = vt.y; marks.push({ p: vt, k: 'x', t: .8 }); of.tg = [of.x, of.y]; vt.tg = [vt.x, vt.y];
       if (card) { marks.push({ p: of, k: card, t: 1.5 }); say((card === 'r' ? '🟥 Expulso: ' : '🟨 Amarelo: ') + (nm || NM[s]), card === 'r' ? '#ff5a5a' : '#ffd23f', 1.6); } else say('Falta do ' + NM[s], '#fff', 1); }],
     [0, () => { if (card === 'r') of.off = 1; hold = vt; pos = 1 - s; mode = 'play'; tAct = .35; }]]);
   };
-  const injury = (s, nm) => { const p = J.find(s, nm) || pickR(atkOf(s)); run([[1.3, () => { hold = null; marks.push({ p, k: 'i', t: 1.4 }); say('🏥 Atendimento: ' + (nm || NM[s]), '#9fd3ff', 1.5); p.tg = [p.x, p.y]; }], [0, () => { mode = 'play'; tAct = .3; if (!hold) { const q = pickR(atkOf(pos)); if (q) passP(q, .4); } }]]); };
+  const injury = (s, nm) => { const p = J.find(s, nm) || pickR(atkOf(s)); run([[1.3, () => { SM.ev('i', s); hold = null; marks.push({ p, k: 'i', t: 1.4 }); say('🏥 Atendimento: ' + (nm || NM[s]), '#9fd3ff', 1.5); p.tg = [p.x, p.y]; }], [0, () => { mode = 'play'; tAct = .3; if (!hold) { const q = pickR(atkOf(pos)); if (q) passP(q, .4); } }]]); };
   const playAmb = a => { cool = rnd(.7, 1.2); if (a.k === 'cn') corner(a.s); else if (a.k === 'fl') foul(1 - a.s, null); else if (a.k === 'y' || a.k === 'r') foul(a.s, a.k, a.n); else if (a.k === 'i') injury(a.s, a.n); else shot(a.s, a.k, '', null, null); };
   const act = () => {
     if (!hold) return; const s = pos, hA = aX(hold);
@@ -10266,8 +10266,8 @@ function pchMake(o) {
   setKick(0, 1); size(); draw(); requestAnimationFrame(loop);
   // lance decisivo: o time se posiciona e espera a escolha do técnico; depois o lance sai do mesmo lugar
   const penShot = (s, nm, out, hit, done) => { const sh = shooter(s, nm), gk = gkOf(1 - s), g = out === 'g', y = Math.random() < .5 ? rnd(.455, .47) : rnd(.53, .545);
-    run([[.35, () => { sh.tg = [ab(s, KL ? .83 : .885), .5]; gk.tg = [ab(s, .985), .5]; }], [.32, () => { gk.x = ab(s, .985); passTo(ab(s, g ? 1.015 : out === 'sv' ? .978 : 1.035), out === 'wd' ? (y < .5 ? .43 : .57) : y, .28, .01, null); gk.tg = [ab(s, .98), g ? 1 - y : y]; }],
-      ...(g ? [...netSteps(s, nm, sh, hit), ...backKick(s)] : [[1.1, () => { say(out === 'sv' ? '🧤 Defendeu o pênalti!' : '😱 Pênalti para fora!', kit[1 - s][0], 1.4); ball.t = 1; hold = gk; pos = 1 - s; }], [0, () => gkBall(1 - s)]])], () => { hit(); if (done) done(); });
+    run([[.35, () => { sh.tg = [ab(s, KL ? .83 : .885), .5]; gk.tg = [ab(s, .985), .5]; }], [.32, () => { SM.ev('chute', s, ball.x); gk.x = ab(s, .985); passTo(ab(s, g ? 1.015 : out === 'sv' ? .978 : 1.035), out === 'wd' ? (y < .5 ? .43 : .57) : y, .28, .01, null); gk.tg = [ab(s, .98), g ? 1 - y : y]; }],
+      ...(g ? [...netSteps(s, nm, sh, hit), ...backKick(s)] : [[1.1, () => { SM.ev(out, s, ball.x); say(out === 'sv' ? '🧤 Defendeu o pênalti!' : '😱 Pênalti para fora!', kit[1 - s][0], 1.4); ball.t = 1; hold = gk; pos = 1 - s; }], [0, () => gkBall(1 - s)]])], () => { hit(); if (done) done(); });
     if (sc) { sc.hit = hit; sc.usr = done; } };
   const clr = () => { sc = null; vr = null; big = null; cap = null; ALL.forEach(p => { p.tg = null; }); };
   const api = {
@@ -10281,7 +10281,7 @@ function pchMake(o) {
     },
     solve(s, k, out, nm, hit, done) {
       clr(); mode = 'play'; pos = s; const sh = shooter(s, nm);
-      if (k === 'pen') penShot(s, nm, out, hit, done); else { if (k === 'cn') { fsh = sh; const y = rnd(.42, .58); run([[.55, () => { fsh.tg = [ab(s, .9), y]; passTo(ab(s, .9), y, .55, .12, null); }], [0, () => { shot(s, out, nm, hit, done, true); }]]); if (sc) { sc.hit = hit; sc.usr = done; } } else { hold = sh; shot(s, out, nm, hit, done, true); } }
+      if (k === 'pen') penShot(s, nm, out, hit, done); else { if (k === 'cn') { fsh = sh; const y = rnd(.42, .58); run([[.55, () => { SM.ev('cruz', s, ball.x); fsh.tg = [ab(s, .9), y]; passTo(ab(s, .9), y, .55, .12, null); }], [0, () => { shot(s, out, nm, hit, done, true); }]]); if (sc) { sc.hit = hit; sc.usr = done; } } else { hold = sh; shot(s, out, nm, hit, done, true); } }
       fsh0();
     },
     min(m) { while (amb.length && amb[0].m <= m) pend.push(amb.shift()); pend = pend.filter(a => a.m >= m - 6 || a.k === 'y' || a.k === 'r' || a.k === 'i').slice(-3); if (mode === 'kick' && !sc && m <= 1) startPlay(0); },
@@ -10325,13 +10325,13 @@ function liveMatch(out) {
     $('#ctl').innerHTML = '<button class="btn" style="flex:1" data-a="close">Continuar</button>'; $('#post').innerHTML = `<div style="text-align:center;font-family:Rajdhani,'Arial Narrow',system-ui,sans-serif;font-size:26px;font-weight:700;margin:8px 0">${mine}${r.pen ? `<div class="mu" style="font-size:14px">Pênaltis: ${r.pen[0]} x ${r.pen[1]}</div>` : ''}</div>
     ${res(s.poss, 100 - s.poss).replace('%L', 'Posse %')}${res(s.shH, s.shA).replace('%L', 'Finalizações')}${res(s.onH, s.onA).replace('%L', 'No alvo')}${res(s.fH, s.fA).replace('%L', 'Faltas')}${varCount(evs) ? `<div class="mu" style="text-align:center">🖥️ Revisões do VAR: ${varCount(evs)}</div>` : ''}${r.att || (r.pub && r.pub.n) ? `<div class="mu" style="text-align:center">Público: ${(r.att || r.pub.n).toLocaleString('pt-BR')}</div>` : ''}
     ${others ? `<div class="lab">Outros resultados</div>${others}` : ''}<div class="sp"></div>`;
-    if (dz) dzEnd(dz, [r.hg, r.ag], r.pen || r.ko && r.ko.p);
+    if (dz) dzEnd(dz, [r.hg, r.ag], r.pen || r.ko && r.ko.p); else SM.end(smWin([r.hg, r.ag]));
   };
   // campo animado: o gol segura o relógio até a bola entrar (o placar só muda nessa hora); o resto não para o jogo
   let pc = null, hold = false;
   const pcOpts = () => { const gm = [0, 0], mins = []; evs.forEach(e => { if (e.t === 'g') { gm[e.team === r.h ? 0 : 1]++; mins.push(e.m); } }); gm.mins = mins;
     return { H, A, n: 11, form: [H.form, A.form], poss: r.st ? r.st.poss : 50, amb: pchAmb(90, gm, r.st, 0), wx: r.wx, pub: r.pub, dz, who: r.hl && r.al ? () => [r.hl, r.al] : null }; };
-  const score = (sd, n) => { if (sd) sa += n; else sh += n; const p = $('#sh'), q = $('#sa'); if (p) p.textContent = sh; if (q) q.textContent = sa; koUp(r.ko, [sh, sa], nK); if (dz && !skipping) dzUp(dz, [sh, sa], n > 0 ? sd : null); };
+  const score = (sd, n) => { if (sd) sa += n; else sh += n; const p = $('#sh'), q = $('#sa'); if (p) p.textContent = sh; if (q) q.textContent = sa; koUp(r.ko, [sh, sa], nK); if (dz && !skipping) dzUp(dz, [sh, sa], n > 0 ? sd : null); if (!skipping) SM.gol(sd, n); };
   const apply = (e, sf) => { if (e.t === 'g') score(e.team === r.h ? 0 : 1, 1); log(e.m, tx(e) + (sf || '')); };
   // lance de VAR: segura o relógio e mostra as etapas (no campo animado ou só no texto)
   let vt = null; const vfl = () => { if (vt) { const q = vt; vt = null; q.flush(); } };
@@ -10353,7 +10353,7 @@ function liveMatch(out) {
   const tick = () => {
     min++; const mn = $('#mn'); if (!mn) { clearInterval(liveTimer); return; } mn.textContent = min + "'";
     if (min === 1) { ambTalk(r.wx, r.pub, H.short, m.yth).forEach(h => log(1, h)); if (r.ko) log(1, koLog(r.ko, nK)); }
-    if (min === 45) { log(45, '⏸ Intervalo'); if (ambOn('c') && r.pub && r.pub.n) { if (sa > sh) log(45, `📣 Vaias da torcida do ${H.short} na saída para o vestiário`); else if (sh > sa) log(45, `📣 O time do ${H.short} sai aplaudido`); } } if (min === 46) { log(46, '▶ Começa o 2º tempo'); if (pc && !skipping) pc.half(); }
+    if (min === 45) { if (!skipping) SM.ev('ht', 0); log(45, '⏸ Intervalo'); if (ambOn('c') && r.pub && r.pub.n) { if (sa > sh) log(45, `📣 Vaias da torcida do ${H.short} na saída para o vestiário`); else if (sh > sa) log(45, `📣 O time do ${H.short} sai aplaudido`); } } if (min === 46) { if (!skipping) SM.ev('h2', 0); log(46, '▶ Começa o 2º tempo'); if (pc && !skipping) pc.half(); }
     if (pc) pc.min(min); if (dz && !skipping) { const h = dzTalk(dz, [sh, sa], min); if (h) log(min, h); if (min === 80) go(); }
     if (proc()) return; after();
   };
@@ -10377,8 +10377,8 @@ function liveMatch(out) {
     if (pc) { const hd = hold; hold = false; pc.stop(); const p0 = pc; pc = null; p0.flush(false); pchSet(0); w.hidden = true; if (hd) { proc(); after(); go(); } }
     else { pchSet(1); w.hidden = false; if (min < 90) { pc = pchMake(pcOpts()); if (pc) { pc.speed(speed); pc.sync(min, min > 45); if (paused) pc.hyd(true); } } }
     if (b) b.textContent = pchOn() ? '🏟️ Campo' : '🏟️ Ligar campo'; };
-  if (dz) dzSkin(dz); if (pchOn()) pc = pchMake(pcOpts());
-  if (dz) DZS.whistle(1); go();
+  if (dz) dzSkin(dz); smOn({ my: r.h === G.me ? 0 : 1, pub: r.pub, wx: r.wx, yth: m.yth, eu: smEu(r.h), dz }); if (pchOn()) pc = pchMake(pcOpts());
+  SM.ini(); go();
 }
 // ===================== COMANDO TÉCNICO: decisões que mudam a partida ao vivo =====================
 // O jogo é decidido minuto a minuto: postura, estilo, gritos, trocas, cansaço e a conversa do intervalo mudam as chances de gol, e os lances
@@ -10505,21 +10505,22 @@ function liveCoach(it) {
   const foot = () => { const f = $('#ctl'); if (!f) return; const go = { ht: '▶ Começar o 2º tempo', hyd: '💧 Pausa • ▶ Voltar ao jogo', us: '▶ Continuar o jogo' }[paused];
     f.innerHTML = EI(over ? `<button class="btn" style="flex:1" data-a="${last ? 'close' : 'lvnext'}">Continuar</button>` : go ? `<button class="btn sm" style="flex:2" data-a="lvgo">${go}</button><button class="btn ghost sm" data-a="skip" style="flex:1">⏭ Pular</button>` : `<button class="btn ghost sm" data-a="lvgo" aria-label="Pausar" title="Pausar a partida">⏸ <span class="lvx">Pausar</span></button><button class="btn ghost sm" data-a="speed" id="spb" style="flex:1" title="Velocidade">×${speed}</button>${pchBtn()}<button class="btn sm" data-a="skip" style="flex:1">⏭ Pular</button>`); };
   const log = (mm, html) => { const h = `<div><b>${mm}'</b>${html}</div>`; logs.unshift(h); if (skipping) return; const el = $('#evs'); if (el) { const d = document.createElement('div'); d.innerHTML = EI(h); el.prepend(d.firstChild); } };
-  const score = (s, n) => { sc[s] += n; const a = $('#sh'), b = $('#sa'); if (a) a.textContent = sc[0]; if (b) b.textContent = sc[1]; koUp(ko, sc, nK); if (dz && !skipping) dzUp(dz, sc, n > 0 ? s : null); };
+  const score = (s, n) => { sc[s] += n; const a = $('#sh'), b = $('#sa'); if (a) a.textContent = sc[0]; if (b) b.textContent = sc[1]; koUp(ko, sc, nK); if (dz && !skipping) dzUp(dz, sc, n > 0 ? s : null); if (!skipping) SM.gol(s, n); };
   const upd = () => { if (skipping) return; const b = $('#lvdb'); if (b) b.firstElementChild.style.width = domF() + '%'; const t = $('#lvcd'); if (t) t.textContent = cdTx(); const g = $('#lvmo'); if (g) g.innerHTML = EI(mom()); if (tab === 'num' && $('#lvn')) $('#lvn').innerHTML = EI(numH()); else if (tab === 'time' && min % 5 === 0 && out < 0 && !ask) pan(); };
   // ---------- relógio ----------
   const alive = () => !!$('#mn') && LVS === S;
   const stopT = () => { clearInterval(liveTimer); liveTimer = null; };
   const go = () => { stopT(); if (!alive() || paused || hold || ask || skipping || over || dzw) return; liveTimer = setInterval(tick, (dz && dzHot(dz, sc, min) ? 460 : 260) / speed); };
   const pause = k => { paused = k; stopT(); if (k === 'us' && pc) pc.still(1); foot(); if (k === 'ht') { tab = 'jogo'; pan(); } };
-  const resume = () => { clearTimeout(brT); brT = null; const k = paused; if (!k) return; paused = ''; out = -1; if (pc) { if (k === 'hyd') pc.hyd(false); else pc.still(0); } if (k === 'ht') { log(46, '▶ Começa o 2º tempo'); if (pc) pc.half(); } else if (k === 'hyd') log(min, '▶ Bola rolando de novo'); foot(); pan(); cont(); };
+  const resume = () => { clearTimeout(brT); brT = null; const k = paused; if (!k) return; paused = ''; out = -1; if (pc) { if (k === 'hyd') pc.hyd(false); else pc.still(0); } if (k === 'ht') { SM.ev('h2', 0); log(46, '▶ Começa o 2º tempo'); if (pc) pc.half(); } else if (k === 'hyd') log(min, '▶ Bola rolando de novo'); foot(); pan(); cont(); };
   // ---------- efeitos dos lances ----------
   const tn = s => nmS(tms[s]), who = (n, s) => n ? nwe(n) + ' (' + tn(s) + ')' : nmL(tms[s]);
   const rec = e => { if (!ev.includes(e)) ev.push(e); };
   const down = (s, id, k) => { if (!club) return; const i = lu[s].indexOf(id); if (i < 0) return; lu[s][i] = null; if (s === my) gone[i] = k; };
   const apply = (e, sf) => {
     if (e.t === 'g') { score(e.s, 1); act.push([min, e.s, 'g']); rec(e); log(e.m, `⚽ <b>GOL!</b> ${who(e.name, e.s)}${sf || ''}`); }
-    else if (e.t === 'y') { rec(e); if (e.pid) yel[e.pid] = 1; log(e.m, '🟨 Cartão amarelo: ' + who(e.name, e.s)); }
+    else if (!pc && !skipping) SM.ev(e.t, e.s);
+    if (e.t === 'y') { rec(e); if (e.pid) yel[e.pid] = 1; log(e.m, '🟨 Cartão amarelo: ' + who(e.name, e.s)); }
     else if (e.t === 'r') { rec(e); down(e.s, e.pid, 'r'); log(e.m, '🟥 Expulsão: ' + who(e.name, e.s) + '. ' + (e.s === my ? 'Seu time fica com um a menos' : 'O rival fica com um a menos')); }
     else if (e.t === 'i') { rec(e); log(e.m, '🏥 Lesão: ' + who(e.name, e.s) + ', ' + e.w + ' semana(s)'); down(e.s, e.pid, 'i'); if (e.s !== my) aiSub(e.s, true); else if (subs) { if (skipping) autoSub(); else { tab = 'time'; out = Object.keys(gone).map(Number).find(i => gone[i] === 'i' && lu[my][i] == null); setTimeout(() => { if (alive() && !over && !paused && !skipping) { pause('us'); pan(); } }, 0); } } }
     if (tab === 'time' && !skipping && !ask) pan();
@@ -10552,7 +10553,7 @@ function liveCoach(it) {
   const answer = (a, i, auto) => {
     const q = LV_Q[a.ty], mine = a.s === my, pen = q.k === 'pen', ok = Math.random() < askP(a, i), good = pen ? (mine ? i !== a.side : i === a.side) : i === a.g, lab = q.o[i].replace(/^\S+\uFE0F? (?=Bater|Goleiro)/, '').toLowerCase();
     log(min, `🎯 ${auto ? 'O auxiliar decide' : 'Você decide'}: ${lab}`);
-    st.sh[a.s]++; if (ok) st.on[a.s]++; const w = !ok && (pen ? i === a.side : Math.random() < .55) ? 'sv' : 'wd'; if (!ok && w === 'sv') st.on[a.s]++; if (!ok) act.push([min, a.s, w]); if (pen && !ok) rec({ m: min, t: 'pp', team: u ? tms[a.s].id : 0, s: a.s, pid: a.p.pid, name: a.p.name, w });
+    st.sh[a.s]++; if (ok) st.on[a.s]++; const w = !ok && (pen ? i === a.side : Math.random() < .55) ? 'sv' : 'wd'; if (!ok && w === 'sv') st.on[a.s]++; if (!ok) act.push([min, a.s, w]); if (!ok && !pc && !skipping) SM.ev(w, a.s); if (pen && !ok) rec({ m: min, t: 'pp', team: u ? tms[a.s].id : 0, s: a.s, pid: a.p.pid, name: a.p.name, w });
     const cut = !mine && !pen && !ok && good, e = ok ? mkGoal(a.s, a.p, pen) : null;
     const hit = () => { if (e) { apply(e, pen ? ' de pênalti' : ''); } };
     const end = () => { if (!ok) log(min, mine ? (w === 'sv' ? '🧤 O goleiro defende' : '😱 Pra fora') + (good ? '. A escolha foi boa, faltou capricho' : '. Havia opção melhor') : (pen ? '🧤 ' + (w === 'sv' ? 'Seu goleiro pega o pênalti!' : 'O rival manda para fora!') : cut ? '💪 Boa leitura: a defesa resolve o lance' : '😮‍💨 O rival desperdiça')); else if (!mine && !good && !pen) log(min, '⚠️ A defesa foi na opção errada');
@@ -10564,7 +10565,7 @@ function liveCoach(it) {
   const askNow = a => {
     if (a.vr) { log(min, '🖥️ <b>VAR</b> chama o árbitro e <b>marca pênalti</b> para o ' + tn(a.s)); }
     if (skipping) { answer(a, Math.floor(Math.random() * 3), true); return false; }
-    ask = a; stopT(); if (pc) pc.wait(a.s, LV_Q[a.ty].k, (LV_Q[a.ty].mine ? '🎯 ' : '⚠️ ') + LV_Q[a.ty].n, a.p.name); pan();
+    ask = a; stopT(); if (pc) pc.wait(a.s, LV_Q[a.ty].k, (LV_Q[a.ty].mine ? '🎯 ' : '⚠️ ') + LV_Q[a.ty].n, a.p.name); SM.ev('tenso', a.s); pan();
     askT = setTimeout(() => reply(Math.floor(Math.random() * 3), true), LV_ASK * 1000); return true;
   };
   const reply = (i, auto) => { if (!ask) return; const a = ask; ask = null; clearTimeout(askT); askT = null; if (!alive()) return; tab = tab === 'time' ? 'jogo' : tab; pan(); if (!answer(a, i, auto)) cont(); };
@@ -10583,7 +10584,7 @@ function liveCoach(it) {
   const roll = p => Math.random() < p;
   const minute = () => {   // sorteia o que acontece neste minuto
     const f = force(), y0 = amb.y || 0; st.ps += f.ps; st.n++; if (pcO) pcO.poss = f.ps;
-    for (const s of roll(.5) ? [0, 1] : [1, 0]) { const mine = s === my, r = f.L[s], as = (s2, k) => { act.push([min, s2, k]); if (pc && !skipping) pc.add({ s: s2, k }); };
+    for (const s of roll(.5) ? [0, 1] : [1, 0]) { const mine = s === my, r = f.L[s], as = (s2, k) => { act.push([min, s2, k]); if (skipping) return; if (pc) pc.add({ s: s2, k }); else SM.ev(k, k === 'fl' ? 1 - s2 : s2); };
       if (roll(r * (mine ? .565 : .66) / 90)) { const e = mkGoal(s), v = Math.random(); if (c.isV && v < .065) { varMk(e, 'an'); e.t = 'v'; delete e.ast; delete e.astName; } else { if (c.isV && v < .16) varMk(e, 'ok'); st.sh[s]++; st.on[s]++; } Q.push(e); }
       else if (nq < 6 && min - lastQ >= 5 && min > 3 && min < 90 && roll(r * (mine ? 1.62 : .95) / 90)) { nq++; lastQ = min; Q.push({ q: mkAsk(s, R.pick(mine ? ['face', 'cont', 'fk', 'cn'] : ['dcont', 'dcn', 'dface'])) }); }
       else if (c.isV && min - lastQ >= 5 && roll(.075 / 90)) { lastQ = min; Q.push({ q: mkAsk(s, mine ? 'pen' : 'dpen', 1) }); }
@@ -10606,7 +10607,7 @@ function liveCoach(it) {
   const after = () => { if (over || paused) return;
     if (min >= 90 && !Q.length) { finish(); return; }
     if (skipping) return;
-    if (min === 45 && pause.h !== 1) { pause.h = 1; log(45, '⏸ Intervalo'); pause('ht'); }
+    if (min === 45 && pause.h !== 1) { pause.h = 1; SM.ev('ht', 0); log(45, '⏸ Intervalo'); pause('ht'); }
     else if ((min === 30 || min === 75) && pause.d !== min) { pause.d = min; log(min, '💧 <b>Pausa para hidratação</b>'); if (club) lu.forEach(l => l.forEach(id => { if (id != null) en[id] = Math.min(100, en[id] + 3); })); if (pc) pc.hyd(true); pause('hyd'); brT = setTimeout(resume, Math.max(1500, 5000 / speed)); } };
   const tick = () => {
     if (!alive()) { stopT(); clearTimeout(askT); return; } if (min >= 90) { after(); return; }
@@ -10638,7 +10639,7 @@ function liveCoach(it) {
       if (res.pen) logs.unshift(`<div><b>90'</b>🥅 Disputa de pênaltis: ${res.pen[0]} x ${res.pen[1]}</div>`); }
     koUp(res.ko, sc, nK, 1); logs.unshift(`<div><b>90'</b>🏁 Fim de jogo</div>`); if (pc) pc.end(); const mn = $('#mn'); if (mn) mn.textContent = 'Fim'; const d = $('#lvdw'); if (d) d.hidden = true;
     ask = null; out = -1; tab = 'num'; pan(); foot();
-    if (dz) dzEnd(dz, sc, res.pen || (pk && pk.length ? pk : null));
+    if (dz) dzEnd(dz, sc, res.pen || (pk && pk.length ? pk : null)); else SM.end(smWin(sc));
   };
   // ---------- comandos do técnico ----------
   LVU = {
@@ -10669,8 +10670,8 @@ function liveCoach(it) {
   const al = alSkin({ k: u ? kOfName(comp) : x.ck, comp, rd, ven: u ? u.res.arena || H.arena : x.venue, T: u ? [H, A_].map(dzClub) : [H, A_], ids: u ? [H.id, A_.id] : null, dz }); if (al) log(0, al);
   if (ko) log(0, koLog(ko, nK));
   log(0, 'Apita o árbitro. Você está no comando: mude a postura, grite, faça trocas e decida os lances.');
-  if (dz) dzSkin(dz); foot(); pan(); if (pchOn()) mkPc();
-  if (dz) DZS.whistle(1); go();
+  if (dz) dzSkin(dz); smOn({ my, pub, wx, ind: x && x.ind, yth: c.yth, eu: u ? smEu(H.id) : 0, dz }); foot(); pan(); if (pchOn()) mkPc();
+  SM.ini(); go();
 }
 // ---------- resumo da partida: preenche o painel ao vivo e no fim ----------
 let LVMV = null;   // avaliação que escolheu o melhor em campo do seu último jogo (a mesma das notícias)
@@ -11731,12 +11732,12 @@ function xLive(x) {
     const oth = (typeof x.others === 'function' ? x.others() : x.others || []).map(m => `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px"><span>${m[0]}</span><b>${m[2]} x ${m[3]}</b><span>${m[1]}</span></div>`).join('');
     koUp(ko, [x.hg, x.ag], nK, 1); const c = $('#ctl'), p = $('#post'); if (!c || !p) return; c.innerHTML = '<button class="btn" style="flex:1" data-a="close">Continuar</button>';
     p.innerHTML = EI(`<div style="text-align:center;font-family:Rajdhani,'Arial Narrow',system-ui,sans-serif;font-size:26px;font-weight:700;margin:8px 0">${res}${x.pen ? `<div class="mu" style="font-size:14px">${dur === 40 ? 'Shootout' : 'Pênaltis'}: ${x.pen[0]} x ${x.pen[1]}</div>` : ''}</div>${oth ? `<div class="lab">Outros resultados</div>${oth}` : ''}<div class="sp"></div>`);
-    if (dz) dzEnd(dz, [x.hg, x.ag], x.pen);
+    if (dz) dzEnd(dz, [x.hg, x.ag], x.pen); else SM.end(smWin([x.hg, x.ag]));
   };
   let pc = null, hold = false, skipping = false;
   const pcOpts = () => { const gm = [0, 0], mins = []; evs.forEach(e => { if (e.s != null) { gm[e.s]++; mins.push(e.m); } }); gm.mins = mins;
     return { H: x.H, A: x.A, n: dur === 40 ? 7 : 11, form: dur === 40 ? ['3-2-1', '3-2-1'] : ['4-3-3', '4-4-2'], poss: 50, amb: pchAmb(dur, gm, null, dur === 40), wx: x.wx, pub: x.pub, ind: x.ind, dz }; };
-  const score = (sd, n) => { if (sd) sa += n; else sh += n; const p = $('#sh'), q = $('#sa'); if (p) p.textContent = sh; if (q) q.textContent = sa; koUp(ko, [sh, sa], nK); if (dz && !skipping) dzUp(dz, [sh, sa], n > 0 ? sd : null); };
+  const score = (sd, n) => { if (sd) sa += n; else sh += n; const p = $('#sh'), q = $('#sa'); if (p) p.textContent = sh; if (q) q.textContent = sa; koUp(ko, [sh, sa], nK); if (dz && !skipping) dzUp(dz, [sh, sa], n > 0 ? sd : null); if (!skipping) SM.gol(sd, n); };
   const apply = (e, sf) => { if (e.s != null) score(e.s, e.v || 1); log(e.m, tx(e) + (sf || '')); };
   let vt = null; const vfl = () => { if (vt) { const q = vt; vt = null; q.flush(); } }, vsd = e => e.s != null ? e.s : e.q;
   const vcb = e => varCbs(e, { tm: T2[vsd(e)].s, add: n => score(vsd(e), n), log: h => log(e.m, h), base: sf => apply(e, sf) });
@@ -11755,7 +11756,7 @@ function xLive(x) {
   const tick = () => {
     min++; const mn = $('#mn'); if (!mn) { clearInterval(liveTimer); liveTimer = null; return; } mn.textContent = min + "'";
     if (min === 1) ambTalk(x.wx, x.pub, x.H.s, 1).forEach(h => log(1, h));
-    if (min === Math.round(dur / 2)) log(min, '⏸ Intervalo'); if (min === Math.round(dur / 2) + 1 && pc && !skipping) pc.half();
+    if (min === Math.round(dur / 2)) { if (!skipping) SM.ev('ht', 0); log(min, '⏸ Intervalo'); } if (min === Math.round(dur / 2) + 1 && !skipping) { SM.ev('h2', 0); if (pc) pc.half(); }
     if (pc) pc.min(min);
     if (proc()) return; after();
   };
@@ -11767,8 +11768,8 @@ function xLive(x) {
     else { pchSet(1); w.hidden = false; if (min < dur) { pc = pchMake(pcOpts()); if (pc) { pc.speed(speed); pc.sync(min, min > dur / 2); } } }
     if (b) b.textContent = pchOn() ? '🏟️ Campo' : '🏟️ Ligar campo'; };
   const al = alSkin({ k: x.ck, comp: x.comp, rd: x.round, ven: x.venue, T: T2, dz }); if (al) log(0, al);
-  if (dz) dzSkin(dz); if (pchOn()) pc = pchMake(pcOpts());
-  if (dz) DZS.whistle(1); go();
+  if (dz) dzSkin(dz); smOn({ my: x.side, pub: x.pub, wx: x.wx, ind: x.ind, dz }); if (pchOn()) pc = pchMake(pcOpts());
+  SM.ini(); go();
 }
 // ---------- telas: configuração e painel em cada competição ----------
 const xPsSel = k => `<select class="sel" data-c="xps" data-k="${k}" style="max-width:100%;width:100%">${[-1, 0, 1].map(v => `<option value="${v}" ${((xt().ps || {})[k] || 0) === v ? 'selected' : ''}>Postura ${PSN[v].toLowerCase()}</option>`).join('')}</select>`;
@@ -12680,6 +12681,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="elenco.js"></script>
 <script src="temporada.js"></script>
 <script src="decisao.js"></script>
+<script src="sons.js"></script>
 <script src="jogadores.js"></script>
 <script src="arte.js"></script>
 <script src="artes.js"></script>

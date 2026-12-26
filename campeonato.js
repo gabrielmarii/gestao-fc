@@ -265,7 +265,7 @@ function ccRules(c, n) {
 }
 function ccSet() {
   const c = G.cc;
-  return panel('Regulamento', '📜', ccRules(c, G.teams.length).map(x => `<div style="padding:4px 0">• ${x}</div>`).join('')) + lvSetPanel() + dzSetPanel() + ambPanel()
+  return panel('Regulamento', '📜', ccRules(c, G.teams.length).map(x => `<div style="padding:4px 0">• ${x}</div>`).join('')) + lvSetPanel() + smPanel() + ambPanel()
     + panel('Este campeonato', '⚙️', `<div class="mu" style="font-size:13px;margin-bottom:10px">Ele salva sozinho neste aparelho e não muda nada na sua carreira.</div><div class="grid2"><button class="btn" data-a="ccexit">🏠 Sair</button><button class="btn red" data-a="ccdel" data-id="${c.id}">🗑️ Apagar</button></div>`);
 }
 function ccAct() {
