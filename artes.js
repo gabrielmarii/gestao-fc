@@ -43,7 +43,7 @@ function atFin(k) {
 const atHist = k => { const C = COMPS[k] && COMPS[k].t !== 'L' ? atCup(k) : null, h = histOf(k).filter(x => x.champ && T(x.champ)); if (C && C.champ && !h.some(x => x.y === G.year) && !(G.eu && EUK.has(k))) h.push({ y: G.year, champ: C.champ, vice: C.vice, f: atFin(k) }); return h.sort((a, b) => a.y - b.y); };
 // como o clube chegou à Supercopa ou à Recopa
 function atVia(k, id) {
-  const ks = { sup: ['liga', 'copa'], rec: ['lib', 'sula'], usup: ['ucl', 'uel'] }[k]; if (!ks) return ''; const nm = { liga: 'do Brasileirão', copa: 'da Copa do Brasil', lib: 'da Libertadores', sula: 'da Sul-Americana', ucl: 'da Champions League', uel: 'da Europa League' }, y = k === 'usup' ? G.year : G.year - 1;
+  const ks = { sup: ['liga', 'copa'], rec: ['lib', 'sula'], usup: ['ucl', 'uel'], ouro: EX_L }[k]; if (k === 'slib') return exTri(id); if (!ks) return ''; const nm = { liga: 'do Brasileirão', copa: 'da Copa do Brasil', lib: 'da Libertadores', sula: 'da Sul-Americana', ucl: 'da Champions League', uel: 'da Europa League', slib: 'da Supercopa Libertadores', merc: 'da Mercosul', conm: 'da Conmebol' }, y = k === 'usup' ? G.year : G.year - 1;
   const c = ks.filter(q => (G.hist[q] || []).some(x => x.y === y && x.champ === id)); if (c.length) return 'Campeão ' + c.map(q => nm[q]).join(' e '); const v = ks.find(q => (G.hist[q] || []).some(x => x.y === y && x.vice === id)); return v ? 'Vice ' + nm[v] : '';
 }
 
@@ -134,7 +134,7 @@ function atCamp(k) {   // campanhas dos finalistas; antes da final, a do seu clu
 }
 const AT_PS = { BR: 'Brasil', AR: 'Argentina', UY: 'Uruguai', CL: 'Chile', CO: 'Colômbia', EC: 'Equador', PY: 'Paraguai', PE: 'Peru', BO: 'Bolívia', VE: 'Venezuela' }, atPs = t => t.foreign ? t.uf : 'BR';
 function atPaises(k) {   // classificados de cada país no mapa da América do Sul
-  if (k !== 'lib' && k !== 'sula') return ''; const C = getC(k), Q = getC(k + 'p'), o = {}; if (!C && !Q) return ''; const put = (id, f) => { const t = T(id), c = t && atPs(t); if (!AT_PS[c]) return; (o[c] = o[c] || {})[id] = o[c][id] || f; };
+  if (!['lib', 'sula', ...EX_K].includes(k)) return ''; const C = getC(k), Q = getC(k + 'p'), o = {}; if (!C && !Q) return ''; const put = (id, f) => { const t = T(id), c = t && atPs(t); if (!AT_PS[c]) return; (o[c] = o[c] || {})[id] = o[c][id] || f; };
   ((C && C.groups ? C.groups.flat() : C && C.teams) || []).forEach(id => put(id, C.groups ? 'Fase de grupos' : 'Classificado')); if (Q) Q.teams.forEach(id => put(id, 'Fase preliminar'));
   const cs = Object.keys(o).sort((a, b) => Object.keys(o[b]).length - Object.keys(o[a]).length); if (cs.length < 3) return ''; const X0 = wmX(-82), Y0m = wmY(13), W = wmX(-34) - X0, H = wmY(-56) - Y0m, ctr = { BR: [-52, -10], AR: [-65, -35], UY: [-56, -33], CL: [-71, -30], CO: [-73, 4], EC: [-78.5, -1.5], PY: [-58, -23], PE: [-75, -10], BO: [-64.5, -17], VE: [-66, 7.5] };
   return atBox(k, '', `${atHd(k, 'Classificados', `${atNm(k)} ${G.year}, por país`)}<svg class="atm" viewBox="${X0} ${Y0m} ${W} ${H}" role="img" aria-label="Clubes por país">${Object.keys(AT_PS).map(c => `<path d="${WMAP[CISO[c]] || ''}" class="${o[c] ? '' : 'v'}"/>`).join('')}${cs.map(c => `<g transform="translate(${wmX(ctr[c][0])} ${wmY(ctr[c][1])})"><circle r="8.500"/><text y="4">${Object.keys(o[c]).length}</text></g>`).join('')}</svg><div class="atv">${cs.map(c => `<div class="${o[c][G.me] ? 'me' : ''}"><h5>${flag(AT_PS[c], 13)} ${AT_PS[c]}</h5><p>${Object.keys(o[c]).map(id => `<span title="${nwe(tn(+id))}: ${o[c][id]}" class="${o[c][id] === 'Fase preliminar' ? 'pr' : ''}">${atC(+id, 30)}</span>`).join('')}</p></div>`).join('')}</div>${Q ? '<p class="ars">Os escudos mais apagados entraram na fase preliminar.</p>' : ''}`);
@@ -144,7 +144,7 @@ function atRank(k) {
   return atBox(k, '', `${atHd(k, 'Top 30 do continente', 'Pela reputação dos clubes neste save')}<div class="at3">${l.map((t, i) => `<span class="${atMe(t.id)}" title="${nwe(t.name)}"><b>${i + 1}º</b>${crest(t, 28)}</span>`).join('')}</div>`);
 }
 function atClass(k) {   // cartaz de classificado do seu clube
-  const C = COMPS[k].t !== 'L' && atCup(k); if (!C || C.champ || !(C.teams || []).includes(G.me) || !['lib', 'sula', 'rec', 'sup', 'mund', 'inter', 'ucl', 'uel', 'uecl'].includes(k)) return ''; const t = me(), o = G.contOut[k] || ''; if (/^Elimin/.test(o)) return '';
+  const C = COMPS[k].t !== 'L' && atCup(k); if (!C || C.champ || !(C.teams || []).includes(G.me) || !['lib', 'sula', 'rec', 'sup', 'mund', 'inter', 'ucl', 'uel', 'uecl', ...EX_K].includes(k)) return ''; const t = me(), o = G.contOut[k] || ''; if (/^Elimin/.test(o)) return '';
   return atBox(k, 'atcl', `${atHd(k, 'Classificado', syr(k) + '')}<div class="atbig">${crest(t, 150)}</div><div class="ard"><b>${nwe(t.name)}</b><span>${nwe(AT_PS[atPs(t)] || '')}${o ? ' • ' + nwe(o) : ''}</span></div>`);
 }
 function atEsc(k) {   // prováveis escalações do próximo jogo do seu clube nesta competição
@@ -164,7 +164,7 @@ function atFinais(k) {
   return atBox(k, '', `${atHd(k, 'Todas as finais', atNm(k) + ' • só as deste save')}<div class="atfs">${h.slice(-30).map(x => { const f = x.f; return `<div class="${atMe(x.champ, x.vice)}"><p>${atC(f ? f.h : x.champ, 34)}<b>${f && f.hg != null ? `${f.hg}<i>x</i>${f.ag}` : '<i>x</i>'}</b>${atC(f ? f.a : x.vice, 34)}</p><small>${x.y}${f && f.p ? ` • pên. ${f.p.join('x')}` : ''}</small></div>`; }).join('')}</div>`);
 }
 function atPaisT(k) {   // títulos por país, nos torneios sul-americanos
-  if (!['lib', 'sula', 'rec'].includes(k)) return ''; const h = atHist(k); if (h.length < 2) return ''; const o = {}; h.forEach(x => { const c = atPs(T(x.champ)); (o[c] = o[c] || []).push(x); });
+  if (!['lib', 'sula', 'rec', ...EX_K].includes(k)) return ''; const h = atHist(k); if (h.length < 2) return ''; const o = {}; h.forEach(x => { const c = atPs(T(x.champ)); (o[c] = o[c] || []).push(x); });
   return atBox(k, '', `${atHd(k, 'Títulos por país', atNm(k) + ' • só os deste save')}<div class="atpt">${Object.keys(o).sort((a, b) => o[b].length - o[a].length).map(c => `<div><div class="n">${arCupSvg(arOf(k).cup, 74)}<b>${o[c].length}</b></div><div><h5>${flag(AT_PS[c] || c, 13)} ${AT_PS[c] || c}</h5><p>${o[c].map(x => `<span>${atC(x.champ, 28)}<small>${x.y}</small></span>`).join('')}</p></div></div>`).join('')}</div>`);
 }
 function atPatch(k) {   // escudos do atual campeão: o da taça e o dos anos em que venceu
