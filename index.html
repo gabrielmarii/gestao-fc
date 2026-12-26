@@ -10639,7 +10639,7 @@ function koUp(k, sc, n, over) { const e = k && $('#lvag'); if (!e) return; const
 const koLog = (k, n) => `Jogo de volta. Na ida: ${n[1]} ${k.l[1]} x ${k.l[0]} ${n[0]}`;
 const koX = x => x.agg ? { l: [x.agg[0] - x.hg, x.agg[1] - x.ag], w: (x.pen ? x.pen[0] > x.pen[1] : x.agg[0] > x.agg[1]) ? 0 : 1, p: x.pen, f: /^Final/.test(x.round || '') } : null;
 function liveMatch(out) {
-  const r = out.user.res, m = out.user.m; const H = T(r.h), A = T(r.a); let min = 0, sh = 0, sa = 0, speed = 1, paused = false, skipping = false, brT = null; const evs = r.ev.slice(); let ei = 0; const nK = [H.name, A.name], dz = dzMake({ T: [H, A].map(dzClub), my: r.h === G.me ? 0 : 1, rd: m.round, comp: m.comp, ko: r.ko, one: !!r.pen, fin: out.fin ? out.fin.liga ? 'DECISIVA' : 'FINAL' : '', venue: r.arena || H.arena, pub: r.pub, ck: kOfName(m.comp), ns: 'c', hi: r.ko ? r.ko.hi : m.hi }); let dzw = false, dzp = 0;
+  const r = out.user.res, m = out.user.m; const H = T(r.h), A = T(r.a); let min = 0, sh = 0, sa = 0, speed = 1, paused = false, skipping = false, brT = null; const evs = r.ev.slice(); let ei = 0; const nK = [H.name, A.name], dz = dzMake({ T: [H, A].map(dzClub), my: r.h === G.me ? 0 : 1, rd: m.round, comp: m.comp, ko: r.ko, one: !!r.pen, fin: out.fin ? out.fin.liga ? 'DECISIVA' : 'FINAL' : '', venue: r.arena || H.arena, pub: r.pub, ck: kOfName(m.comp), ns: 'c', hi: r.ko ? r.ko.hi : m.hi, se: m.se, el: m.el }); let dzw = false, dzp = 0;
   const tx = e => { const tm = T(e.team).short; return e.t === 'g' ? `⚽ <b>GOL!</b> ${e.name} (${tm})` : e.t === 'y' ? `🟨 Cartão amarelo: ${e.name} (${tm})` : e.t === 'r' ? `🟥 Expulsão: ${e.name} (${tm})` : `🏥 Lesão: ${e.name} (${tm}) — ${e.w} semana(s)`; };
   openModal(`<div class="lvh">${dz ? dzBan(dz) : ''}<div class="mu lvcp">${m.comp}${dz ? '' : typeof m.round === 'number' ? ' • Rodada ' + m.round : m.round ? ' • ' + m.round : ''} • ${r.arena ? r.arena + ' • local neutro' : H.arena}</div>
   <div class="scoreb"><div>${crest(H, 60)}<div class="tn num">${H.name}</div></div><div><div class="sc"><span id="sh">0</span> - <span id="sa">0</span></div><div class="gold" id="mn" style="font-weight:700">0'</div></div><div>${crest(A, 60)}<div class="tn num">${A.name}</div></div></div>
@@ -10682,7 +10682,7 @@ function liveMatch(out) {
   };
   const tick = () => {
     min++; const mn = $('#mn'); if (!mn) { clearInterval(liveTimer); return; } mn.textContent = min + "'";
-    if (min === 1) { ambTalk(r.wx, r.pub, H.short, m.yth).concat(moTalk(r.mo, H.short, A.short)).forEach(h => log(1, h)); if (r.ko) log(1, koLog(r.ko, nK)); }
+    if (min === 1) { ambTalk(r.wx, r.pub, H.short, m.yth).concat(moTalk(r.mo, H.short, A.short)).forEach(h => log(1, h)); if (r.ko) log(1, koLog(r.ko, nK)); if (dz && dz.se && dz.se.l.length) log(1, 'Nesta série: ' + dz.se.l.map(nwe).join(' • ')); }
     if (min === 45) { if (!skipping) SM.ev('ht', 0); log(45, '⏸ Intervalo'); if (ambOn('c') && r.pub && r.pub.n) { if (sa > sh) log(45, `📣 Vaias da torcida do ${H.short} na saída para o vestiário`); else if (sh > sa) log(45, `📣 O time do ${H.short} sai aplaudido`); } } if (min === 46) { if (!skipping) SM.ev('h2', 0); log(46, '▶ Começa o 2º tempo'); if (pc && !skipping) pc.half(); }
     if (pc) pc.min(min); if (dz && !skipping) { const h = dzTalk(dz, [sh, sa], min); if (h) log(min, h); if (min === 80 || min === 85) go(); if (min === 85 && speed === 1) SM.ev('conta', 0); }
     if (proc()) return; after();
@@ -10778,7 +10778,7 @@ function liveCoach(it) {
   let ment = c.ps || 0, aiM = 0, style = club ? teams[my].style || 'eq' : null, call = null, cd = 0, tk = 0, talked = false, nq = 0, lastQ = -9, subs = 5, aiSubs = 0, Q = [], res = null, evF = null;
   const act = [], sdE = e => e.s, mom = () => lvMom(act, nmS(H), nmS(A_));   // act: lances para o gráfico; evF: cópia dos eventos com o lado, para o resumo
   const ko = u ? u.res.ko : koX(x), nK = [nmL(H), nmL(A_)];
-  const one = !ko && !!(c.one || club && c.opt.cup), dz = dzMake({ T: u ? [H, A_].map(dzClub) : [H, A_], my, rd, comp, one, ko, fin: u ? S.fin : '', venue: u ? u.res.arena || H.arena : x.venue, pub, ck: u ? kOfName(comp) : x.ck, ns: u ? 'c' : x.ns, hi: ko ? ko.hi : u && u.m.hi, nx: u ? dzNext(u.m) : '' }); let dzw = false, pk = null;
+  const one = !ko && !!(c.one || club && c.opt.cup), dz = dzMake({ T: u ? [H, A_].map(dzClub) : [H, A_], my, rd, comp, one, ko, fin: u ? S.fin : '', venue: u ? u.res.arena || H.arena : x.venue, pub, ck: u ? kOfName(comp) : x.ck, ns: u ? 'c' : x.ns, hi: ko ? ko.hi : u && u.m.hi, nx: u ? dzNext(u.m) : '', se: u && u.m.se, el: u && u.m.el }); let dzw = false, pk = null;
   const opF = 1 - my, slots = club ? teams.map(t => FORMS[t.form || '4-4-2']) : null;
   const init = id => { const p = P(id); if (p && en[id] == null) en[id] = 100 - (p.club === G.me ? (p.fg || 0) * .3 : 8); };
   if (club) lu.forEach(l => l.forEach(init));
@@ -10998,7 +10998,7 @@ function liveCoach(it) {
   <div class="scoreb"><div>${crst(H, 46)}<div class="tn num">${nmL(H)}</div></div><div><div class="sc"><span id="sh">0</span> - <span id="sa">0</span></div><div class="gold" id="mn" style="font-weight:700">0'</div></div><div>${crst(A_, 46)}<div class="tn num">${nmL(A_)}</div></div></div>
   ${koBar(ko, sc, nK)}${dz ? dzBar(dz) : ''}${ambLine(wx, pub, x && x.ind)}<div id="lvdw">${domH()}</div></div>${pchWrap()}<div class="lvp" id="lvp"></div><div id="ctl"></div>`, u ? kOfName(comp) : thOf(x.ck) ? x.ck : null);
   const al = alSkin({ k: u ? kOfName(comp) : x.ck, comp, rd, ven: u ? u.res.arena || H.arena : x.venue, T: u ? [H, A_].map(dzClub) : [H, A_], ids: u ? [H.id, A_.id] : null, dz }); if (al) log(0, al);
-  if (ko) log(0, koLog(ko, nK));
+  if (ko) log(0, koLog(ko, nK)); if (dz && dz.se && dz.se.l.length) log(0, 'Nesta série: ' + dz.se.l.map(nwe).join(' • '));
   log(0, 'Apita o árbitro. Você está no comando: mude a postura, grite, faça trocas e decida os lances.');
   if (dz) dzSkin(dz); smOn({ my, T: [nmL(H), nmL(A_)], k: u ? kOfName(comp) : x.ck, pub, wx, ind: x && x.ind, yth: c.yth, eu: u ? smEu(H.id) : 0, dz }); foot(); pan(); if (pchOn()) mkPc();
   SM.ini(); go();
