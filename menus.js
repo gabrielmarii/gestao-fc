@@ -9,14 +9,14 @@
   const viva = l => l.slice().sort((a, b) => { const q = h => { const [, s, v] = _hsl(h); return s * (1 - Math.abs(2 * v - 1.1)); }; return q(b) - q(a); })[0];   // a cor mais forte serve de destaque quando o botão é branco
   const tema = (k, [a, b, c, d]) => { if (!TH[k]) TH[k] = { c: [_hsl(d)[1] < .2 ? viva([a, c, b]) : d, _hsl(b)[1] < .2 ? viva([a, b, c]) : b, '#FFFFFF', a], a: 0, b: 1, g: [3, 0], s: 0 }; };
   Object.keys(BJ_COR).forEach(k => tema(k, BJ_COR[k])); Object.keys(BJ_UF).forEach(u => tema('u' + u, bjUf('u' + u)));
-  [['fcb', 'copa'], ['flib', 'lib'], ['fmund', 'mund'], ['libp', 'lib'], ['sulap', 'sula']].forEach(([a, b]) => { if (!TH[a]) TH[a] = TH[b]; });
+  [['bpo', 'b'], ['fcb', 'copa'], ['flib', 'lib'], ['fmund', 'mund'], ['libp', 'lib'], ['sulap', 'sula']].forEach(([a, b]) => { if (!TH[a]) TH[a] = TH[b]; });
 }
 
 // ===================== cores do topo e do menu =====================
 // placa: fundo dos quadros do topo; nav: [fundo do menu, item aberto, letra do item aberto, demais itens]
 const MN_COR = {
   lib: { p: '#0b0804' }, sula: { p: '#04103f' }, mund: { p: '#0c0904' }, inter: { p: '#150c07' }, sup: { p: '#0b0c0d' }, rec: { p: '#04205f' }, ucl: { p: '#04055c' }, uel: { p: '#0a0504' }, epl: { p: '#2a002e' },
-  copa: { p: '#ffffff', n: ['#0a1f57', '#ff7d18', '#0a1f57', '#ffd3a8'] }, pau: { p: '#0d0878' }, esp: { p: '#03031f' }, rey: { p: '#1d172c' }, spe: { p: '#14151f' }, kl: { p: '#0a0a0b' }, wc: { p: '#0b1038' }
+  copa: { p: '#ffffff', n: ['#0a1f57', '#ff7d18', '#0a1f57', '#ffd3a8'] }, pau: { p: '#0d0878' }, esp: { p: '#03031f' }, rey: { p: '#1d172c' }, spe: { p: '#14151f' }, kl: { p: '#0a0a0b' }, wc: { p: '#0b1038' }, bz: { p: '#0b0560' }
 };
 const _mnO = {};
 function mnOf(k) {
@@ -52,7 +52,7 @@ function mnCopa(k, C, nm) {   // caminho: uma etapa por fase
     const gi = g ? C.groups.findIndex(x => x.includes(G.me)) : -1, s = gi >= 0 && C.st[G.me], gn = C.lp || C.groups.length < 2 ? '' : 'Grupo ' + (gi < 26 ? String.fromCharCode(65 + gi) : gi + 1);
     return { seg: path(0), tx: s && s.j ? `${gn ? gn + ', ' : ''}${contGroup(C, gi).indexOf(G.me) + 1}º lugar` : (gn ? gn + ', ' : '') + (gn ? 'estreia' : 'Estreia na competição'), s2: s && s.j ? mnPts(s.p) : gn ? 'fase de grupos' : '' };
   }
-  if (ev) return { seg: path((ev.stage || 0) + (g ? 1 : 0)), tx: evInfo(ev).st.replace(' de Final', '').replace(/ \((ida|volta)\)/, ', $1'), s2: koIdaTx(ev, nm) || (ev.stage === ko.length - 1 ? 'vale a taça' : 'próxima: ' + String(ko[ev.stage + 1] || '').replace(' de Final', '').toLowerCase()) };
+  if (ev) return { seg: path((ev.stage || 0) + (g ? 1 : 0)), tx: evInfo(ev).st.replace(' de Final', '').replace(/ \((ida|volta)\)/, ', $1'), s2: koIdaTx(ev, nm) || (k === 'bpo' ? 'vale o acesso' : ev.stage === ko.length - 1 ? 'vale a taça' : 'próxima: ' + String(ko[ev.stage + 1] || '').replace(' de Final', '').toLowerCase()) };
   const cur = typeof C.stage === 'number' ? C.stage : 0, t = (C.ties || []).find(x => x.h === G.me || x.a === G.me);
   return { seg: path(cur + (g ? 1 : 0)), tx: t && (t.w == null || t.w === G.me) ? 'Aguardando a próxima fase' : 'Seu time foi eliminado', s2: '' };
 }
@@ -65,7 +65,7 @@ function mnDados(k) {
   if (k === DK[dv(t)]) { const st = standings(lkey(t)); return mnTab(k, st, t.id, oddsZones(k, st.length)); }
   if (flOn() && LGS.includes(k)) { const st = standings(k); return mnTab(k, st, t.id, oddsZones(k, st.length)); }
   if (k === 'copa') return G.cup ? mnCopa(k, Object.assign({}, G.cup, { ko: cupN(), groups: null }), mnJogo(k)) : null;
-  const C = COMPS[k] && !['liga', 'b', 'c', 'd'].includes(k) && !LGS.includes(k) ? getC(k) : null; return C ? mnCopa(k, C, mnJogo(k)) : null;
+  const C = (COMPS[k] || k === 'bpo') && !['liga', 'b', 'c', 'd'].includes(k) && !LGS.includes(k) ? getC(k) : null; return C ? mnCopa(k, C, mnJogo(k)) : null;
 }
 const mnNome = k => { const C = k === 'est' ? G.cx && G.cx.est : null, u = C && 'u' + (C.uf || ''); return bjCn((C && COMPS[u] ? COMPS[u].n : k === DK[dv(me())] && DNF[dv(me())]) || cName(k) || ''); };
 const mnBox = (k, nome, d, act) => `<div class="mns" ${act} role="button"><i class="mnl">${cIcon(k) || '🏆'}</i><div class="mnt"><b>${nwe(nome)}</b>${d ? `<span>${nwe(d.tx)}${d.s2 ? ` <em>${nwe(d.s2)}</em>` : ''}</span>` : ''}</div><u aria-hidden="true">›</u>${d && d.seg && d.seg.length > 1 ? `<div class="mnp${d.seg.length > 12 ? ' tb' : ''}" aria-hidden="true">${d.seg.map(c => `<i class="${c}"></i>`).join('')}</div>` : ''}</div>`;
