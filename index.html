@@ -10774,16 +10774,16 @@ function pchMake(o) {
     const hot = big || net > 0; cx.drawImage(stC[Math.floor(clock * (hot ? 9 : 1.6)) % 2], 0, 0, W, HH);
     if (hot && !calm && stS.length) { cx.fillStyle = '#fff'; const q = Math.floor(clock * 14); for (let i = 0; i < 9; i++) { const [x, y] = stS[(q * 7919 + i * 104729) % stS.length], z = Math.max(1.2, HH / 190) * (1 + i % 3 * .4); cx.globalAlpha = .35; cx.beginPath(); cx.arc(x, y, z * 2.4, 0, 7); cx.fill(); cx.globalAlpha = 1; cx.beginPath(); cx.arc(x, y, z, 0, 7); cx.fill(); } }   // celulares e câmeras na hora do gol
   };
-  const DR = (WK === 'chu' ? 70 : WK === 'tem' ? 130 : WK === 'nev' ? 80 : 0), drops = Array.from({ length: DR }, () => [Math.random(), Math.random(), .7 + Math.random() * .6]), pud = WK === 'chu' || WK === 'tem' ? Array.from({ length: WK === 'tem' ? 9 : 5 }, () => [rnd(.06, .94), rnd(.08, .92), rnd(.02, .05)]) : [];
+  const WT = WK === 'chu' || WK === 'tem' ? esWet(WK, KL) : null, DR = WK === 'nev' ? 80 : 0, drops = Array.from({ length: DR }, () => [Math.random(), Math.random(), .7 + Math.random() * .6]);
   let bolt = 0, nxB = 3; const wxField = (X, Y, fw, fh) => {
     if (WK === 'nev') { cx.fillStyle = 'rgba(240,246,255,.42)'; cx.fillRect(X(0), Y(0), fw, fh); }
-    pud.forEach(p => { cx.fillStyle = 'rgba(150,190,220,.22)'; cx.beginPath(); cx.ellipse(X(p[0]), Y(p[1]), p[2] * fw, p[2] * fw * .45, 0, 0, 7); cx.fill(); });
+    if (WT) WT.ground(cx, X(0), Y(0), fw, fh, dpr, clock);   // estadio.js
   };
   const wxSky = () => {
     if (!WK) return; const tint = { nub: 'rgba(20,30,45,.1)', chu: 'rgba(12,22,45,.24)', tem: 'rgba(8,14,34,.38)', cal: 'rgba(255,165,50,.13)', fri: 'rgba(120,170,230,.12)', nev: 'rgba(160,190,230,.1)' }[WK];
     if (tint) { cx.fillStyle = tint; cx.fillRect(0, 0, W, HH); }
     if (WK === 'nev') { cx.fillStyle = 'rgba(255,255,255,.9)'; drops.forEach(d => { const y = (d[1] + clock * .12 * d[2]) % 1, x = (d[0] + Math.sin(clock * d[2] + d[1] * 9) * .015 + 1) % 1; cx.beginPath(); cx.arc(x * W, y * HH, d[2] * 1.5, 0, 7); cx.fill(); }); }
-    else if (DR) { cx.strokeStyle = 'rgba(190,215,240,.5)'; cx.lineWidth = 1; cx.beginPath(); const L = HH * .055; drops.forEach(d => { const y = ((d[1] + clock * 1.7 * d[2]) % 1.1) * HH, x = ((d[0] + 1.2 - clock * .22 * d[2]) % 1 + 1) % 1 * W; cx.moveTo(x, y); cx.lineTo(x - L * .22, y + L * d[2]); }); cx.stroke(); }
+    else if (WT) WT.sky(cx, W, HH, clock);
     if (WK === 'tem') { if (clock > nxB) { bolt = 1; nxB = clock + rnd(5, 11); } if (bolt > 0) { cx.fillStyle = 'rgba(230,240,255,' + bolt * .35 + ')'; cx.fillRect(0, 0, W, HH); bolt -= .06; } }
     const f = Math.max(10, Math.round(HH * .06)), t = WX[WK].i + ' ' + o.wx.t + '°'; cx.font = `700 ${f}px Rajdhani,system-ui,sans-serif`; cx.textAlign = 'left'; const w = cx.measureText(t).width + f; cx.fillStyle = 'rgba(8,14,10,.72)'; cx.fillRect(4, HH - f * 1.5 - 3, w, f * 1.5); cx.fillStyle = '#fff'; cx.fillText(t, 4 + f / 2, HH - f * .45 - 3);
   };
@@ -10807,8 +10807,8 @@ function pchMake(o) {
       if (!KL) { cx.beginPath(); const a0 = Math.acos(Math.min(1, (bd - ps) / (9.15 * sx))); cx.arc(X(f(ps)), Y(.5), 9.15 * sx * fw, side ? Math.PI - a0 : -a0, side ? Math.PI + a0 : a0); cx.stroke(); }
       const hot = net > 0 && D(pos) * (side ? 1 : -1) > 0, gx = X(f(0)), gd = W * .0315, dir = side ? 1 : -1; if (J.d3()) { J.goal(side, { x: gx, y: Y(.5), w: gw * fh / 2, d: gd * 1.35, m: dir, k: hot ? net : 0, by: (nety - .5) / gw + .5 }); return; } J.net(cx, gx, Y(.5 - gw / 2), gd, gw * fh, dir, hot ? net : 0, (nety - .5) / gw + .5);
       cx.save(); cx.strokeStyle = '#fff'; cx.lineWidth = Math.max(1.8, W / 230); cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(gx + dir * gd * .25, Y(.5 - gw / 2)); cx.lineTo(gx, Y(.5 - gw / 2)); cx.lineTo(gx, Y(.5 + gw / 2)); cx.lineTo(gx + dir * gd * .25, Y(.5 + gw / 2)); cx.stroke(); cx.restore(); });
-    const pr = Math.max(5.5, Math.min(W, HH * RAT) * (KL ? .027 : .0205)), nf = SK && !SK.S.up ? f => SK.font(f, Math.max(600, SK.S.fw)) : f => `700 ${f}px Rajdhani,'Arial Narrow',system-ui,sans-serif`, V = { X, Y, r: pr, z: dpr * (CZ > 1.05 || J.hd ? 1.32 : 1), d: dpr, vw: VW, fh, W, hold: hold || (mode === 'wait' ? fsh : null), ring: !rp && (mode === 'play' || mode === 'wait' || mode === 'still'), hop: big && net > 0 ? pos : -1, font: nf }; J.gap = pr * (J.d3() ? 2 : J.hd ? 2.35 : 2.06) / fw;
-    const bk = J.d3(); J.floor(cx, V); if (!rp) J.refs(cx, V, refs); if (bk) J.ball(cx, V, ball, WK === 'nev'); J.players(cx, V); J.spark(cx, V);
+    const pr = Math.max(5.5, Math.min(W, HH * RAT) * (KL ? .027 : .0205)), nf = SK && !SK.S.up ? f => SK.font(f, Math.max(600, SK.S.fw)) : f => `700 ${f}px Rajdhani,'Arial Narrow',system-ui,sans-serif`, V = { X, Y, r: pr, z: dpr * (CZ > 1.05 || J.hd ? 1.32 : 1), d: dpr, vw: VW, fh, W, H: HH, hold: hold || (mode === 'wait' ? fsh : null), ring: !rp && (mode === 'play' || mode === 'wait' || mode === 'still'), hop: big && net > 0 ? pos : -1, font: nf }; J.gap = pr * (J.d3() ? 2 : J.hd ? 2.35 : 2.06) / fw;
+    const bk = J.d3(); J.floor(cx, V); if (!rp) J.refs(cx, V, refs); if (bk) J.ball(cx, V, ball, WK === 'nev'); if (WT) J.mud = WT.mud; J.players(cx, V); if (WT) WT.over(cx, V, ALL, { x: ball.x, y: ball.y, z: ball.z, v: J.bv || 0 }, clock); J.spark(cx, V);
     cx.save(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); const pr0 = pr; marks.forEach(m => { const pr = pr0 * VW.k, [x, y0] = VW.at(X(m.p.x + m.p.ox), Y(m.p.y + m.p.oy)), y = y0 - pr0 * VW.up * (J.d3() ? 4.5 : 2.3), age = clock - (m.c0 == null ? (m.c0 = clock) : m.c0), e = Math.min(1, age * 5), k = e < 1 ? e * (2.2 - 1.2 * e) : 1;
       if (m.k === 'y' || m.k === 'r') { cx.save(); cx.translate(x, y); cx.rotate(-.12); cx.scale(k * 1.15, k * 1.15); cx.fillStyle = m.k === 'r' ? '#e53935' : '#ffd23f'; cx.fillRect(-pr * .5, -pr * .75, pr, pr * 1.5); cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(-pr * .5, -pr * .75, pr * .32, pr * 1.5); cx.strokeStyle = '#111'; cx.lineWidth = 1; cx.strokeRect(-pr * .5, -pr * .75, pr, pr * 1.5); cx.restore(); }
       else if (m.k === 'i') { const q = pr * .82 * k; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, q, 0, 7); cx.fill(); cx.strokeStyle = '#e53935'; cx.lineWidth = q * .42; cx.beginPath(); cx.moveTo(x - q * .55, y); cx.lineTo(x + q * .55, y); cx.moveTo(x, y - q * .55); cx.lineTo(x, y + q * .55); cx.stroke(); }
@@ -10865,7 +10865,7 @@ function pchMake(o) {
       if (k === 'pen') penShot(s, nm, out, hit, done); else { if (k === 'cn') { fsh = sh; const y = rnd(.42, .58); run([[.55, () => { SM.ev('cruz', s, ball.x); fsh.tg = [ab(s, .9), y]; passTo(ab(s, .9), y, .55, .12, null); ball.z1 = J.hz; J.head(fsh, .22); hdr = 1; strike(s, ball.x, ball.y, (ball.y < .5 ? -1 : 1) * .07); }], [0, () => { shot(s, out, nm, hit, done, true); }]]); if (sc) { sc.hit = hit; sc.usr = done; } } else { hold = sh; shot(s, out, nm, hit, done, true); } }
       fsh0();
     },
-    min(m) { while (amb.length && amb[0].m <= m) pend.push(amb.shift()); pend = pend.filter(a => a.m >= m - 6 || a.k === 'y' || a.k === 'r' || a.k === 'i').slice(-3); if (mode === 'kick' && !sc && m <= 1) startPlay(0); },
+    min(m) { if (WT) WT.set(m); while (amb.length && amb[0].m <= m) pend.push(amb.shift()); pend = pend.filter(a => a.m >= m - 6 || a.k === 'y' || a.k === 'r' || a.k === 'i').slice(-3); if (mode === 'kick' && !sc && m <= 1) startPlay(0); },
     evt(k, s, n) { if (k === 'y' || k === 'r' || k === 'i') pend.unshift({ m: 999, k, s, n }); },
     vr(k, s, nm, cb, done) { sc = null; ALL.forEach(p => { p.tg = null; }); cap = null; big = null; vr = null; mode = 'play'; varPlay(k, s, nm, cb, done); },
     goal(s, nm, onNet, done) { sc = null; ALL.forEach(p => { p.tg = null; }); cap = null; big = null; if (mode !== 'play') { mode = 'play'; } shot(s, 'g', nm, onNet, done); },
@@ -10874,7 +10874,7 @@ function pchMake(o) {
     hyd(on) { if (on) { sc = null; big = null; ALL.forEach(p => { p.tg = null; }); mode = 'hyd'; hold = null; rcv = null; ball.t = 1; say('💧 Pausa para hidratação', '#9fd3ff', 30); } else { cap = null; ALL.forEach(p => { p.hy = null; }); mode = 'play'; hold = pickR(atkOf(pos)) || null; tAct = .5; } },
     end() { sc = null; big = null; ALL.forEach(p => { p.tg = null; }); mode = 'end'; hold = null; rcv = null; say('🏁 Fim de jogo', '#fff', 99); },
     rep: () => !!rp, speed(v) { K = v >= 8 ? 3 : v >= 3 ? 1.8 : 1; },
-    sync(m, h2) { if (h2) { if (!half) J.flip(); half = 1; setKick(1, 1); } amb = amb.filter(a => a.m > m); mode = 'play'; hold = kickers(pos)[0]; },
+    sync(m, h2) { if (WT) WT.set(m); if (h2) { if (!half) J.flip(); half = 1; setKick(1, 1); } amb = amb.filter(a => a.m > m); mode = 'play'; hold = kickers(pos)[0]; },
     stop() { alive = false; }
   };
   return api;
