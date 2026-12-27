@@ -475,8 +475,8 @@ function ddPan() {
     const mine = a.s === my, q = LV_Q[mine ? a.ty : DLQ[a.ty]], k = mine ? a.ca : a.cd, dn = a.an[my] != null || DV.ans === a.id, ov = nwe(D.nk[1 - my]);
     h = `<div class="lvq"><small>${a.pk ? `PÊNALTIS • ${D.pk.k[a.s].length + 1}ª COBRANÇA` : `${mine ? 'LANCE DECISIVO' : 'PERIGO'} • ${DV.min}'`}</small><h4>${a.pk ? mine ? 'Você bate' : 'Você defende' : q.n}</h4>` + (dn ? `<p>Escolha feita. Esperando ${ov}…</p>` : `<p>${mine ? '<b>' + nwe(a.p.name) + '</b> está com a bola. ' : ''}${a.ty === 'pen' ? (mine ? `${ov} está escolhendo o lado do goleiro.` : `${nwe(a.p.name)} vai bater. ${ov} está escolhendo o canto.`) : q.c[k][0]}</p><div class="lvo">${q.o.map((o, i) => `<button data-a="lvans" data-i="${i}"><kbd>${i + 1}</kbd>${o}</button>`).join('')}</div><div class="lvt"><i style="animation-duration:${LV_ASK}s;animation-delay:-${((Date.now() - DV.at) / 1000).toFixed(1)}s"></i></div><div class="mu" style="font-size:12px">${ov} também está escolhendo agora.</div>`) + '</div>';
   } else {
-    const tabs = [['jogo', '📋 Jogo'], ['time', '👥 Time' + (DV.over ? '' : ' (' + D.subs[my] + ')')], ['num', '📊 Números']];
-    h = `<div class="lvtb">${tabs.map(t => `<button class="${DV.tab === t[0] ? 'on' : ''}" data-a="lvtab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div class="lvc" id="lvc">${DV.tab === 'time' ? ddTeam() : DV.tab === 'num' ? `<div id="lvn">${ddNum()}</div>` : ddCmds() + ddMom() + `<div class="evs" id="evs">${DV.log.join('')}</div>`}</div>`;
+    const tabs = [['jogo', '📋 Jogo'], ['time', '👥 Time' + (DV.over ? '' : ' (' + D.subs[my] + ')')], ['num', '📊 Números'], ['mapa', '🔥 Mapa']];
+    h = `<div class="lvtb">${tabs.map(t => `<button class="${DV.tab === t[0] ? 'on' : ''}" data-a="lvtab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div class="lvc" id="lvc">${DV.tab === 'time' ? ddTeam() : DV.tab === 'mapa' ? hmH() : DV.tab === 'num' ? `<div id="lvn">${ddNum()}</div>` : ddCmds() + ddMom() + `<div class="evs" id="evs">${DV.log.join('')}</div>`}</div>`;
   }
   if (DV.h !== h) { const c = $('#lvc'), y = c ? c.scrollTop : 0; DV.h = h; el.innerHTML = EI(h); if ($('#lvc')) $('#lvc').scrollTop = y; }
 }
