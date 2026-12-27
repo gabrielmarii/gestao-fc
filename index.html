@@ -2454,9 +2454,8 @@ function startSeason(first) {
   // os estaduais não fazem parte do jogo (o período é ocupado por amistosos de pré-temporada)
   G.estWin = 0; G.estCur = {}; G.estName = null;
   // patrocínio, base, mercado
-  const b = sponBase(me);
-  G.sponOffers = [{ name: 'Banco Nacional', val: +(b * .85).toFixed(1), bonus: 0 }, { name: 'Telecom Brasil', val: +b.toFixed(1), bonus: +(b * .15).toFixed(1) }, { name: 'Cervejaria Sol', val: +(b * .7).toFixed(1), bonus: +(b * .6).toFixed(1) }];
-  me.spon = me.spon && !first ? { name: me.spon.name, val: +(sponBase(me) * (me.spon.val / (me.spon.base || sponBase(me)))).toFixed(1), bonus: me.spon.bonus, base: sponBase(me) } : Object.assign({}, G.sponOffers[1], { base: b });
+  me.spon = me.spon && !first ? { name: me.spon.name, val: +(sponBase(me) * (me.spon.val / (me.spon.base || sponBase(me)))).toFixed(1), bonus: me.spon.bonus, base: sponBase(me) } : sponFirst(me);
+  G.sponOffers = sponFor(me);   // marcas reais do país do clube: patrocinios.js
   genYouth();
   G.offers = []; keepRes(); G.mlog = [];
   if (!first) { for (let i = 0; i < 20; i++) { const p = mkPlayer(R.pick(POS), R.rnd(38, 68), R.rnd(23, 34), null); G.free.push(p.id); } if (G.free.length > 80) { const cut = G.free.slice(0, G.free.length - 80), kp = cut.filter(id => G.players[id] && G.players[id].cp); cut.forEach(id => { const p = G.players[id]; if (p && !p.club && !p.cp) delete G.players[id]; }); G.free = kp.concat(G.free.slice(-80)); } }
@@ -5334,14 +5333,13 @@ function jobExpire() {
   if (G.selInv && G.selInv.exp < G.date) G.selInv = null;
   try { cdTick(); } catch (e) { NWERR.push('candidatura: ' + e.message); }
 }
-function sponFor(t) { const b = sponBase(t); return [{ name: 'Banco Nacional', val: +(b * .85).toFixed(1), bonus: 0 }, { name: 'Telecom Brasil', val: +b.toFixed(1), bonus: +(b * .15).toFixed(1) }, { name: 'Cervejaria Sol', val: +(b * .7).toFixed(1), bonus: +(b * .6).toFixed(1) }]; }
 function switchClub(nid) {   // o técnico assume outro clube (vale no meio da temporada: o calendário já inclui todos os clubes)
   const old = T(G.me), nt = T(nid); if (!nt || nid === G.me) return 'Clube inválido.'; if (flOn()) return FLJOB;
   const wasFired = !!G.fired;
   G.me = nid; G.fired = false; G.ult = null; G.sackWhy = null; G.offers = []; G.ledger = {}; G.ledM = {}; G.jobs = []; G.press = null;
   old.lineup = null; if (!FORMS[nt.form]) nt.form = '4-4-2'; if (!STY[nt.style]) nt.style = 'eq';
   seedH2H(nt); nt.lineup = autoLineup(nt, nt.form); nt.money = Math.max(nt.money, 5);
-  G.sponOffers = sponFor(nt); if (!nt.spon) nt.spon = Object.assign({}, G.sponOffers[1], { base: sponBase(nt) });
+  if (!nt.spon) nt.spon = sponFirst(nt); G.sponOffers = sponFor(nt);
   genYouth();
   for (let i = G.ci; i < G.cal.length; i++) { const e = G.cal[i]; if (e.type !== 'fr') continue; if (e.h === nid || e.a === nid) { if (e.h === nid) e.h = old.id; else e.a = old.id; } else { if (e.h === old.id) e.h = nid; if (e.a === old.id) e.a = nid; } }   // amistosos marcados passam para o novo clube
   if (G.cup) G.cupOut = cupNow(nid);
@@ -8195,7 +8193,7 @@ function histClean() {
   (G.teams || []).forEach(t => { if (t.tl) t.tl = t.tl.filter(x => x[0] >= Y0); });
   SUPER2.forEach(k => { if (G.euRec && G.euRec.r) delete G.euRec.r[k]; (G.champs || []).forEach(r => { const h = (H[k] || []).find(x => x.y === r.year); if (!h) delete r[k]; else if (r[k]) r[k] = h.champ; }); });
 }
-function load() { try { const s = localStorage.getItem(SKEY) || (typeof SVDB === 'undefined' ? null : SKEY === ONKEY ? SVDB.raw.on : SKEY === svSlotKey(SLOT) ? SVDB.raw[SLOT] : null); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); frMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); try { ybMigrate(); } catch (e) { NWERR.push('base real: ' + e.message); } try { nwOldFix(); } catch (e) { NWERR.push('matérias antigas: ' + e.message); } return true; } catch (e) { return false; } }
+function load() { try { const s = localStorage.getItem(SKEY) || (typeof SVDB === 'undefined' ? null : SKEY === ONKEY ? SVDB.raw.on : SKEY === svSlotKey(SLOT) ? SVDB.raw[SLOT] : null); if (!s) return false; G = unpackSave(s); if (!G.v || G.v < 5) return false; if (G.v < 6) migrate(); if (G.v < 7) migrate7(); if (G.v < 8) { G.aw = G.aw || []; G.hof = G.hof || []; G.v = 8; } if (G.v < 9) migrate9(); if (G.v < 10) migrate10(); if (G.v < 11) migrate11(); if (G.v < 12) { jrState(); G.v = 12; } if (G.v < 13) { G.ycfg = G.ycfg || { auto: 0 }; G.ylog = G.ylog || []; G.v = 13; } if (G.v < 14) { addNew(true); G.v = 14; } if (G.v < 15) { csInit(); G.v = 15; } if (G.v < 16) { abCfg(); G.v = 16; } csInit(); if (G.drawSeen === undefined) G.drawSeen = G.year; cupMigrate(); olyMigrate(); try { ntMigrate(); frMigrate(); } catch (e) { NWERR.push('seleções: ' + e.message); } pmS(); setEst(); histClean(); try { spMigrate(); } catch (e) { NWERR.push('patrocínio: ' + e.message); } try { ybMigrate(); } catch (e) { NWERR.push('base real: ' + e.message); } try { nwOldFix(); } catch (e) { NWERR.push('matérias antigas: ' + e.message); } return true; } catch (e) { return false; } }
 </script>
 <script>
 'use strict';
@@ -10363,8 +10361,8 @@ function pFin() {
     <div class="sp"></div><button class="btn gold sm" data-a="expand">Ampliar +2.000 lugares (${money(2 * 3.2 * (1 + t.cap / 60000))})</button>`)
       + panelNP('Últimos públicos', '🎟️', `<div class="pb">${ls.map(m => `<div class="att"><div><div style="display:flex;justify-content:space-between"><span>vs ${tn(m.a)}</span><span>${m.att.toLocaleString('pt-BR')}</span></div><div class="bar"><i style="width:${m.att / t.cap * 100}%"></i></div></div><b>${Math.round(m.att / t.cap * 100)}%</b></div>`).join('') || '<span class="mu">Sem jogos em casa ainda.</span>'}</div>`);
   } else {
-    b = panel('Patrocinador atual', '🤝', `<div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:18px">${t.spon.name}</b><div class="mu">Bônus por título: ${money(t.spon.bonus)}</div></div><div class="num gold" style="font-size:26px">${money(t.spon.val)}/ano</div></div>`)
-      + panelNP('Propostas de patrocínio', '📝', G.sponOffers.map((o, i) => `<div class="rowb" style="cursor:default"><div class="g"><b>${o.name}</b><div><small>Fixo ${money(o.val)}/ano • Bônus de título ${money(o.bonus)}</small></div></div><button class="btn sm" data-a="spon" data-i="${i}">Assinar</button></div>`).join(''));
+    b = panel('Patrocinador atual', '🤝', `<div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:18px">${nwe(t.spon.name)}</b><div class="mu">Bônus por título: ${money(t.spon.bonus)}</div></div><div class="num gold" style="font-size:26px">${money(t.spon.val)}/ano</div></div>`)
+      + panelNP(OF_LIB ? 'Propostas de patrocínio <span style="margin-left:6px">' + mwFl(t, 12) + '</span>' : 'Propostas de patrocínio', '📝', G.sponOffers.map((o, i) => `<div class="rowb" style="cursor:default"><div class="g"><b>${nwe(o.name)}</b><div><small>Fixo ${money(o.val)}/ano • Bônus de título ${money(o.bonus)}</small></div></div><button class="btn sm" data-a="spon" data-i="${i}">Assinar</button></div>`).join(''));
   }
   return subs([['gas', '💸 Gastos'], ['log', '🗺️ Logística'], ['res', 'Balanço'], ['est', 'Estádio'], ['spon', 'Patrocínio'], ['jur', '⚖️ Jurídico' + (tbOn(G.me) || jd().cs.some(c => c.c === G.me && c.st === 'den' && !c.def) ? ' (!)' : '')]], sb, 'fin') + b;
 }
@@ -10488,7 +10486,7 @@ function clubModal(id) {
   const t = T(id), c = titlesOf(t); const xt = KEYS.filter(k => !['lib', 'sula', 'liga', 'copa', 'est', 'b'].includes(k) && c[k].length).map(k => ' • ' + ICON[k] + ' ' + c[k].length + ' ' + CN[k]).join(''); const top = t.squad.map(P).sort((a, b) => b.ovr - a.ovr).slice(0, 5); const h = me().h2h[id];
   openModal(`${X()}<div class="cl">${crest(t, 56)}<div><h3>${t.name}</h3><div class="mu">${t.uf} • ${clubKind(t)} • ${t.arena} (${(t.cap / 1000).toFixed(1).replace('.', ',')}k)</div></div></div>
   <div class="grid3" style="margin:12px 0"><div class="tile"><b>${Math.round(teamOvr(t))}</b><span>Força</span></div><div class="tile"><b>${Math.round(t.rep)}</b><span>Reputação</span></div><div class="tile"><b>${t.s.p}</b><span>Pontos</span></div></div>
-  <div class="mu" style="margin-bottom:8px">${LGO.lib} ${c.lib.length} Libertadores • ${LGO.sula} ${c.sula.length} Sul-Americana • ${LGO.liga} ${c.liga.length} Brasileiro • ${LGO.copa} ${c.copa.length} Copa do Brasil ${c.b.length ? '• ' + LGO.b + ' ' + c.b.length + ' Série B' : ''}${xt}</div>${h && id !== G.me ? `<div class="msg">Confrontos: <b class="neon">${h.w}V</b> ${h.d}E <b class="red">${h.l}D</b> (${h.w + h.d + h.l} jogos)</div>` : ''}${rvClub(t)}
+  <div class="mu" style="margin-bottom:8px">${LGO.lib} ${c.lib.length} Libertadores • ${LGO.sula} ${c.sula.length} Sul-Americana • ${LGO.liga} ${c.liga.length} Brasileiro • ${LGO.copa} ${c.copa.length} Copa do Brasil ${c.b.length ? '• ' + LGO.b + ' ' + c.b.length + ' Série B' : ''}${xt}</div>${h && id !== G.me ? `<div class="msg">Confrontos: <b class="neon">${h.w}V</b> ${h.d}E <b class="red">${h.l}D</b> (${h.w + h.d + h.l} jogos)</div>` : ''}${spClub(t)}${rvClub(t)}
   <div class="lab">Principais jogadores</div><table class="tbl">${top.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l">${p.name}</td><td>${p.age}</td><td>${ov(p.ovr)}</td></tr>`).join('')}</table>`);
 }
 function slotModal(i) {
@@ -13248,6 +13246,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="base-real.js"></script>
 <script src="evolucao.js"></script>
 <script src="mercado.js"></script>
+<script src="patrocinios.js"></script>
 <script src="reforcos.js"></script>
 <script src="contratacoes.js"></script>
 <script src="livre.js"></script>
