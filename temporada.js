@@ -446,7 +446,7 @@ function ddOpen() {
   if (dz) { dzSkin(dz); dzUp(dz, D.sc); }
   smOn({ my, T: [H.name, A_.name], k: kOfName(D.comp), sc: D.sc, pub: D.pub, wx: D.wx, eu: smEu(D.ids[0]), dz }); if (!D.min) SM.ini();
   DV = { dz, D, my, F: [], sc: D.sc.slice(), min: D.min, log: D.log.slice(), tab: 'jogo', out_: -1, el: $('#mn'), nx: Date.now() + 1500, t0: Date.now(), ht: D.ph === 'ht' ? Date.now() : 0, hold: false, au: 0, tk: {}, act: D.ev.map(e => [e.m, e.s, e.t]) };
-  const mk = () => { DV.pco = { H, A: A_, n: 11, form: D.fm, poss: D.ps || 50, amb: [], wx: D.wx, pub: D.pub, dz, nr: 1, who: () => D.lu }; DV.pc = pchMake(DV.pco); if (DV.pc && DV.min) DV.pc.sync(DV.min, DV.min > 45); };
+  const mk = () => { DV.pco = { H, A: A_, n: 11, form: D.fm, poss: D.ps || 50, amb: [], wx: D.wx, pub: D.pub, dz, nr: 1, ven: D.ar || H.arena || '', who: () => D.lu }; DV.pc = pchMake(DV.pco); if (DV.pc && DV.min) DV.pc.sync(DV.min, DV.min > 45); };
   LVU = {
     tab(v) { DV.tab = v; DV.out_ = -1; ddPan(); }, ment(v) { if (D.ment[my] !== v) ddCmd({ a: 'm', v }); }, sty(v) { ddCmd({ a: 's', v }); }, call(i) { if (!D.cd[my]) ddCmd({ a: 'c', i }); }, talk(i) { ddCmd({ a: 'tk', i }); },
     out(i) { if (D.ph === 'end' || (!D.subs[my] && i >= 0)) return; DV.out_ = i; ddPan(); }, in(id) { const i = DV.out_; if (i < 0) return; DV.out_ = -1; ddCmd({ a: 'sub', i, id }); }, ans(i) { ddAns(i); },

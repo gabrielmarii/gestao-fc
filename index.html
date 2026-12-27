@@ -10490,7 +10490,7 @@ function pSet() {
     + abPanel()
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
     + lvSetPanel() + smPanel()
-    + panel('Campo animado', '🏟️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Campo visto de cima durante as partidas ao vivo: os jogadores se movem, a bola rola e os lances (gols, chances, escanteios, faltas, cartões e a pausa para hidratação) aparecem no gramado, com o árbitro e os assistentes. Todo gol tem replay em câmera lenta (toque no campo para pular). O resultado não muda. Também dá para ligar ou desligar durante o jogo, no botão 🏟️.</div><button class="btn sm ${pchOn() ? 'gold' : 'ghost'}" data-a="pchset">${pchOn() ? 'Ligado' : 'Desligado'}</button></div>${pchOn() ? `<div class="mu" style="font-size:13px;margin-top:12px">Jogadores no campo${rsMode() === 3 && !bnGet() ? BN.off ? ' (os bonecos 3D ficaram lentos neste aparelho e deram lugar às cabeças; toque em Bonecos 3D para tentar de novo)' : ' (este aparelho não abre os bonecos 3D; no jogo aparecem as cabeças)' : ''}:</div><div class="subs" style="margin-top:6px">${[[3, 'Bonecos 3D'], [2, 'Cabeças'], [0, 'Bolinhas']].map(([k, l]) => `<div class="chip ${rsMode() === k ? 'on' : ''}" data-a="rsset" data-v="${k}">${l}</div>`).join('')}</div>${rsMode() === 3 ? `<div class="mu" style="font-size:13px;margin-top:12px">Câmera (também dá para trocar durante o jogo, no botão do canto do campo):</div><div class="subs" style="margin-top:6px">${ES_CAM.map((c, i) => `<div class="chip ${esCam() === i ? 'on' : ''}" data-a="camset" data-v="${i}">${c.n}</div>`).join('')}</div>` : ''}` : ''}`)
+    + panel('Campo animado', '🏟️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Campo visto de cima durante as partidas ao vivo: os jogadores se movem, a bola rola e os lances (gols, chances, escanteios, faltas, cartões e a pausa para hidratação) aparecem no gramado, com o árbitro e os assistentes. Todo gol tem replay em câmera lenta (toque no campo para pular). O resultado não muda. Também dá para ligar ou desligar durante o jogo, no botão 🏟️.</div><button class="btn sm ${pchOn() ? 'gold' : 'ghost'}" data-a="pchset">${pchOn() ? 'Ligado' : 'Desligado'}</button></div>${pchOn() ? `<div class="mu" style="font-size:13px;margin-top:12px">Jogadores no campo${rsMode() === 3 && !bnGet() ? BN.off ? ' (os bonecos 3D ficaram lentos neste aparelho e deram lugar às cabeças; toque em Bonecos 3D para tentar de novo)' : ' (este aparelho não abre os bonecos 3D; no jogo aparecem as cabeças)' : ''}:</div><div class="subs" style="margin-top:6px">${[[3, 'Bonecos 3D'], [2, 'Cabeças'], [0, 'Bolinhas']].map(([k, l]) => `<div class="chip ${rsMode() === k ? 'on' : ''}" data-a="rsset" data-v="${k}">${l}</div>`).join('')}</div>${rsMode() === 3 ? `<div class="mu" style="font-size:13px;margin-top:12px">Câmera (também dá para trocar durante o jogo, no botão do canto do campo):</div><div class="subs" style="margin-top:6px">${ES_CAM.map((c, i) => `<div class="chip ${esCam() === i ? 'on' : ''}" data-a="camset" data-v="${i}">${c.n}</div>`).join('')}</div><div class="mu" style="font-size:13px;margin-top:12px">Estádios em 3D: ${EST_D.length} estádios de verdade aparecem na abertura da partida e em volta do campo, menos na câmera Campo todo. Os outros são montados pelo tamanho e pelas cores do clube. Toque no campo para pular a abertura.<br>Plantas dos estádios: © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap</a> (licença ODbL).</div>` : ''}` : ''}`)
     + mvPanel() + oriPanel()
     + ambPanel()
     + (OF_LIB ? panel('Escudos e logos oficiais', '🛡️', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Mostra os escudos reais dos clubes, os logos dos campeonatos e as bandeiras das seleções. Funcionam sem internet: ${(([a, b]) => a < b ? `${a} de ${b} imagens já estão neste aparelho e o resto baixa sozinho quando há internet` : 'todas as imagens já estão neste aparelho')(ofCount())}. Se faltar alguma, aparece o desenho minimalista do jogo. Desligado, o jogo usa só os minimalistas.</div><button class="btn sm ${ofOn() ? 'gold' : 'ghost'}" data-a="ofset">${ofOn() ? 'Ligado' : 'Desligado'}</button></div>`) : '')
@@ -10656,7 +10656,7 @@ function pchMake(o) {
   const replay = (s, nm, sh) => [[0, () => { if (!sc || !fit || K > 1 || !fit.end || fit.f.length < 12) { fit = null; return; } const f = fit.f, g = fit, u0 = Math.max(f[0].t, g.k - .8), me = sc; fit = null; let len = .1, u = u0; const u1 = f[f.length - 1].t; rp = { k: g.k }; while (u < u1) { u += rpV(u) * .02; len += .02; } rp = null;
     sc.q.unshift([.2, () => { wipe = { s, t: 0 }; SM.rep(0, ball.x); }], [len, () => { big = null; cap = null; rp = { f, k: g.k, hd: g.hd, u: u0, i: 0, s, sc: me, nm: nm || NM[s], sh, sv: ALL.map(p => [p.x, p.y]), b: [ball.x, ball.y] }; rpSet(); cam.z = 1.7; cam.x = ball.x; cam.y = ball.y; J.cut(); }], [0, rpEnd]); }]];
   const rpStep = dt => { const u = rp.u; rp.u += dt * rpV(rp.u); if (rp.hd && u < rp.k && rp.u >= rp.k - .14) { rp.hd = 0; J.head(rp.sh, 0); } if (u < rp.k && rp.u >= rp.k) { SM.rep(1, ball.x); J.fx('kick', ball.x, ball.y, D(rp.s)); const g = ALL.indexOf(gkOf(1 - rp.s)), z = rp.f[rp.f.length - 1].a; J.dive(ALL[g], z[g * 2 + 1]); } rpSet(); if (sc.t < .2 && !rp.w) { rp.w = 1; wipe = { s: rp.s, t: 0 }; } };
-  cv.onclick = () => { if (rp && sc && sc.t > .2) sc.t = .2; };   // tocar no campo pula o replay
+  cv.onclick = () => { if (TR) { TR.go = 1; TR.t = Math.max(TR.t, 3); return; } if (rp && sc && sc.t > .2) sc.t = .2; };   // tocar no campo pula o replay
   // finalização: out = 'g' (gol), 'sv' (defesa), 'wd' (para fora), 'pt' (na trave)
   const netSteps = (s, nm, sh, hit) => [[1.25, () => { SM.ev('rede', s, ball.x); hit(); snap('g', s, nm, sh); net = 1; nety = ball.y; shk = 1; if (fit) fit.end = fit.t + .4; J.party(s, ball.x, ball.y); big = { txt: 'GOL!', sub: nm || NM[s], col: kit[s][0], c2: kit[s][1], t: 0 }; say('⚽ GOL do ' + NM[s] + '!', kit[s][0], 2.2);
     const cy = Math.random() < .5 ? .1 : .9, cxp = ab(s, .9), fe = calm ? 0 : Math.floor(SMR() * 3), mates = atkOf(s); mates.forEach((p, i) => { p.tg = [cxp + rnd(-.05, .05) * (i % 3), cy + (cy < .5 ? 1 : -1) * rnd(0, .1)]; }); sh.tg = [ab(s, .96), cy];
@@ -10768,7 +10768,11 @@ function pchMake(o) {
   // arquibancada (público e cores das torcidas) e clima no campo
   const SK = alPitch(KL); if (SK) SK.S.T = NM;
   const PB = o.pub, ST = !!PB && ambOn('c'), WK = o.wx && o.wx.k, FILL = !PB || PB.cl ? 0 : o.dz ? .96 : PB.f != null ? PB.f / 100 : PB.neu ? .8 : .55; let stC = null, stK = '', stS = [];
-  const FAN = ST && !PB.cl && !KL && FILL > 0 ? esFans({ T: [o.H, o.A], kit, fill: Math.min(.97, FILL), neu: PB.neu, dz: o.dz }) : null; if (FAN && !o.film) FAN.show('mos', 0, 0, 8);   // estadio.js
+  const FAN = ST && !PB.cl && !KL && FILL > 0 ? esFans({ T: [o.H, o.A], kit, fill: Math.min(.97, FILL), neu: PB.neu, dz: o.dz }) : null;    // estadio.js
+  // estádio de verdade em volta do campo e volta aérea na abertura (arenas.js); TR: a volta, que acaba quando a bola rola ou com um toque no campo
+  let SC, TR = null; const scn = () => { if (SC === undefined && !KL && J.d3()) SC = arnScene(o, kit, PB ? Math.min(.97, FILL) : .7); return SC || null; };
+  if (!KL && !o.film && !calm && o.ven !== undefined) TR = { t: 0, l: 0, k: 0, go: 0 }; else if (FAN && !o.film) FAN.show('mos', 0, 0, 8);
+  const trEnd = () => { if (!TR) return; TR = null; if (FAN) FAN.show('mos', 0, clock, 7); };
   const stands = (mx, my, fw, fh) => {
     const key = W + 'x' + HH;
     if (stK !== key) { stK = key; const st = Math.max(3.4, HH / 62), rd = st * .36, seat = [], ky = SK ? .5 : .62;
@@ -10796,10 +10800,18 @@ function pchMake(o) {
   let cmN = esCam(); const cmi = () => J.d3() ? cmN : 0, camTo = k => { const c = cmi() && mode !== 'end', x = c ? ball.x + (mode === 'play' ? D(pos) * .05 : 0) : .5, y = c ? mode === 'hyd' ? 0  : ball.y - (FAN && !rp && !fsh && cmi() < 3 && FAN.on(clock) ? .24 : 0) : .5; cam.x += (x - cam.x) * k; cam.y += (y - cam.y) * k; }, cmB = esBtn(cv, () => !!J.d3());
   window.__cam = () => { cmN = esCam(); cam.z = 1; camTo(1); if (cmB) cmB(); };
   const draw = () => {
+    if (!TR) return field(); if (!TR.t && !scn()) { trEnd(); return field(); }
+    TR.t += TR.l ? Math.min(.05, (last - TR.l) / 1000) : .001; TR.l = last; if (TR.go && TR.t > 2.6 || K > 1) TR.k += K > 1 ? .08 : .026; if (TR.k >= 1) { trEnd(); return field(); }
+    if (TR.k > .7) field(); else if (fr++ % 20 === 0) size(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); const al = TR.k > .7 ? (1 - TR.k) / .3 : 1; cx.save(); cx.globalAlpha = al;
+    if (!SC.tour(cx, W, HH, dpr, TR.t, TR.k)) { cx.restore(); trEnd(); return field(); } if (WT) WT.sky(cx, W, HH, TR.t); cx.restore(); SC.card(cx, W, HH, NM.join(' x ') + (PB && PB.n && !PB.cl ? ' • ' + Number(PB.n).toLocaleString('pt-BR') + ' torcedores' : ''), al * Math.min(1, TR.t * 2), kit[0][0]);
+  };
+  const field = () => {
     if (fr++ % 20 === 0) { size(); if (cmB) cmB(); } cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const mx = W * (ST ? .06 : .045), my = HH * (SK ? ST ? .16 : .1 : ST ? .115 : .07), fw = W - 2 * mx, fh = HH - 2 * my, X = x => mx + x * fw, Y = y => my + y * fh, sx = KL ? 1 / 40 : 1 / 105, sy = KL ? 1 / 25.8 : 1 / 68;
     const CZ = cam.z, VW = esView(cmi(), W, HH, X(cam.x), Y(cam.y), cmi() ? 1 + (CZ - 1) * .35 : CZ, D((SMO && SMO.my) || 0)), lens = () => cx.transform(...VW.m); cx.save(); if (shk > .02 && !calm) cx.translate(Math.sin(fr * 2.1) * shk * HH * .012, Math.cos(fr * 2.7) * shk * HH * .012); esBack(cx, VW, W, HH); lens();
-    if (ST) { stands(mx, my, fw, fh); if (FAN) FAN.draw(cx, { E: VW, W, H: HH, d: dpr, t: clock, hot: !!big && net > 0, s: pos, y1: my * (SK ? .5 : .62), x1: mx * .55, dir: D((SMO && SMO.my) || 0) }); } else { cx.fillStyle = '#1b7339'; cx.fillRect(0, 0, W, HH); }
+    const S3 = VW.i && scn(), HOT = !!big && net > 0, sb = S3 ? S3.back(cx, { x: X(0), y: Y(0), fw, fh, W, H: HH, d: dpr }, VW, clock, HOT) : null;
+    if (S3) { if (FAN) FAN.draw(cx, { E: VW, W, H: HH, d: dpr, t: clock, hot: HOT, s: pos, st: sb, nob: 1 }); }
+    else if (ST) { stands(mx, my, fw, fh); if (FAN) FAN.draw(cx, { E: VW, W, H: HH, d: dpr, t: clock, hot: !!big && net > 0, s: pos, y1: my * (SK ? .5 : .62), x1: mx * .55, dir: D((SMO && SMO.my) || 0) }); } else { cx.fillStyle = '#1b7339'; cx.fillRect(0, 0, W, HH); }
     if (SK) { const bh = HH * .056, bx0 = ST ? mx * .55 : 0, by0 = ST ? my * .5 : HH * .008; SK.boards(cx, bx0, W - bx0 * 2, by0, HH - by0 - bh, bh, dpr, clock, big && !vr, pos); SK.grass(cx, X(0), Y(0), fw, fh, dpr); }
     else { const ns = KL ? 8 : 12; cx.fillStyle = '#20813f'; for (let i = 0; i < ns; i += 2) cx.fillRect(X(i / ns), Y(0), fw / ns, fh); } wxField(X, Y, fw, fh);
     cx.strokeStyle = 'rgba(255,255,255,.78)'; cx.lineWidth = Math.max(1, W / 360); cx.strokeRect(X(0), Y(0), fw, fh);
@@ -10888,7 +10900,7 @@ function pchMake(o) {
       if (k === 'pen') penShot(s, nm, out, hit, done); else { if (k === 'cn') { fsh = sh; const y = rnd(.42, .58); run([[.55, () => { SM.ev('cruz', s, ball.x); fsh.tg = [ab(s, .9), y]; passTo(ab(s, .9), y, .55, .12, null); ball.z1 = J.hz; J.head(fsh, .22); hdr = 1; strike(s, ball.x, ball.y, (ball.y < .5 ? -1 : 1) * .07); }], [0, () => { shot(s, out, nm, hit, done, true); }]]); if (sc) { sc.hit = hit; sc.usr = done; } } else { hold = sh; shot(s, out, nm, hit, done, true); } }
       fsh0();
     },
-    min(m) { mnt = m; if (hm.n > hm.last) { hm.last = hm.n; hm.seen++; if (m % 3 === 0) hmUp(); } if (WT) WT.set(m); while (amb.length && amb[0].m <= m) pend.push(amb.shift()); pend = pend.filter(a => a.m >= m - 6 || a.k === 'y' || a.k === 'r' || a.k === 'i').slice(-3); if (mode === 'kick' && !sc && m <= 1) startPlay(0); },
+    min(m) { mnt = m; if (TR) TR.go = 1; if (hm.n > hm.last) { hm.last = hm.n; hm.seen++; if (m % 3 === 0) hmUp(); } if (WT) WT.set(m); while (amb.length && amb[0].m <= m) pend.push(amb.shift()); pend = pend.filter(a => a.m >= m - 6 || a.k === 'y' || a.k === 'r' || a.k === 'i').slice(-3); if (mode === 'kick' && !sc && m <= 1) startPlay(0); },
     evt(k, s, n) { if (k === 'y' || k === 'r' || k === 'i') pend.unshift({ m: 999, k, s, n }); },
     vr(k, s, nm, cb, done) { sc = null; ALL.forEach(p => { p.tg = null; }); cap = null; big = null; vr = null; mode = 'play'; varPlay(k, s, nm, cb, done); },
     goal(s, nm, onNet, done) { sc = null; ALL.forEach(p => { p.tg = null; }); cap = null; big = null; if (mode !== 'play') { mode = 'play'; } shot(s, 'g', nm, onNet, done); },
@@ -10897,11 +10909,12 @@ function pchMake(o) {
     hyd(on) { if (on) { sc = null; big = null; ALL.forEach(p => { p.tg = null; }); mode = 'hyd'; hold = null; rcv = null; ball.t = 1; say('💧 Pausa para hidratação', '#9fd3ff', 30); } else { cap = null; ALL.forEach(p => { p.hy = null; }); mode = 'play'; hold = pickR(atkOf(pos)) || null; tAct = .5; } },
     end() { hmFill(hm, ALL, KL ? 40 : 90, D); if (rec) mmEnd(rec, o); sc = null; big = null; ALL.forEach(p => { p.tg = null; }); mode = 'end'; hold = null; rcv = null; say('🏁 Fim de jogo', '#fff', 99); },
     rep: () => !!rp, speed(v) { K = v >= 8 ? 3 : v >= 3 ? 1.8 : 1; },
-    sync(m, h2) { mnt = m; if (WT) WT.set(m); if (h2) { if (!half) J.flip(); half = 1; setKick(1, 1); } amb = amb.filter(a => a.m > m); mode = 'play'; hold = kickers(pos)[0]; },
+    sync(m, h2) { mnt = m; if (m > 0 && TR) trEnd(); if (WT) WT.set(m); if (h2) { if (!half) J.flip(); half = 1; setKick(1, 1); } amb = amb.filter(a => a.m > m); mode = 'play'; hold = kickers(pos)[0]; },
     film(c, v) { fm = { c, N: ALL.length * 2 + 5, u: 0, i: 0, v: v || 1, on: 1, w: 0 }; half = c.h; pos = c.s; if (WT) WT.set(c.m); c.pl.forEach((q, i) => { const p = ALL[i]; if (!p) return; p.no = q[0]; p.nm = q[1]; p.id = q[2]; p.off = 0; }); if (c.nm && ALL[c.si] && !ALL[c.si].nm) ALL[c.si].nm = c.nm; J.cut(); net = 0; fmSet(); cam.x = ball.x; cam.y = ball.y; camTo(1); },
     hold(x) { if (fm) fm.on = !x; }, vel(v) { if (fm) fm.v = v; }, over: () => !!fm && fm.w > 0,
     stop() { alive = false; }
   };
+  ['wait', 'step', 'solve', 'vr', 'goal', 'half', 'hyd'].forEach(k => { const f = api[k]; api[k] = (...a) => { if (TR) trEnd(); return f(...a); }; });   // lance de verdade: a abertura sai da frente
   return api;
 }
 // ---------- PARTIDA AO VIVO ----------
@@ -10936,7 +10949,7 @@ function liveMatch(out) {
   // campo animado: o gol segura o relógio até a bola entrar (o placar só muda nessa hora); o resto não para o jogo
   let pc = null, hold = false;
   const pcOpts = () => { const gm = [0, 0], mins = []; evs.forEach(e => { if (e.t === 'g') { gm[e.team === r.h ? 0 : 1]++; mins.push(e.m); } }); gm.mins = mins;
-    return { H, A, n: 11, form: [H.form, A.form], poss: r.st ? r.st.poss : 50, amb: pchAmb(90, gm, r.st, 0), wx: r.wx, pub: r.pub, dz, who: r.hl && r.al ? () => [r.hl, r.al] : null }; };
+    return { H, A, n: 11, form: [H.form, A.form], poss: r.st ? r.st.poss : 50, amb: pchAmb(90, gm, r.st, 0), wx: r.wx, pub: r.pub, dz, ven: r.arena || H.arena || '', who: r.hl && r.al ? () => [r.hl, r.al] : null }; };
   const score = (sd, n) => { if (sd) sa += n; else sh += n; const p = $('#sh'), q = $('#sa'); if (p) p.textContent = sh; if (q) q.textContent = sa; koUp(r.ko, [sh, sa], nK); if (dz && !skipping) dzUp(dz, [sh, sa], n > 0 ? sd : null); if (!skipping) SM.gol(sd, n); };
   const apply = (e, sf) => { if (e.t === 'g') score(e.team === r.h ? 0 : 1, 1); log(e.m, tx(e) + (sf || '')); };
   // lance de VAR: segura o relógio e mostra as etapas (no campo animado ou só no texto)
@@ -11310,7 +11323,7 @@ function liveCoach(it) {
     if (hold) { if (pc) pc.flush(true); if (vt) { const q = vt; vt = null; q.flush(); } hold = false; } next(); after(); let n = 0; while (!over && n++ < 120) tick();
   };
   window.__speed = () => { speed = speed === 1 ? 3 : speed === 3 ? 8 : 1; const b = $('#spb'); if (b) b.textContent = '×' + speed; if (pc) pc.speed(speed); go(); };
-  const mkPc = () => { pcO = { H, A: A_, n: 11, form: club ? teams.map(t => t.form) : u ? [H.form, A_.form] : ['4-3-3', '4-4-2'], poss: 50, amb: [], wx, pub, dz, who: club ? () => lu : null }; pc = pchMake(pcO); if (pc) pc.speed(speed); };
+  const mkPc = () => { pcO = { H, A: A_, n: 11, form: club ? teams.map(t => t.form) : u ? [H.form, A_.form] : ['4-3-3', '4-4-2'], poss: 50, amb: [], wx, pub, dz, ven: u ? u.res.arena || H.arena : x.venue || '', hr: u ? arnHr() : '', who: club ? () => lu : null }; pc = pchMake(pcO); if (pc) pc.speed(speed); };
   window.__pchTog = () => { const w = $('#pchw'); if (!w || over) return;
     if (pc) { const p0 = pc, hd = hold; pc = null; p0.stop(); p0.flush(true); if (hd && hold) { hold = false; cont(); } pchSet(0); w.hidden = true; }
     else { pchSet(1); w.hidden = false; mkPc(); if (pc) { pc.sync(min, min > 45); if (paused === 'hyd') pc.hyd(true); else if (paused || ask || ljp) pc.still(1); } }
@@ -12437,7 +12450,7 @@ function xLive(x) {
   };
   let pc = null, hold = false, skipping = false;
   const pcOpts = () => { const gm = [0, 0], mins = []; evs.forEach(e => { if (e.s != null) { gm[e.s]++; mins.push(e.m); } }); gm.mins = mins;
-    return { H: x.H, A: x.A, n: dur === 40 ? 7 : 11, form: dur === 40 ? ['3-2-1', '3-2-1'] : ['4-3-3', '4-4-2'], poss: 50, amb: pchAmb(dur, gm, null, dur === 40), wx: x.wx, pub: x.pub, ind: x.ind, dz }; };
+    return { H: x.H, A: x.A, n: dur === 40 ? 7 : 11, form: dur === 40 ? ['3-2-1', '3-2-1'] : ['4-3-3', '4-4-2'], poss: 50, amb: pchAmb(dur, gm, null, dur === 40), wx: x.wx, pub: x.pub, ind: x.ind, dz, ven: x.venue || '' }; };
   const score = (sd, n) => { if (sd) sa += n; else sh += n; const p = $('#sh'), q = $('#sa'); if (p) p.textContent = sh; if (q) q.textContent = sa; koUp(ko, [sh, sa], nK); if (dz && !skipping) dzUp(dz, [sh, sa], n > 0 ? sd : null); if (!skipping) SM.gol(sd, n); };
   const apply = (e, sf) => { if (e.s != null) score(e.s, e.v || 1); log(e.m, tx(e) + (sf || '')); };
   let vt = null; const vfl = () => { if (vt) { const q = vt; vt = null; q.flush(); } }, vsd = e => e.s != null ? e.s : e.q;
@@ -13396,7 +13409,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="bonecos.js"></script>
 <script src="campinho.js"></script>
 <script src="lances.js"></script>
-<script src="estadio.js"></script>
+<script src="estadio.js"></script><script src="arenas-dados.js"></script><script src="arenas.js"></script>
 <script src="momentos.js"></script>
 <script src="preparo.js"></script>
 <script src="arte.js"></script>
