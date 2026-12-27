@@ -69,8 +69,8 @@ function mnDados(k) {
 }
 const mnNome = k => { const C = k === 'est' ? G.cx && G.cx.est : null, u = C && 'u' + (C.uf || ''); return bjCn((C && COMPS[u] ? COMPS[u].n : k === DK[dv(me())] && DNF[dv(me())]) || cName(k) || ''); };
 const mnBox = (k, nome, d, act) => `<div class="mns" ${act} role="button"><i class="mnl">${cIcon(k) || '🏆'}</i><div class="mnt"><b>${nwe(nome)}</b>${d ? `<span>${nwe(d.tx)}${d.s2 ? ` <em>${nwe(d.s2)}</em>` : ''}</span>` : ''}</div><u aria-hidden="true">›</u>${d && d.seg && d.seg.length > 1 ? `<div class="mnp${d.seg.length > 12 ? ' tb' : ''}" aria-hidden="true">${d.seg.map(c => `<i class="${c}"></i>`).join('')}</div>` : ''}</div>`;
-function mnCamp() {   // carreira
-  const k = ctxKey(); let d = null; try { d = mnDados(k); } catch (e) { NWERR.push('quadro da campanha: ' + e.message); }
+function mnCamp() {   // carreira; técnico sem clube depois de cair na Europa não tem campeonato
+  const k = ctxKey(); if (!k) return ''; let d = null; try { d = mnDados(k); } catch (e) { NWERR.push('quadro da campanha: ' + e.message); }
   return mnBox(k, mnNome(k), d, `data-a="dcomp" data-k="${k}"`);
 }
 function mnMd() {   // Feminino e Kings League
