@@ -62,7 +62,7 @@ async function get(j, tent) {
       espera = Math.min(30, Number(r.headers.get('retry-after')) || 0) * 1000;
       j.err = 'HTTP ' + r.status; if (r.status !== 429 && r.status < 500) return;
     } catch (e) { j.err = e.cause?.code || e.message; }
-    if (t < tent) await new Promise(z => setTimeout(z, Math.max(2000 * t, espera)));
+    if (t < tent) await new Promise(z => setTimeout(z, Math.max((wiki(j) ? 8000 : 2000) * t, espera)));
   }
 }
 const todo = jobs.filter(j => !have.has(j.f)), n = todo.length;
@@ -72,9 +72,9 @@ const fila = (q, n, f) => Promise.all(Array.from({ length: n }, async () => { wh
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), real = html.slice(html.indexOf('const REAL = {')), nome = new Map(src.slice(a, src.indexOf('`;', a)).trim().split('\n').map(l => l.split('|')).map(l => [l[2], l[0].split('/')[0]]));
 const pos = m => { const i = real.indexOf(`['${nome.get(m)}'`); return i < 0 ? 1e9 : i; }, cbfs = todo.filter(j => j.m[0] === 'C').map(j => [pos(j.m), j]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 let falhas = 0;
-// a Wikimedia limita os pedidos por segundo: fila própria, com menos downloads ao mesmo tempo
+// a Wikimedia limita os pedidos por segundo: fila própria, uma foto por vez e com pausa
 const wiki = j => url(j.m).includes('upload.wikimedia.org');
-await Promise.all([fila(todo.filter(j => j.m[0] !== 'C' && !wiki(j)), 6, j => get(j, 4)), fila(todo.filter(j => j.m[0] !== 'C' && wiki(j)), 2, j => get(j, 4)), fila(cbfs, 3, async j => {
+await Promise.all([fila(todo.filter(j => j.m[0] !== 'C' && !wiki(j)), 6, j => get(j, 4)), fila(todo.filter(j => j.m[0] !== 'C' && wiki(j)), 1, async j => { await get(j, 4); await new Promise(z => setTimeout(z, 1200)); }), fila(cbfs, 3, async j => {
   if (falhas >= 6) { j.err = 'fonte parou de responder'; return; }
   await get(j, 1); falhas = have.has(j.f) ? 0 : falhas + 1; await new Promise(z => setTimeout(z, 700));
 })]);
