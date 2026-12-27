@@ -80,14 +80,17 @@ function jgMake(o) {
     const f = l.filter(q => !q.nm).sort((a, b) => b.bx - a.bx)[0]; if (f) f.nm = k; return f || null;
   };
   const rim = kit.map((k, s) => jgRim(k[0], k[1], pat[s])); let spr = new Map(), sk = '', ball = null, trail = [], roll = 0, con = [], efx = [], rfS = null, n = 0, tm = 0;
-  const get = (p, r, z) => { const k = p.s + '|' + (p.gk ? 'g' : '') + p.no; let v = spr.get(k); if (!v) spr.set(k, v = p.gk ? jgDisc(r, z, GKC[p.s], '#ffffff', null, p.no) : jgDisc(r, z, kit[p.s][0], kit[p.s][1], pat[p.s], p.no)); return v; };
+  const get = (p, r, z) => { const k = p.s + '|' + (p.gk ? 'g' : '') + p.no + (HD ? '|' + (p.id != null ? p.id : p.nm) : ''); let v = spr.get(k); if (!v && spr.size > 80) spr.clear(); if (!v) spr.set(k, v = HD ? rsDisc(r * 1.12, z, p.gk ? GKC[p.s] : kit[p.s][0], p.gk ? '#ffffff' : kit[p.s][1], p.gk ? null : pat[p.s], p.no, face(p)) : p.gk ? jgDisc(r, z, GKC[p.s], '#ffffff', null, p.no) : jgDisc(r, z, kit[p.s][0], kit[p.s][1], pat[p.s], p.no)); return v; };
   let sh = null; const shadow = (r, z) => {   // refletores do estádio: uma sombra forte e outra leve do lado oposto
     const m = Math.ceil(r * 2.05), cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(m * 2 * z); const c = cv.getContext('2d'); c.scale(z, z); c.translate(m, m);
     [[.95, .62, .32], [-.9, .5, .13]].forEach(([x, y, a]) => { const g = c.createRadialGradient(r * x * .75, r * y * .9, r * .2, r * x * .75, r * y * .9, r * 1.2); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(.6, `rgba(0,0,0,${a * .7})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-m, -m, m * 2, m * 2); });
     return [cv, m];
   };
+  // cabeças (rostos.js): com escalação, o rosto é o do jogador; sem ela, um rosto fixo para cada número do time
+  const HD = rsOn(), FEM = /^(fem|fcb|flib|fmund|wwc)$/.test((SMO && SMO.k) || ''), face = p => { const q = p.id != null && P(p.id); return rsOf(q ? q.name : p.nm || (o.teams[p.s].name || o.teams[p.s].n || p.s) + ' ' + p.no, q ? q.age : 25, FEM); };
   const J = {
-    find, foot: p => { const g = (J.gap || .03) * .6; return [p.x + p.ox + p.hx * g, p.y + p.oy + p.hy * g / .65]; },   // onde a bola fica: à frente de quem a conduz
+    hd: HD,
+    find, foot: p => { const g = (J.gap || .03) * .6; return HD ? [p.x + p.ox + p.hx * g * .9, p.y + p.oy + g * 1.25] : [p.x + p.ox + p.hx * g, p.y + p.oy + p.hy * g / .65]; },   // onde a bola fica: à frente de quem a conduz
     pop(p) { if (p) p.pop = 1; },
     cut() { ALL.forEach(p => { p.lx = p.x; p.ly = p.y; p.sp = 0; p.dv = 0; p.cr = 0; }); trail = []; ball = null; con = []; efx = []; },   // corte de câmera: nada de rastro ligando uma cena à outra
     dive(p, y, got) { if (calm || !p) return; p.dv = 1; p.dg = got; p.da = y < p.y ? -1 : 1; },   // o goleiro se estica para o lado de y
@@ -145,18 +148,19 @@ function jgMake(o) {
         if (run > .45 && !calm) { c.globalAlpha = (run - .45) * .5; c.strokeStyle = p.gk ? GKC[p.s] : kit[p.s][0]; c.lineCap = 'round'; c.lineWidth = r * 1.25; c.beginPath(); c.moveTo(x, y); c.lineTo(x - p.hx * r * 2.1 * run, y - p.hy * r * 2.1 * run); c.stroke(); c.globalAlpha = 1; }   // rastro da corrida
         if (p.dv > 0) {   // goleiro no ar: corpo esticado de lado, com as duas luvas à frente
           const u = 1 - p.dv, e = Math.min(1, u * 5) * Math.min(1, p.dv * 3), an = Math.atan2(p.da, p.hx * .35); c.save(); c.translate(x, y - Math.sin(Math.min(1, u * 1.8) * Math.PI) * r * .5); c.rotate(an); c.fillStyle = GKC[p.s]; c.strokeStyle = 'rgba(6,14,10,.85)'; c.lineWidth = Math.max(.7, r * .1);
-          c.beginPath(); c.ellipse(-r * .7 * e, 0, r * (1 + .9 * e), r * .62, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#ffffff'; [-1, 1].forEach(q => { c.beginPath(); c.arc(r * (.9 + .95 * e), q * r * .36, r * .34, 0, 7); c.fill(); c.stroke(); }); c.rotate(-an); c.drawImage(s[0], -s[1], -s[1], s[1] * 2, s[1] * 2); c.restore(); return;
+          c.beginPath(); c.ellipse(-r * (HD ? 1.1 : .7) * e, 0, r * (1 + .9 * e), r * .62, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#ffffff'; [-1, 1].forEach(q => { c.beginPath(); c.arc(r * ((HD ? 1.05 : .9) + .95 * e), q * r * (HD ? .62 : .36), r * .34, 0, 7); c.fill(); c.stroke(); }); c.rotate(HD ? (1 - e) * -an + e * Math.PI / 2 : -an);   // a cabeça vai na frente
+          c.drawImage(s[0], -s[1], -s[1], s[1] * 2, s[1] * 2); c.restore(); return;
         }
         if (p.cr > 0 && !p.gk) { c.save(); c.translate(x, y); c.rotate(a); c.lineCap = 'round'; c.strokeStyle = 'rgba(6,14,10,.85)'; c.lineWidth = r * .62; c.beginPath(); c.moveTo(0, -r * .25); c.lineTo(r * 1.7, -r * .25); c.moveTo(0, r * .35); c.lineTo(r * 1.25, r * .35); c.stroke(); c.strokeStyle = rim[p.s]; c.lineWidth = r * .4; c.stroke(); c.restore(); }   // pernas esticadas no carrinho
         y -= hop; c.save(); c.translate(x, y); c.rotate(a);
         c.fillStyle = p.gk ? '#ffffff' : rim[p.s]; c.strokeStyle = 'rgba(6,14,10,.85)'; c.lineWidth = Math.max(.7, r * .1); c.lineJoin = 'round';
         if (p.gk) [-1, 1].forEach(q => { c.beginPath(); c.arc(r * .92, q * r * .62, r * .3, 0, 7); c.fill(); c.stroke(); });   // luvas do goleiro
-        else { c.beginPath(); c.moveTo(r * 1.46, 0); c.lineTo(r * .86, -r * .5); c.lineTo(r * .86, r * .5); c.closePath(); c.fill(); c.stroke(); }   // para onde o jogador está virado
+        else if (!HD) { c.beginPath(); c.moveTo(r * 1.46, 0); c.lineTo(r * .86, -r * .5); c.lineTo(r * .86, r * .5); c.closePath(); c.fill(); c.stroke(); }   // para onde o jogador está virado
         if (!calm) { const st = 1 + run * .07 + p.pop * .16; c.scale(st, (1 - run * .05) * (1 + p.pop * .16)); } c.rotate(-a);
         if (p.fl > 0 && !calm) c.scale(Math.max(.06, Math.abs(Math.cos(p.fl * Math.PI))), 1);   // troca: a peça vira
         c.drawImage(s[0], -s[1], -s[1], s[1] * 2, s[1] * 2); c.restore();
       });
-      l.forEach(p => { if (!p.nm || !(p.la > .04)) return; let [x, y] = at(p); const f = Math.max(9.5, r * .98), t = (p.sub ? '▲ ' : '') + p.nm; c.font = v.font(f); const w = c.measureText(t).width + f * .9, h = f * 1.32; x = Math.max(w / 2 + 2, Math.min(v.W - w / 2 - 2, x)); y += r * 1.62 + h / 2;
+      l.forEach(p => { if (!p.nm || !(p.la > .04)) return; let [x, y] = at(p); const f = Math.max(9.5, r * .98), t = (p.sub ? '▲ ' : '') + (HD && p.no && r < 9 ? p.no + ' ' : '') + p.nm; c.font = v.font(f); const w = c.measureText(t).width + f * .9, h = f * 1.32; x = Math.max(w / 2 + 2, Math.min(v.W - w / 2 - 2, x)); y += r * 1.62 + h / 2; if (HD) y -= r * .1;
         c.globalAlpha = p.la; c.fillStyle = 'rgba(6,12,10,.8)'; c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - h / 2, w, h, h * .3); else c.rect(x - w / 2, y - h / 2, w, h); c.fill(); c.fillStyle = p.gk ? GKC[p.s] : kit[p.s][jgLum(kit[p.s][0]) > .16 ? 0 : 1]; c.fillRect(x - w / 2 + h * .3, y + h / 2 - Math.max(1.2, h * .1), w - h * .6, Math.max(1.2, h * .1));
         c.fillStyle = p.sub ? '#7df0a6' : '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y); c.textBaseline = 'alphabetic'; c.globalAlpha = 1; });
     },
