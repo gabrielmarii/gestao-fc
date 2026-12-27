@@ -88,18 +88,21 @@ function jgMake(o) {
   };
   // bonecos em 3D (bonecos.js) quando o aparelho abre; senão, cabeças (rostos.js): com escalação, o rosto é o do jogador; sem ela, um rosto fixo para cada número do time
   const HD = rsOn(), M3 = rsMode() === 3 && bnGet(), D3 = () => M3 && !BN.off && !M3.lost, FEM = /^(fem|fcb|flib|fmund|wwc)$/.test((SMO && SMO.k) || ''), face = p => { const q = p.id != null && P(p.id); return rsOf(q ? q.name : p.nm || (o.teams[p.s].name || o.teams[p.s].n || p.s) + ' ' + p.no, q ? q.age : 25, FEM); };
-  if (M3) M3.reset(); let ju = null, ptm = 0;   // ju: árbitro e assistentes deste quadro; ptm: relógio do último quadro desenhado
+  if (M3) M3.reset(); let ju = null, ptm = 0, bl = null, bq = [0, 0, 0, 1];   // ju: árbitro e assistentes deste quadro; ptm: relógio do último quadro desenhado; bl: bola deste quadro; bq: giro dela
   const JUC = ['#15181d', '#ffe14d', '#ff5fa2', '#39e0e6'].find(h => [kit[0][0], kit[1][0], GKC[0], GKC[1]].every(u => pchDist(u, h) > 100)) || '#ff5fa2';   // cor do juiz: uma que nenhum time usa
   const J = {
     hd: HD, d3: D3,
-    back: b => D3() && b.z < .02 && ALL.some(p => !p.off && Math.abs(p.x + p.ox - b.x) < J.gap && p.y + p.oy > b.y + .004 && p.y + p.oy < b.y + J.gap * 2.5),   // bola atrás do corpo de alguém: desenhada antes dos bonecos
+    hz: 0,   // altura da cabeça de um boneco, na medida de ball.z (0 fora do 3D)
+    gol: [], goal(i, g) { J.gol[i] = g; },   // traves em 3D: medidas que vêm de pchMake
+    // ações curtas dos bonecos: falta sofrida, lamento, cabeceio (com espera) e comemoração de braços abertos
+    act(p, k, T, w) { if (p && !calm) p.ac = { k, t: -(w || 0), T }; }, fall(p, T) { J.act(p, 'cai', T); }, sad(l, T) { l.forEach((p, i) => J.act(p, 'triste', T, .1 + i % 4 * .13)); }, head(p, w) { J.act(p, 'salto', .7, w); }, plane(p) { if (p && !calm) p.av = 2.6; },
     find, foot: p => { const g = (J.gap || .03) * .6; return D3() ? [p.x + p.ox + p.hx * g * .85, p.y + p.oy + p.hy * g * .85 / .65] : HD ? [p.x + p.ox + p.hx * g * .9, p.y + p.oy + g * 1.25] : [p.x + p.ox + p.hx * g, p.y + p.oy + p.hy * g / .65]; },   // onde a bola fica: à frente de quem a conduz
-    pop(p) { if (p) p.pop = p.kt = 1; },
-    cut() { ALL.forEach(p => { p.lx = p.x; p.ly = p.y; p.sp = 0; p.dv = 0; p.cr = 0; }); trail = []; ball = null; con = []; efx = []; },   // corte de câmera: nada de rastro ligando uma cena à outra
+    pop(p) { if (!p) return; p.pop = 1; if (p.gk && p.hb) J.act(p, 'solta', .7); else p.kt = 1; },
+    cut() { ALL.forEach(p => { p.lx = p.x; p.ly = p.y; p.sp = 0; p.dv = 0; p.cr = 0; p.ac = null; p.av = 0; }); trail = []; ball = null; con = []; efx = []; },   // corte de câmera: nada de rastro ligando uma cena à outra
     dive(p, y, got) { if (calm || !p) return; p.dv = 1; p.dg = got; p.da = y < p.y ? -1 : 1; },   // o goleiro se estica para o lado de y
     slide(p, t) { if (calm || !p) return; p.cr = p.ct = t; },   // carrinho (ou festa de joelhos): marca na grama e corpo esticado
     // efeitos curtos: 'kick' batida, 'save' defesa, 'post' trave, 'div' dividida, 'mark' risco do carrinho. d: para onde (1 direita)
-    fx(k, x, y, d) { if (k === 'kick') { const p = ALL.filter(q => !q.off).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; if (p) p.kt = 1; } if (calm) return; if (efx.length > 40) efx.shift(); efx.push({ k, x, y, d: d || 1, t: 0, T: k === 'mark' ? 3.2 : k === 'post' ? .55 : .42 }); }, flip() { ALL.forEach(p => { p.by = 1 - p.by; }); },
+    fx(k, x, y, d) { if (k === 'kick') { const p = ALL.filter(q => !q.off).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; if (p && !(p.ac && p.ac.k === 'salto')) p.kt = 1; } if (calm) return; if (efx.length > 40) efx.shift(); efx.push({ k, x, y, d: d || 1, t: 0, T: k === 'mark' ? 3.2 : k === 'post' ? .55 : .42 }); }, flip() { ALL.forEach(p => { p.by = 1 - p.by; }); },
     party(s, x, y) { if (calm) return; for (let i = 0; i < 70; i++) { const a = i * 2.399, v = .15 + (i * .7548 % 1) * .85; con.push({ x, y, vx: Math.cos(a) * v * .5, vy: Math.sin(a) * v * .5 - .28, t: 1.5 + (i * .37 % 1) * 1.1, c: i % 3 ? kit[s][0] : i % 2 ? kit[s][1] : '#ffffff', a }); } },
     // passo de tempo: dt é o da partida (acelera com a velocidade) e rt o do relógio, para efeitos que valem também com o jogo parado
     step(dt, rt, b, hold, lab) {
@@ -117,7 +120,7 @@ function jgMake(o) {
         const u = d > 1e-4 ? [x / d, y / d] : [Math.cos(i + k), Math.sin(i + k)], f = (R_ - d) * .6, a = p === hold ? 0 : q === hold ? 1 : .5; p.ox -= u[0] * f * a; p.oy -= u[1] * f * a / .65; q.ox += u[0] * f * (1 - a); q.oy += u[1] * f * (1 - a) / .65; }
       ALL.forEach(p => { if (p.dv > 0) p.dv = Math.max(0, p.dv - rt * 1.15); if (p.cr > 0) { p.cr = Math.max(0, p.cr - dt); if (p.sp > .05) { const q = p.mk; if (!q || Math.hypot(q.x - p.x, q.y - p.y) > .012) { J.fx('mark', p.x, p.y, Math.atan2(p.hy, p.hx) || .001); p.mk = { x: p.x, y: p.y }; } } } });
       efx = efx.filter(e => (e.t += e.k === 'mark' ? dt : rt) < e.T);
-      if (ball) { const d = Math.hypot(b.x - ball.x, (b.y - ball.y) * .65); roll += d * 46; J.bv = dt > 0 ? d / dt : 0; J.ba = d > 1e-4 ? Math.atan2((b.y - ball.y) * .65, b.x - ball.x) : J.ba || 0; } ball = { x: b.x, y: b.y };
+      if (ball) { const d = Math.hypot(b.x - ball.x, (b.y - ball.y) * .65); roll += d * 46; J.bv = dt > 0 ? d / dt : 0; J.ba = d > 1e-4 ? Math.atan2((b.y - ball.y) * .65, b.x - ball.x) : J.ba || 0; } if (ball && M3) { const dx = b.x - ball.x, dz = (b.y - ball.y) * .65, d = Math.hypot(dx, dz), a = Math.min(.9, d * 60) / 2; if (d > 1e-4) { const s = Math.sin(a) / d; bq = bnMul([dz * s, 0, -dx * s, Math.cos(a)], bq); const n = Math.hypot(...bq); bq = bq.map(q => q / n); } } ball = { x: b.x, y: b.y };
       trail.push([b.x, b.y, b.z]); if (trail.length > 9) trail.shift();
       con = con.filter(c => { c.t -= rt; c.vy += rt * .55; c.vx *= 1 - rt * 1.1; c.x += c.vx * rt; c.y += c.vy * rt; return c.t > 0; });
     },
@@ -174,7 +177,10 @@ function jgMake(o) {
       if (ju) ju.forEach((q, i) => {   // juiz e assistentes: sem escalação, então o andamento fica guardado na própria peça
         const s = q.b4 || (q.b4 = { hx: 0, hy: 1, sp: 0, x: q.x, y: q.y }), dx = q.x - s.x, dy = (q.y - s.y) * .65, d = Math.hypot(dx, dy), k = Math.min(1, rt * 7); s.x = q.x; s.y = q.y; if (rt) s.sp += (Math.min(.5, d / rt) - s.sp) * k; let tx = (ball ? ball.x : .5) - q.x, ty = ((ball ? ball.y : .5) - q.y) * .65; if (s.sp > .05 && d) { tx = dx; ty = dy; } const n = Math.hypot(tx, ty) || 1; s.hx += (tx / n - s.hx) * k; s.hy += (ty / n - s.hy) * k; s.up = q.up;
         it.push({ p: s, x: m.a * X(q.x) + m.e, y: m.d * Y(q.y) + m.f, s: S * .94 * m.a, hr: 1, hop: false, seed: 31 + i, k: 'juiz' + i, o: () => ({ a: JUC, b: JUC === '#15181d' ? '#ffe14d' : '#15181d', q: null, no: '', f: rsOf('Juiz ' + i, 36, FEM), sh: '#15181d', so: '#15181d', ref: 1 }) }); });
-      const im = M3.draw(c.canvas.width, c.canvas.height, it, rt); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(im, 0, 0); c.restore();
+      ALL.forEach(p => { p.hb = p.gk && v.hold === p; }); J.hz = 1.95 * S * BN_E[0] / v.fh;
+      const b = bl && bl.b, rb = Math.max(2.8, r * .42), B = b && { x: m.a * X(b.x) + m.e, y: m.d * Y(b.y) + m.f, s: rb * m.a, z: b.z * v.fh / rb / BN_E[0], q: bq, sn: bl.snow }; bl = null;
+      const G = J.gol.map(g => ({ x: m.a * g.x + m.e, y: m.d * g.y + m.f, s: S * m.a, w: g.w / S / BN_E[1], d: g.d / S, h: 2.15, m: g.m, k: calm ? Math.min(.6, g.k) : g.k, by: g.by, tm: calm ? 0 : tm }));
+      const im = M3.draw(c.canvas.width, c.canvas.height, it, rt, B, G); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(im, 0, 0); c.restore();
       if (ju) ju.forEach((q, i) => { if (!i) return; const u = q.up ? -1 : .35, x = X(q.x) + r * .75, y = Y(q.y) - r * (q.up ? 3 : 1.5); c.save(); c.translate(x, y); if (q.up) c.rotate(Math.sin(tm * 9) * .3); c.strokeStyle = '#eee'; c.lineWidth = Math.max(1, r * .13); c.beginPath(); c.moveTo(0, 0); c.lineTo(r * .4, r * u); c.stroke(); c.fillStyle = '#ff5a1f'; c.fillRect(r * .4, r * u - r * .3, r * .8, r * .6); c.restore(); }); ju = null;   // bandeirinhas
       J.names(c, v, l);
     },
@@ -187,6 +193,7 @@ function jgMake(o) {
     ball(c, v, b, snow) {
       const { X, Y, r, fh } = v, R_ = Math.max(2.8, r * .46), x = X(b.x), y = Y(b.y), up = b.z * fh, S = R_ * (1 + b.z * 2.4), col = snow ? '#ff8a1f' : '#ffffff';
       if (J.bv > .55 && !calm) { c.lineCap = 'round'; c.strokeStyle = col; for (let i = 1; i < trail.length; i++) { const p = trail[i - 1], q = trail[i], k = i / trail.length; c.globalAlpha = k * .5; c.lineWidth = S * 1.7 * k; c.beginPath(); c.moveTo(X(p[0]), Y(p[1]) - p[2] * fh); c.lineTo(X(q[0]), Y(q[1]) - q[2] * fh); c.stroke(); } c.globalAlpha = 1; }
+      if (D3()) { bl = { b, snow }; return; }
       c.fillStyle = `rgba(0,0,0,${up > 2 ? .24 : .4})`; c.beginPath(); c.ellipse(x + up * .35 + 1, y + up * .1 + R_ * .5, R_ * (1.05 + b.z * 2), R_ * (.62 + b.z), 0, 0, 7); c.fill();
       c.save(); c.translate(x, y - up); c.fillStyle = col; c.beginPath(); c.arc(0, 0, S, 0, 7); c.fill(); c.save(); c.clip(); c.rotate(J.ba || 0); c.fillStyle = '#161b22';   // gomos que giram com a bola
       for (let i = -1; i < 2; i++) { const u = ((roll * .5 + i * .667 + 40) % 2 - 1) * 1.35, q = Math.sqrt(Math.max(0, 1 - u * u * .5)); [[0, .36], [-.8, .27], [.8, .27]].forEach(([w, k], j) => { const uu = j ? ((u + 1.35 + .67) % 2.7) - 1.35 : u; c.beginPath(); c.ellipse(uu * S, w * S, S * k * q, S * k, 0, 0, 7); c.fill(); }); }

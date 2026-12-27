@@ -1,4 +1,5 @@
 /* Gestão FC: modo livre, na temporada online (G.on.fl) e na carreira sozinho (G.fl).
+   RETIRADO DO JOGO na v134: não dá mais para começar. O motor fica só para as salas e os saves que já estavam nesse modo.
    Os clubes dos técnicos disputam todas as competições de clubes numa temporada só: Série A, Copa do Brasil, estadual, Copa do Nordeste, Copa Verde,
    Sul-Sudeste, Supercopa, Recopa, Libertadores, Sul-Americana, Mundial, Intercontinental, Champions, Europa League, Conference, as cinco grandes ligas da
    Europa e as copas e supercopas nacionais delas. flOn() (index.html) diz se o modo está ligado; o motor chama as funções fl* nos pontos em que o mundo muda.
@@ -133,7 +134,6 @@ function flPanel() {   // aba do modo livre: todas as competições, com a situa
   const name = k => k === 'est' ? 'Estadual' : k === 'liga' ? 'Brasileirão' : cName(k), ic = k => k === 'est' ? compLogo(flK('est', G.me), '') || '🏟️' : compLogo(k, name(k)) || '🏆';
   return panel('Todas as competições', '🔥', `<table class="tbl fltb"><tr><th class="l">Vivo em</th>${ids.map(id => { const c = flCount(id); return `<th><b>${c[1]}</b> de ${flNum()}<small>${nm(id)}</small></th>`; }).join('')}</tr>${FL_G.map(([g, ks]) => `<tr class="flg"><td colspan="${ids.length + 1}">${g}</td></tr>` + ks.map(k => `<tr data-a="dcomp" data-k="${k === 'est' ? flK('est', G.me) : k}"><td class="l"><div class="cl">${ic(k)}<span class="n">${nwe(name(k))}</span></div></td>${ids.map(id => cell(k, id)).join('')}</tr>`).join('')).join('')}</table>`);
 }
-const flIntro = solo => `<div class="msg ok">${solo ? 'O seu clube disputa' : 'Você e seus amigos disputam'} <b>${flNum()} competições</b> na mesma temporada: Brasileirão, Copa do Brasil, estadual, regionais, Libertadores, Sul-Americana, Mundial, Champions, as cinco grandes ligas da Europa e todas as copas delas.</div><div class="mu" style="font-size:12px;margin-top:6px">No máximo um jogo por dia, e dá para simular os que você não quiser jogar.${solo ? ' O clube joga a Série A mesmo que comece em outra divisão.' : ' Todos precisam estar com o jogo atualizado.'}</div>`;
 
 // ---------- simular em sequência (só da tela deste aparelho) ----------
 // ONS.sim = { v: até onde vai, n: jogos que faltam, k: jogos simulados, tl: títulos que eu já tinha }. onDrain chama onSimGo a cada dia com jogo meu.
@@ -160,12 +160,6 @@ function onSimTx(ev0) {   // placar do dia num aviso curto
 }
 
 // ---------- sozinho: carreira no modo livre ----------
-const flCard = () => `<div class="stit">Modo livre<i></i></div><div class="cont flbt" data-a="flnew" role="button" style="margin:0 0 10px"><div class="fli">🔥</div><div class="g"><b>Modo livre</b><div class="mu" style="font-size:12px">Tudo num ano só</div></div><span class="gold" style="font-size:22px">›</span></div>`;
-function flForm() {
-  openModal(`${X()}<h3>🔥 Modo livre</h3>${flIntro(1)}<div class="lab">Seu nome</div><input type="text" id="onn" maxlength="24" autocomplete="off" value="${nwe(pick.coach || '')}"><div class="lab">Seu clube</div>${onSel()}<div class="lab">Seu elenco</div>${elChips('ondrs', 0, 'ondr')}
-  <div class="lab">Dificuldade</div><div class="subs" id="fldf" style="padding:0 0 4px">${['Fácil', 'Normal', 'Difícil'].map((t, i) => `<div class="chip ${pick.diff == i ? 'on' : ''}" data-a="fldif" data-v="${i}">${t}</div>`).join('')}</div>
-  <div class="lab">Dinheiro extra (opcional)</div><input type="number" id="onmv" inputmode="numeric" min="0" max="${INJ_MAX}" placeholder="Em R$ milhões (máx. ${INJ_MAX})" autocomplete="off"><div class="sp"></div><button class="btn gold" style="width:100%" data-a="flgo">Começar no Save ${SLOT}</button>`); onPk(); const e = $('#onl .on'); if (e) $('#onl').scrollTop = Math.max(0, e.offsetTop - $('#onl').offsetTop - 60);
-}
 // simular em sequência: FLS = { v: até onde vai, n: jogos que faltam, k: jogos simulados, m: mês em que começou, g: a carreira }
 let FLS = null;
 const FL_SIM1 = [['1', 'Só este jogo', 'Mostra o resultado e volta para você.'], ['10', 'Próximos 10 jogos', 'Cerca de dez dias do calendário.'], ['ko', 'Até o próximo mata-mata', 'Simula ligas e fases de grupos.'], ['mes', 'Até o fim do mês', 'Para no primeiro jogo do mês seguinte.'], ['fim', 'Até o último jogo do ano', 'Você volta a tempo de renovar contratos.']];
@@ -202,11 +196,6 @@ const flSimN = () => `${atPl(FLS.k, 'jogo')} • ${fd(G.date)} • ${{ 10: 'pró
   return flPro(G.cal[G.ci]) ? b().replace(/<button class="btn gold" data-a="play">/, m => '<button class="btn ghost" data-a="flsim" title="Simular" aria-label="Simular" style="margin-right:6px">⏩<span class="bjs">Simular</span></button>' + m) : b();
 }; }
 Object.assign(A, {
-  flnew() { flForm(); }, flsim() { flSimM(FL_SIM1, 'flsimgo'); }, flsimgo(d) { closeModal(); flGo(d.v); }, flstop() { flStop(); },
-  fldif(d) { pick.diff = +d.v; document.querySelectorAll('#fldf .chip').forEach(c => c.classList.toggle('on', c.dataset.v === d.v)); },
-  flgo() {
-    const nk = $('#onn').value.replace(/[<>&"'`\\]/g, '').trim(), c = onClubs.find(x => x.n === $('#onc').value), el = $('#ondr .on[data-v=e]') ? 1 : 0; if (!c) return;
-    pick.coach = nk || 'Júnior'; const e = $('#coach'); if (e) e.value = pick.coach; pick.id = c.id; pick.div = c.d; pick.inj = injClean($('#onmv').value); A.start({ fl: 1, el });
-  }
+  flsim() { flSimM(FL_SIM1, 'flsimgo'); }, flsimgo(d) { closeModal(); flGo(d.v); }, flstop() { flStop(); }
 });
-{ const s = document.createElement('style'); s.textContent = '.flbt{margin:8px 0 0;border-color:var(--gold)}.fli{font-size:26px;width:36px;text-align:center}.fltb td,.fltb th{white-space:normal}.fltb td:not(.l){text-align:center;font-size:12.5px;line-height:1.25}.fltb th{line-height:1.2}.fltb th b{font-size:17px;color:var(--ok)}.fltb th small{display:block;font-weight:400;opacity:.75}.fltb tr[data-a]{cursor:pointer}.fltb .off{opacity:.5}.fltb .w{color:var(--gold);font-weight:700}.fltb .flg td{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding-top:12px}'; document.head.appendChild(s); }
+{ const s = document.createElement('style'); s.textContent = '.fltb td,.fltb th{white-space:normal}.fltb td:not(.l){text-align:center;font-size:12.5px;line-height:1.25}.fltb th{line-height:1.2}.fltb th b{font-size:17px;color:var(--ok)}.fltb th small{display:block;font-weight:400;opacity:.75}.fltb tr[data-a]{cursor:pointer}.fltb .off{opacity:.5}.fltb .w{color:var(--gold);font-weight:700}.fltb .flg td{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;padding-top:12px}'; document.head.appendChild(s); }
