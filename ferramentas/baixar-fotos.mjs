@@ -32,6 +32,7 @@ const url = m => {
     : m[0] === 'S' ? `https://media-sdp.spl.com.sa/playerImages/47d9987fd5044e0dba6c6c1df7d6cfa8/3677a75aaa514e43b2840e7fa367c91d/${SA[m.charCodeAt(1) - 97]}/home/${m.slice(2)}_middle.webp`
     : m[0] === 'L' ? `https://assets.laliga.com/squad/${y}/t${c}/p${i}/1024x1024/p${i}_t${c}_${y}_1_003_000.png`
     : m[0] === 'M' ? `https://images.mlssoccer.com/image/private/w_400,h_400,c_pad,q_auto,f_png/mls/${m.slice(1)}`
+    : m[0] === 'A' ? `https://imagecache.365scores.com/image/upload/w_400,q_auto,f_webp/Athletes/${i}`
     : m[0] === 'W' ? CLUBES[m]
     : m[0] === 'C' ? `https://www.cbf.com.br/futebol-brasileiro/atletas/campeonato-brasileiro/serie-a/2026/${i}`
     : `https://r2.thesportsdb.com/images/media/player/cutout/${m}.png`;
