@@ -86,17 +86,20 @@ function jgMake(o) {
     [[.95, .62, .32], [-.9, .5, .13]].forEach(([x, y, a]) => { const g = c.createRadialGradient(r * x * .75, r * y * .9, r * .2, r * x * .75, r * y * .9, r * 1.2); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(.6, `rgba(0,0,0,${a * .7})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-m, -m, m * 2, m * 2); });
     return [cv, m];
   };
-  // cabeças (rostos.js): com escalação, o rosto é o do jogador; sem ela, um rosto fixo para cada número do time
-  const HD = rsOn(), FEM = /^(fem|fcb|flib|fmund|wwc)$/.test((SMO && SMO.k) || ''), face = p => { const q = p.id != null && P(p.id); return rsOf(q ? q.name : p.nm || (o.teams[p.s].name || o.teams[p.s].n || p.s) + ' ' + p.no, q ? q.age : 25, FEM); };
+  // bonecos em 3D (bonecos.js) quando o aparelho abre; senão, cabeças (rostos.js): com escalação, o rosto é o do jogador; sem ela, um rosto fixo para cada número do time
+  const HD = rsOn(), M3 = rsMode() === 3 && bnGet(), D3 = () => M3 && !BN.off && !M3.lost, FEM = /^(fem|fcb|flib|fmund|wwc)$/.test((SMO && SMO.k) || ''), face = p => { const q = p.id != null && P(p.id); return rsOf(q ? q.name : p.nm || (o.teams[p.s].name || o.teams[p.s].n || p.s) + ' ' + p.no, q ? q.age : 25, FEM); };
+  if (M3) M3.reset(); let ju = null, ptm = 0;   // ju: árbitro e assistentes deste quadro; ptm: relógio do último quadro desenhado
+  const JUC = ['#15181d', '#ffe14d', '#ff5fa2', '#39e0e6'].find(h => [kit[0][0], kit[1][0], GKC[0], GKC[1]].every(u => pchDist(u, h) > 100)) || '#ff5fa2';   // cor do juiz: uma que nenhum time usa
   const J = {
-    hd: HD,
-    find, foot: p => { const g = (J.gap || .03) * .6; return HD ? [p.x + p.ox + p.hx * g * .9, p.y + p.oy + g * 1.25] : [p.x + p.ox + p.hx * g, p.y + p.oy + p.hy * g / .65]; },   // onde a bola fica: à frente de quem a conduz
-    pop(p) { if (p) p.pop = 1; },
+    hd: HD, d3: D3,
+    back: b => D3() && b.z < .02 && ALL.some(p => !p.off && Math.abs(p.x + p.ox - b.x) < J.gap && p.y + p.oy > b.y + .004 && p.y + p.oy < b.y + J.gap * 2.5),   // bola atrás do corpo de alguém: desenhada antes dos bonecos
+    find, foot: p => { const g = (J.gap || .03) * .6; return D3() ? [p.x + p.ox + p.hx * g * .85, p.y + p.oy + p.hy * g * .85 / .65] : HD ? [p.x + p.ox + p.hx * g * .9, p.y + p.oy + g * 1.25] : [p.x + p.ox + p.hx * g, p.y + p.oy + p.hy * g / .65]; },   // onde a bola fica: à frente de quem a conduz
+    pop(p) { if (p) p.pop = p.kt = 1; },
     cut() { ALL.forEach(p => { p.lx = p.x; p.ly = p.y; p.sp = 0; p.dv = 0; p.cr = 0; }); trail = []; ball = null; con = []; efx = []; },   // corte de câmera: nada de rastro ligando uma cena à outra
     dive(p, y, got) { if (calm || !p) return; p.dv = 1; p.dg = got; p.da = y < p.y ? -1 : 1; },   // o goleiro se estica para o lado de y
     slide(p, t) { if (calm || !p) return; p.cr = p.ct = t; },   // carrinho (ou festa de joelhos): marca na grama e corpo esticado
     // efeitos curtos: 'kick' batida, 'save' defesa, 'post' trave, 'div' dividida, 'mark' risco do carrinho. d: para onde (1 direita)
-    fx(k, x, y, d) { if (calm) return; if (efx.length > 40) efx.shift(); efx.push({ k, x, y, d: d || 1, t: 0, T: k === 'mark' ? 3.2 : k === 'post' ? .55 : .42 }); }, flip() { ALL.forEach(p => { p.by = 1 - p.by; }); },
+    fx(k, x, y, d) { if (k === 'kick') { const p = ALL.filter(q => !q.off).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; if (p) p.kt = 1; } if (calm) return; if (efx.length > 40) efx.shift(); efx.push({ k, x, y, d: d || 1, t: 0, T: k === 'mark' ? 3.2 : k === 'post' ? .55 : .42 }); }, flip() { ALL.forEach(p => { p.by = 1 - p.by; }); },
     party(s, x, y) { if (calm) return; for (let i = 0; i < 70; i++) { const a = i * 2.399, v = .15 + (i * .7548 % 1) * .85; con.push({ x, y, vx: Math.cos(a) * v * .5, vy: Math.sin(a) * v * .5 - .28, t: 1.5 + (i * .37 % 1) * 1.1, c: i % 3 ? kit[s][0] : i % 2 ? kit[s][1] : '#ffffff', a }); } },
     // passo de tempo: dt é o da partida (acelera com a velocidade) e rt o do relógio, para efeitos que valem também com o jogo parado
     step(dt, rt, b, hold, lab) {
@@ -131,12 +134,13 @@ function jgMake(o) {
       c.globalAlpha = 1;
     },
     refs(c, v, l) {   // árbitro e assistentes: peças menores, sem número, numa cor que nenhum time usa
-      const { X, Y, r, z } = v, R_ = r * .78, key = R_.toFixed(2) + '|' + z; if (!rfS || rfS.k !== key) { const use = [kit[0][0], kit[1][0], GKC[0], GKC[1]], cor = ['#15181d', '#ffe14d', '#ff5fa2', '#39e0e6'].find(h => use.every(u => pchDist(u, h) > 100)) || '#ff5fa2'; rfS = { k: key, d: jgDisc(R_, z, cor, cor === '#15181d' ? '#ffe14d' : '#15181d', { p: 'c', n: 3, c: '#fff' }, '') }; }
+      if (D3()) { ju = l; return; } const { X, Y, r, z } = v, R_ = r * .78, key = R_.toFixed(2) + '|' + z; if (!rfS || rfS.k !== key) { rfS = { k: key, d: jgDisc(R_, z, JUC, JUC === '#15181d' ? '#ffe14d' : '#15181d', { p: 'c', n: 3, c: '#fff' }, '') }; }
       const s = rfS.d; l.forEach((q, i) => { const x = X(q.x), y = Y(q.y); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(x + R_ * .4, y + R_ * .5, R_, R_ * .75, 0, 0, 7); c.fill(); c.drawImage(s[0], x - s[1], y - s[1], s[1] * 2, s[1] * 2);
         if (i) { const u = q.up ? -1 : .25, a = q.up ? Math.sin(tm * 9) * .3 : 0; c.save(); c.translate(x + R_ * .8, y); c.rotate(a); c.strokeStyle = '#eee'; c.lineWidth = Math.max(1, R_ * .16); c.beginPath(); c.moveTo(0, 0); c.lineTo(R_ * .5, R_ * 1.3 * u); c.stroke(); c.fillStyle = '#ff5a1f'; c.fillRect(R_ * .5, R_ * 1.3 * u - R_ * .35, R_ * .9, R_ * .7); c.restore(); } });
     },
     // v: { X, Y, r, z (densidade), hold, ring (destaca quem tem a bola), ac (cor de destaque), font, hop: time em festa, W }
     players(c, v) {
+      if (D3()) { J.bonecos(c, v); return; }
       const { X, Y, r, z } = v, key = r.toFixed(2) + '|' + z + '|' + (document.fonts ? document.fonts.status : ''); if (sk !== key) { sk = key; spr.clear(); sh = shadow(r, z); }
       const l = ALL.filter(p => !(p.off && p.y < -.06)).sort((a, b) => a.y - b.y), at = p => [X(p.x + p.ox), Y(p.y + p.oy)];
       l.forEach(p => { const [x, y] = at(p); c.drawImage(sh[0], x - sh[1], y - sh[1], sh[1] * 2, sh[1] * 2); });
@@ -160,7 +164,23 @@ function jgMake(o) {
         if (p.fl > 0 && !calm) c.scale(Math.max(.06, Math.abs(Math.cos(p.fl * Math.PI))), 1);   // troca: a peça vira
         c.drawImage(s[0], -s[1], -s[1], s[1] * 2, s[1] * 2); c.restore();
       });
-      l.forEach(p => { if (!p.nm || !(p.la > .04)) return; let [x, y] = at(p); const f = Math.max(9.5, r * .98), t = (p.sub ? '▲ ' : '') + (HD && p.no && r < 9 ? p.no + ' ' : '') + p.nm; c.font = v.font(f); const w = c.measureText(t).width + f * .9, h = f * 1.32; x = Math.max(w / 2 + 2, Math.min(v.W - w / 2 - 2, x)); y += r * 1.62 + h / 2; if (HD) y -= r * .1;
+      J.names(c, v, l);
+    },
+    // bonecos em 3D: o WebGL desenha todos numa imagem do tamanho do campo, que entra aqui com o mesmo zoom do gramado
+    bonecos(c, v) {
+      const { X, Y, r } = v, l = ALL.filter(p => !(p.off && p.y < -.06)).sort((a, b) => a.y - b.y), m = c.getTransform(), S = r * 2.35, rt = Math.max(0, Math.min(.05, tm - ptm)); ptm = tm;
+      if (v.hold && v.ring) { const p = v.hold, x = X(p.x + p.ox), y = Y(p.y + p.oy), k = calm ? .3 : (tm * 1.1) % 1, ring = R_ => { c.beginPath(); c.ellipse(x, y, R_, R_ * .8, 0, 0, 7); c.stroke(); }; c.lineWidth = Math.max(1.2, r * .16); c.strokeStyle = '#ffffff'; c.globalAlpha = .95; ring(r * 1.25); c.globalAlpha = (1 - k) * .75; ring(r * (1.25 + k * .8)); c.globalAlpha = 1; }
+      const it = l.map(p => { const f = face(p), g = p.gk, K = kit[p.s]; return { p, x: m.a * X(p.x + p.ox) + m.e, y: m.d * Y(p.y + p.oy) + m.f, s: S * m.a, hr: f.hr, hop: v.hop === p.s && !calm, seed: p.i + p.s * 11, k: p.s + '|' + (g ? 'g' : '') + p.no + '|' + (p.id != null ? p.id : p.nm), o: () => ({ a: g ? GKC[p.s] : K[0], b: g ? '#15181d' : K[1], q: g ? null : pat[p.s], no: p.no, f, sh: g ? '#15181d' : K[1], so: g ? GKC[p.s] : K[0], gk: g }) }; });
+      if (ju) ju.forEach((q, i) => {   // juiz e assistentes: sem escalação, então o andamento fica guardado na própria peça
+        const s = q.b4 || (q.b4 = { hx: 0, hy: 1, sp: 0, x: q.x, y: q.y }), dx = q.x - s.x, dy = (q.y - s.y) * .65, d = Math.hypot(dx, dy), k = Math.min(1, rt * 7); s.x = q.x; s.y = q.y; if (rt) s.sp += (Math.min(.5, d / rt) - s.sp) * k; let tx = (ball ? ball.x : .5) - q.x, ty = ((ball ? ball.y : .5) - q.y) * .65; if (s.sp > .05 && d) { tx = dx; ty = dy; } const n = Math.hypot(tx, ty) || 1; s.hx += (tx / n - s.hx) * k; s.hy += (ty / n - s.hy) * k; s.up = q.up;
+        it.push({ p: s, x: m.a * X(q.x) + m.e, y: m.d * Y(q.y) + m.f, s: S * .94 * m.a, hr: 1, hop: false, seed: 31 + i, k: 'juiz' + i, o: () => ({ a: JUC, b: JUC === '#15181d' ? '#ffe14d' : '#15181d', q: null, no: '', f: rsOf('Juiz ' + i, 36, FEM), sh: '#15181d', so: '#15181d', ref: 1 }) }); });
+      const im = M3.draw(c.canvas.width, c.canvas.height, it, rt); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(im, 0, 0); c.restore();
+      if (ju) ju.forEach((q, i) => { if (!i) return; const u = q.up ? -1 : .35, x = X(q.x) + r * .75, y = Y(q.y) - r * (q.up ? 3 : 1.5); c.save(); c.translate(x, y); if (q.up) c.rotate(Math.sin(tm * 9) * .3); c.strokeStyle = '#eee'; c.lineWidth = Math.max(1, r * .13); c.beginPath(); c.moveTo(0, 0); c.lineTo(r * .4, r * u); c.stroke(); c.fillStyle = '#ff5a1f'; c.fillRect(r * .4, r * u - r * .3, r * .8, r * .6); c.restore(); }); ju = null;   // bandeirinhas
+      J.names(c, v, l);
+    },
+    names(c, v, l) {
+      const { X, Y, r } = v, at = p => [X(p.x + p.ox), Y(p.y + p.oy)], b3 = D3();
+      l.forEach(p => { if (!p.nm || !(p.la > .04)) return; let [x, y] = at(p); const f = Math.max(9.5, r * .98), t = (p.sub ? '▲ ' : '') + (HD && p.no && r < 9 ? p.no + ' ' : '') + p.nm; c.font = v.font(f); const w = c.measureText(t).width + f * .9, h = f * 1.32; x = Math.max(w / 2 + 2, Math.min(v.W - w / 2 - 2, x)); y += r * (b3 ? .7 : HD ? 1.52 : 1.62) + h / 2;
         c.globalAlpha = p.la; c.fillStyle = 'rgba(6,12,10,.8)'; c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - h / 2, w, h, h * .3); else c.rect(x - w / 2, y - h / 2, w, h); c.fill(); c.fillStyle = p.gk ? GKC[p.s] : kit[p.s][jgLum(kit[p.s][0]) > .16 ? 0 : 1]; c.fillRect(x - w / 2 + h * .3, y + h / 2 - Math.max(1.2, h * .1), w - h * .6, Math.max(1.2, h * .1));
         c.fillStyle = p.sub ? '#7df0a6' : '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y); c.textBaseline = 'alphabetic'; c.globalAlpha = 1; });
     },

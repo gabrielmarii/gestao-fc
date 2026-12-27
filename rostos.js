@@ -3,7 +3,8 @@
    rsImg(p, px, fem) devolve uma imagem pronta para as outras telas. É desenho, não foto: RS_K dá o jeito de alguns jogadores conhecidos, os demais são sorteados pelo nome. */
 'use strict';
 const RSKEY = 'gestaofc_cabecas';
-const rsOn = () => { try { return localStorage.getItem(RSKEY) !== '0'; } catch (e) { return true; } };
+const rsMode = () => { try { const v = localStorage.getItem(RSKEY); return v === '0' ? 0 : v === '2' ? 2 : 3; } catch (e) { return 3; } };   // jogadores no campo: 0 bolinhas, 2 cabeças, 3 bonecos em 3D (bonecos.js)
+const rsOn = () => rsMode() > 0;
 const RS_SK = ['#f6d3b3', '#eabf94', '#d3a071', '#ad7446', '#80502d', '#5b3720'];
 const RS_HR = { p: '#17120f', c: '#4d3019', l: '#d8ae56', r: '#a4501f', d: '#f0e2ae', g: '#8d8d8d' };
 // cabelo: 0 careca, 1 curto, 2 topete, 3 black, 4 tranças, 5 longo, 6 raspado, 7 coque, 8 moicano, 9 cacheado. barba: 0 sem, 1 cheia, 2 cavanhaque, 3 por fazer
@@ -55,4 +56,4 @@ function rsImg(p, px, fem) {   // para as outras telas: imagem (data:) do rosto 
   const t = p.club != null && T(p.club), k = p.name + '|' + (p.age > 33 ? 1 : 0) + '|' + px + '|' + (t ? t.id : '') + (fem ? 'f' : ''); let u = _rsI.get(k); if (u) return u; const K = t ? pchKits(t, t)[0] : ['#8b93a1', '#ffffff'];
   u = rsDisc(px / 3.5, 2, K[0], K[1], t ? jgPat(t) : null, '', rsOf(p.name, p.age, fem))[0].toDataURL(); if (_rsI.size > 300) _rsI.clear(); _rsI.set(k, u); return u;
 }
-Object.assign(A, { rsset() { try { localStorage.setItem(RSKEY, rsOn() ? '0' : '1'); } catch (e) { } render(); } });
+Object.assign(A, { rsset(d) { try { localStorage.setItem(RSKEY, d.v); } catch (e) { } if (d.v === '3') BN.off = false; render(); } });
