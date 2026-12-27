@@ -11,14 +11,28 @@ const dir = process.argv[2], limit = Date.now() + (Number(process.argv[3]) || 8)
 if (!dir) { console.error('Informe a pasta de destino.'); process.exit(1); }
 mkdirSync(dir, { recursive: true });
 
-const PX = 160;   // lado da imagem final: nítida na ficha do jogador sem pesar no APK
+const PX = 192;   // lado da imagem final: nítida na ficha do jogador sem pesar no APK
 const src = readFileSync(new URL('../fotos.js', import.meta.url), 'utf8'), a = src.indexOf('const FTD = `') + 13;
 const jobs = [...new Map(src.slice(a, src.indexOf('`;', a)).trim().split('\n').map(l => l.split('|')).map(([, , m, b]) => {
-  if (!/^[a-z0-9]+$/i.test(m) || !/^-?\d+,-?\d+,\d+$/.test(b)) throw new Error('Linha fora do padrão no fotos.js: ' + m);
+  if (!/^[a-z0-9]+(-\d+-\d+)?$/i.test(m) || !/^-?\d+,-?\d+,\d+$/.test(b)) throw new Error('Linha fora do padrão no fotos.js: ' + m);
   return [m, { m, b: b.split(',').map(Number), f: `${m}-${b.replace(/,/g, '_')}-${PX}.webp` }];   // o recorte faz parte do nome: se mudar, baixa de novo
 })).values()];
-// mesmos endereços de ftUrl, no fotos.js: P + número = Premier League, U + número = UEFA
-const url = m => m[0] === 'U' ? `https://img.uefa.com/imgml/TP/players/1/2027/324x324/${m.slice(1)}.jpg` : m[0] === 'P' ? `https://resources.premierleague.com/premierleague25/photos/players/110x140/${m.slice(1)}.png` : `https://r2.thesportsdb.com/images/media/player/cutout/${m}.png`;
+// mesmos códigos do fotos.js
+const url = m => {
+  const [i, c = 1, y = 2027] = m.slice(1).split('-');
+  return m[0] === 'U' ? `https://img.uefa.com/imgml/TP/players/${c}/${y}/324x324/${i}.jpg`
+    : m[0] === 'P' ? `https://resources.premierleague.com/premierleague25/photos/players/110x140/${i}.png`
+    : m[0] === 'C' ? `https://www.cbf.com.br/futebol-brasileiro/atletas/campeonato-brasileiro/serie-a/2026/${i}`
+    : `https://r2.thesportsdb.com/images/media/player/cutout/${m}.png`;
+};
+// a foto da CBF vem embutida (base64) nos dados da página do atleta
+function cbf(html, id) {
+  let f = ''; for (const m of html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)) f += JSON.parse(m[1]);
+  const m = new RegExp(`"data":\\{"atleta_id":"${id}".*?"atleta_foto":"([^"]*)"`, 's').exec(f); if (!m) throw new Error('página sem foto');
+  let d = m[1]; if (d[0] === '$') { const r = new RegExp(`(?:^|\\W)${d.slice(1)}:T([0-9a-f]+),`).exec(f); if (!r) throw new Error('foto não encontrada na página'); d = f.substr(r.index + r[0].length, parseInt(r[1], 16)); }
+  if (!/^data:image\/\w+;base64,/.test(d)) throw new Error('foto em formato desconhecido');
+  return Buffer.from(d.slice(d.indexOf(',') + 1), 'base64');
+}
 const have = new Set(readdirSync(dir).filter(f => f.endsWith('.webp') && statSync(join(dir, f)).size > 300));
 
 async function get(j) {
@@ -27,9 +41,9 @@ async function get(j) {
     try {
       const r = await fetch(url(j.m), { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; photo-fetch/1.0)' }, signal: AbortSignal.timeout(30000) });
       if (r.ok) {
-        writeFileSync(tmp, Buffer.from(await r.arrayBuffer()));
+        writeFileSync(tmp, j.m[0] === 'C' ? cbf(await r.text(), j.m.slice(1)) : Buffer.from(await r.arrayBuffer()));
         const w = Number((await run('identify', ['-format', '%w', tmp])).stdout), [c, y, l] = j.b, s = Math.round(l / 100 * w), sg = v => (v < 0 ? '' : '+') + v;
-        await run('convert', [tmp, '-background', 'none', '+repage', '-crop', `${s}x${s}${sg(Math.round(c / 100 * w - s / 2))}${sg(Math.round(y / 100 * w))}!`, '-flatten', '-resize', `${PX}x${PX}`, '-quality', '76', join(dir, j.f)]);
+        await run('convert', [tmp, '-background', 'none', '+repage', '-crop', `${s}x${s}${sg(Math.round(c / 100 * w - s / 2))}${sg(Math.round(y / 100 * w))}!`, '-flatten', '-resize', `${PX}x${PX}`, '-strip', '-quality', '76', join(dir, j.f)]);
         have.add(j.f); rmSync(tmp, { force: true }); return;
       }
       j.err = 'HTTP ' + r.status; if (r.status !== 429 && r.status < 500) return;
@@ -37,8 +51,9 @@ async function get(j) {
     await new Promise(z => setTimeout(z, 2000 * t));
   }
 }
-const q = jobs.filter(j => !have.has(j.f)), n = q.length;
-await Promise.all(Array.from({ length: 6 }, async () => { while (q.length && Date.now() < limit) await get(q.shift()); }));
+const todo = jobs.filter(j => !have.has(j.f)), n = todo.length;
+const run6 = q => Promise.all(Array.from({ length: 6 }, async () => { while (q.length && Date.now() < limit) await get(q.shift()); }));
+await Promise.all([run6(todo.filter(j => j.m[0] !== 'C')), run6(todo.filter(j => j.m[0] === 'C'))]);
 
 const used = new Set(jobs.map(j => j.f)), ok = jobs.filter(j => have.has(j.f)), miss = jobs.filter(j => !have.has(j.f));
 for (const f of have) if (!used.has(f)) rmSync(join(dir, f));   // sobras de fotos antigas
