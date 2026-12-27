@@ -14,8 +14,8 @@ function uclDomo() {   // a estrela dentro da bola, no rodapé dos cartazes
     <path d="${fin}" fill="url(#${i}c)" stroke="url(#${i}b)" stroke-width="5" stroke-linejoin="round"/></svg>`;
 }
 const uclHr = ev => hourOf(ev).replace('h', ':');
-const UCL_CN = { ucl: 'Champions', uel: 'Europa League' };   // estas artes valem para a Champions e para a Europa League (europa.js): k é a competição
-const uclMk = (k, s) => k === 'uel' ? uelMk(s) : uclBola(s);
+const UCL_CN = { ucl: 'Champions', uel: 'Europa League', uecl: 'Conference League' };   // estas artes valem para as três copas da UEFA (europa.js, conference.js): k é a competição
+const uclMk = (k, s) => k === 'uel' ? uelMk(s) : k === 'uecl' ? uecMk(s) : uclBola(s);
 const uclNome = (k = 'ucl') => COMPS[k].n + ' ' + syr(k);
 const uclHead = (nm, t, sub) => `<div class="arh uc-h">${uclBola(nm ? 46 : 38)}<h2>${nwe(t)}</h2>${sub ? `<p>${nwe(String(sub).replace(/^UEFA Champions League( •)? /, nm ? '$&' : ''))}</p>` : ''}</div>`;
 // cartaz com o título em pé na lateral: a é a parte azul-clara, t a branca
@@ -30,7 +30,7 @@ function uclMan(club, full, cor) {   // silhueta com a camisa do clube: busto, o
   try { const cv = document.createElement('canvas'), W = full ? 260 : 150, H = full ? 520 : 150, t = T(club), K = pchKits(t, t)[0]; cor = cor || '#9db2ff'; cv.width = W; cv.height = H; dzMan(cv.getContext('2d'), W / 2, full ? H - 14 : H * 2.72, full ? 460 : 400, { a: K[0], b: K[1], sk: cor, hr: cor, n: 0, up: full === 2 ? .8 : 0 }); u = cv.toDataURL(); } catch (e) { }
   return (_uclM[key] = u);
 }
-const uclCor = k => k === 'uel' ? '#8f8f97' : '';   // cor da silhueta
+const uclCor = k => k === 'uel' ? '#8f8f97' : k === 'uecl' ? '#7d978a' : '';   // cor da silhueta
 const uclBust = (club, k) => { const u = uclMan(club, 0, uclCor(k)); return u ? `<img src="${u}" alt="">` : ''; };
 
 const UCL_N = { GL: 1, LD: 2, ZG: 4, LE: 6, VL: 5, MC: 8, MD: 10, ME: 10, AD: 7, CA: 9, AE: 11 };
@@ -61,8 +61,8 @@ function uclVira(m) {   // virada: o pior placar parcial de quem saiu perdendo e
   m.gs.slice().sort((x, y) => x[2] - y[2]).forEach(g => { if (g[0] === m.h) h++; else a++; const d = a - h; if (d > 0 && (f > 0 || (f === 0 && d > 1)) && (!b || d > b[2])) b = [h, a, d]; if (d < 0 && (f < 0 || (f === 0 && d < -1)) && (!b || -d > b[2])) b = [h, a, -d]; });
   return b;
 }
-// história do save (G.uch na Champions, G.ueh na Europa League): p = { id: [nome, jogos, gols, [clubes], idade no último gol] }, m = [[temporada, mandante, visitante, gols, gols, fase, parcial]], z = 1 quando a edição atual já entrou
-const UCL_HK = { ucl: 'uch', uel: 'ueh' }, uclH = (k = 'ucl') => G[UCL_HK[k]] || (G[UCL_HK[k]] = { p: {}, m: [], z: 0 });
+// história do save (G.uch na Champions, G.ueh na Europa League, G.uoh na Conference League): p = { id: [nome, jogos, gols, [clubes], idade no último gol] }, m = [[temporada, mandante, visitante, gols, gols, fase, parcial]], z = 1 quando a edição atual já entrou
+const UCL_HK = { ucl: 'uch', uel: 'ueh', uecl: 'uoh' }, uclH = (k = 'ucl') => G[UCL_HK[k]] || (G[UCL_HK[k]] = { p: {}, m: [], z: 0 });
 function uclVivos(k = 'ucl') {   // jogos e gols de cada jogador na edição atual
   const S = pmS().s[k] || {}, g = (G.sc || {})[k] || {}, o = {}, put = (id, p, j, c) => { o[id] = [p.name, j, g[id] || 0, [c]].concat(g[id] ? [p.age] : []); };
   Object.keys(S).forEach(id => { const p = P(+id); if (p) put(id, p, S[id][0], S[id][5]); }); Object.keys(g).forEach(id => { const p = P(+id); if (!o[id] && p) put(id, p, g[id] ? 1 : 0, p.club); }); return o;

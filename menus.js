@@ -15,7 +15,7 @@
 // ===================== cores do topo e do menu =====================
 // placa: fundo dos quadros do topo; nav: [fundo do menu, item aberto, letra do item aberto, demais itens]
 const MN_COR = {
-  lib: { p: '#0b0804' }, sula: { p: '#04103f' }, mund: { p: '#0c0904' }, inter: { p: '#150c07' }, sup: { p: '#0b0c0d' }, rec: { p: '#04205f' }, ucl: { p: '#04055c' }, uel: { p: '#0a0504' }, epl: { p: '#2a002e' }, sec: { p: '#00005e' },
+  lib: { p: '#0b0804' }, sula: { p: '#04103f' }, mund: { p: '#0c0904' }, inter: { p: '#150c07' }, sup: { p: '#0b0c0d' }, rec: { p: '#04205f' }, ucl: { p: '#04055c' }, uel: { p: '#0a0504' }, uecl: { p: '#00140c' }, epl: { p: '#2a002e' }, sec: { p: '#00005e' },
   copa: { p: '#ffffff', n: ['#0a1f57', '#ff7d18', '#0a1f57', '#ffd3a8'] }, pau: { p: '#0d0878' }, esp: { p: '#03031f' }, rey: { p: '#1d172c' }, spe: { p: '#14151f' }, kl: { p: '#0a0a0b' }, wc: { p: '#0b1038' }, cop: { p: '#5a0099', n: ['#6a00ad', '#ffe128', '#5a0099', '#ecdcff'] }, bz: { p: '#0b0560' }, fz: { p: '#03003a', n: ['#03003a', '#eeb128', '#03003a', '#cfd2f5'] }, olr: { p: '#0a3a8e', n: ['#0a3a8e', '#ffd400', '#08306f', '#dbeafb'] }, olp: { p: '#061f66', n: ['#061f66', '#f9a8cf', '#061f66', '#d3e6fb'] }
 };
 const _mnO = {};
@@ -69,8 +69,8 @@ function mnDados(k) {
 }
 const mnNome = k => { const C = k === 'est' ? G.cx && G.cx.est : null, u = C && 'u' + (C.uf || ''); return bjCn((C && COMPS[u] ? COMPS[u].n : k === DK[dv(me())] && DNF[dv(me())]) || cName(k) || ''); };
 const mnBox = (k, nome, d, act) => `<div class="mns" ${act} role="button"><i class="mnl">${cIcon(k) || '🏆'}</i><div class="mnt"><b>${nwe(nome)}</b>${d ? `<span>${nwe(d.tx)}${d.s2 ? ` <em>${nwe(d.s2)}</em>` : ''}</span>` : ''}</div><u aria-hidden="true">›</u>${d && d.seg && d.seg.length > 1 ? `<div class="mnp${d.seg.length > 12 ? ' tb' : ''}" aria-hidden="true">${d.seg.map(c => `<i class="${c}"></i>`).join('')}</div>` : ''}</div>`;
-function mnCamp() {   // carreira
-  const k = ctxKey(); let d = null; try { d = mnDados(k); } catch (e) { NWERR.push('quadro da campanha: ' + e.message); }
+function mnCamp() {   // carreira; técnico sem clube depois de cair na Europa não tem campeonato
+  const k = ctxKey(); if (!k) return ''; let d = null; try { d = mnDados(k); } catch (e) { NWERR.push('quadro da campanha: ' + e.message); }
   return mnBox(k, mnNome(k), d, `data-a="dcomp" data-k="${k}"`);
 }
 function mnMd() {   // Feminino e Kings League
