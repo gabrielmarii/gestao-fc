@@ -17,7 +17,7 @@ function cnSpots(form) {   // [vaga, x%, y%] de cada peça
 }
 const cnOut = p => p.inj || p.susp;
 const cnFem = () => { try { return !!(G.av && G.lx && lxC().fe); } catch (e) { return false; } };   // ligas femininas de "Jogar um campeonato"
-const cnFace = p => `<img src="${rsImg(p, 46, cnFem())}" alt="" draggable="false">`;
+const cnFace = p => ftFace(p, 42, cnFem());   // foto ou desenho (fotos.js)
 function cnField() {
   const t = me(), slots = FORMS[t.form], lu = getLineup(t), s = CPS.s != null && t.squad.includes(CPS.s) ? P(CPS.s) : null; if (!s) CPS.s = null;
   const si = s ? lu.indexOf(s.id) : -1, val = p => p.ovr * (si >= 0 ? fit(p.pos, slots[si]) : 1), cl = p => s ? (p.id === s.id ? ' on' : ' tg') : '';
