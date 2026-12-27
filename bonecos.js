@@ -117,19 +117,20 @@ function bnPose(p, rt, hop, seed, Q, O) {
 }
 
 // ===================== WebGL =====================
-const BN_VS = `attribute vec3 p,n,b;attribute vec2 t;uniform vec4 Q[16],O[16];uniform vec4 P;uniform vec4 C;varying vec2 u;varying float l;
+const BN_VS = `attribute vec3 p,n,b;attribute vec2 t;uniform vec4 Q[16],O[16];uniform vec4 P;uniform vec4 C;uniform vec2 R;varying vec2 u;varying float l,g;
 vec3 rt(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void main(){int a=int(b.x+.5),e=int(b.y+.5);vec4 qa=Q[a],qe=Q[e];vec3 w=mix(rt(qa,p)+O[a].xyz,rt(qe,p)+O[e].xyz,b.z),m=normalize(mix(rt(qa,n),rt(qe,n),b.z));
+w.xz=vec2(R.x*w.x-R.y*w.z,R.y*w.x+R.x*w.z);m.xz=vec2(R.x*m.x-R.y*m.z,R.y*m.x+R.x*m.z);
 if(P.w>.5){w=vec3(w.x+w.y*.36,.0,w.z-w.y*.1);}
-u=t;float r=dot(m,vec3(0.,C.w,C.z));l=(.66+.46*max(0.,dot(m,vec3(-.42,.8,.43))))*(.62+.38*smoothstep(.0,.42,r));
-float sy=P.y+P.z*(w.z*C.w-w.y*C.z),d=P.y*C.z/C.w+P.z*(w.z*C.z+w.y*C.w);gl_Position=vec4((P.x+P.z*w.x)/C.x*2.-1.,1.-sy/C.y*2.,.95-d/C.y*.95,1.);}`;
-const BN_FS = `precision mediump float;varying vec2 u;varying float l;uniform sampler2D T;uniform float K;void main(){if(K>1.5)gl_FragColor=vec4(.62);else if(K>.5)gl_FragColor=vec4(0.,0.,0.,.36);else gl_FragColor=vec4(min(texture2D(T,u).rgb*l,1.),1.);}`;
+u=t;g=p.y;float r=dot(m,vec3(0.,C.w,C.z));l=(.66+.46*max(0.,dot(m,vec3(-.42,.8,.43))))*(.62+.38*smoothstep(.0,.42,r));
+float sy=P.y+P.z*(w.z*C.w-w.y*C.z),d=P.y+P.z*(w.z*C.w+w.y*C.w*C.w/C.z);gl_Position=vec4((P.x+P.z*w.x)/C.x*2.-1.,1.-sy/C.y*2.,.95-d/C.y*.9,1.);}`;
+const BN_FS = `precision mediump float;varying vec2 u;varying float l,g;uniform sampler2D T;uniform float K,M;void main(){if(K>1.5)gl_FragColor=vec4(.62);else if(K>.5)gl_FragColor=vec4(0.,0.,0.,.36);else{vec3 c=texture2D(T,u).rgb;if(M>.01)c=mix(c,vec3(.33,.25,.13),clamp((M*1.35-g)*1.5+sin(u.x*41.+sin(u.y*23.)*3.)*sin(u.y*37.+sin(u.x*19.)*3.)*.45,0.,.82)*(1.-smoothstep(1.15,1.42,g)));gl_FragColor=vec4(min(c*l,1.),1.);}}`;
 function bnGet() {   // um só WebGL para todas as partidas: os aparelhos limitam quantos podem existir
   if (BN.off) return null; if (BN.b !== undefined) return BN.b; BN.b = null;
   try {
     const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { alpha: true, antialias: true, stencil: true, depth: true, powerPreference: 'low-power' }); if (!gl || gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS) < 64) return null;
     const pr = gl.createProgram(); [[gl.VERTEX_SHADER, BN_VS], [gl.FRAGMENT_SHADER, BN_FS]].forEach(([k, s]) => { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(pr, h); }); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr);
-    const M = bnMesh(), un = k => gl.getUniformLocation(pr, k), U = { Q: un('Q'), O: un('O'), P: un('P'), C: un('C'), K: un('K') }; const vb = gl.createBuffer(), AT = [['p', 3, 0], ['n', 3, 12], ['b', 3, 24], ['t', 2, 36]].map(([k, n, o]) => [gl.getAttribLocation(pr, k), n, o]), use = q => { gl.bindBuffer(gl.ARRAY_BUFFER, q); AT.forEach(([a, n, o]) => gl.vertexAttribPointer(a, n, gl.FLOAT, false, 44, o)); };
+    const M = bnMesh(), un = k => gl.getUniformLocation(pr, k), U = { Q: un('Q'), O: un('O'), P: un('P'), C: un('C'), R: un('R'), K: un('K'), M: un('M') }; const vb = gl.createBuffer(), AT = [['p', 3, 0], ['n', 3, 12], ['b', 3, 24], ['t', 2, 36]].map(([k, n, o]) => [gl.getAttribLocation(pr, k), n, o]), use = q => { gl.bindBuffer(gl.ARRAY_BUFFER, q); AT.forEach(([a, n, o]) => gl.vertexAttribPointer(a, n, gl.FLOAT, false, 44, o)); };
     AT.forEach(a => gl.enableVertexAttribArray(a[0])); use(vb); gl.bufferData(gl.ARRAY_BUFFER, M.v, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, M.i, gl.STATIC_DRAW);
     gl.clearColor(0, 0, 0, 0); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const tx = document.createElement('canvas'); tx.width = tx.height = 256; const tc = tx.getContext('2d'), Q = new Float32Array(64), O = new Float32Array(64); let tex = new Map(); const net = [0, 1].map(() => ({ b: gl.createBuffer(), k: '', n: 0, bul: false }));
@@ -137,15 +138,15 @@ function bnGet() {   // um só WebGL para todas as partidas: os aparelhos limita
     const b = { cv, lost: false,
       reset() { tex.forEach(t => gl.deleteTexture(t)); tex = new Map(); },
       skin(k, o) { let t = tex.get(k); if (t) return t; if (tex.size > 60) b.reset(); const oo = o(); if (oo.bola) bnBola(tc, ...oo.bola); else bnPaint(tc, oo); t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, tx); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); tex.set(k, t); return t; },
-      // l: [{ p: peça, x, y: pés no canvas em pontos, s: tamanho, k: chave da textura, o: função com as cores, hr: cabelo, hop, seed }]
-      // B: bola { x, y, s: raio, z: altura em raios, q: giro, sn: neve }; G: gols [{ x, y, s, w, d, h, m, k, by }]
-      draw(w, h, l, rt, B, G) {
-        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.uniform4f(U.C, w, h, BN_E[0], BN_E[1]);
+      // l: [{ p: peça, x, y: pés no canvas em pontos, s: tamanho, k: chave da textura, o: função com as cores, hr: cabelo, hop, seed, m: lama no uniforme (0 a 1) }]
+      // B: bola { x, y, s: raio, z: altura em raios, q: giro, sn: neve }; G: gols [{ x, y, s, w, d, h, m, k, by }]; E: câmera (esView, em estadio.js)
+      draw(w, h, l, rt, B, G, E) {
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.uniform4f(U.C, w, h, E.e[0], E.e[1]); gl.uniform2f(U.R, E.R[0], E.R[1]);
         const put = (e, r, tx) => { gl.uniform4fv(U.Q, Q); gl.uniform4fv(U.O, O);
           gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.NOTEQUAL, 1, 255); gl.enable(gl.BLEND); gl.depthMask(false); gl.uniform1f(U.K, 1); gl.uniform4f(U.P, e.x, e.y, e.s, 1); gl.drawElements(gl.TRIANGLES, r[1], gl.UNSIGNED_SHORT, r[0]);   // sombra no gramado, sem escurecer duas vezes
           gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1f(U.K, 0); gl.uniform4f(U.P, e.x, e.y, e.s, 0); gl.bindTexture(gl.TEXTURE_2D, tx); gl.drawElements(gl.TRIANGLES, r[1], gl.UNSIGNED_SHORT, r[0]); };
         const id = () => { for (let i = 0; i < 64; i += 4) { Q[i] = Q[i + 1] = Q[i + 2] = 0; Q[i + 3] = 1; O[i] = O[i + 1] = O[i + 2] = 0; } }, bt = B && b.skin('bola' + (B.sn ? 1 : 0), () => ({ bola: B.sn ? ['#ff8a1f', '#7a2e00'] : ['#ffffff', '#1a1f26'] })), wt = G && b.skin('branco', () => ({ bola: ['#ffffff', '#ffffff'] }));
-        l.forEach(e => { bnPose(e.p, rt, e.hop, e.seed, Q, O); if (e.x < -e.s * 2 || e.x > w + e.s * 2 || e.y < -e.s || e.y > h + e.s * 3) return; put(e, M.rg[e.hr] || M.rg[0], b.skin(e.k, e.o)); });
+        l.forEach(e => { bnPose(e.p, rt, e.hop, e.seed, Q, O); if (e.x < -e.s * 2 || e.x > w + e.s * 2 || e.y < -e.s || e.y > h + e.s * 3) return; gl.uniform1f(U.M, e.m || 0); put(e, M.rg[e.hr] || M.rg[0], b.skin(e.k, e.o)); }); gl.uniform1f(U.M, 0);
         if (B) { id(); Q.set(B.q, 0); O[1] = 1 + B.z; put(B, M.bola, bt); }
         if (G) { G.forEach(g => { const C = bnGol(g.w, g.d, g.h, g.m); id(); C.forEach((c, i) => O.set(c, i * 4)); put(g, M.gol, wt); });
           gl.enable(gl.BLEND); gl.depthMask(false); gl.uniform1f(U.K, 2); id(); gl.uniform4fv(U.Q, Q); gl.uniform4fv(U.O, O);
