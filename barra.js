@@ -14,9 +14,9 @@ const BJ_UF = { AC: 'yag', AL: 'rbw', AM: 'rbw', AP: 'yga', BA: 'rbw', CE: 'ygw'
 const BJ_TI = { g: '#15803f', G: '#0f5c34', a: '#1b9a52', y: '#ffd23f', r: '#e02d35', R: '#6d0f1a', b: '#154aa8', c: '#5fb0ff', w: '#ffffff', k: '#241a1b', p: '#ff8fb6' };
 const bjUf = k => { const t = BJ_UF[k.slice(1)]; if (!isUF(k) || !t) return null; const [a, b, c] = [...t].map(x => BJ_TI[x]); return [a, b, c, t.includes('y') ? BJ_TI.y : '#ffffff']; };
 const bjKey = k => { if (k !== 'est') return k; const C = G.cx && G.cx.est, u = C ? C.uf || (T(C.teams[0]) || {}).uf : me().uf; return 'u' + u; };
-const BJ_CUP = { lib: 'lib', sula: 'sula', copa: 'cbr', mund: 'mund', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', epl: 'epl', sec: 'sec', esp: 'esp', rey: 'rey', spe: 'spe', pau: 'pau', wc: 'wc', cop: 'cop', bz: 'srb', fz: 'fz', cam: 'ca' };
+const BJ_CUP = { lib: 'lib', sula: 'sula', copa: 'cbr', mund: 'mund', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', epl: 'epl', sec: 'sec', esp: 'esp', rey: 'rey', spe: 'spe', pau: 'pau', wc: 'wc', cop: 'cop', bz: 'srb', fz: 'fz', olr: 'oly', olp: 'oly', cam: 'ca' };
 const _bjO = {};
-const bjFam = k => isSP(k) ? 'pau' : BJ_FAM[k] || (AR_LG[k] ? 'liga' : 'x');
+const bjFam = k => isSP(k) ? 'pau' : k === 'oly' ? ogP() ? 'olp' : 'olr' : BJ_FAM[k] || (AR_LG[k] ? 'liga' : 'x');
 const bjUrl = (w, s, d) => "url('data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 64" width="${w}" height="64">${d ? `<defs>${d}</defs>` : ''}${s}</svg>`).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + "')";
 const bjL = (w, s, d) => bjUrl(w, s, d) + ' left center/auto 100% no-repeat', bjR = (w, s, d) => bjUrl(w, s, d) + ' right center/auto 100% no-repeat';
 const bjN = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
@@ -77,12 +77,12 @@ function bjMk(k, f) {
     return [`${bjR(230, d(88, 64, 26) + d(138, 14, 44) + d(214, 50, 50))},${bjL(70, d(0, 52, 34))},linear-gradient(100deg,${q[0]},${q[1]})`, '#fff', _hex(_hsl(q[1])[0], .8, .88), q[3], q[0], q[2]];
   }
   // demais: faixas inclinadas com as cores da própria competição
-  const X0 = BJ_COR[k] || bjUf(k), T0 = TH[k] && thOf(k), c = X0 || (T0 ? TH[k].c : ['#2dd36f', '#0b1a12', '#f2c230']), dk = _hsl(X0 ? c[1] : T0 ? c[TH[k].b] : c[1]), c2 = c.length > 3 && !X0 ? c[3] : c[X0 ? 2 : 1];
+  if (k === 'oly') return ogBarra(); const X0 = BJ_COR[k] || bjUf(k), T0 = TH[k] && thOf(k), c = X0 || (T0 ? TH[k].c : ['#2dd36f', '#0b1a12', '#f2c230']), dk = _hsl(X0 ? c[1] : T0 ? c[TH[k].b] : c[1]), c2 = c.length > 3 && !X0 ? c[3] : c[X0 ? 2 : 1];
   const bg = _hex(dk[0], Math.min(.75, dk[1]), .1), b2 = _hex(dk[0], Math.min(.8, dk[1]), .2), ac = X0 ? c[3] : T0 ? T0.ac : c[0];
   return [`${bjR(230, `<path d="M104 64L150 0h44l-46 64z" fill="${c[0]}"/><path d="M156 64L202 0h14l-46 64z" fill="${c2}"/><path d="M88 64L134 0h6L94 64z" fill="${c2}" opacity=".7"/>`)},${bjL(60, `<path d="M0 0h20L0 28z" fill="${c[0]}"/><path d="M0 36L26 0h7L0 46z" fill="${c2}"/>`)},linear-gradient(100deg,${bg},${b2})`, '#fff', _hex(dk[0], .3, .84), ac, bg, _hex(dk[0], Math.min(.6, dk[1]), .4)];
 }
 function bjOf(k) {
-  k = bjKey(k); const id = k === 'cc' ? 'cc' + TH.cc.c[0] : k + (k === 'fz' ? fzId() : k === 'ca' ? kaId() : '') + (ofOn() ? '' : '-'); if (_bjO[id]) return _bjO[id];   // o criador de campeonato troca de cor; a La Liga muda com os logos oficiais desligados
+  k = bjKey(k); const id = k === 'cc' ? 'cc' + TH.cc.c[0] : k + (k === 'fz' ? fzId() : k === 'oly' ? ogId() : k === 'ca' ? kaId() : '') + (ofOn() ? '' : '-'); if (_bjO[id]) return _bjO[id];   // o criador de campeonato troca de cor; a La Liga muda com os logos oficiais desligados
   const f = bjFam(k), v = bjMk(k, f); return (_bjO[id] = { f, s: `--b0:${v[0]};--b1:${v[1]};--b2:${v[2]};--bb:${v[3]};--bt:${v[4]};--bl:${v[5]}` });
 }
 const bjTem = k => !!k && !!(TH[k] || BJ_COR[k] || BJ_FAM[k] || isUF(bjKey(k)));   // amistoso e afins: barra comum

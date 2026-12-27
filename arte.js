@@ -28,18 +28,18 @@ const arFoto = ty => { const f = AR_FOTO[ty]; if (!f || !ofOn()) return null; le
 const arImg = (ty, h, cls) => arFoto(ty) ? `<img class="${cls}" src="${AR_FOTO[ty][0]}" width="${Math.round(h * AR_FOTO[ty][1])}" height="${Math.round(h)}" alt="">` : '';
 function arCupSvg(ty, h, cls) {
   const im = arImg(ty, h * (AR_FOTO[ty] || [0, 0, 1])[2], 'arcup ' + (cls || '')); if (im) return im;
-  const id = 'arg' + (++arN) + '-', L = AR_CUP[ty] || AR_CUP.cup, f = p => p === 'D' ? 'rgba(20,24,32,.45)' : p === 'W' ? 'rgba(255,255,255,.85)' : `url(#${id}${p})`;
+  const id = 'arg' + (++arN) + '-', L = AR_CUP[ty] || AR_CUP.cup, f = p => p === 'D' ? 'rgba(20,24,32,.45)' : p === 'W' ? 'rgba(255,255,255,.85)' : p[0] === '#' ? p : `url(#${id}${p})`;
   return `<svg class="arcup ${cls || ''}" width="${Math.round(h * 100 / 150)}" height="${h}" viewBox="0 0 100 150" aria-hidden="true"><defs>${Object.keys(AR_G).map(k => `<linearGradient id="${id}${k}" gradientUnits="userSpaceOnUse" x1="20" x2="80" y1="0" y2="0">${AR_G[k].map((c, i) => `<stop offset="${i / 4}" stop-color="${c}"/>`).join('')}</linearGradient>`).join('')}</defs>${L.map(([p, d, w]) => w ? `<path d="${d}" fill="none" stroke="${f(p)}" stroke-width="${w}" stroke-linecap="round"/>` : `<path d="${d}" fill="${f(p)}"/>`).join('')}</svg>`;
 }
 function arCupCv(c, x, y, h, ty) {   // x = centro, y = chão
   const im = arFoto(ty); if (im && im.complete) { const q = h * AR_FOTO[ty][2], w = q * AR_FOTO[ty][1]; c.drawImage(im, x - w / 2, y - q, w, q); return; }
   const s = h / 150, g = {}; c.save(); c.translate(x - 50 * s, y - 150 * s); c.scale(s, s);
   Object.keys(AR_G).forEach(k => { const q = g[k] = c.createLinearGradient(20, 0, 80, 0); AR_G[k].forEach((v, i) => q.addColorStop(i / 4, v)); }); g.D = 'rgba(20,24,32,.45)'; g.W = 'rgba(255,255,255,.85)'; c.lineCap = 'round';
-  (AR_CUP[ty] || AR_CUP.cup).forEach(([p, d, w]) => { const P2 = new Path2D(d); if (w) { c.strokeStyle = g[p]; c.lineWidth = w; c.stroke(P2); } else { c.fillStyle = g[p]; c.fill(P2); } }); c.restore();
+  (AR_CUP[ty] || AR_CUP.cup).forEach(([p, d, w]) => { const P2 = new Path2D(d); if (w) { c.strokeStyle = g[p] || p; c.lineWidth = w; c.stroke(P2); } else { c.fillStyle = g[p] || p; c.fill(P2); } }); c.restore();
 }
 
 // ===================== cores e fundo por competição =====================
-const AR_CK = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', mund: 'mund', ucl: 'ucl', uel: 'uel', uyl: 'ears', copaz: 'copaz', sup: 'sup', rec: 'rec', inter: 'inter', uSP: 'pau', ENG: 'epl', wc: 'wc', c: 'sec', cop: 'cop', b: 'bz', bpo: 'bz', fz: 'fz', ca: 'ca' };
+const AR_CK = { lib: 'lib', libp: 'lib', flib: 'lib', sula: 'sula', sulap: 'sula', copa: 'copa', copa20: 'copa', fcb: 'copa', mund: 'mund', ucl: 'ucl', uel: 'uel', uyl: 'ears', copaz: 'copaz', sup: 'sup', rec: 'rec', inter: 'inter', uSP: 'pau', ENG: 'epl', wc: 'wc', c: 'sec', cop: 'cop', b: 'bz', bpo: 'bz', fz: 'fz', oly: 'oly', ca: 'ca' };
 // ligas: [fundo, brilho, faixa lateral, destaque]. As que não estão aqui usam as cores do próprio tema (TH).
 const AR_LG = { liga: ['#070a42', '#1b1fc4', '#3f16f5', '#c4ff0e'], d: ['#04260f', '#0c6b36', '#13994d', '#ffe14a'], ITA: ['#03173a', '#0b3f9c', '#0f62e6', '#45e597'], GER: ['#1a0304', '#7a0a10', '#cf141e', '#ffffff'], FRA: ['#050d33', '#12309c', '#1f4df0', '#ff9a9f'] };
 const AR_ESC = { ESP: 'esp', cdr: 'rey', sesp: 'spe' };
@@ -47,7 +47,7 @@ const arCupOf = k => isSP(k) ? 'pau' : AR_ESC[k] ? AR_ESC[k] : k === 'copa' || k
 const _arO = {};
 const arStar = (x, y, r, a) => 'M' + Array.from({ length: 10 }, (_, i) => { const q = -Math.PI / 2 + (a || 0) + i * Math.PI / 5, z = i % 2 ? r * .42 : r; return (x + Math.cos(q) * z).toFixed(1) + ' ' + (y + Math.sin(q) * z).toFixed(1); }).join('L') + 'z';
 function arOf(k) {   // { cup, bg (valor de background), css (variáveis) }
-  if (isSP(k)) k = 'uSP'; else if (k === 'est' && G) k = bjKey(k); if (k === 'ca') { const q = 'ca' + kaId(); return _arO[q] || (_arO[q] = kaFam()); } if (_arO[k]) return _arO[k]; if (k === 'wc') return (_arO[k] = cmFam()); if (k === 'cop') return (_arO[k] = coFam()); if (k === 'fz') return (_arO[k] = fzFam()); if (AR_CK[k] === 'bz') return (_arO[k] = sbFam()); if (EX_K.includes(k)) return (_arO[k] = exFam(k)); if (esK(k)) return (_arO[k] = esBg(k)); const R1 = lvRng(k.length * 97 + k.charCodeAt(0)), dust = (n, col, y0) => Array.from({ length: n }, () => `<circle cx="${(R1() * 400).toFixed(0)}" cy="${((y0 || 0) + R1() * (500 - (y0 || 0))).toFixed(0)}" r="${(.4 + R1() * 1.5).toFixed(1)}" fill="${col}" opacity="${(.25 + R1() * .7).toFixed(2)}"/>`).join('');
+  if (isSP(k)) k = 'uSP'; else if (k === 'est' && G) k = bjKey(k); if (k === 'oly') return ogFam(); if (k === 'ca') { const q = 'ca' + kaId(); return _arO[q] || (_arO[q] = kaFam()); } if (_arO[k]) return _arO[k]; if (k === 'wc') return (_arO[k] = cmFam()); if (k === 'cop') return (_arO[k] = coFam()); if (k === 'fz') return (_arO[k] = fzFam()); if (AR_CK[k] === 'bz') return (_arO[k] = sbFam()); if (EX_K.includes(k)) return (_arO[k] = exFam(k)); if (esK(k)) return (_arO[k] = esBg(k)); const R1 = lvRng(k.length * 97 + k.charCodeAt(0)), dust = (n, col, y0) => Array.from({ length: n }, () => `<circle cx="${(R1() * 400).toFixed(0)}" cy="${((y0 || 0) + R1() * (500 - (y0 || 0))).toFixed(0)}" r="${(.4 + R1() * 1.5).toFixed(1)}" fill="${col}" opacity="${(.25 + R1() * .7).toFixed(2)}"/>`).join('');
   const fam = AR_CK[k], t = TH[k], c = t ? t.c : ['#2dd36f', '#0b1a12', '#ffffff', '#f2c230']; let d = '', s, v;
   if (fam === 'lib') {   // preto com fitas douradas
     d = '<linearGradient id="a" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#5e3a06"/><stop offset=".4" stop-color="#ffd676"/><stop offset=".55" stop-color="#c98a1c"/><stop offset="1" stop-color="#2b1802"/></linearGradient><radialGradient id="b" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#3b2a0b"/><stop offset=".6" stop-color="#120c04"/><stop offset="1" stop-color="#050403"/></radialGradient>';
