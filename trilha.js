@@ -108,7 +108,7 @@ const trSafe = f => { try { f(); } catch (e) { NWERR.push('som dos menus: ' + e.
 let TRT = 0, TRU = null;   // TRT: a pessoa já tocou na tela (antes disso o navegador não deixa sair som); TRU: última ficha vista por trOlha
 const trTema = () => { if (!TRT) return; if (!G) TR.musica('tema', .3, { laco: 1, t: 1.6 }); else if (TR.mus() === 'tema') TR.para(1.2); };
 const trFesta = (meu, k) => trSafe(() => { const vive = () => !!document.querySelector('.sheet.cp'); if (meu) TR.musica('campeao', .55, { laco: 1, t: .1, vive, fim: 60 }); else TR.musica(trVin(k), .4, { vive }); });
-const nwLast = () => { const n = (G.nw || []).slice(0, 40).find(nwUrgent); return n ? n.i : 0; };
+const nwLast = () => { const n = (G.nw || []).slice(0, 40).find(n => nwUrgent(n) && nwLoc(n)); return n ? n.i : 0; };
 function trOlha() {   // o que mudou desde o último redesenho: reforço que chegou, dinheiro que entrou, notícia urgente
   if (!G || G.mode || G.av || !G.ledger) { TRU = null; return; }
   const t = me(), L = G.ledger, u = nwLast(), v = { id: SLOT + '|' + G.me + '|' + G.year, sq: new Set(t.squad), d: G.date, din: (L.vend || 0) + (L.prem || 0), u }, a = TRU; TRU = v; if (!a || a.id !== v.id || document.querySelector('.sheet.live')) return;
