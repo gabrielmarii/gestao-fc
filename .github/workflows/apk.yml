@@ -66,11 +66,11 @@ jobs:
       # Fotos dos jogadores: mesma regra dos escudos (dentro do APK, nunca no repositório; se falhar, o jogo usa a internet ou o desenho).
       - name: Fotos dentro do app
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 14
         run: |
           W=android/app/src/main/assets/www
           command -v convert >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick webp; }
-          node ferramentas/baixar-fotos.mjs .fotos 8
+          node ferramentas/baixar-fotos.mjs .fotos 12
           mkdir -p "$W/fot"
           cp .fotos/* "$W/fot/"
           sed -i '0,/<\/head>/s##<script src="fot/lista.js"></script></head>#' "$W/index.html"
