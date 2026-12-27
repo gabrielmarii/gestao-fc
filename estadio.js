@@ -4,8 +4,8 @@
 'use strict';
 const ESKEY = 'gestaofc_camera';
 // z: aproximação; v: seno da inclinação (quanto o gramado achata); r: 1 = campo em pé, com o seu ataque para cima; h: folga no alto, onde aparece a arquibancada do fundo
-const ES_CAM = [{ n: 'Campo todo' }, { n: 'TV', z: 1.75, v: .6, h: .2 }, { n: 'De perto', z: 2.4, v: .66, h: .2 }, { n: 'Atrás do gol', z: 2.15, v: .52, r: 1, h: .26 }];
-const esCam = () => { try { const v = +localStorage.getItem(ESKEY); return ES_CAM[v] ? v : 0; } catch (e) { return 0; } };
+const ES_CAM = [{ n: 'Campo todo' }, { n: 'TV', z: 1.75, v: .6, h: .34 }, { n: 'De perto', z: 2.4, v: .66, h: .3 }, { n: 'Atrás do gol', z: 2.15, v: .52, r: 1, h: .36 }, { n: 'Estádio', z: 1, v: .66, h: .4 }];
+const esCam = () => { try { const s = localStorage.getItem(ESKEY), v = s == null ? 4 : +s; return ES_CAM[v] ? v : 0; } catch (e) { return 0; } };
 const esCamSet = v => { try { localStorage.setItem(ESKEY, v); } catch (e) { } };
 // i: câmera; W, H: campo em pontos; x, y: para onde ela olha; q: aproximação do momento; d: 1 se o seu time ataca para a direita
 function esView(i, W, H, x, y, q, d) {
@@ -26,7 +26,7 @@ function esBack(c, V, W, H) {
 }
 // botão no canto do campo: troca de câmera sem sair da partida
 function esBtn(cv, on) {
-  const w = cv.parentNode; if (!w) return null; let b = w.querySelector('.esc'); if (!b) { b = document.createElement('button'); b.className = 'esc'; b.type = 'button'; b.dataset.a = 'camera'; b.title = 'Trocar a câmera'; w.append(b); }
+  const w = cv.parentNode; if (!w) return null; let b = w.querySelector('.esc'); if (!b) { b = document.createElement('button'); b.className = 'esc'; b.type = 'button'; b.hidden = true; b.dataset.a = 'camera'; b.title = 'Trocar a câmera'; w.append(b); }
   const at = () => { const l = 'Câmera: ' + ES_CAM[esCam()].n; if (b.dataset.l !== l) { b.dataset.l = l; b.setAttribute('aria-label', l); b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M3 7h11a2 2 0 0 1 2 2v1.6l5-3v8.8l-5-3V15a2 2 0 0 1-2 2H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/></svg>' + ES_CAM[esCam()].n; } const s = on(); if (b.hidden === s) b.hidden = !s; if (s) { b.style.left = cv.offsetLeft + cv.offsetWidth - b.offsetWidth - 6 + 'px'; b.style.top = cv.offsetTop + cv.offsetHeight - b.offsetHeight - 6 + 'px'; } };
   return at;
 }
@@ -101,6 +101,13 @@ function esFans(o) {
       const { E, W, H, t } = v; if (v.hot && !was) this.show('pano', v.s, t, 7.5); was = v.hot; const e = ev && t < ev.b ? ev : null, op = e ? Math.min(1, (t - e.a) * 1.3, (e.b - t) * 1.3) : 0;
       if (!E.i) { if (!e || op <= 0) return; const h = v.y1; c.save(); if (e.k === 'mos') { c.beginPath(); c.rect(0, 0, W * op, H); c.clip(); const w = W / 2, q = mos('t', w, h, h / 5, v.d * 1.5); [0, H - h].forEach((y, j) => { for (let i = 0; i < (j && !o.neu ? 1.5 : o.neu ? 1 : 2); i++) c.drawImage(q, 0, 0, q.width * (j && i ? .5 : 1), q.height, i * w, y, j && i ? w * .5 : w, h); }); }
         else { const w = h * (e.s ? 3.6 : 5.4), q = pano(e.s, w, h * 1.12, v.d * 1.5); (e.s ? [[.89, 1]] : [[.27, 0], [.73, 0], [.36, 1]]).forEach(([x, b]) => wave(c, q, W * x - w / 2, b ? H - h * 1.06 : -h * .06, w, h * 1.12, t, op)); } c.restore(); return; }
+      if (v.st) {   // estádio 3D (arenas.js): só o que se mexe por cima da arquibancada, acompanhando a curva dela
+        const S = v.st, bw = S.x1 - S.x0, X = l => l >= bw ? S.x0 + (bw - l) / 2 : Math.max(S.x0, Math.min(S.x1 - l, W / 2 - l / 2)), u = Math.max(H * .018, S.m * 1.3); c.save(); c.setTransform(v.d, 0, 0, v.d, 0, 0);
+        if (full && !(e && e.k === 'mos')) for (let i = 0; i < 12; i++) { const x = S.x0 + bw * (i + .3 + esH(i, 4) * .4) / 12; if (x > -20 && x < W + 20) flag(c, x, S.at(x) - S.vis * (.12 + esH(i, 3) * .45), u, t, i, o.kit[o.neu && i > 5 ? 1 : 0]); }
+        if (e && op > 0) { const mos_ = e.k === 'mos', h = Math.min(S.vis * (mos_ ? .86 : .8), H * .26, S.m * 24), w = mos_ ? Math.min(bw * .96, h * 7) : h * (e.s ? 2.4 : 3.2), x = X(w); if (mos_) { const q = mos('g', w, h, Math.max(3, S.m * 1.1), v.d, 1), n = 36; for (let i = 0; i < n * op; i++) { const a = x + i * w / n; c.drawImage(q, i * q.width / n, 0, q.width / n, q.height, a, S.at(a + w / n / 2) - h * 1.02, w / n + .6, h); } } else wave(c, pano(e.s, w, h, v.d), x, S.at(x + w / 2) - h * 1.02, w, h, t, op); }
+        c.restore(); return;
+      }
+      if (v.nob) return;
       const xf = v.dir > 0 ? W - v.x1 : v.x1, y0 = ES_CAM[E.i].r ? E.at(xf, 0)[1] : E.at(0, v.y1)[1]; if (y0 < 2) return; c.save(); c.setTransform(v.d, 0, 0, v.d, 0, 0); c.beginPath(); c.rect(0, 0, W, y0); c.clip();
       const h = H * .4, u = H * .042, wl = H * .05, y = y0 - wl - h, tile = (q, w, f) => { let x = E.m[4] % w; if (x > 0) x -= w; for (; x < W; x += w) f(q, x, w); }, hop = v.hot && v.s === 0 && !calm ? Math.abs(Math.sin(t * 8)) * u * .3 : 0;
       tile(crowd(Math.floor(t * (v.hot ? 7 : 1.4)) % 2, W, h, u, v.d), W, (q, x, w) => c.drawImage(q, x, y - hop, w, h + .5));

@@ -61,7 +61,7 @@ function mmRec(L, ball) {
 function mmEnd(rec, o) {   // fim de jogo: escolhe os melhores e guarda
   rec.close(); const R_ = { g: 0, an: 1, pt: 2, sv: 3, wd: 4 }, l = rec.list.slice().sort((a, b) => R_[a.o] - (a.pen ? .5 : 0) - R_[b.o] + (b.pen ? .5 : 0)).slice(0, MM_MAX); if (!l.length || !HMC || !HMC.isConnected) return;
   const cl = t => { const q = {}; ['name', 'n', 'short', 's', 'c1', 'c2', 'pat'].forEach(k => { if (typeof t[k] === 'string') q[k] = t[k]; }); return q; }, e = $('#sheet .lvcp'), wx = o.wx ? { k: o.wx.k, t: o.wx.t } : null, pub = o.pub ? { n: o.pub.n, f: o.pub.f, neu: o.pub.neu, cl: o.pub.cl } : null;
-  const m = { id: Date.now(), sk: svKey(), y: G && G.year, T: [cl(o.H), cl(o.A)], n: o.n, form: (o.form || []).slice(), wx, pub, comp: e ? e.textContent.trim().slice(0, 90) : '', sc: [$('#sh'), $('#sa')].map(x => x ? +x.textContent || 0 : 0), L: l.sort((a, b) => a.h - b.h || a.m - b.m) };
+  const m = { id: Date.now(), sk: svKey(), y: G && G.year, T: [cl(o.H), cl(o.A)], n: o.n, form: (o.form || []).slice(), wx, pub, ven: o.ven || '', hr: o.hr || '', cap: o.H.cap || 0, comp: e ? e.textContent.trim().slice(0, 90) : '', sc: [$('#sh'), $('#sa')].map(x => x ? +x.textContent || 0 : 0), L: l.sort((a, b) => a.h - b.h || a.m - b.m) };
   if (MMC && MMC.cv === HMC) return; MMC = { cv: HMC, m }; mmDb('readwrite', s => { s.put(m); }).then(mmAll).then(q => { const old = q.slice(MM_KEEP); if (old.length) return mmPurge(x => old.some(z => z.id === x.id)); }).catch(() => { });
 }
 const mmNow = () => MMC && MMC.cv === HMC && HMC.isConnected ? MMC.m : null;
@@ -78,7 +78,7 @@ function mmMatch(i) {
   <div class="mms"><span>${m.T[0].name || m.T[0].n || mmT(m.T[0])}</span><b>${m.sc.join(' x ')}</b><span>${m.T[1].name || m.T[1].n || mmT(m.T[1])}</span></div>${m.comp ? `<div class="mu mmc">${nwe(m.comp)}</div>` : ''}<div class="pchw mmw"><canvas aria-label="Lance em replay"></canvas></div><div class="mmt" aria-live="polite"></div>
   <div class="mmp"><button class="btn ghost sm" data-a="mmgo" data-d="-1" aria-label="Lance anterior">‹</button><button class="btn sm" data-a="mmpp" style="flex:1"></button><button class="btn ghost sm" data-a="mmv" aria-pressed="false">Mais lento</button><button class="btn ghost sm" data-a="mmgo" data-d="1" aria-label="Próximo lance">›</button></div>
   <div class="mml">${m.L.map((c, j) => `<button data-a="mmgo" data-i="${j}"><i>${MM_K[c.o][0]}</i><b class="num">${c.m}'</b><span>${mmLb(c)}<small>${mmT(m.T[c.s])} • ${c.sc.join(' x ')}</small></span></button>`).join('')}${m.L.filter(c => c.o === 'g').length < m.sc[0] + m.sc[1] ? '<div class="mu" style="font-size:12.5px;padding:6px 4px">Só entram os lances que você viu no campo. O que foi pulado não fica gravado.</div>' : ''}</div></div>`);
-  O.pc = pchMake({ cv: O.e.querySelector('canvas'), H: m.T[0], A: m.T[1], n: m.n, form: m.form, wx: m.wx, pub: m.pub, amb: [], film: () => { if (MMO === O && O.on) { if (O.c < m.L.length - 1) mmClip(O.c + 1); else { O.on = 0; mmUi(); } } } }); mmClip(0);
+  O.pc = pchMake({ cv: O.e.querySelector('canvas'), H: Object.assign({ cap: m.cap }, m.T[0]), A: m.T[1], n: m.n, form: m.form, wx: m.wx, pub: m.pub, ven: m.ven, hr: m.hr, amb: [], film: () => { if (MMO === O && O.on) { if (O.c < m.L.length - 1) mmClip(O.c + 1); else { O.on = 0; mmUi(); } } } }); mmClip(0);
 }
 function mmClip(i) { const O = MMO, m = O.l[O.i], n = m.L.length; O.c = (i + n) % n; O.on = 1; if (O.pc) O.pc.film(m.L[O.c], O.v); mmUi(); }
 function mmUi() {
