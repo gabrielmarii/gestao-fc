@@ -11,7 +11,7 @@ const OG = { nv: '#061f66', az: '#0a6fb8', ce: '#0094dc', ro: '#f9a8cf', ou: '#d
 const OG_FL = 'M112,689c5-1,5,0,9,4c18,22,34,47,52,69c27,34,105,105,149,106c23,1,14-11,2-23c-41-36-75-92-91-144c-7-26-21-201,22-196c3,0,5,1,7,4c17,29,39,89,76,98c5,0,10,0,11-5c3-15-14-58-17-76c-14-107,4-208,64-298c13-19,25-39,41-55c10-10,29-34,44-34c6,0,10,4,11,10c3,10-1,22-2,33c-1,26,4,53,14,78c47,116,169,141,197,259c13,57,6,129-29,177c-3,4-14,21-11,26c11,18,59-40,71-18c9,18-44,92-55,108c-7,11-49,51-45,57c4,7,21-3,26-6c68-33,110-72,160-127c11-12,19-36,30-45c2-1,4-2,6-3c5,5-5,33-8,40c-19,42-53,81-85,114c-179,178-453,146-599-54c-20-26-50-65-50-99ZM549,798c-12-25-65-10-90-14c-87-12-6,88,66,41c12-8,21-12,24-27Z';
 const OG_ARO = ['#0085c7', '#111111', '#df0024', '#f4c300', '#009f3d'];
 const ogAros = (h, c) => `<svg class="og-ar" viewBox="0 0 66 31" height="${h}" width="${(h * 66 / 31).toFixed(0)}" fill="none" stroke-width="2.200" aria-hidden="true">${[[10.500, 10.500], [33, 10.500], [55.500, 10.500], [21.750, 20.500], [44.250, 20.500]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="9.200" stroke="${c || OG_ARO[i]}"/>`).join('')}</svg>`;
-const ogFogo = (h, c) => `<svg class="og-fg" viewBox="62 58 844 844" height="${h}" width="${h}" style="clip-path:circle(49.400%)" aria-hidden="true"><path fill="${c || OG.ou}" fill-rule="evenodd" d="M62 58h844v844H62z${OG_FL}"/></svg>`;   // o fogo dentro do círculo
+const ogFogo = (h, c) => `<svg class="og-fg" viewBox="62 58 844 844" height="${h}" width="${h}" aria-hidden="true"><path fill="${c || OG.ou}" fill-rule="evenodd" d="M67 480a417 417 0 1 0 834 0a417 417 0 1 0-834 0z${OG_FL}"/></svg>`;   // o fogo dentro do círculo
 const OG_MT = { g: ['#fff6c9', '#f6c945', '#c48a10', '#7a4f00'], s: ['#ffffff', '#cfd6de', '#8b96a4', '#46505c'], b: ['#ffe0c0', '#d08d50', '#8a4e22', '#4a2508'] };
 const OG_LO = [[-33, 8, 100], [-33.500, -3, 82], [-30, -13.500, 62], [-23.500, -22.500, 44], [-14.500, -29, 24]];   // folhas de louro de um lado: x, y e giro
 function ogMed(t, h, n) {   // medalha com fita. t: g, s, b • n: algarismo no meio (sem ele, o fogo)
@@ -54,6 +54,17 @@ const ogFam = () => { const p = ogP(); return { cup: 'oly', fam: p ? 'olp' : 'ol
 
 AR_CUP.oly = [['#0a6fb8', 'M12 0h26l22 52-13 17z'], ['#ffd400', 'M20 0h9l24 60-5 7z'], ['#3aab35', 'M88 0H62L40 52l13 17z'], ['#ffffff', 'M80 0h-9L47 60l5 7z'], ['G', 'M50 61a44 44 0 1 1 0 88 44 44 0 1 1 0-88z'], ['D', 'M50 67a38 38 0 1 1 0 76 38 38 0 1 1 0-76z', 1.4], ['D', 'M32 86q-10 22 6 40M68 86q10 22-6 40', 3], ['D', 'M50 82q14 14 9 28-3 9-9 11-6-2-9-11-3-12 9-28z'], ['W', 'M22 92q5-14 18-20', 2.6]];   // medalha de ouro da barra, do campo e do pódio
 const ogBarra = () => ogP() ? [`${bjR(230, `<defs>${ogGr}</defs><g transform="translate(102 0) scale(32)">${ogMos([0, 1], 0, 0, 4)}</g>`)},linear-gradient(100deg,#061f66,#0b57b0)`, '#fff', '#d3e6fb', OG.ro, OG.nv, '#2f6fc4'] : ['linear-gradient(90deg,#0a3a8e calc(100% - 230px),rgba(10,58,142,0) calc(100% - 50px)),url(arte-olimpiadas.svg) 100% 34%/360px auto no-repeat,#0a3a8e', '#fff', '#dbeafb', OG.am, '#08306f', '#2a72c8'];   // barra do botão Jogar (barra.js)
+
+// ===================== partida ao vivo (aovivo.js) e pódio do campeão (campeao.js) =====================
+const ogSo = l => l.map(([t, x, y, ...c]) => ogTl(t, x, y, ...c)).join('');   // azulejos em cor lisa: não dependem dos degradês de ogGr
+Object.assign(AL_L, { jogos: ['Jogos', 800, 100, 20, 50, 0], medalha: ['Medalha', 400, 100, 17, 46, 0] });
+AL_O.olp = () => ['', `<g transform="scale(25)">${ogSo([['r', 0, 0, OG.nv, OG.ro], ['q', 0, 1, OG.ce, '#ffffff'], ['o', 0, 2, OG.nv, OG.ou, '#ffffff'], ['p', 0, 3, OG.ro, OG.nv], ['s', 0, 4, OG.ce, OG.nv], ['e', 0, 5, OG.nv, OG.ro], ['h', 0, 6, OG.ou, OG.nv, '#ffffff'], ['w', 0, 7, OG.nv, OG.ce]])}</g>`];
+Object.assign(AL_F, {
+  olr: { l: 'jogos', bg: `radial-gradient(58% 130% at 50% 45%,#0a3a8e 52%,rgba(10,58,142,.12)),${OG_ART} 50% 46%/cover`, s: 'rgba(8,40,104,.86)', ac: OG.am, ak: '#08306f', p: ['#fff', '#0d3f86'], r: '18px 12px 20px 11px', g: ['c', '#1b7339', '#228544'], b: ['#0a3a8e', OG.am], c: 'leaf' },
+  olp: { l: 'medalha', bg: 'radial-gradient(75% 110% at 50% 30%,#0b57b0,#061f66 68%)', s: 'rgba(4,20,72,.8)', ac: OG.ro, ak: OG.nv, p: ['none', '#fff'], r: '14px 14px 0 0', o: ['olp'], g: ['q', '#1a7038', '#21803f'], b: [OG.nv, OG.ro], c: 'pill' }
+});
+CP_S.olr = CP_S.olp = () => `<path d="M58 292V148a122 122 0 0 1 244 0v144z" fill="#0b57b0"/><path d="M84 292V150a96 96 0 0 1 192 0v142z" fill="#0094dc" opacity=".55"/><g transform="translate(4 176) scale(54)">${ogSo([['r', 0, 0, OG.nv, OG.ro], ['q', 0, 1, OG.ou, '#ffffff']])}</g><g transform="translate(302 176) scale(54)">${ogSo([['o', 0, 0, OG.nv, OG.ou, '#ffffff'], ['h', 0, 1, OG.ro, OG.nv, '#ffffff']])}</g>`;
+CP_F.olr = CP_F.olp = { s: 'arco', p: [['linear-gradient(#f3e6a8,#d7c378 60%,#b59b45)', OG.nv], ['linear-gradient(#f2f5f8,#b9c3ce)', OG.nv], ['linear-gradient(#e9b27e,#b4733c)', OG.nv]], c: [OG.ro, OG.ou, '#ffffff', OG.ce], f: 'fita' };   // blocos em ouro, prata e bronze
 
 // ===================== peças dos quadros =====================
 const ogMe = (...l) => l.includes(brN()) ? ' me' : '';
