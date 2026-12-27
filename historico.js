@@ -221,9 +221,9 @@ async function hyLoad(y) {
 function hyErase(y) { const x = hyIdx(); delete x[y]; try { localStorage.setItem(HYIX, JSON.stringify(x)); localStorage.removeItem(hyLs(y)); } catch (e) { } return avIdb('readwrite', s => s.delete('h' + y)).catch(() => { }); }
 
 // ---------- telas de entrada ----------
-function hyCard() {   // atalho na tela inicial e na aba Competições
+function hyCard(c) {   // atalho na tela inicial (c = cartão pequeno) e na aba Competições
   const x = hyIdx(), y = Object.keys(x).sort((a, b) => x[b].t - x[a].t)[0], s = y && x[y];
-  return `<div class="cont hyc" data-a="hyhub" style="margin-bottom:8px"><span class="hyn">${y || 1999}</span><div class="g"><b>Anos Históricos</b><div class="mu" style="font-size:12px">${s ? `Continuar ${y}: ${nwe(s.my.name)}` : 'Volte no tempo com os clubes, craques e campeonatos de cada ano'}</div></div>${s ? crest(s.my, 30) : ''}<span class="gold" style="font-size:22px">›</span></div>`;
+  return `<div class="cont hyc" data-a="hyhub" style="margin-bottom:8px"><span class="hyn">${y || 1999}</span><div class="g"><b>Anos Históricos</b><div class="mu" style="font-size:12px">${s ? `Continuar ${y}: ${nwe(s.my.name)}` : c ? 'Volte no tempo' : 'Volte no tempo com os clubes, craques e campeonatos de cada ano'}</div></div>${s ? crest(s.my, 30) : ''}<span class="gold" style="font-size:22px">›</span></div>`;
 }
 function hyScreen() {
   const y = window.scrollY, k = 'hyu' + HYU.v; APP().className = 'ccw'; APP().innerHTML = EI(HYU.v === 'pick' ? hyPick() : HYU.v === 'gal' ? hyGal() : HYU.v === 'load' ? '<div class="start hyw"><div class="hyb">' + HYU.y + '</div><div class="sub" style="text-align:center">Voltando no tempo...</div><div class="avl"><i></i></div></div>' : hyHub()); applyTheme('hy'); if (lastPage !== k) { window.scrollTo(0, 0); lastPage = k; } else window.scrollTo(0, y);

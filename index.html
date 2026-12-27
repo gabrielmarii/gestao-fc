@@ -320,6 +320,11 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 @media (min-width:600px){.hero{margin:0 0 10px;border-radius:22px;border:1px solid var(--bd);padding-top:44px}.hero:before{-webkit-mask-image:none;mask-image:none;background:linear-gradient(180deg,rgba(10,16,13,.72) 0,rgba(10,16,13,.18) 30%,rgba(10,16,13,.30) 55%,rgba(10,16,13,.82) 100%),var(--hero) center 38%/cover no-repeat}}
 .feat{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.feat span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;background:var(--s1)}
 .feat .ei{color:var(--ac)}
+.hsb{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:7px 12px;border:1px solid var(--bd2);border-radius:14px;background:var(--s1);color:var(--tx);text-align:left;font:inherit;cursor:pointer}.hsb:hover{border-color:var(--ac)}.hsb .hsi{width:26px;text-align:center;font-size:20px}.hsb .g{flex:1;min-width:0}.hsb b{display:block;font-size:14px;line-height:1.25}.hsb small{display:block;font-size:11.5px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hsb>i{font-style:normal;font-size:22px;color:var(--go);transform:rotate(90deg)}.hsb[aria-expanded=true]>i{transform:rotate(-90deg)}
+.hsp{padding:10px 0 4px}.hsp>.stit:first-child{display:none}.hsp[hidden]{display:none}.hsp>.slot{margin-top:0}
+.hsm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.hsm>.stit{display:none}.hsm>.hsb,.hsm>.hsp{grid-column:1/-1}.hsm>.hsp{padding:0 0 4px}
+.hsm>.cont{margin:0!important;gap:8px;padding:6px 10px;min-height:54px;border-radius:14px}.hsm>.cont>.gold:last-child{display:none}.hsm>.cont>:first-child:not(.g){flex:0 0 auto;max-width:40px}.hsm>.cont>.hyn{font-size:14px;padding-left:4px;padding-right:4px;min-width:0}.hsm>.cont .g b{display:block;font-size:13px;line-height:1.2}.hsm>.cont .g .mu{font-size:11px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:599px){.hero{padding:16px 16px 14px;margin-bottom:0}.hero .logo{width:44px;height:44px;margin-bottom:6px;border-radius:13px}.hero h1{font-size:30px}.hero .sub{margin:4px 0 0;font-size:13px}.hero .feat{display:none}.start .stit{margin:16px 0 8px}}
 .stit{display:flex;align-items:center;gap:10px;margin:24px 0 10px;font:600 11px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--tx2)}.stit i{flex:1;height:1px;background:var(--bd)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.seg>div{text-align:center;padding:10px 4px;border:1px solid var(--bd2);border-radius:12px;background:var(--s1);cursor:pointer}.seg>div b{font:700 16px var(--disp)}.seg>div.on{border-color:var(--acb);background:var(--acs);color:var(--ac)}.seg small{display:block;color:var(--tx3);font-size:10.5px;margin-top:2px;line-height:1.2}.seg>div.on small{color:var(--tx2)}
 .cont{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--acb);border-radius:16px;background:linear-gradient(var(--acs),var(--s1));cursor:pointer;margin:14px 0 0}.cont .g{flex:1;min-width:0}.cont:hover{border-color:var(--ac)}.cpc{margin:0;border-color:var(--bd2);background:var(--s1)}.cpc:hover{border-color:var(--ac)}.cpc .pos{flex:0 0 auto}
@@ -8104,7 +8109,7 @@ function slotSet(n) { n = +n; if (!(n >= 1 && n <= NSLOT)) return; SLOT = n; SKE
 let svFullWarned = false;
 function svFail(e) {   // avisa uma vez por sessão quando o aparelho não deixa gravar (armazenamento cheio)
   if (svFullWarned || !G) return; svFullWarned = true;
-  try { queue.push(() => alert2('⚠️ Não foi possível salvar: o armazenamento do jogo neste aparelho está cheio. Apague um save que você não usa (tela inicial › Seus saves) ou exporte um backup.')); } catch (x) { }
+  try { queue.push(() => alert2('⚠️ Não foi possível salvar: o armazenamento do jogo neste aparelho está cheio. Apague um save que você não usa (tela inicial › Outros saves e backup) ou exporte um backup.')); } catch (x) { }
 }
 const LZMAX = 32768;
 const lzEsc = s => s.replace(/[^\x00-\xff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
@@ -11260,21 +11265,38 @@ function saveInfo(n) {   // resumo de um save (sem carregar o jogo); n = número
   if (svCache[n] && svCache[n].raw === ls) return svCache[n].info;
   const info = svInfoOf(ls); svCache[n] = { raw: ls, info }; return info;
 }
+// Partes da tela inicial que abrem e fecham, para a lista de clubes ficar perto do topo: sv = outros saves, on = online, aj = ajustes da carreira.
+// undefined = ainda não tocou: cada parte decide sozinha se começa aberta.
+const HS = { sv: undefined, on: undefined, aj: false };
+const hsBt = (k, on, ico, t, s) => `<button class="hsb" data-a="hsopen" data-k="${k}" data-v="${on ? 0 : 1}" aria-expanded="${on}"><span class="hsi">${ico}</span><span class="g"><b>${t}</b><small>${s}</small></span><i>›</i></button>`;
 function slotCards() {
-  const h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, '');
-  let o = `<div class="stit">Seus saves<i></i></div>`;
+  const h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, ''), ou = [];
+  let me = '', ls = '';
   for (let n = 1; n <= NSLOT; n++) {
     const s = saveInfo(n), on = n === SLOT;
     const mc = s && !s.bad && typeof mnCd === 'function' ? mnCd(DK[s.div]) : ['', ''];   // cartão com a arte do campeonato do clube
-    o += `<div class="cont slot ${on ? 'on' : ''}${mc[0]}" data-a="slotpick" data-n="${n}" style="${mc[1]}margin-bottom:8px;${s ? '' : 'padding-top:8px;padding-bottom:8px;'}${on ? 'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset' : ''}">`
+    if (!on && s) ou.push(s.bad ? 'Save ' + n : h(s.club));
+    const o = `<div class="cont slot ${on ? 'on' : ''}${mc[0]}" data-a="slotpick" data-n="${n}" style="${mc[1]}margin-bottom:8px;${s ? '' : 'padding-top:8px;padding-bottom:8px;'}${on ? 'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset' : ''}">`
       + (s && !s.bad ? crest(s.t, 36) : `<div style="font-size:26px;width:36px;text-align:center">${s ? '⚠️' : '💾'}</div>`)
       + `<div class="g"><b>Save ${n}${on ? ' <span class="tag g" style="margin-left:4px">escolhido</span>' : ''}</b><div class="mu" style="font-size:12px">${s && !s.bad ? `${h(s.club)} • ${DN[s.div] || ''} • temporada ${s.year}${s.coach ? ' • ' + h(s.coach) : ''}${s.fired ? ' • demitido' : ''}${s.fl ? ' • 🔥 modo livre' : ''}` : s ? 'Save danificado' : on ? 'Vazio: a nova carreira lá embaixo vai para cá' : 'Vazio'}</div></div>`
       + (s && !s.bad ? `<button class="btn gold sm" data-a="slotplay" data-n="${n}" style="white-space:nowrap">▶ Jogar</button>` : '')
       + (s ? `<button class="btn ghost sm" data-a="slotmenu" data-n="${n}" aria-label="Opções do Save ${n}" style="padding:6px 10px">⋯</button>` : '')
       + `</div>`;
+    if (on) me = o; else ls += o;
   }
   const mb = svUsed() * 2 / 1048576, full = mb > 7.5;
-  return o + `<div class="mu" style="font-size:12px;margin:-2px 0 10px">Toque num save para escolhê-lo. Nova carreira e restaurar backup usam o save escolhido.${mb >= 1 ? ` Espaço usado pelo jogo: <b${full ? ' class="red"' : ''}>${mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB</b>${full ? ' (perto do limite do aparelho: se não salvar, apague um save que você não usa ou exporte um backup)' : ''}.` : ''}</div>`;
+  const op = HS.sv === undefined ? !saveInfo(SLOT) && ou.length > 0 : HS.sv;   // save escolhido vazio e outros em uso: já mostra os outros
+  return `<div class="stit">Seu save<i></i></div>${me}${full ? `<div class="mu" style="font-size:12px;margin:-2px 0 10px">Espaço usado pelo jogo: <b class="red">${mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB</b> (perto do limite do aparelho: se não salvar, apague um save que você não usa ou exporte um backup).</div>` : ''}`
+    + hsBt('sv', op, '💾', 'Outros saves e backup', ou.length ? ou.join(', ') : `Mais ${NSLOT - 1} saves vazios`)
+    + (op ? `<div class="hsp">${ls}<div class="mu" style="font-size:12px;margin:-2px 0 10px">Toque num save para escolhê-lo. Nova carreira e restaurar backup usam o save escolhido.${mb >= 1 && !full ? ` Espaço usado pelo jogo: <b>${mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB</b>.` : ''}</div><button class="btn sm ghost" data-a="importsave" style="width:100%">📂 Restaurar backup no Save ${SLOT}</button></div>` : '');
+}
+function modeCards() {   // todos os modos em cartões pequenos, dois por linha; o online abre os botões dele logo abaixo
+  let o = '';
+  if (typeof onCard === 'function' && TSB.url) {
+    const s = onInfo(), l = onLob(), op = HS.on === undefined ? !!(s || l) : HS.on;   // com sala ou temporada aberta, já começa aberto
+    o = hsBt('on', op, '👥', 'Online com amigos', l ? 'Sala aberta' : s ? 'Temporada em andamento' : 'Criar sala, entrar com código ou modo livre') + (op ? `<div class="hsp">${onCard()}</div>` : '');
+  }
+  return `<div class="stit">Modos de jogo<i></i></div><div class="hsm">${o}${typeof flCard === 'function' ? flCard() : ''}${typeof hyCard === 'function' ? hyCard(1) : ''}${typeof avCard === 'function' ? avCard(1) : ''}${mdCards()}${typeof ccCard === 'function' ? ccCard(1) : ''}</div>`;
 }
 function slotFree(ex) { for (let n = 1; n <= NSLOT; n++) if (n !== ex && !saveRaw(n)) return n; return 0; }   // primeiro save vazio (fora o ex)
 function svUsed() { let t = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); t += k.length + (localStorage.getItem(k) || '').length; } } catch (e) { } return t; }   // caracteres guardados pelo jogo no aparelho
@@ -11326,18 +11348,17 @@ function startScreen() {
   APP().className = '';
   APP().innerHTML = EI(`<div class="start"><div class="hero"><div class="logo" role="img" aria-label="Gestão FC"></div><h1>GESTÃO FC</h1><div class="sub">Manager de futebol • temporada 2027</div>
   <div class="feat"><span>🏆 ${ncomp} competições</span><span>🌎 Brasil • Europa • Mundo</span><span>💰 Mercado e finanças</span></div></div>
-  ${typeof onCard === 'function' ? onCard() : ''}${slotCards()}
-  <button class="btn sm ghost" data-a="importsave" style="width:100%;margin-bottom:10px">📂 Restaurar backup no Save ${SLOT}</button>
-  ${typeof flCard === 'function' ? flCard() : ''}${typeof hyCard === 'function' ? `<div class="stit">Jogue o passado<i></i></div>` + hyCard() : ''}${typeof avCard === 'function' ? `<div class="stit">Um campeonato de cada vez<i></i></div>` + avCard() : ''}${mdCards()}${typeof ccCard === 'function' ? ccCard() : ''}
-  <div class="stit">Seu perfil<i></i></div><div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" id="coach" value="${pick.coach.replace(/"/g, '&quot;')}" maxlength="24" data-c="pcoach" autocomplete="off">
+  ${slotCards()}${modeCards()}
+  <div class="stit">Nova carreira<i></i></div>${hsBt('aj', HS.aj, '⚙️', 'Ajustes da carreira', [pick.coach.replace(/[<>&"'`]/g, '') || 'Júnior', D[pick.diff][0], pick.el ? 'elenco escolhido' : 'time normal', cpT ? 'jogador ' + cpT.name : '', pick.inj ? '+' + money(pick.inj) : ''].filter(Boolean).join(' • '))}
+  <div class="hsp"${HS.aj ? '' : ' hidden'}>  <div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" id="coach" value="${pick.coach.replace(/"/g, '&quot;')}" maxlength="24" data-c="pcoach" autocomplete="off">
   <div class="lab">Dificuldade</div><div class="seg">${D.map((d, i) => `<div class="${pick.diff == i ? 'on' : ''}" data-a="pdiff" data-v="${i}"><b>${d[0]}</b><small>${d[1]}</small></div>`).join('')}</div>
   ${typeof elChips === 'function' ? `<div class="lab">Seu elenco</div>${elChips('pel', pick.el)}` : ''}
   ${typeof exForm === 'function' ? exForm() : ''}
   <div class="lab">Seu jogador (opcional)</div>${cpT ? `<div class="cont cpc" data-a="cpnew">${pp(cpT.pos)}<div class="g"><b>${cpT.name}</b><div class="mu" style="font-size:12px">${POSN[cpT.pos]} • ${cpT.age} anos • entra no ${sel.t.name}</div></div><div style="text-align:right">${ov(cpT.ovr)}<div class="mu" style="font-size:11px">pot. ${cpT.pot}</div></div></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm ghost" data-a="cpnew" style="flex:1">Editar</button><button class="btn sm ghost" data-a="cprem" style="flex:1">Remover</button></div>` : `<div class="cont cpc" data-a="cpnew"><div class="g"><b>⭐ Criar meu jogador</b><div class="mu" style="font-size:12px">Nome, posição, idade, overall, potencial e atributos, tudo livre. Ele entra no clube que você escolher.</div></div><span class="gold" style="font-size:22px">›</span></div>`}
   <div class="lab">Injeção de dinheiro (opcional)</div><div class="subs" id="injc" style="padding:0 0 6px;flex-wrap:wrap">${INJ_PRE.map(v => `<div class="chip ${pick.inj === v ? 'on' : ''}" data-a="pinj" data-v="${v}">${v ? '+' + (v >= 1000 ? 'R$' + v / 1000 + ' bi' : money(v)) : 'Nenhuma'}</div>`).join('')}</div>
   <input type="number" id="injv" inputmode="numeric" min="0" max="${INJ_MAX}" step="10" placeholder="Outro valor, em R$ milhões (máx. ${INJ_MAX})" value="${pick.inj && !INJ_PRE.includes(pick.inj) ? pick.inj : ''}" data-c="pinj" autocomplete="off">
-  <div class="mu" id="injs" style="font-size:12px;margin-top:6px">${injTxt(sel.t.name)}</div>
-  <div class="stit">Escolha seu clube<i></i></div>${typeof mnSec === 'function' ? mnSec(DK[pick.div]) : '<div>'}
+  <div class="mu" id="injs" style="font-size:12px;margin-top:6px">${injTxt(sel.t.name)}</div></div>
+  <div class="stit" style="margin-top:16px">Escolha seu clube<i></i></div>${typeof mnSec === 'function' ? mnSec(DK[pick.div]) : '<div>'}
   <div class="seg" style="grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px">${[['br', 'Brasil', CLUBS.length + LOW.length], ['eu', 'Europa', EXT.filter(c => LGS.includes(c[7])).length]].map(([v, l, n]) => `<div class="${(typeof pick.div === 'string') === (v === 'eu') ? 'on' : ''}" data-a="preg" data-v="${v}"><b>${l}</b><small>${n} clubes</small></div>`).join('')}</div>
   ${typeof pick.div === 'string' ? `<div class="seg" style="grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px">${LGS.map(l => `<div class="${pick.div === l ? 'on' : ''}" data-a="pdiv" data-v="${l}"><b>${EUC[l]}</b><small>${EUN[l].replace(' (Itália)', '')}</small></div>`).join('')}</div>` : ''}
   <div class="seg" style="grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px${typeof pick.div === 'string' ? ';display:none' : ''}">${[[1, 'A', CLUBS.filter(c => c[6] === 1).length], [2, 'B', CLUBS.filter(c => c[6] === 2).length], [3, 'C', LOW.filter(c => c[7] === 3).length], [4, 'D', LOW.filter(c => c[7] === 4).length]].map(([v, l, n]) => `<div class="${pick.div === v ? 'on' : ''}" data-a="pdiv" data-v="${v}"><b>Série ${l}</b><small>${n} clubes</small></div>`).join('')}</div><div class="subs" style="padding:0 0 6px"><div style="align-self:center;color:var(--mu);font-size:12px;padding-right:2px">Ordenar:</div><div class="chip ${pick.sort === 'rep' ? 'on' : ''}" data-a="psort" data-v="rep">⭐ Força</div><div class="chip ${pick.sort === 'money' ? 'on' : ''}" data-a="psort" data-v="money">💰 Orçamento</div><div class="chip ${pick.sort === 'az' ? 'on' : ''}" data-a="psort" data-v="az">A–Z</div></div>
@@ -11445,7 +11466,8 @@ const A = {
   importsave() { importSave(); },
   bkgo() { bkApply(); },
   cont() { if (load()) { queue = []; lastPage = null; render(); } },
-  slotpick(d, e) { if (e && e.target.closest('button')) return; slotSet(d.n); startScreen(); svTidy(); },
+  hsopen(d) { HS[d.k] = d.v === '1'; startScreen(); },
+  slotpick(d, e) { if (e && e.target.closest('button')) return; slotSet(d.n); HS.sv = undefined; startScreen(); svTidy(); },
   async slotplay(d) { if (!SVDB.ready) return; await slotUse(+d.n); if (load()) { $('#modal').innerHTML = ''; queue = []; lastPage = null; render(); } else { G = null; alert2(`O Save ${d.n} não pôde ser carregado.`); } },
   async startslot(d) { await slotUse(+d.n); A.start({ ok: 1 }); },
   slotmenu(d) {
@@ -12244,12 +12266,12 @@ function xLogRows(tag) {
 function xtSetPanel() {
   return panel('Seleção Brasileira', '🎮', `<div class="mu" style="font-size:13px">${G.sel ? 'Você comanda a Seleção: Eliminatórias, amistosos, Copa América, Copa do Mundo e Olimpíadas são jogados ao vivo.' : 'Aceite o convite da CBF (aparece em Propostas quando a sua reputação cresce) para jogar Eliminatórias, Copa América, Copa do Mundo e Olimpíadas.'}</div><div class="sp"></div>${xPsSel('sel')}
   <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida da Seleção aparece ao vivo. Automático: só resultado e notícia.</div><button class="btn sm ${xAuto() ? '' : 'ghost'}" data-a="xauto">${xAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>
-  <div class="mu" style="font-size:12px;margin-top:10px">⚽ Brasileirão Feminino e 👑 Kings League Brasil agora são carreiras próprias: comece pela tela inicial, em Outros modos de jogo.</div>
+  <div class="mu" style="font-size:12px;margin-top:10px">⚽ Brasileirão Feminino e 👑 Kings League Brasil agora são carreiras próprias: comece pela tela inicial, em Modos de jogo.</div>
   <div class="lab">Últimos jogos da Seleção</div>${xLogRows('Seleção')}`);
 }
 function xtPanel(k) {   // painel "seu time" no topo do Feminino, das copas femininas e da Kings League
   if (G.mode) { const c = k === 'kl' ? klCmd() : femCmd(); return c < 0 ? '' : panel('Seu time', '🎮', `<div class="cl">${k === 'kl' ? klCr(c, 30) : fxCr(c, 30)}<b>${nwe(k === 'kl' ? KLC[c][0] : fxNm(c))}</b></div><div class="sp"></div>${xPsSel(k === 'kl' ? 'kl' : 'fem')}`); }
-  return panel(k === 'kl' ? 'Comande um time da Kings League' : 'Comande um time feminino', '🎮', `<div class="mu" style="font-size:13px">Aqui a competição é simulada em segundo plano. Para comandar um time, abra a carreira própria ${k === 'kl' ? 'da Kings League Brasil' : 'do Brasileirão Feminino'} na tela inicial (Outros modos de jogo): ela tem save separado e não mexe nesta carreira.</div>`);
+  return panel(k === 'kl' ? 'Comande um time da Kings League' : 'Comande um time feminino', '🎮', `<div class="mu" style="font-size:13px">Aqui a competição é simulada em segundo plano. Para comandar um time, abra a carreira própria ${k === 'kl' ? 'da Kings League Brasil' : 'do Brasileirão Feminino'} na tela inicial (Modos de jogo): ela tem save separado e não mexe nesta carreira.</div>`);
 }
 Object.assign(C, {
   xfem(v) { const x = xt(); if (v === 'auto') delete x.fem; else x.fem = +v; save(); render(); },
@@ -12704,7 +12726,7 @@ function mdRender() {
 }
 function mdCards() {
   return `<div class="stit">Outros modos de jogo<i></i></div>` + ['fem', 'kl'].map(k => { const s = mdInfo(k), mc = typeof mnCd === 'function' ? mnCd(k) : ['', ''];
-    return `<div class="cont${mc[0]}" data-a="mdopen" data-k="${k}" style="${mc[1]}margin-bottom:8px">${s ? mdCr(k, s.team, 36) : `<div style="font-size:28px;width:36px;text-align:center">${k === 'fem' ? '⚽' : '👑'}</div>`}<div class="g"><b>${MDN[k]}</b><div class="mu" style="font-size:12px">${s ? 'Continuar: ' + nwe(mdTm(k, s.team)) + ' • temporada ' + s.year : k === 'fem' ? 'Carreira própria no comando de um time da Série A1' : 'Carreira própria no comando de um time de criadores'}</div></div><span class="gold" style="font-size:22px">›</span></div>`; }).join('');
+    return `<div class="cont${mc[0]}" data-a="mdopen" data-k="${k}" style="${mc[1]}margin-bottom:8px">${s ? mdCr(k, s.team, 36) : `<div style="font-size:28px;width:36px;text-align:center">${k === 'fem' ? '⚽' : '👑'}</div>`}<div class="g"><b>${MDN[k]}</b><div class="mu" style="font-size:12px">${s ? 'Continuar: ' + nwe(mdTm(k, s.team)) + ' • temporada ' + s.year : 'Carreira própria'}</div></div><span class="gold" style="font-size:22px">›</span></div>`; }).join('');
 }
 function mdPickModal(k, over) {
   const l = k === 'fem' ? FEMC.map((c, i) => i).slice(0, FEM_A1).sort((a, b) => FEMC[b][6] - FEMC[a][6]) : KLC.map((c, i) => i);

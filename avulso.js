@@ -479,7 +479,7 @@ function avRender() {   // chamada por render() quando G.av existe
   applyTheme(avThm()); if (lastPage !== 'av' + p) { window.scrollTo(0, 0); lastPage = 'av' + p; } else window.scrollTo(0, y);
   if (!avF().rdy() && !avT) avSettle();
 }
-const avCard = () => { const n = avList().length; return `<div class="cont" data-a="avhub" style="margin-bottom:8px"><div style="font-size:28px;width:40px;text-align:center">🏆</div><div class="g"><b>Jogar um campeonato</b><div class="mu" style="font-size:12px">${n ? n + (n === 1 ? ' campeonato em andamento' : ' campeonatos em andamento') + '. Continue ou comece outro' : 'Só a Libertadores, só a Champions, só o estadual, a Copa do Mundo: escolha um e jogue, com save próprio'}</div></div><span class="gold" style="font-size:22px">›</span></div>`; };
+const avCard = c => { const n = avList().length; return `<div class="cont" data-a="avhub" style="margin-bottom:8px"><div style="font-size:28px;width:40px;text-align:center">🏆</div><div class="g"><b>Jogar um campeonato</b><div class="mu" style="font-size:12px">${n ? n + (n === 1 ? ' campeonato em andamento' : ' campeonatos em andamento') + (c ? '' : '. Continue ou comece outro') : c ? 'Escolha e jogue' : 'Só a Libertadores, só a Champions, só o estadual, a Copa do Mundo: escolha um e jogue, com save próprio'}</div></div><span class="gold" style="font-size:22px">›</span></div>`; };
 const avHubGo = () => { clearTimeout(avT); avT = null; G = null; AVU = { v: 'hub', g: avHubG }; queue = []; $('#modal').innerHTML = ''; lastPage = null; render(); };
 let avHubG = 'BR';
 function avLoad(k) {
