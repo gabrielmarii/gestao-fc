@@ -3,7 +3,8 @@
    no site vêm direto da fonte (TheSportsDB, UEFA e Premier League). A foto é só recortada pelo enquadramento, nunca alterada.
    Uso pessoal: com OF_LIB = false (index.html) nada disto aparece nem é baixado, como nos escudos oficiais.
    FTD: nome no jogo | ano de nascimento | código da foto | centro, topo e lado do rosto, em % da largura da imagem. Nome e ano têm de bater, para não trocar xarás;
-   cada linha foi conferida com a ficha da fonte (nascimento, clube e, no gol, a posição). Na dúvida, fica de fora e vale o desenho. */
+   cada linha foi conferida com a ficha da fonte (nascimento, clube e, no gol, a posição). Xarás nascidos no mesmo ano levam a posição junto do nome (Vitinha/MC).
+   Na dúvida, fica de fora e vale o desenho. */
 'use strict';
 const FTKEY = 'gestaofc_fotos';
 const FTD = `
@@ -126,6 +127,7 @@ Andy Diouf|2003|4swvz31795434371|48,20,31
 Ange N’Guessan|2003|U250223131|50,3,74
 Ange-Yoan Bonny|2003|1wz9901795431937|49,16,33
 Angel Gomes|2000|U250104089|50,3,74
+Angelo Gabriel|2004|c7vhsu1705664208|48,3,41
 Angelo Stiller|2001|U250112217|50,3,74
 Angileri|1994|1rb0b01767276539|50,1,32
 Anis Hadj Moussa|2002|U250198119|50,3,74
@@ -213,6 +215,7 @@ Bobby Thomas|2001|P461102|46,0,60
 Borja Sainz|2001|U250137272|50,3,74
 Boubacar Kamara|1999|ob3iqq1788604973|50,-1,44
 Bradley Barcola|2002|bvm4vi1788550565|50,1,38
+Brahim Díaz/AD|1999|izl76o1788114611|50,-2,49
 Braiden Graham|2007|P629068|50,0,58
 Brajan Gruda|2004|U250178786|50,3,74
 Brandon Mechele|1993|U250053044|50,3,74
@@ -234,6 +237,7 @@ Bruno Henrique|1990|a0znu71750455127|49,2,29
 Bruno Melo|1992|q6qkm61767314965|52,10,32
 Bruno Onyemaechi|1999|U250181636|50,3,74
 Bruno Zapelli|2002|6avjuv1767189518|50,3,43
+Bruno/LD|1994|U250121287|50,3,74
 Bryan Cristante|1995|dj2wxk1795182307|50,3,34
 Bryan Mbeumo|1999|ajz1961789120176|50,12,42
 Bukayo Saka|2001|7np7651788606735|47,1,42
@@ -314,9 +318,11 @@ Costinha|2000|P451490|51,-1,52
 Couhaib Driouech|2002|U250197264|50,3,74
 Cristhian Mosquera|2004|pb7f471788606654|49,2,44
 Cristian Martínez|1997|U250221031|50,3,74
+Cristian Medina|2002|mdj7cd1763385975|42,-1,49
 Cristian Olivera|2002|wm06mj1767547686|49,-1,47
 Cristian Pavón|1996|rsbb4r1767545725|50,2,46
 Cristian Romero|1998|l731ix1792179437|48,-2,43
+Cristiano Ronaldo|1985|a19jje1761592498|48,3,49
 Cucho Hernández|1999|U250212316|50,3,74
 Curtis Jones|2001|29fhtq1795432077|48,15,38
 Cyriel Dessers|1994|U250074252|50,3,74
@@ -344,6 +350,7 @@ Daniele Ghilardi|2003|83cgod1795182355|50,2,42
 Danielzinho|1994|5a6o7f1770030087|52,-2,51
 Danijel Sturm|1999|U250158167|50,3,74
 Danilo Barbosa|1996|jykf0x1751140123|50,5,42
+Danilo Santos|2001|uo3gja1755115907|48,-2,59
 Danilo|1991|6hr4w81750454528|52,3,42
 Danny Welbeck|1990|mjo6g31787690678|50,1,45
 Dara O’Shea|1999|P216616|47,0,55
@@ -395,6 +402,7 @@ Dies Janse|2006|U250180115|50,3,74
 Dilane Bakwa|2002|U250112700|50,3,74
 Dillon Phillips|1995|P167825|48,0,54
 Dimitrios Stournaras|2001|U250135656|50,3,74
+Diogo Costa/GL|1999|koetaj1724749969|50,-2,52
 Diogo Dalot|1999|ljpt7b1789119760|50,12,42
 Djed Spence|2000|7bj8g11795432248|51,18,33
 Dmytro Kryskiv|2000|U250112978|50,3,74
@@ -441,6 +449,7 @@ Elliot Stroud|2002|P608227|48,0,50
 Ellis Simms|2001|P218997|49,1,56
 Emanuel Emegha|2003|xh453m1797001994|48,-2,56
 Emanuele Lulli|2007|cvjq3p1795182438|50,-1,36
+Emerson Royal|1999|psmom11767467613|50,-1,44
 Emersonn|2004|P543968|50,1,50
 Emerson|1994|U250100056|50,3,74
 Emile Smith Rowe|2000|P209289|49,1,53
@@ -474,8 +483,10 @@ Evan Ndicka|1999|qc5y2s1795182573|50,1,34
 Evanilson|1999|P444102|47,-1,58
 Evann Guessand|2001|P485337|48,0,67
 Everson|1990|yyjl7p1763755210|36,1,29
+Evertton Araújo|2003|pgfqw11770132526|49,-2,43
 Exequiel Palacios|1998|P218543|47,0,52
 Ezechiel Banzuzi|2005|U250171161|50,3,74
+Ezequiel Fernández|2002|wti41r1762962575|51,-1,51
 Ezri Konsa|1997|dovk0i1793611584|50,1,41
 Fabian Bredlow|1995|U250070418|50,3,74
 Fabian Merién|2008|U250201840|50,3,74
@@ -487,17 +498,20 @@ Fabián Ruiz|1996|U250115436|50,3,74
 Fabricio Bustos|1996|p5u4qs1762728442|51,2,38
 Fabrício Bruno|1996|cdnj3m1767454196|48,-1,42
 Facundo Bernal|2003|U250221822|50,3,74
+Facundo Colidio|2000|otnpya1750269219|53,-1,47
 Facundo Medina|1999|7a5ra81798317912|52,-1,54
 Facundo Mura|1999|qr66de1773999361|54,4,49
 Fagner|1989|63czr61767454160|49,1,46
 Federico Dimarco|1997|e09k1y1795431972|49,21,30
 Federico Gatti|1998|8exs1t1795364187|51,11,35
 Federico Valverde|1998|6rcajb1788113814|49,-1,46
+Felipe Anderson|1993|la10vj1767690640|49,2,35
 Felipe Jonatan|1998|jxjl501767623415|46,6,49
 Felix Bacher|2000|U250126257|50,3,74
 Felix Lemarechal|2003|U250160006|50,3,74
 Felix Nmecha|2000|g7bqrz1756326448|50,-1,44
 Ferdi Kadioglu|1999|P231416|50,2,63
+Ferland Mendy|1995|1pewgz1788113536|50,-2,45
 Fermín López|2003|U250164780|50,3,74
 Ferran Torres|2000|U250088320|50,3,74
 Fikayo Tomori|1997|dxafi81795643410|60,3,41
@@ -516,6 +530,8 @@ Flávio Gonçalves|2007|U250202036|50,3,74
 Folarin Balogun|2001|U250118797|50,3,74
 Fotis Ioannidis|2000|U250127400|50,3,74
 Fran García|1999|U250091175|50,3,74
+Francesco Pio Esposito|2005|ewis271795431989|50,17,32
+Francis Amuzu|1999|lnoeeb1767545419|51,1,50
 Francisco Conceição|2002|4wsg361795364133|49,10,34
 Francisco Moura|1999|U250112138|50,3,74
 Franjo Ivanovic|2003|U250169350|50,3,74
@@ -532,8 +548,13 @@ Fábio|1980|mz87de1766763417|49,0,42
 Gabri Veiga|2002|U250153874|50,3,74
 Gabriel Barbosa|1996|yfna9l1767455650|51,-1,60
 Gabriel Bontempo|2005|h32s7u1767781730|50,-1,34
+Gabriel Brazão|2000|zlby4r1767780241|48,2,30
 Gabriel Gudmundsson|1999|P243526|49,0,49
+Gabriel Jesus/CA|1997|jcifyz1789725894|50,5,37
 Gabriel Magalhães|1997|nvp3jz1788606720|48,1,42
+Gabriel Martinelli|2001|pnwfls1769331152|44,-2,50
+Gabriel Mercado|1987|a1duyl1767557686|48,7,24
+Gabriel Paulista|1990|y4qv7a1770030953|50,-2,59
 Gabriel Rojas|1997|eexben1716469472|48,1,36
 Gabriel Sara|1999|U250199220|50,3,74
 Gaoussou Diarra|2002|U250210895|50,3,74
@@ -568,8 +589,10 @@ Giuliano Simeone|2002|rmxhng1794947188|52,-1,44
 Givairo Read|2006|U250183808|50,3,74
 Gjivai Zechiël|2004|U250178067|50,3,74
 Gleiker Mendoza|2001|U250220576|50,3,74
+Gleison Bremer|1997|4njgvz1795364054|49,12,34
 Gonzalo García|2004|P551466|49,2,52
 Gonzalo Luján|2001|2quyq31750313900|51,-2,43
+Gonzalo Plata|2000|sdclx01751003063|48,-1,42
 Gonçalo Borges|2001|U250113342|50,3,74
 Gonçalo Inácio|2001|U250136464|50,3,74
 Gonçalo Oliveira|2006|U250181477|50,3,74
@@ -581,9 +604,14 @@ Guga|1998|o39zgc1780324617|52,0,32
 Guglielmo Vicario|1996|U250178594|50,3,74
 Guilherme Arana|1997|7pi6qx1780324575|49,2,33
 Guilherme Smith|2003|U250209642|50,3,74
+Guillermo Maripán|1994|cipk5p1758813193|50,7,48
 Gustavo Gómez|1993|ytrnlp1750412203|49,3,42
 Gustavo Hamer|1997|P196100|50,-2,54
+Gustavo Henrique|1993|r2pmuj1767276068|51,0,37
+Gustavo Marques|2001|5qe7i01767201392|55,0,35
+Gustavo Martins|2002|spgjdr1767541479|49,0,47
 Gustavo Nunes|2005|P626464|50,1,56
+Gustavo Scarpa|1994|agdoz11763755482|42,3,30
 Gustavo Sá|2004|U250181792|50,3,74
 Guus Til|1997|U250099671|50,3,74
 Guéla Doué|2002|gz6hov1798318067|49,-2,50
@@ -592,6 +620,7 @@ Habib Diarra|2004|P547027|50,0,51
 Haitam Aleesami|1991|U250084903|50,3,74
 Haji Wright|1998|P176412|48,-1,70
 Hakan Çalhanoğlu|1994|U250022829|50,3,74
+Hakim Ziyech|1993|k1xzte1717537373|47,-2,57
 Hans Vanaken|1992|U250064188|50,3,74
 Harold Moukoudi|1997|U250066898|50,3,74
 Harrison Armstrong|2007|P609873|52,0,54
@@ -606,6 +635,7 @@ Hidemasa Morita|1995|P445028|49,0,55
 Hiroki Ito|1999|9jngzv1756409131|49,-1,53
 Hugo Larsson|2004|P551050|47,-2,52
 Hugo Siquet|2002|U250128898|50,3,74
+Hugo Souza|1999|9nmkwr1767272955|48,0,48
 Hugo Vetlesen|2000|U250115134|50,3,74
 Hulk|1986|jtmx7z1763755268|39,2,26
 Hákon Valdimarsson|2001|P507433|47,1,52
@@ -689,18 +719,22 @@ Javi López|2002|U250126914|50,3,74
 Jaydee Canvot|2006|P651426|52,-1,76
 Jayden Bogle|2000|P226182|50,0,55
 Jean Butez|1995|U250074004|50,3,74
+Jean Lucas|1998|x09y831763831700|51,-1,34
 Jean-Clair Todibo|1999|U250128268|50,3,74
 Jean-Matteo Bahoya|2005|P587982|51,0,53
 Jean-Philippe Mateta|1997|P231747|51,1,50
 Jeff Chabot|1998|U250107477|50,3,74
 Jefferson Lerma|1994|P152551|47,-1,50
+Jefferson Savarino|1996|y8amyl1780324551|50,2,36
 Jeffrey de Lange|1998|U250079056|50,3,74
 Jens Hjerto Dahl|2005|P552946|48,1,50
 Jens Petter Hauge|1999|U250104487|50,3,74
 Jeremie Frimpong|2000|P216094|52,0,55
+Jesse Lingard|1992|daj0y71661194938|49,0,53
 Jhon Arias|1997|z3xhar1777628018|49,6,34
 Jhon Durán|2003|U250188372|50,3,74
 Joachim Andersen|1996|P174874|50,0,58
+Joan García/GL|2001|236o4b1762289648|46,3,39
 Joaquin Seys|2005|U250163786|50,3,74
 Joaquín Piquerez|1998|ly80qj1750412020|50,2,34
 Jobe Bellingham|2005|U250167832|50,3,74
@@ -723,6 +757,7 @@ Jon Gorenc Stankovic|1996|U250054969|50,3,74
 Jonas Urbig|2003|tulqq91756408991|49,-2,48
 Jonathan David|2000|U250102035|50,3,74
 Jonathan Gradit|1992|U250007575|50,3,74
+Jonathan Jesus|2004|rew3na1767455450|48,-2,46
 Jonathan Rowe|2003|U250191799|50,3,74
 Jonathan Tah|1996|U250055660|50,3,74
 Jordan Henderson|1990|P56979|48,-1,59
@@ -760,7 +795,9 @@ João Simões|2007|U250180059|50,3,74
 Joško Gvardiol|2002|P477424|50,-1,57
 Juan Cabal|2001|U250194564|50,3,74
 Juan Foyth|1998|U250147278|50,3,74
+Juan Freytes|2000|nw38961750613769|51,2,33
 Juan Musso|1994|U250137521|50,3,74
+Juan Nardoni|2002|gfdbzg1716468465|52,1,31
 Juanlu Sanchez|2003|P494928|47,-1,53
 Jude Bellingham|2003|7idg7x1788113677|50,-1,45
 Jules Koundé|1998|U250096309|50,3,74
@@ -771,6 +808,7 @@ Julien Duranville|2006|U250172227|50,3,74
 Julio Enciso|2004|P474120|50,0,63
 Julio Soler|2005|P575901|50,-2,60
 Julián Álvarez|2000|91pla41762288186|50,2,38
+Juninho Capixaba|1997|w2n82m1766835615|55,-1,40
 Junior Firpo|1996|U250122839|50,3,74
 Junior Kadile|2002|U250118957|50,3,74
 Junnosuke Suzuki|2003|U250211189|50,3,74
@@ -785,7 +823,9 @@ Kai Havertz|1999|P219847|50,1,52
 Kaiki|2003|U250218352|50,3,74
 Kail Boudache|2006|U250202882|50,3,74
 Kaine Kesler Hayden|2002|P465390|48,-1,60
+Kaio Jorge|2002|m08mm51767455273|50,0,42
 Kaique|2003|U250224837|50,3,74
+Kalidou Koulibaly|1991|nirqe51750672288|48,-2,47
 Kamaldeen Sulemana|2002|U250210995|50,3,74
 Kamiel Van De Perre|2004|U250135600|50,3,74
 Kaoru Mitoma|1997|P451340|47,1,61
@@ -802,20 +842,26 @@ Kelyann Bezahaf|2006|U250212903|50,3,74
 Ken Sema|1993|U250110384|50,3,74
 Kenan Bajric|1994|U250061721|50,3,74
 Kenny Tete|1995|P167074|50,1,49
+Keny Arroyo|2006|46mmcd1767455019|52,1,44
 Kepa Arrizabalaga|1994|P109745|48,0,51
 Kerem Aktürkoğlu|1998|U250146674|50,3,74
 Kervin Arriaga|1998|U250197123|50,3,74
+Kevin Castaño|2000|ujbz9s1795782977|43,2,29
 Kevin Danso|1998|P135720|50,-1,51
 Kevin De Bruyne|1991|U250008901|50,3,74
 Kevin Schade|2001|P513418|47,0,53
+Kevin Serna|1997|33xhcl1750613911|49,1,34
 Kevin Viveros|2000|ab8t1o1767189400|50,1,41
 Kevin Wimmer|1992|U250043066|50,3,74
+Kevin/AE|2003|P560552|51,1,54
 Keyliane Abdallah|2006|U250195038|50,3,74
 Khalis Merah|2007|U250202855|50,3,74
 Khvicha Kvaratskhelia|2001|97co9i1797105862|50,5,34
+Khéphren Thuram|2001|y115691795364476|50,3,49
 Kieran Tierney|1997|U250067541|50,3,74
 Kiernan Dewsbury-Hall|1998|P215413|52,0,55
 Kiliann Sildillia|2002|U250177927|50,3,74
+Kim Min-jae|1996|m4uh701756408877|50,-1,54
 Kiril Fesiun|2002|U250160835|50,3,74
 Kjell Scherpen|2000|P240514|52,2,44
 Kobbie Mainoo|2005|P516895|48,-2,59
@@ -876,32 +922,46 @@ Louis Patris|2001|U250185904|50,3,74
 Loun Srdanovic|2006|U250179746|50,3,74
 Lovro Majer|1998|U250098470|50,3,74
 Loïc Badé|2000|U250161164|50,3,74
+Luan Peres|1994|3i4c5k1767782739|50,1,28
 Luca Jaquez|2003|U250186841|50,3,74
 Luca Meirelles|2007|U250212190|50,3,74
 Luca Netz|2003|P470315|53,0,55
+Lucas Barbosa|2001|p8jg1p1767201933|58,-1,40
 Lucas Beraldo|2003|U250193442|50,3,74
 Lucas Bergvall|2006|P570526|51,-1,55
 Lucas Chevalier|2001|U250135068|50,3,74
 Lucas Digne|1993|U250014002|50,3,74
+Lucas Esquivel|2001|ju1u9h1767187446|50,3,44
+Lucas Evangelista|1995|7phli11755631326|48,-2,47
 Lucas Ferreira|2006|U250211402|50,3,74
 Lucas Gourna-Douath|2003|P469266|49,0,49
 Lucas Hernández|1996|U250063803|50,3,74
 Lucas Herrington|2007|P597462|46,0,65
+Lucas Moura|1992|nyzci01767961490|56,3,37
 Lucas Paquetá|1997|wz75kq1770378434|48,-1,32
+Lucas Piton|2000|53dkbq1717259935|50,-2,44
+Lucas Romero|1994|efz9tw1767454513|50,2,43
 Lucas Rosa|2000|U250128330|50,3,74
 Lucas Torreira|1996|U250118286|50,3,74
+Lucas Veríssimo|1995|occ6m01632995874|47,5,32
 Lucas Vázquez|1991|U250040521|50,3,74
 Lucas da Cunha|2001|U250116003|50,3,74
+Luciano Acosta|1994|gy1ixv1767539771|49,-1,33
+Luciano Juba|1999|b2gavi1763831644|50,-1,32
 Luciano Valente|2003|U250208803|50,3,74
 Luis Díaz|1997|U250132811|50,3,74
 Luis Guilherme|2006|U250216956|50,3,74
 Luis Henrique|2001|U250146919|50,3,74
 Luis Mata|1997|U250057871|50,3,74
 Luis Milla|1994|U250063509|50,3,74
+Luis Osorio|2006|7bpxz41780993130|44,-1,68
 Luis Suárez|1997|U250147458|50,3,74
+Luiz Araújo|1996|y59k981750919677|47,-1,41
+Luiz Gustavo|1987|a9jmm61767888001|46,3,38
 Luiz Júnior|2001|U250210287|50,3,74
 Luka Ivanusec|1998|U250098468|50,3,74
 Luka Jovic|1997|U250058244|50,3,74
+Luka Modrić|1985|ieemtj1795643143|58,3,51
 Luka Stojkovic|2003|U250129735|50,3,74
 Luka Vušković|2007|P610799|52,2,49
 Lukas Jungwirth|2004|U250188376|50,3,74
@@ -918,6 +978,7 @@ Lukáš Provod|1996|U250064811|50,3,74
 Lutsharel Geertruida|2000|U250104075|50,3,74
 Lyanco|1997|8fnmq11763755282|40,2,32
 Lynnt Audoor|2003|U250130405|50,3,74
+Léo Jardim|1995|iy4q251767969271|49,0,35
 Léo Ortiz|1996|ekw3vu1750919212|49,-1,42
 Léo Pereira|1996|cuvmse1750919246|48,-1,42
 Maalik Hashi|2008|U250212925|50,3,74
@@ -932,10 +993,12 @@ Malo Gusto|2003|P482609|54,-3,80
 Mamadou Coulibaly|2004|U250178062|50,3,74
 Mamadou Diakhon|2005|U250192955|50,3,74
 Mamadou Sangare|2002|P513545|48,1,48
+Mamady Cissé|2007|17atlh1795783099|39,1,28
 Manolis Saliakas|1996|U250054646|50,3,74
 Manu Koné|2001|U250132062|50,3,74
 Manu Silva|2001|U250205699|50,3,74
 Manuel Akanji|1995|U250085369|50,3,74
+Manuel Locatelli|1998|xzyhwj1795364276|49,9,35
 Manuel Neuer|1986|U97923|50,3,74
 Manuel Ugarte|2001|P232112|49,-2,55
 Manuel Ángel|2004|P500033|48,-1,57
@@ -961,6 +1024,7 @@ Marcus Rashford|1997|P176297|48,1,49
 Marcus Tavernier|1999|P201658|49,-1,53
 Marcus Thuram|1997|U250068805|50,3,74
 Marin Soticek|2004|U250181392|50,3,74
+Mario Gila|2000|c02hzv1795643040|52,1,39
 Mario Hermoso|1995|U250063940|50,3,74
 Mario Kvesic|1992|U250004269|50,3,74
 Mario Lemina|1993|U250134357|50,3,74
@@ -971,11 +1035,14 @@ Mark Gillespie|1992|P81441|48,1,48
 Mark Travers|1999|P229600|49,2,48
 Mark Zabukovnik|2000|U250162997|50,3,74
 Marko Arnautovic|1989|U1903428|50,3,74
+Marlon Freitas|1995|fss4jy1769772528|49,0,42
 Marlon Gomes|2003|U250193518|50,3,74
 Marlon|1995|U250101096|50,3,74
-Marquinhos|1994|U250064064|50,3,74
+Marquinhos|1994|jd618b1797105964|50,6,37
 Marten de Roon|1991|U250014709|50,3,74
+Martim Fernandes/LD|2006|rihdcv1750440579|51,-2,52
 Martin Baturina|2003|U250140940|50,3,74
+Martin Braithwaite|1991|rtp4oy1767546309|49,-1,50
 Martin Dúbravka|1989|P67089|47,1,51
 Martin Ødegaard|1998|P184029|50,1,57
 Martinelli|2001|dwkmck1770031241|50,1,32
@@ -987,7 +1054,10 @@ Matej Kovár|2000|U250117491|50,3,74
 Mateo Kovačić|1994|P91651|51,0,55
 Mateo Lisica|2003|U250129728|50,3,74
 Mateus Fernandes|2004|P551226|50,-1,56
-Matheus Cunha|1999|P430871|46,0,55
+Matheus Bidu|1999|mh4mvr1767276815|50,0,33
+Matheus Cunha|1999|i9s5nj1789119955|51,15,43
+Matheus Henrique|1997|2edju71767454674|49,2,44
+Matheus Martins|2003|bvfuy81755631689|52,0,56
 Matheus Nunes|1998|P465351|48,-2,53
 Matheus Pereira|1996|5vcf831767454692|51,1,42
 Matheus|1992|U250087291|50,3,74
@@ -995,6 +1065,7 @@ Mathias Jensen|1996|P207283|52,0,60
 Mathieu Gorgelin|1990|U107754|50,3,74
 Mathys Tel|2005|P511499|50,-1,50
 Mathías Olivera|1997|U250134196|50,3,74
+Mathías Villasanti|1997|pn05061767548091|49,0,50
 Mats Deijl|1997|U250197412|50,3,74
 Mats Wieffer|1999|P467779|52,1,65
 Matt Crooks|1994|P101282|49,0,57
@@ -1027,6 +1098,7 @@ Maximilian Mittelstädt|1997|U250090766|50,3,74
 Melayro Bogarde|2002|U250124223|50,3,74
 Melker Ellborg|2003|P515046|47,0,49
 Melvin Bard|2000|P437497|50,-1,53
+Memphis Depay|1994|b91tiy1767278210|50,-2,41
 Merlin Röhl|2002|P513466|49,-1,70
 Mert Günok|1989|U103243|50,3,74
 Mert Müldür|1999|U250097238|50,3,74
@@ -1039,6 +1111,7 @@ Michael Svoboda|1998|P454490|49,0,55
 Michael Zetterer|1995|P155465|48,-1,49
 Michal Sadílek|1999|U250077931|50,3,74
 Michal Skoras|2000|U250105686|50,3,74
+Michel Araújo|1996|xsvicc1763831475|51,-1,34
 Michele Di Gregorio|1997|P230650|48,-1,49
 Micky van de Ven|2001|P491279|48,-2,52
 Miguel Freckleton|2003|U250223202|50,3,74
@@ -1049,6 +1122,7 @@ Mika Baur|2004|U250177921|50,3,74
 Mika Biereth|2003|U250167111|50,3,74
 Mika Godts|2005|U250154132|50,3,74
 Mika Mármol|2001|U250123956|50,3,74
+Mike Maignan|1995|svyfxv1795643123|53,0,43
 Mike Penders|2005|P549939|51,-1,49
 Mikel Merino|1996|P195384|49,2,52
 Mikkel Damsgaard|2000|P440089|50,2,55
@@ -1087,6 +1161,7 @@ Myles Lewis-Skelly|2006|P499169|50,-1,55
 Máximo Perrone|2003|U250182150|50,3,74
 Nabil Bentaleb|1994|U250057690|50,3,74
 Nacho Ferri|2004|U250176378|50,3,74
+Nahuel Ferraresi|1998|0rhydx1767889683|55,0,60
 Nahuel Molina|1998|U250172673|50,3,74
 Natan|2001|U250187998|50,3,74
 Nathan Aké|1995|U250027008|50,3,74
@@ -1122,6 +1197,7 @@ Nicola Zalewski|2002|U250124155|50,3,74
 Nicolas Jackson|2001|P517052|46,-1,51
 Nicolas Pépé|1995|U250106003|50,3,74
 Nicolas Seiwald|2001|U250114167|50,3,74
+Nicolás Acevedo|1999|5juvl81763831430|50,-1,35
 Nicolás Domínguez|1998|P250199|49,-1,54
 Nicolás Tagliafico|1992|U250118284|50,3,74
 Nicolò Barella|1997|U250066739|50,3,74
@@ -1164,11 +1240,13 @@ Osame Sahraoui|2001|U250146610|50,3,74
 Oscar Bobb|2003|P477555|47,2,60
 Oscar Gloukh|2004|U250153349|50,3,74
 Osman Bukari|1998|U250121340|50,3,74
+Otávio Costa|2005|t2svi01780325007|50,2,41
 Ousmane Dembélé|1997|nmbaae1797105756|49,8,32
 Ousmane Diomande|2003|P568420|50,0,47
 Owen Wijndal|1999|U250097317|50,3,74
 Pablo Barrios|2003|U250139036|50,3,74
 Pablo Fornals|1996|U250092715|50,3,74
+Pablo Maia|2002|iowmso1767888247|48,3,42
 Pablo Rosario|1997|U250097271|50,3,74
 Paddy McNair|1995|P160817|48,0,49
 Panagiotis Retsos|1998|U250076626|50,3,74
@@ -1190,6 +1268,8 @@ Pavel Kacor|2006|U250218489|50,3,74
 Pavel Šulc|2000|U250124384|50,3,74
 Pedri|2002|U250143693|50,3,74
 Pedro Lima|2003|U250197406|50,3,74
+Pedro Lima|2006|sfpqj91789124783|50,0,55
+Pedro Milans|2002|x7qjb11716990268|48,0,51
 Pedro Neto|2000|P247632|52,0,52
 Pedro Porro|1999|P441164|54,0,41
 Pedro|1997|ercx9t1750919772|50,-1,44
@@ -1215,10 +1295,12 @@ Rade Krunic|1993|U250064252|50,3,74
 Rafa Marín|2002|U250129412|50,3,74
 Rafa Silva|1993|U250063447|50,3,74
 Rafael Leão|1999|U250089228|50,3,74
+Rafael Tolói|1990|10zyza1767886114|54,4,41
 Raffaele Di Gennaro|1993|U250017814|50,3,74
 Rahim Ibrahim|2001|U250210294|50,3,74
 Ramon Hendriks|2001|U250106750|50,3,74
 Ramy Bensebaini|1995|U250119677|50,3,74
+Ramón Sosa|1999|8x4cso1767691390|51,2,38
 Randal Kolo Muani|1998|U250146926|50,3,74
 Raoul Bellanova|2000|U250091828|50,3,74
 Raphinha|1996|w94spe1726510018|50,1,49
@@ -1236,6 +1318,7 @@ Reinildo Mandava|1994|P434399|48,0,54
 Reiss Nelson|1999|U250077450|50,3,74
 Relja Obric|2006|U250172136|50,3,74
 Remko Pasveer|1983|U98834|50,3,74
+Renan Lodi|1998|m4705d1769772365|43,1,28
 Renato Nhaga|2007|U250216977|50,3,74
 Renato Veiga|2003|U250164935|50,3,74
 Ricardo Pepi|2003|U250187620|50,3,74
@@ -1247,17 +1330,23 @@ Ridle Baku|1998|U250104720|50,3,74
 Rio Ngumoha|2008|P611922|54,1,52
 Robert Andrich|1994|U250055957|50,3,74
 Robert Ljubicic|1999|U250143322|50,3,74
+Robert Renan|2003|7bzjug1767965013|50,0,54
+Robert Sánchez/GL|1997|U250154983|50,3,74
+Robert/ME|2005|U250198706|50,3,74
 Robin Le Normand|1996|U250112513|50,3,74
 Robin Risser|2004|U250181514|50,3,74
 Robin Roefs|2003|P498016|46,0,48
 Rocco Reitz|2002|U250144303|50,3,74
 Rodrigo Bentancur|1997|P202993|48,-1,52
 Rodrigo Dias|2005|U250182835|50,3,74
+Rodrigo Garro|1998|sm1vhw1767277702|48,5,36
 Rodrigo Huescas|2003|U250197577|50,3,74
 Rodrigo Mendoza|2005|U250172343|50,3,74
 Rodrigo Mora|2007|U250177837|50,3,74
 Rodrigo Muniz|2001|P244042|46,1,45
+Rodrigo Nestor|2000|wa100w1763831813|49,-1,33
 Rodrigo Riquelme|2000|U250101313|50,3,74
+Rodrigo Villagra|2001|ot0hkb1721221426|50,-1,49
 Rodrigo Zalazar|1999|U250187727|50,3,74
 Rodri|1996|U250082664|50,3,74
 Rodrygo|2001|0l7szu1788114374|50,-2,48
@@ -1268,12 +1357,14 @@ Roman Yaremchuk|1995|U250047100|50,3,74
 Romelu Lukaku|1993|U250010802|50,3,74
 Romeo Lavia|2004|P514356|50,-2,69
 Romeo Vermant|2004|U250138982|50,3,74
+Román Gómez|2004|i3ujuz1763385634|44,-2,45
 Ronald Araújo|1999|P445087|49,0,47
 Rony|1995|i97k6v1763755414|42,2,30
 Ross Barkley|1993|P88894|49,0,49
 Ross Doohan|1998|U250077768|50,3,74
 Ross Sykes|1999|U250174767|50,3,74
 Rossi|1995|um7xb01750919100|52,-1,42
+Ruan Tressoldi|1999|w1qcrb1763755518|35,1,29
 Ruben Aguilar|1993|U250061132|50,3,74
 Ruben Kluivert|2001|U250211851|50,3,74
 Ruben Van Bommel|2004|U250187458|50,3,74
@@ -1291,9 +1382,11 @@ Rémi Himbert|2008|U250193815|50,3,74
 Rémy Descamps|1996|U250064587|50,3,74
 Rômulo|2002|U250221087|50,3,74
 Rúben Dias|1997|P171314|49,-1,49
+Rúben Neves|1997|86rcde1750272409|50,-2,49
 Rúnar Rúnarsson|1995|U250042038|50,3,74
 Rıdvan Yılmaz|2001|U250108732|50,3,74
 Sacha Boey|2000|U250136348|50,3,74
+Sadio Mané|1992|cify0u1678370417|50,-2,49
 Salih Özcan|1998|U250081693|50,3,74
 Sam Beukema|1998|U250161248|50,3,74
 Sam Lammers|1997|U250088106|50,3,74
@@ -1303,6 +1396,7 @@ Samuel Dahl|2003|U250130428|50,3,74
 Samuel Isife|2004|U250221826|50,3,74
 Samuel Lino|1999|8cl2ir1767467376|50,-2,47
 Samuel Soares|2002|U250117408|50,3,74
+Samuel Xavier|1990|6s8fcv1770031098|50,4,31
 Samuele Inácio|2008|U250200715|50,3,74
 Samuele Ricci|2001|U250117839|50,3,74
 Sander Berge|1998|P207189|49,1,49
@@ -1313,6 +1407,7 @@ Santiago Castro|2004|U250196543|50,3,74
 Santiago Giménez|2001|U250177879|50,3,74
 Santiago Hezze|2001|U250188565|50,3,74
 Santiago Mouriño|2002|U250188006|50,3,74
+Santiago Sosa/VL|1999|9u7x7y1716468510|50,1,34
 Sasa Kalajdzic|1997|U250116789|50,3,74
 Sasa Lukić|1996|P212314|46,-1,56
 Sascha Horvath|1996|U250055894|50,3,74
@@ -1336,6 +1431,7 @@ Sergi Altimira|2001|U250130006|50,3,74
 Sergi Cardona|1999|U250210289|50,3,74
 Sergi Domínguez|2005|U250164781|50,3,74
 Sergio Mestre|2005|U250154301|50,3,74
+Sergio Rochet|1993|02lxaa1767604928|49,5,28
 Sergiño Dest|2000|U250112998|50,3,74
 Serhou Guirassy|1996|U250080553|50,3,74
 Shaqueel Van Persie|2006|U250183765|50,3,74
@@ -1360,6 +1456,8 @@ Stephen Mfuni|2008|P566213|48,-1,51
 Stepán Chaloupek|2003|U250190353|50,3,74
 Steven Benda|1998|P428971|52,0,49
 Steven Berghuis|1991|U250014668|50,3,74
+Stiven Mendoza|1992|ln3nu61767189035|49,0,40
+Strahinja Pavlović|2001|z7xvog1795643209|58,2,38
 Suleiman Camara|2001|U250223119|50,3,74
 Sven Botman|2000|P220237|47,1,52
 Sven Mijnans|2000|U250172703|50,3,74
@@ -1382,6 +1480,9 @@ Teddy Sharman-Lowe|2003|P499857|49,0,50
 Temirlan Anarbekov|2003|U250130452|50,3,74
 Teun Koopmeiners|1998|U250081553|50,3,74
 Thelo Aasgaard|2002|U250163238|50,3,74
+Thiago Maia|1997|e7pmam1767557639|49,3,30
+Thiago Mendes|1992|adw7vt1767964487|52,0,63
+Thiago Silva|1984|81cvg01750614116|49,1,34
 Thibaut Courtois|1992|w5p8eo1788111831|50,-2,48
 Thierno Barry|2002|P586309|52,1,49
 Thijs Kraaijeveld|2007|U250182482|50,3,74
@@ -1394,6 +1495,7 @@ Thorgan Hazard|1993|U250012551|50,3,74
 Théo Vermot|1997|U250134250|50,3,74
 Tiago Santos|2002|U250188246|50,3,74
 Tiago Tomás|2002|U250126369|50,3,74
+Tiago Volpi|1990|smdpv71767541044|50,0,47
 Tidiam Gomis|2006|U250183342|50,3,74
 Tigran Barseghyan|1993|U250013022|50,3,74
 Tijn Smolenaars|2005|U250187771|50,3,74
@@ -1410,6 +1512,7 @@ Tom Cairney|1991|P76357|48,2,50
 Tom Heaton|1986|P21205|46,0,51
 Tom King|1995|P138001|51,0,53
 Tomás Araújo|2002|U250117410|50,3,74
+Tomás Cuello|2000|34oq5y1763755162|42,2,28
 Tomás Händel|2000|U250134349|50,3,74
 Tomás Marqués|2006|U250192617|50,3,74
 Tomás Vlcek|2001|U250115749|50,3,74
@@ -1455,14 +1558,18 @@ Vinícius Júnior|2000|z5o9zt1788114155|52,-1,48
 Vinícius Tobias|2004|U250176491|50,3,74
 Virgil van Dijk|1991|P97032|51,0,49
 Vitaly Janelt|1998|P204580|48,1,50
+Vitinha/VL|2000|y35v6i1797106324|51,7,38
+Vitor Hugo|1991|g0ooho1763755253|38,1,29
 Vitor Reis|2006|P616222|49,0,51
 Vitor Roque|2005|scy93v1750411536|48,5,36
 Vlad Dragomir|1999|U250087668|50,3,74
 Vladimir Lucic|2002|U250174960|50,3,74
 Víctor Muñoz|2003|P551499|50,0,59
 Vítězslav Jaroš|2001|P432987|52,-1,49
+Wagner Leonardo|1999|wnok1f1767541643|50,-1,53
 Waldemar Anton|1996|U250101238|50,3,74
 Walter Benítez|1993|P121709|51,1,50
+Walter Kannemann|1991|6zzb291767547268|49,-1,52
 Warren Zaïre-Emery|2006|U250153849|50,3,74
 Wataru Endo|1993|P158983|51,0,53
 Wendell|1993|fqg18o1767961409|51,-2,53
@@ -1477,6 +1584,8 @@ William Clem|2004|U250169615|50,3,74
 William Gomes|2006|U250205755|50,3,74
 William Osula|2003|P538207|49,-1,57
 William Saliba|2001|pnctap1788606629|49,2,44
+Willian Arão|1992|uxnmmw1767784603|50,4,46
+Willian José|1991|tsp8bu1763831623|49,-1,32
 Willian Pacho|2001|U250174126|50,3,74
 Wilson Isidor|2000|P437505|47,1,51
 Wojciech Szczęsny|1990|U108501|50,3,74
@@ -1494,6 +1603,7 @@ Yann Sommer|1988|U97746|50,3,74
 Yarek Gasiorowski|2005|U250171006|50,3,74
 Yasin Ayari|2003|P509416|51,0,52
 Yaya Dukuly|2003|U250222281|50,3,74
+Yeferson Soteldo|1997|frz3bh1780324637|50,-1,34
 Yehor Nazaryna|1997|U250123440|50,3,74
 Yehor Yarmoliuk|2004|P508395|49,1,49
 Yigit Demir|2004|U250174545|50,3,74
@@ -1502,6 +1612,7 @@ Youri Baas|2003|U250128433|50,3,74
 Youri Tielemans|1997|P166989|48,0,45
 Yunus Akgün|2000|U250103764|50,3,74
 Yunus Musah|2002|U250117511|50,3,74
+Yuri Alberto|2001|0kvev61767278675|52,3,35
 Yvan Dibango|2002|U250197947|50,3,74
 Yéremy Pino|2002|P488024|47,2,59
 Zachary Athekame|2004|U250189047|50,3,74
@@ -1523,6 +1634,7 @@ Zion Suzuki|2002|P433969|50,1,49
 Ángel Ortiz|2004|U250178134|50,3,74
 Éder Militão|1998|U250121965|50,3,74
 Éderson|1999|U250188474|50,3,74
+Éverton Ribeiro|1989|8p52tw1763831878|48,-2,38
 Óscar Mingueza|1999|P242313|51,0,54
 Ørjan Nyland|1990|U108923|50,3,74
 İlkay Gündoğan|1990|U250005335|50,3,74
@@ -1535,7 +1647,7 @@ const ftOn = () => { if (!OF_LIB) return false; try { return localStorage.getIte
 const ftPL = m => m[0] === 'P';   // código com P: foto oficial da Premier League (220 x 280); com U: foto oficial da UEFA; os outros: recorte do TheSportsDB (quadradas)
 const ftUrl = (m, z) => m[0] === 'U' ? `https://img.uefa.com/imgml/TP/players/1/2027/324x324/${m.slice(1)}.jpg` : ftPL(m) ? `https://resources.premierleague.com/premierleague25/photos/players/110x140/${m.slice(1)}.png` : `https://r2.thesportsdb.com/images/media/player/cutout/${m}.png/${z}`;
 const _ftX = new Set();   // fotos que não carregaram nesta sessão (sem internet, por exemplo)
-const ftOf = p => p.real && !G.hy && ftOn() ? FT.get(p.name + '|' + (G.year - p.age)) : null;
+const ftOf = p => { if (!p.real || G.hy || !ftOn()) return null; const y = '|' + (G.year - p.age); return FT.get(p.name + y) || FT.get(p.name + '/' + p.pos + y); };
 // rosto redondo do jogador p com px de lado: foto, se houver, ou desenho
 function ftFace(p, px, fem) {
   const f = !fem && ftOf(p), s = `width:${px}px;height:${px}px`;
