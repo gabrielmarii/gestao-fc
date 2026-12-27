@@ -196,7 +196,7 @@ function onBack(d) {   // este aparelho estava em outra rodada: volta para a de 
 function onVer(r) { const o = G.on, c = o.cvl = o.cvl || {}; c[r.l] = r.d.cv !== onCv() ? 1 : 0; o.cvx = onSl().some(i => c[i] && !onGone(i)) ? 1 : 0; }   // o amigo está em outra versão do jogo?
 
 // ---------- rodada ----------
-const ONV = 13;   // aumentar quando este arquivo mudar as regras da sala
+const ONV = 14;   // aumentar quando este arquivo mudar as regras da sala
 let ONCV = 0; const onCv = () => ONCV || (ONCV = onHash(ONV + [...document.scripts].filter(s => !s.src && s.text.length > 5e4).map(s => s.text).join('')));   // versão do jogo (todos precisam ter a mesma)
 const ONTK = ['form', 'style', 'lineup', 'cap', 'youthLvl'];
 function onCard1(id) { const t = T(id || G.me), c = { money: t.money, pop: t.pop, price: t.price }; ONTK.forEach(k => { c[k] = t[k]; }); c.pl = t.squad.map(P).map(p => [p.id, p.contract, p.wage, p.fg || 0, p.listed ? 1 : 0]); return c; }
@@ -319,6 +319,7 @@ function ddDo(D, s, d) {
   if (d.a === 'hto') { if (D.ph === 'ht') ddGo(D, 0, 1); return; }
   if (d.a === 'an') { if (D.ph !== 'ask' || D.ask.id !== d.i || D.ask.an[s] != null || !(d.v >= 0 && d.v < 3)) return; D.ask.an[s] = d.v; if (D.ask.an[0] != null && D.ask.an[1] != null) ddSolve(D); return; }
   if (d.a === 'go') { if (D.ph === 'ht') ddGo(D, s); return; }
+  if (d.a === 'bp') { D.bp = D.bp || [null, null]; D.bp[s] = { f: d.f, p: d.p, c: d.c }; return; }   // batedores escolhidos (preparo.js)
   if (D.au[s]) return;
   if (d.a === 'm') { if (!LV_MENT[d.v] || D.ment[s] === d.v) return; D.ment[s] = d.v; say(`📋 ${nk}: ${LV_MENT[d.v][0].replace(/^\S+ /, '').toLowerCase()}`); }
   else if (d.a === 's') { if (!STY[d.v] || D.sty[s] === d.v) return; D.sty[s] = d.v; say(`📋 ${nk} muda o estilo: ${STY[d.v][0].toLowerCase()}`); }
@@ -382,7 +383,7 @@ function ddMin(D) {   // sorteia o que acontece neste minuto (mesmas contas da p
     l.forEach((id, i) => { if (id == null) return; const p = P(id); D.en[id] = Math.max(5, D.en[id] - dr * (FORMS[D.fm[s]][i] === 'GL' ? .2 : 1) * (p.age >= 32 ? 1.15 : p.age <= 23 ? .93 : 1)); }); });
 }
 function ddAsk(D, q) {   // lance decisivo: quem ataca e quem defende escolhem ao mesmo tempo, sem ver a escolha do outro
-  const p = ddPick(D, q.s), A = LV_Q[q.ty], B = LV_Q[DLQ[q.ty]], a = D.ask = { id: ++D.aq, s: q.s, ty: q.ty, vr: q.vr, p, an: [null, null] };
+  const ch = D.bp && D.bp[q.s], tk = q.ty === 'pen' ? bpTk(D.lu[q.s], 'p', ch) : null, p = tk ? { pid: tk.id, name: tk.name } : ddPick(D, q.s), A = LV_Q[q.ty], B = LV_Q[DLQ[q.ty]], a = D.ask = { id: ++D.aq, s: q.s, ty: q.ty, vr: q.vr, p, an: [null, null] };
   if (q.vr) ddLog(D, D.min, `🖥️ <b>VAR</b> chama o árbitro e <b>marca pênalti</b> para o ${T(D.ids[q.s]).short}`, 1);
   if (q.ty !== 'pen') { a.ca = R.rnd(0, A.c.length - 1); a.cd = R.rnd(0, B.c.length - 1); }
   D.ph = 'ask'; ddF({ ask: a.id }); [0, 1].forEach(s => { if (ddOff(D, s)) a.an[s] = R.rnd(0, 2); }); if (a.an[0] != null && a.an[1] != null) ddSolve(D);
@@ -390,7 +391,7 @@ function ddAsk(D, q) {   // lance decisivo: quem ataca e quem defende escolhem a
 function ddSolve(D) {
   const a = D.ask, s = a.s, A = LV_Q[a.ty], B = LV_Q[DLQ[a.ty]], pen = a.ty === 'pen'; [0, 1].forEach(z => { if (a.an[z] == null) a.an[z] = R.rnd(0, 2); }); if (a.pk) { ddPkSolve(D); return; }
   const x = a.an[s], y = a.an[1 - s], ga = pen ? x !== y : x === A.c[a.ca][1], gd = pen ? x === y : y === B.c[a.cd][1], lv = z => { const l = D.lu[z].filter(id => id != null).map(P); return l.reduce((q, p) => q + p.ovr, 0) / (l.length || 1); };
-  const pr = pen ? (x === y ? 0 : .95) : R.clamp((ga ? .4 : .26) * (gd ? .75 : 1.2) + R.clamp((lv(s) + moraleMod(T(D.ids[s])) - lv(1 - s) - moraleMod(T(D.ids[1 - s]))) / 260, -.08, .08), .08, .6), ok = Math.random() < pr, w = ok ? 'g' : (pen ? x === y : Math.random() < .55) ? 'sv' : 'wd', cl = t => t.replace(/^\S+\uFE0F? (?=Bater|Goleiro)/, '').toLowerCase();
+  const pr = pen ? (x === y ? 0 : bpPen(P(a.p.pid))) : R.clamp((ga ? .4 : .26) * (gd ? .75 : 1.2) + R.clamp((lv(s) + moraleMod(T(D.ids[s])) - lv(1 - s) - moraleMod(T(D.ids[1 - s]))) / 260, -.08, .08), .08, .6), ok = Math.random() < pr, w = ok ? 'g' : (pen ? x === y : Math.random() < .55) ? 'sv' : 'wd', cl = t => t.replace(/^\S+\uFE0F? (?=Bater|Goleiro)/, '').toLowerCase();
   D.st.sh[s]++; if (w !== 'wd') D.st.on[s]++; D.ask = null; D.ph = 'play';
   ddLog(D, D.min, `🎯 ${nwe(D.nk[s])}: ${cl(A.o[x])} • ${nwe(D.nk[1 - s])}: ${cl(B.o[y])}`, 1);
   if (ok) { const e = ddGoal(D, s, a.p, pen); if (pen) e.pn = 1; D.ev.push(e); D.sc[s]++; ddLog(D, D.min, `⚽ <b>GOL!</b> ${nwe(e.name)} (${T(D.ids[s]).short})${pen ? ' de pênalti' : ''}`, 2); ddF({ so: 'g', s, ty: a.ty, e: Object.assign({}, e) }); }
@@ -401,7 +402,7 @@ function ddSolve(D) {
 // ---- disputa de pênaltis: uma cobrança por vez; quem bate escolhe o canto e quem defende escolhe para onde o goleiro pula ----
 function ddFin(D) {   // 90 minutos: acabou ou vai aos pênaltis?
   const k = D.ko, a = k ? [k.l[0] + D.sc[0], k.l[1] + D.sc[1]] : D.sc; if (!(k || D.cup) || a[0] !== a[1] || (k && k.x && D.sc[1] !== k.l[0])) { D.ph = 'end'; return; }
-  const ord = s => D.lu[s].filter(id => id != null).map(P).sort((x, y) => (x.pos === 'GL') - (y.pos === 'GL') || (SW[y.pos] || .3) * y.ovr - (SW[x.pos] || .3) * x.ovr || x.id - y.id).map(p => p.id);
+  const ord = s => bpOrd(D.lu[s], D.bp && D.bp[s]).map(p => p.id);
   D.pk = { sc: [0, 0], k: [[], []], f: R.rnd(0, 1), ord: [ord(0), ord(1)] }; ddLog(D, 90, '🥅 Empate: a vaga será decidida nos <b>pênaltis</b>. ' + T(D.ids[D.pk.f]).name + ' começa batendo.', 1); ddF({ pk: D.pk.k.map(x => x.slice()), ini: 1 }); ddPkNext(D);
 }
 const ddPkEnd = K => { const n = K.k.map(x => x.length), d = K.sc[0] - K.sc[1]; if (n[0] >= 5 && n[1] >= 5) return n[0] === n[1] && d !== 0; return d > 5 - n[1] || -d > 5 - n[0]; };
@@ -451,6 +452,7 @@ function ddOpen() {
     out(i) { if (D.ph === 'end' || (!D.subs[my] && i >= 0)) return; DV.out_ = i; ddPan(); }, in(id) { const i = DV.out_; if (i < 0) return; DV.out_ = -1; ddCmd({ a: 'sub', i, id }); }, ans(i) { ddAns(i); },
     go() { if (DV.ht && !D.go[my]) { ddSend({ a: 'go' }, 'g' + G.on.slot); DV.gone = 1; ddPan(); } }
   };
+  if (G.bp && D.ph !== 'end') ddSend({ a: 'bp', f: G.bp.f, p: G.bp.p, c: G.bp.c }, 'bp' + G.on.slot);
   window.__hydraGo = null; window.__speed = () => { }; window.__skip = () => { if (D.au[1 - my] && D.ph !== 'end') { DV.sk = 1; if (D.ph === 'play') ddSend({ a: 't', n: D.b, all: 1 }); else ddSend(D.ph === 'ht' ? { a: 'go' } : { a: 'to', i: D.ask.id, all: 1 }); } };
   window.__pchTog = () => { const w = $('#pchw'); if (!w) return; if (DV.pc) { const p = DV.pc; DV.pc = null; p.stop(); p.flush(true); DV.hold = false; pchSet(0); w.hidden = true; } else { pchSet(1); w.hidden = false; mk(); } ddFoot(); };
   if (pchOn()) mk(); if (D.pk) { DV.min = 90; ddPkUp(D.pk.k); } if (D.ph === 'ask') { DV.F.push({ ask: D.ask.id }); } ddPan(); DV.t = setInterval(ddTick, 100);
@@ -591,7 +593,7 @@ function onOffer(pid, fee, yrs) {   // proposta por um jogador de um amigo
 async function onShow(p) { const el = $('#msg'); if (el) el.innerHTML = '<div class="msg">Confirmando com a sala…</div>'; const g = G, r = await p; if (G !== g) return; if ($('#msg')) { showMsg(r); $('#msg').scrollIntoView({ block: 'nearest' }); } else if (r.st !== 'ok') onToast(r.msg); onDraw(); }
 
 // ---------- conferência dos mundos ----------
-const ONMY = new Set('rfs opx me coach board news offers nw nwId nwSeen nst nwc nwapr nwd jr ledger ledM ui mlog mlogP sqP youth yt ylu ycfg ylog ach achQ st press scout cs jobs jobN jobNew cand cdNew sack sackMsg sackWhy ult fired morale ab abD spon sponOffers contOut cupOut on nid jd summary fin fw sel selInv selBan selTl selMor selHist drawSeen regSeen amb diff xt cp cpOld inj wn pm aw uch ueh uoh hof v estWin estCur estName euSnap'.split(' '));
+const ONMY = new Set('bp enj rfs opx me coach board news offers nw nwId nwSeen nst nwc nwapr nwd jr ledger ledM ui mlog mlogP sqP youth yt ylu ycfg ylog ach achQ st press scout cs jobs jobN jobNew cand cdNew sack sackMsg sackWhy ult fired morale ab abD spon sponOffers contOut cupOut on nid jd summary fin fw sel selInv selBan selTl selMor selHist drawSeen regSeen amb diff xt cp cpOld inj wn pm aw uch ueh uoh hof v estWin estCur estName euSnap'.split(' '));
 const ONJD = ['tb', 'cs', 'cn', 'pm', 'pts'], onHs = o => JSON.stringify(o, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? +v.toPrecision(8) : k === 'rl' ? undefined : v);
 function onSum() {   // resumo do mundo: igual em todos os aparelhos quando está tudo certo
   if (G.cx.inter && G.cx.inter.v2) interPrep(G.cx.inter);   // o confronto é montado por quem olhar primeiro: aqui fica igual em todos
