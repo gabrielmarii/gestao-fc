@@ -7,8 +7,9 @@ import numpy as np
 b = open(sys.argv[1], 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); B = b[28 + n:]; N = j['nodes']
 par = {c: i for i, x in enumerate(N) for c in x.get('children', [])}; nm = {x.get('name'): i for i, x in enumerate(N)}; AN = {a['name']: a for a in j['animations']}
 BN = ['hips', 'spine', 'chest', 'head', 'upperarm.l', 'lowerarm.l', 'hand.l', 'upperarm.r', 'lowerarm.r', 'hand.r', 'upperleg.l', 'lowerleg.l', 'foot.l', 'upperleg.r', 'lowerleg.r', 'foot.r']
-# nome no jogo, animação no pacote, quadros (0 = pose parada), repete
-CL = [('run', 'Running_A', 12, 1), ('walk', 'Walking_A', 10, 1), ('idle', 'Unarmed_Idle', 8, 1), ('kick', 'Unarmed_Melee_Attack_Kick', 14, 0), ('festa', 'Cheer', 12, 0), ('chao', 'Sit_Floor_Pose', 0, 0)]
+# nome no jogo, animação no pacote, quadros (0 = pose parada), repete (na pose parada: em que ponto da animação ela está)
+CL = [('run', 'Running_A', 12, 1), ('walk', 'Walking_A', 10, 1), ('idle', 'Unarmed_Idle', 8, 1), ('kick', 'Unarmed_Melee_Attack_Kick', 14, 0), ('festa', 'Cheer', 12, 0), ('chao', 'Sit_Floor_Pose', 0, 0),
+      ('cai', 'Death_B', 12, 0), ('abaixa', 'PickUp', 9, 0), ('salto', 'Jump_Full_Short', 12, 0), ('solta', 'Throw', 12, 0), ('segura', 'Interact', 0, .45)]
 
 
 def acc(i):
@@ -42,11 +43,11 @@ def pose(a, t):
 
 sk = j['skins'][0]; ib = {N[i]['name']: m for i, m in zip(sk['joints'], acc(sk['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1))}; hip = np.linalg.inv(ib['hips'])[:3, 3]; raw = bytearray(); tab = []
 for k, a, n, loop in CL:
-    D = max(acc(s['input'])[-1, 0] for s in AN[a]['samplers']) if n else 0
+    D = max(acc(s['input'])[-1, 0] for s in AN[a]['samplers'])
     for i in range(n or 1):
-        d = pose(a, D * i / (n if loop else max(1, n - 1))); memo = {}
+        d = pose(a, D * (i / (n if loop else max(1, n - 1)) if n else loop)); memo = {}
         for o in BN:
             r = (glob(d, nm[o], memo) @ ib[o])[:3, :3]; q = quat(r / np.linalg.norm(r, axis=0)); raw += np.round(q / np.linalg.norm(q) * 127).astype(np.int8).tobytes()
         h = glob(d, nm['hips'], memo)[:3, 3] - hip; raw += np.append(np.clip(np.round(h * 127), -127, 127), 0).astype(np.int8).tobytes()
-    tab.append([k, n or 1, round(float(D), 2)])
+    tab.append([k, n or 1, round(float(D), 2) if n else 0])
 print(json.dumps(tab)); print(base64.b64encode(bytes(raw)).decode())
