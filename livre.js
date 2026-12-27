@@ -160,7 +160,7 @@ function onSimTx(ev0) {   // placar do dia num aviso curto
 }
 
 // ---------- sozinho: carreira no modo livre ----------
-const flCard = () => `<div class="stit">Modo livre<i></i></div><div class="cont flbt" data-a="flnew" role="button" style="margin:0 0 10px"><div class="fli">🔥</div><div class="g"><b>Modo livre</b><div class="mu" style="font-size:12px">Tudo num ano só</div></div><span class="gold" style="font-size:22px">›</span></div>`;
+const flCard = () => `<div class="stit">Modo livre<i></i></div><div class="cont flbt" data-a="flnew" role="button" style="margin:0 0 10px"><div class="fli">🔥</div><div class="g"><b>Modo livre</b><div class="mu" style="font-size:12px">Tudo num ano</div></div><span class="gold" style="font-size:22px">›</span></div>`;
 function flForm() {
   openModal(`${X()}<h3>🔥 Modo livre</h3>${flIntro(1)}<div class="lab">Seu nome</div><input type="text" id="onn" maxlength="24" autocomplete="off" value="${nwe(pick.coach || '')}"><div class="lab">Seu clube</div>${onSel()}<div class="lab">Seu elenco</div>${elChips('ondrs', 0, 'ondr')}
   <div class="lab">Dificuldade</div><div class="subs" id="fldf" style="padding:0 0 4px">${['Fácil', 'Normal', 'Difícil'].map((t, i) => `<div class="chip ${pick.diff == i ? 'on' : ''}" data-a="fldif" data-v="${i}">${t}</div>`).join('')}</div>
