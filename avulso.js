@@ -31,7 +31,7 @@ function avWrite(raw, g) {   // chamada por svWrite: grava o campeonato e atuali
   if (AVU && AVU.v !== 'hub') return;   // edição ainda sendo preparada: o save anterior continua valendo
   const v = g.av, k = v.k, win = v.ed.filter(e => e.win).length;
   avListPut([{ k, my: avRef(v.f, v.my), y: avYr(), st: v.done ? (v.done.cn ? (avClub(v.f) ? 'Campeão: ' : 'Título: ') + v.done.cn : 'Encerrado') : avStage(), n: v.ed.length, win, t: Date.now() }].concat(avList().filter(x => x.k !== k)));
-  avIdb('readwrite', s => s.put(raw, k)).then(() => { try { localStorage.removeItem(avLsKey(k)); } catch (e) { } }).catch(() => { try { localStorage.setItem(avLsKey(k), raw); } catch (e) { svFail(e); } });
+  avIdb('readwrite', s => s.put(raw, k)).then(() => { try { localStorage.removeItem(avLsKey(k)); } catch (e) { } }).catch(() => { try { localStorage.setItem(avLsKey(k), raw.charAt(0) === 'Z' ? raw : 'Z' + lzPack(lzEsc(raw))); } catch (e) { svFail(e); } });
 }
 function avRead(k) {
   let l = null; try { l = localStorage.getItem(avLsKey(k)); } catch (e) { }
