@@ -39,11 +39,11 @@ function cbf(html, id) {
 }
 const have = new Set(readdirSync(dir).filter(f => f.endsWith('.webp') && statSync(join(dir, f)).size > 300));
 
-async function get(j) {
+async function get(j, tent) {
   const tmp = join(tmpdir(), j.m + '.png');
-  for (let t = 1; t <= 4 && Date.now() < limit; t++) {
+  for (let t = 1; t <= tent && Date.now() < limit; t++) {
     try {
-      const r = await fetch(url(j.m), { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; photo-fetch/1.0)' }, signal: AbortSignal.timeout(30000) });
+      const r = await fetch(url(j.m), { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; photo-fetch/1.0)' }, signal: AbortSignal.timeout(20000) });
       if (r.ok) {
         writeFileSync(tmp, j.m[0] === 'C' ? cbf(await r.text(), j.m.slice(1)) : Buffer.from(await r.arrayBuffer()));
         const w = Number((await run('identify', ['-format', '%w', tmp])).stdout), [c, y, l] = j.b, s = Math.round(l / 100 * w), sg = v => (v < 0 ? '' : '+') + v;
@@ -51,16 +51,24 @@ async function get(j) {
         have.add(j.f); rmSync(tmp, { force: true }); return;
       }
       j.err = 'HTTP ' + r.status; if (r.status !== 429 && r.status < 500) return;
-    } catch (e) { j.err = e.message; }
-    await new Promise(z => setTimeout(z, 2000 * t));
+    } catch (e) { j.err = e.cause?.code || e.message; }
+    if (t < tent) await new Promise(z => setTimeout(z, 2000 * t));
   }
 }
 const todo = jobs.filter(j => !have.has(j.f)), n = todo.length;
-const run6 = q => Promise.all(Array.from({ length: 6 }, async () => { while (q.length && Date.now() < limit) await get(q.shift()); }));
-await Promise.all([run6(todo.filter(j => j.m[0] !== 'C')), run6(todo.filter(j => j.m[0] === 'C'))]);
+const fila = (q, n, f) => Promise.all(Array.from({ length: n }, async () => { while (q.length && Date.now() < limit) await f(q.shift()); }));
+// A CBF deixa de responder ao GitHub Actions depois de umas cem páginas: vai devagar, dos clubes maiores para os menores, e desiste após 6 falhas seguidas.
+// O que faltar entra nas próximas compilações, porque o workflow guarda a pasta em cache.
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), real = html.slice(html.indexOf('const REAL = {')), nome = new Map(src.slice(a, src.indexOf('`;', a)).trim().split('\n').map(l => l.split('|')).map(l => [l[2], l[0].split('/')[0]]));
+const pos = m => { const i = real.indexOf(`['${nome.get(m)}'`); return i < 0 ? 1e9 : i; }, cbfs = todo.filter(j => j.m[0] === 'C').map(j => [pos(j.m), j]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+let falhas = 0;
+await Promise.all([fila(todo.filter(j => j.m[0] !== 'C'), 6, j => get(j, 4)), fila(cbfs, 3, async j => {
+  if (falhas >= 6) { j.err = 'fonte parou de responder'; return; }
+  await get(j, 1); falhas = have.has(j.f) ? 0 : falhas + 1; await new Promise(z => setTimeout(z, 700));
+})]);
 
 const used = new Set(jobs.map(j => j.f)), ok = jobs.filter(j => have.has(j.f)), miss = jobs.filter(j => !have.has(j.f));
 for (const f of have) if (!used.has(f)) rmSync(join(dir, f));   // sobras de fotos antigas
 writeFileSync(join(dir, 'lista.js'), 'window.GFC_FOT=' + JSON.stringify(Object.fromEntries(ok.map(j => [j.m, j.f]))) + ';\n');
 console.log(`${ok.length} de ${jobs.length} fotos na pasta (${n} a buscar nesta vez).`);
-if (miss.length) console.log(`::warning::Faltaram ${miss.length} fotos: ` + miss.slice(0, 20).map(j => `${j.m} (${j.err || 'sem tempo'})`).join(', '));
+if (miss.length) console.log(`::warning::Faltaram ${miss.length} fotos: ` + miss.filter(j => j.err !== 'fonte parou de responder').slice(0, 20).map(j => `${j.m} (${j.err || 'sem tempo'})`).join(', '));
