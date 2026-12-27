@@ -212,7 +212,7 @@ function hyComeModal() {   // chegada ao ano novo: o que vem na bagagem
 const hyIdx = () => { try { return JSON.parse(localStorage.getItem(HYIX)) || {}; } catch (e) { return {}; } }, hyLs = y => HYIX + '_' + y;
 function hyWrite(raw, g) {   // chamada por svWrite
   const y = g.hy.y, x = hyIdx(), t = g.teams[g.me - 1]; x[y] = { my: ccMini(t), d: g.date, w: Object.values(g.hy.cs).filter(c => c.end && c.end.ch === g.me).length, cw: hyCarN(g.hy.car || []), cy: g.hy.car && g.hy.car[0].y, done: g.hy.done, t: Date.now() }; try { localStorage.setItem(HYIX, JSON.stringify(x)); } catch (e) { }
-  avIdb('readwrite', s => s.put(raw, 'h' + y)).then(() => { try { localStorage.removeItem(hyLs(y)); } catch (e) { } }).catch(() => { try { localStorage.setItem(hyLs(y), raw); } catch (e) { svFail(e); } });
+  avIdb('readwrite', s => s.put(raw, 'h' + y)).then(() => { try { localStorage.removeItem(hyLs(y)); } catch (e) { } }).catch(() => { try { localStorage.setItem(hyLs(y), raw.charAt(0) === 'Z' ? raw : 'Z' + lzPack(lzEsc(raw))); } catch (e) { svFail(e); } });
 }
 async function hyLoad(y) {
   let raw = null; try { raw = localStorage.getItem(hyLs(y)); } catch (e) { } if (!raw) raw = await avIdb('readonly', s => s.get('h' + y)).catch(() => null);

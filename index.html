@@ -1561,7 +1561,9 @@ const FORMS = {
   '5-3-2': ['GL', 'LD', 'ZG', 'ZG', 'ZG', 'LE', 'VL', 'MC', 'MC', 'CA', 'CA']
 };
 const NEARV = { 'LD-LE': .88, 'ZG-VL': .85, 'MC-VL': .93, 'MC-MD': .93, 'MC-ME': .93, 'MD-ME': .9, 'AD-AE': .92, 'AD-CA': .86, 'AE-CA': .86, 'MD-AD': .86, 'ME-AE': .86, 'LD-MD': .8, 'LE-ME': .8, 'ZG-LD': .85, 'ZG-LE': .85, 'MC-AD': .8, 'MC-AE': .8, 'MC-CA': .78, 'VL-MD': .88, 'VL-ME': .88 };
-function fit(pos, slot) {
+const FITC = {};   // contas já feitas: posição -> vaga -> valor
+function fit(pos, slot) { const c = FITC[pos] || (FITC[pos] = {}), v = c[slot]; return v !== undefined ? v : (c[slot] = fit0(pos, slot)); }
+function fit0(pos, slot) {
   if (pos === slot) return 1;
   if (pos === 'GL' || slot === 'GL') return .3;
   return NEARV[pos + '-' + slot] || NEARV[slot + '-' + pos] || (POSG[pos] === POSG[slot] ? .9 : .65);
@@ -2507,9 +2509,13 @@ function genYouth() {
 function autoLineup(t, form) {
   const slots = FORMS[form || t.form || '4-4-2'];
   let avail = t.squad.map(P).filter(p => p && !p.inj && !p.susp); if (avail.length < 11) avail = t.squad.map(P).filter(Boolean);
-  const pairs = []; avail.forEach(p => slots.forEach((s, i) => pairs.push([p.ovr * fit(p.pos, s), p.id, i])));
-  pairs.sort((a, b) => b[0] - a[0]); const usedP = new Set(), usedS = new Set(), res = new Array(11).fill(null);
-  for (const [v, id, i] of pairs) { if (usedP.has(id) || usedS.has(i)) continue; usedP.add(id); usedS.add(i); res[i] = id; if (usedS.size === 11) break; }
+  // sempre o melhor par jogador e vaga ainda livre (no empate, o primeiro): igual a ordenar todos os pares, sem montar a lista
+  const n = avail.length, V = new Float64Array(n * 11), up = new Uint8Array(n), us = new Uint8Array(11), res = new Array(11).fill(null);
+  avail.forEach((p, i) => slots.forEach((s, j) => { V[i * 11 + j] = p.ovr * fit(p.pos, s); }));
+  for (let k = Math.min(11, n); k > 0; k--) {
+    let bv = -1, bi = -1, bj = 0; for (let i = 0; i < n; i++) if (!up[i]) for (let j = 0; j < 11; j++) if (!us[j] && V[i * 11 + j] > bv) { bv = V[i * 11 + j]; bi = i; bj = j; }
+    if (bi < 0) break; up[bi] = 1; us[bj] = 1; res[bj] = avail[bi].id;
+  }
   return res;
 }
 function getLineup(t) {
@@ -2713,7 +2719,6 @@ function simMatch(h, a, opt) {
   if (!lv) { cards(h, hl); cards(a, al); }
   ev.sort((x, y) => x.m - y.m);
   // aplica estatísticas (amistosos não contam: nem gols, nem jogos, nem cartões)
-  const sus0 = Object.values(G.players).filter(p => p.susp > 0).map(p => p.id);
   if (!opt.fr) hl.concat(al, lv ? lv.sb.map(x => x.in) : []).forEach(id => { const p = P(id); p.a++; p.ca++; });
   if (!opt.fr) ev.forEach(e => {
     const p = P(e.pid);
@@ -2725,7 +2730,7 @@ function simMatch(h, a, opt) {
   if (!opt.fr) [[h, hl, ag], [a, al, hg]].forEach(([t, lu, conc]) => {   // goleiro que não sofreu gol
     if (conc) return; const gi = FORMS[t.form || '4-4-2'].indexOf('GL'), gk = P(lu[gi]); if (gk) { gk.cs = (gk.cs || 0) + 1; gk.cl = (gk.cl || 0) + (nl(t.id) ? 0 : 1); }
   });
-  const res = { h: h.id, a: a.id, hg, ag, ev, hl, al, sus0, wx: amb.wx, pub: amb.pub }; if (opt.neu) res.neu = 1; if (lv && lv.sb.length) res.sb = lv.sb;
+  const res = { h: h.id, a: a.id, hg, ag, ev, hl, al, wx: amb.wx, pub: amb.pub }; if (opt.neu) res.neu = 1; if (lv && lv.sb.length) res.sb = lv.sb;
   const poss = R.clamp(Math.round(simPoss(h, a, sh, sa) + R.rnd(-3, 3)), 25, 75);
   const shH = Math.round(lh * 3.6 + R.rnd(2, 7)), shA = Math.round(la * 3.6 + R.rnd(2, 7));
   res.st = { poss, shH: Math.max(shH, hg), shA: Math.max(shA, ag), onH: Math.max(hg, Math.round(shH * .42)), onA: Math.max(ag, Math.round(shA * .42)), fH: R.rnd(8, 18) + Math.round(amb.y * 6), fA: R.rnd(8, 18) + Math.round(amb.y * 6), ch: sh.ovr, ca: sa.ovr };
@@ -3172,11 +3177,11 @@ function addNew(old) {
 // ---------- sorteio no estilo "fase de liga" (modelo suíço) ----------
 // pots: potes; per: adversários de cada pote; nmd: rodadas. Ninguém enfrenta clube do mesmo país (relaxado se o sorteio travar).
 function pmatch(ids, ok) {
-  let budget = 3000; const free = new Set(ids), out = [];
+  let budget = 3000; const free = new Set(ids), out = [], M = new Map(ids.map(a => [a, new Set(ids.filter(b => ok(a, b)))]));   // M: quem pode enfrentar quem (não muda durante a rodada)
   const go = () => {
     if (!free.size) return true; if (--budget < 0) return false;
     let best = null, bc = null;
-    for (const a of free) { const c = []; for (const b of free) if (ok(a, b)) c.push(b); if (!best || c.length < bc.length) { best = a; bc = c; if (!c.length) return false; } }
+    for (const a of free) { const c = [], m = M.get(a); for (const b of free) if (m.has(b)) { c.push(b); if (best && c.length >= bc.length) break; } if (!best || c.length < bc.length) { best = a; bc = c; if (!c.length) return false; } }
     free.delete(best);
     for (const b of R.shuffle(bc)) { free.delete(b); out.push([best, b]); if (go()) return true; out.pop(); free.add(b); }
     free.add(best); return false;
@@ -3814,7 +3819,7 @@ function simYouth(k, h, a, o) {
     if (mine) for (let i = R.pois(1.1); i > 0; i--) ev.push({ m: R.rnd(5, 90), t: 'y', team: t.id, name: R.pick(ro).n });
   });
   ev.sort((x, y) => x.m - y.m);
-  const res = { h: h.id, a: a.id, hg, ag, ev, hl: [], al: [], sus0: [], wx };
+  const res = { h: h.id, a: a.id, hg, ag, ev, hl: [], al: [], wx };
   if (o.cup && hg === ag) { res.pen = shootout(h.id, a.id); res.w = res.pen[0] > res.pen[1] ? h.id : a.id; } else res.w = hg > ag ? h.id : ag > hg ? a.id : 0;
   if (mine) {   // dados para a partida ao vivo (estatísticas simples) e o registro do técnico
     const shH = hg * 2 + R.rnd(5, 11), shA = ag * 2 + R.rnd(5, 11);
@@ -8113,10 +8118,14 @@ function svFail(e) {   // avisa uma vez por sessão quando o aparelho não deixa
 }
 const LZMAX = 32768;
 const lzEsc = s => s.replace(/[^\x00-\xff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
-function lzPack(s) {
-  const d = new Map(); for (let i = 0; i < 256; i++) d.set(String.fromCharCode(i), i); let n = 256, w = '', out = '';
-  for (let i = 0; i < s.length; i++) { const c = s[i], wc = w + c; if (d.has(wc)) w = wc; else { out += String.fromCharCode(32 + d.get(w)); if (n < LZMAX) d.set(wc, n++); w = c; } }
-  return w ? out + String.fromCharCode(32 + d.get(w)) : out;
+function lzPack(s) {   // o dicionário é uma tabela de números (código do trecho * 256 + letra), umas 10 vezes mais rápida que um Map de textos; o resultado é o mesmo
+  const L = s.length; if (!L) return ''; const HM = 131071, K = new Int32Array(HM + 1), V = new Uint16Array(HM + 1), B = new Uint16Array(8192), out = []; let n = 256, w = s.charCodeAt(0), b = 0;
+  const put = c => { B[b++] = 32 + c; if (b === 8192) { out.push(String.fromCharCode.apply(null, B)); b = 0; } };
+  for (let i = 1; i < L; i++) {
+    const c = s.charCodeAt(i), k = w * 256 + c + 1; let h = Math.imul(k, 0x9E3779B1) >>> 15; while (K[h] && K[h] !== k) h = (h + 1) & HM;
+    if (K[h]) w = V[h]; else { put(w); if (n < LZMAX) { K[h] = k; V[h] = n++; } w = c; }
+  }
+  put(w); out.push(String.fromCharCode.apply(null, B.subarray(0, b))); return out.join('');
 }
 function lzUnpack(z) {
   const d = []; for (let i = 0; i < 256; i++) d.push(String.fromCharCode(i)); let w = d[z.charCodeAt(0) - 32]; const out = [w];
@@ -8129,10 +8138,14 @@ let saveT = null;
 // Comprimir leva de 2 a 3 segundos num celular e trava a tela. O save online é gravado a toda hora e fica só no IndexedDB, que tem espaço: vai sem comprimir.
 const svPack = g => g.on && typeof SVDB !== 'undefined' && SVDB.db ? JSON.stringify(g) : packSave(g);
 const svKey = () => G && G.hy ? HYIX : G && G.av ? AVLS + G.av.k : G && G.on ? ONKEY : G && G.mode ? (G.mode === 'cc' ? ccKey(G.cc.id) : MDK[G.mode]) : SKEY;   // carreiras próprias (feminino e Kings League) têm save separado
-function save(now) {   // agrupa gravações seguidas (a compressão leva uma fração de segundo); save(true) grava na hora
+// Durante o jogo o save automático vai inteiro para o IndexedDB, sem compactar, para não travar a tela a cada rodada. Ao sair do app, trocar de save
+// ou salvar pelo botão, ele é gravado compactado (e volta a ter a cópia no localStorage). svPl: o último gravado está sem compactar.
+let svPl = false;
+const svLeve = k => typeof SVDB !== 'undefined' && !!SVDB.db && !!(G.hy || G.av || svSlotOf(k));
+function save(now) {   // agrupa gravações seguidas; save(true) grava na hora
   if (LVP && LVP.st === 'probe') return true;   // ensaio do dia: nada é gravado
-  if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } svWrite(svKey(), svPack(G), G); return true; } } catch (e) { svFail(e); } return false; }
-  if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } } if (G) svWrite(svKey(), svPack(G), G); } catch (e) { svFail(e); } }, G && G.on && G.on.duel ? 15000 : 2500);   // no confronto ao vivo a fila da sala já guarda cada lance
+  if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } svWrite(svKey(), svPack(G), G); svPl = false; return true; } } catch (e) { svFail(e); } return false; }
+  if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } } if (G) { const k = svKey(), l = svLeve(k); svWrite(k, l ? JSON.stringify(G) : svPack(G), G); svPl = l; } } catch (e) { svFail(e); } }, G && G.on && G.on.duel ? 15000 : 2500);   // no confronto ao vivo a fila da sala já guarda cada lance
 }
 // Só valem campeões do próprio save: tira de saves antigos os campeões reais que vinham de fábrica (Copinha, Brasileirão e
 // Libertadores femininos) e as supercopas europeias decididas antes do início da carreira.
@@ -8702,10 +8715,12 @@ function ofGet(n) {   // endereço local da imagem, pronto para usar
 function ofAdd(n, vis) {   // vis: está na tela, passa na frente de quem já esperava
   if (_ofr.has(n)) return; const l = _ofq[ofWk(OFC[n]) ? 'w' : 'e'], i = l.q.indexOf(n);
   if (i >= 0) { if (!vis) return; l.q.splice(i, 1); }
-  l.q[vis ? 'unshift' : 'push'](n); ofNext(l);
+  if (vis) _ofv.add(n); l.q[vis ? 'unshift' : 'push'](n); ofNext(l);
 }
+const _ofv = new Set();   // pedidos porque estão na tela
 function ofNext(l) {
   while (l.n < l.max && l.q.length) {
+    if (!_ofv.has(l.q[0]) && document.querySelector('#sheet.live')) { if (!l.w) l.w = setTimeout(() => { l.w = 0; ofNext(l); }, 4000); return; }   // partida ao vivo aberta: o que ninguém está vendo espera, para não engasgar o campo
     const n = l.q.shift(); if (_ofu[n]) continue; l.n++; _ofr.add(n);
     ofGet(n).then(u => { if (!_ofu[n]) _ofu[n] = u; ofSwap(n); }).catch(e => {
       const t = _oft[n] = (_oft[n] || 0) + 1, st = e && e.st, busy = st === 429 || st >= 500;
@@ -10487,6 +10502,7 @@ function pchAmb(dur, gm, st, kl) {
   return L.sort((a, b) => a.m - b.m);
 }
 // o: { H, A (com c1/c2 e short), n: 11 ou 7, form: [formação casa, formação fora], poss: posse do mandante (0-100), amb: lances de enfeite, who: as escalações do momento, para os nomes }
+const PCQ = { d: 2 };   // nitidez máxima do campo (pontos por pixel); vale até fechar o jogo
 function pchMake(o) {
   const cv = $('#pch'); if (!cv || !cv.getContext) return null; const cx = cv.getContext('2d'); if (!cx) return null;
   const KL = o.n === 7, RAT = KL ? 1.55 : 105 / 68, kit = pchKits(o.H, o.A), NM = [o.H.short || o.H.s || o.H.name || 'Casa', o.A.short || o.A.s || o.A.name || 'Fora'];
@@ -10640,14 +10656,14 @@ function pchMake(o) {
   };
   const size = () => {
     const w = Math.max(200, (cv.parentNode && cv.parentNode.clientWidth) || 320); let ww = w, hh = w / RAT; const mx = Math.max(150, PC_WIDE_LIVE.matches ? (cv.parentNode && cv.parentNode.clientHeight) || innerHeight * .5 : Math.min(320, innerHeight * .3)); if (hh > mx) { hh = mx; ww = hh * RAT; }
-    const d = Math.min(2, window.devicePixelRatio || 1);
+    const d = Math.min(PCQ.d, window.devicePixelRatio || 1);
     if (Math.round(ww) !== W || Math.round(hh) !== HH || d !== dpr) { W = Math.round(ww); HH = Math.round(hh); dpr = d; cv.width = W * dpr; cv.height = HH * dpr; cv.style.width = W + 'px'; cv.style.height = HH + 'px'; }
   };
   // arquibancada (público e cores das torcidas) e clima no campo
   const SK = alPitch(KL); if (SK) SK.S.T = NM;
   const PB = o.pub, ST = !!PB && ambOn('c'), WK = o.wx && o.wx.k, FILL = !PB || PB.cl ? 0 : o.dz ? .96 : PB.f != null ? PB.f / 100 : PB.neu ? .8 : .55; let stC = null, stK = '';
   const stands = (mx, my, fw, fh) => {
-    const key = W + 'x' + HH + 'x' + dpr;
+    const key = W + 'x' + HH;
     if (stK !== key) { stK = key; const st = Math.max(3.4, HH / 62), rd = st * .36, seat = [], ky = SK ? .5 : .62;
       for (let y = st * .6; y < HH; y += st) for (let x = st * .6; x < W; x += st) { if (x > mx * .55 && x < W - mx * .55 && y > my * ky && y < HH - my * ky) continue;
         const aw = PB.neu ? x > W / 2 : x > W * .8 && y > HH * .5, k = kit[aw ? 1 : 0], c = Math.random(); seat.push([x, y, Math.random() < FILL ? (c < .55 ? k[0] : c < .8 ? k[1] : pickR(['#e8c39e', '#8d5a3a', '#dddddd', '#444a55'])) : 0, Math.random()]); }
@@ -10710,7 +10726,10 @@ function pchMake(o) {
       if (!vr.st) { const p = (vr.t * .7) % 1; cx.fillStyle = 'rgba(77,163,255,.25)'; cx.fillRect(x0 + bw2 * .1, y0 + bh * .87, bw2 * .8, 3); cx.fillStyle = col; cx.fillRect(x0 + bw2 * (.1 + .6 * p), y0 + bh * .87, bw2 * .2, 3); }
       cx.globalAlpha = 1; cx.textBaseline = 'alphabetic'; }
   };
+  let qn = -20, qt = 0;   // mede 45 quadros depois de um começo sem contar; se o aparelho não dá conta, baixa um pouco a nitidez do campo
+  const pace = d => { if (PCQ.d <= 1 || d > 250) return; if (++qn > 0) qt += d; if (qn < 45) return; if (qt / qn > 25) PCQ.d -= .5; qn = 0; qt = 0; };
   const loop = now => {
+    if (last && mode !== 'still') pace(now - last);
     if (!alive) return; const rt = Math.min(.05, last ? (now - last) / 1000 : 0); if (mode === 'still') { last = now; J.step(0, rt, ball, hold, hold ? [hold] : []); draw(); requestAnimationFrame(loop); return; } if (!cv.isConnected) { alive = false; if (sc && sc.done) { const d = sc.done; sc = null; d(); } return; }
     const dt = rt * K; last = now; upd(dt);
     const nr = !noMotion() && (mode === 'wait' || (sc && fsh)) ? 1.32 : !noMotion() && big && net > 0 ? 1.18 : 1, ck = Math.min(1, rt * 2.6); cam.z += (nr - cam.z) * ck; cam.x += ((nr > 1 ? ab(pos, .82) : .5) - cam.x) * ck; cam.y += (.5 - cam.y) * ck;
@@ -11208,7 +11227,7 @@ const SVDB = { db: null, raw: {}, info: {}, ready: false };
 function svLs(n) { try { return localStorage.getItem(svSlotKey(n)); } catch (e) { return null; } }
 function svIdb(mode, fn) {
   return new Promise((ok, no) => { if (!SVDB.db) { no(new Error('sem IndexedDB')); return; } let r; const tx = SVDB.db.transaction('s', mode);
-    tx.oncomplete = () => ok(r && r.result); tx.onerror = tx.onabort = () => no(tx.error || new Error('IndexedDB')); try { r = fn(tx.objectStore('s')); } catch (e) { no(e); } });
+    tx.oncomplete = () => ok(r && r.result); tx.onerror = tx.onabort = () => no(tx.error || new Error('IndexedDB')); try { r = fn(tx.objectStore('s')); if (mode === 'readwrite' && tx.commit) tx.commit(); } catch (e) { no(e); } });
 }
 function svInfoOf(raw) {
   try { const g = unpackSave(raw), t0 = g.teams[g.me - 1], t = {}; Object.keys(t0).forEach(k => { const v = t0[k]; if (v == null || typeof v !== 'object') t[k] = v; });
@@ -11255,6 +11274,11 @@ function svWrite(k, raw, g) {
   const n = svSlotOf(k);
   if (!n || !SVDB.db) { localStorage.setItem(k, raw); return; }   // outros modos, ou aparelho sem IndexedDB: como antes
   const info = g ? svInfoG(g, raw) : svInfoOf(raw); SVDB.raw[n] = raw; SVDB.info[n] = info; delete svCache[n];
+  if (raw.charAt(0) !== 'Z') {   // sem compactar: a cópia do localStorage (mais velha) só sai depois de gravar aqui; se não der, volta a compactar
+    svIdb('readwrite', st => st.put({ n, raw, info }, n)).then(() => { if (SVDB.raw[n] === raw) try { localStorage.removeItem(k); delete svCache[n]; } catch (e) { } })
+      .catch(() => { if (SVDB.raw[n] !== raw) return; try { localStorage.setItem(k, 'Z' + lzPack(lzEsc(raw))); } catch (x) { svFail(x); } });
+    return;
+  }
   svIdb('readwrite', st => st.put({ n, raw, info }, n)).catch(e => { if (SVDB.raw[n] === raw && svLs(n) !== raw) svFail(e); });
   try { localStorage.setItem(k, raw); } catch (e) { try { localStorage.removeItem(k); } catch (x) { } }
 }
@@ -11312,7 +11336,7 @@ function slotWrite(n, raw) {   // apagar (raw null) ou gravar um save inteiro; o
 }
 async function slotUse(n) {   // escolhe o save n e traz ele do IndexedDB para o localStorage (onde o jogo grava)
   slotSet(n); await svTidy();
-  const r = SVDB.raw[n]; if (r != null && svLs(n) == null) { try { localStorage.setItem(svSlotKey(n), r); } catch (e) { } await svTidy(); }
+  const r = SVDB.raw[n]; if (r != null && r.charAt(0) === 'Z' && svLs(n) == null) { try { localStorage.setItem(svSlotKey(n), r); } catch (e) { } await svTidy(); }
 }
 const injTxt = nm => pick.inj ? `💰 O caixa do <b>${nm}</b> começa com <b class="gold">+${money(pick.inj)}</b> além do orçamento normal do clube.` : 'Sem injeção: o clube começa com o orçamento normal.';
 function injSync() {   // atualiza chips e texto sem redesenhar a tela (preserva o foco do campo)
@@ -11686,8 +11710,8 @@ Object.assign(A, {
 document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t || !A[t.dataset.a]) return; A[t.dataset.a](t.dataset, e); });
 document.addEventListener('change', e => { const t = e.target.closest('[data-c]'); if (t && C[t.dataset.c]) C[t.dataset.c](t.value, t); });
 document.addEventListener('input', e => { const t = e.target.closest('[data-c="price"]'); if (t) C.price(t.value); const p = e.target.closest('[data-c="pq"],[data-c="pcoach"],[data-c="cpname"],[data-c="cpage"],[data-c="cpat"],[data-c="cpovr"],[data-c="cppot"],[data-c="pinj"]'); if (p) C[p.dataset.c](p.value, p); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && saveT && G) save(true); });
-window.addEventListener('pagehide', () => { if (saveT && G) save(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (saveT || svPl) && G) save(true); });
+window.addEventListener('pagehide', () => { if ((saveT || svPl) && G) save(true); });
 // ---------- FUTEBOL FEMININO E KINGS LEAGUE: telas ----------
 Object.assign(NWKN, { fem: 'Feminino', kl: 'Kings League' });
 Object.assign(NWTP, {
