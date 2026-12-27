@@ -2742,7 +2742,7 @@ function simMatch(h, a, opt) {
   let hl = getLineup(h), al = getLineup(a), amb = ambMatch(h, a, opt); const isV = varHas(NWQ.k, opt);
   const lv = LVP && (hum(h.id) || hum(a.id)) ? lvHook({ key: 'c:' + h.id + ':' + a.id, club: 1, h, a, hl, al, opt, amb: Object.assign({}, amb, { pub: Object.assign({}, amb.pub) }), isV, mi: h.id === G.me ? 0 : 1 }) : null;
   if (lv) { hl = lv.hl; al = lv.al; amb = lv.amb; }
-  let { sh, sa, lh, la } = simLam(h, a, hl, al, opt, amb); if (!lv && !G.on) { if (h.id === G.me) lh *= bpMul(hl, G.bp); else if (a.id === G.me) la *= bpMul(al, G.bp); }   // batedores (preparo.js)
+  let { sh, sa, lh, la } = simLam(h, a, hl, al, opt, amb); if (!lv && !G.on) { if (h.id === G.me) lh *= bpMul(hl, G.bp) * enyMul(); else if (a.id === G.me) la *= bpMul(al, G.bp) * enyMul(); }   // batedores (preparo.js)
   let hg = lv ? lv.g[0] : R.pois(lh), ag = lv ? lv.g[1] : R.pois(la);
   const ev = lv ? lv.ev : [];
   const goals = (t, lu, n) => {
@@ -11003,7 +11003,7 @@ const LV_CD = 14, LV_DUR = 8, LV_ASK = 12;   // minutos até o próximo grito, d
 const LV_Q = {
   face: { mine: 1, k: 'face', n: 'Cara a cara com o goleiro', o: ['Chutar colocado', 'Dar uma cavadinha', 'Driblar o goleiro'], c: [['O goleiro ficou parado debaixo das traves.', 0], ['O goleiro saiu correndo e já está quase no chão.', 1], ['O goleiro está de pé, perdido no meio do caminho.', 2]] },
   cont: { mine: 1, k: 'cont', n: 'Contra-ataque', o: ['Chutar de fora', 'Passar para o companheiro', 'Partir para cima do zagueiro'], c: [['A defesa recuou demais e abriu espaço na entrada da área.', 0], ['Dois zagueiros fecham em você e tem gente livre do lado.', 1], ['Só um zagueiro, lento e já com cartão, no seu caminho.', 2]] },
-  fk: { mine: 1, k: 'fk', n: 'Falta perto da área', o: ['Bater direto no gol', 'Cruzar na área', 'Jogada ensaiada'], c: [['A barreira está mal armada e o goleiro não enxerga a bola.', 0], ['Seus zagueiros altos estão livres na segunda trave.', 1], ['Todo mundo do rival está dentro do gol esperando o chute.', 2]] },
+  fk: { mine: 1, k: 'fk', n: 'Falta perto da área', o: ['Bater direto no gol', 'Cruzar na área', 'Tocar curto e chutar'], c: [['A barreira está mal armada e o goleiro não enxerga a bola.', 0], ['Seus zagueiros altos estão livres na segunda trave.', 1], ['Todo mundo do rival está dentro do gol esperando o chute.', 2]] },
   cn: { mine: 1, k: 'cn', n: 'Escanteio a seu favor', o: ['Primeiro pau', 'Segundo pau', 'Cobrar curto'], c: [['O primeiro pau ficou sem marcação.', 0], ['O goleiro está preso entre os jogadores, longe do segundo pau.', 1], ['Ninguém saiu para marcar quem está perto da bandeirinha.', 2]] },
   dcont: { k: 'cont', n: 'Contra-ataque do rival', o: ['Fazer a falta e parar o lance', 'Recuar e fechar a área', 'Dar o bote'], c: [['O atacante arranca do meio com o campo todo aberto.', 0], ['São três deles contra dois seus, com a bola na ponta.', 1], ['O atacante adiantou demais a bola.', 2]] },
   dcn: { k: 'cn', n: 'Escanteio do rival', o: ['Marcar individual', 'Marcar por zona', 'Goleiro sai do gol'], c: [['O artilheiro deles está sozinho, pedindo a bola.', 0], ['Eles trocam de lugar sem parar para confundir a marcação.', 1], ['A cobrança vem alta e lenta, na pequena área.', 2]] },
@@ -11037,7 +11037,7 @@ function liveCoach(it) {
     if (club) { const t = teams.map((q, s) => s === my ? Object.assign({}, q, { style }) : q), r = simLam(t[0], t[1], lu[0], lu[1], c.opt, amb, em); L = [r.lh, r.la]; ps = simPoss(t[0], t[1], r.sh, r.sa); }
     else { const l = [c.lam[c.mi], c.lam[1 - c.mi]]; L = my === 0 ? l : [l[1], l[0]]; const d = (c.str[c.mi] - c.str[1 - c.mi]) * .9; ps = 50 + (my === 0 ? d : -d); }
     const m = LV_MENT[ment][1], o = LV_MENT[aiM][1], b = call ? LV_CALL[call.i] : null, k = Math.exp(.035 * tk);
-    if (club) [0, 1].forEach(s => { L[s] *= bpMul(lu[s], bpC(s)); });
+    if (club) [0, 1].forEach(s => { L[s] *= bpMul(lu[s], bpC(s)) * (s === my ? enyMul() : 1); });
     L[my] *= m[0] * o[1] * (b ? b[1] : 1) * k; L[opF] *= m[1] * o[0] * (b ? b[2] : 1) / k; ps += (my === 0 ? 1 : -1) * (ment * 3 - aiM * 3 + (b && call.i === 3 ? 6 : 0));
     return { L, ps: R.clamp(ps, 22, 78) };
   };
@@ -11075,7 +11075,7 @@ function liveCoach(it) {
   const overH = () => { const g = [sc[my], sc[opF]], pn = !ko && res && res.pen, r = pn ? (pn[my] > pn[opF] ? 'V' : 'D') : g[0] > g[1] ? 'V' : g[0] < g[1] ? 'D' : 'E';
     return `<div class="lvres">${r === 'V' ? '<span class="neon">VITÓRIA!</span>' : r === 'D' ? '<span class="red">DERROTA</span>' : '<span class="gold">EMPATE</span>'}${pn ? `<div class="mu" style="font-size:14px">Pênaltis: ${pn[0]} x ${pn[1]}</div>` : ''}</div>`; };
   const overF = () => { const at = res && res.att || pub && pub.n; return (at && !ambPubTx(pub) ? `<div class="mu" style="text-align:center;margin-top:6px">Público: ${at.toLocaleString('pt-BR')}</div>` : '') + (res && res.mor || '') + (res && res.oth ? `<div class="lab">Outros resultados</div>${res.oth}` : ''); };
-  const askH = () => { const q = LV_Q[ask.ty]; return `<div class="lvq"><small>${q.mine ? 'LANCE DECISIVO' : 'PERIGO'} • ${min}'</small><h4>${q.n}</h4><p>${ask.tx}</p><div class="lvo">${q.o.map((o, i) => `<button data-a="lvans" data-i="${i}"><kbd>${i + 1}</kbd>${o}</button>`).join('')}</div><div class="lvt"><i style="animation-duration:${LV_ASK}s"></i></div><div class="mu" style="font-size:12px">Sem resposta, o auxiliar decide por você.</div></div>`; };
+  const askH = () => { const q = LV_Q[ask.ty]; return `<div class="lvq"><small>${q.mine ? 'LANCE DECISIVO' : 'PERIGO'} • ${min}'</small><h4>${q.n}</h4><p>${ask.tx}</p><div class="lvo">${q.o.concat(ask.jg ? enyBt(ask.jg) : []).map((o, i) => `<button data-a="lvans" data-i="${i}"><kbd>${i + 1}</kbd>${o}</button>`).join('')}</div><div class="lvt"><i style="animation-duration:${LV_ASK}s"></i></div><div class="mu" style="font-size:12px">Sem resposta, o auxiliar decide por você.</div></div>`; };
   const pan = () => {
     const el = $('#lvp'); if (!el) return; el.classList.toggle('ask', !!ask);
     if (ask) { el.innerHTML = EI(askH()); return; }
@@ -11118,7 +11118,7 @@ function liveCoach(it) {
   };
   // ---------- lances decisivos ----------
   const mkAsk = (s, ty, vr) => {
-    const mine = s === my, q = LV_Q[ty], bk = club && { pen: 'p', fk: 'f', cn: 'c' }[q.k], tk = bk ? bpTk(lu[s], bk, bpC(s)) : null, hd = tk && q.k === 'cn' ? bpHead(lu[s], tk.id) : null, p = hd ? bpWho(hd) : tk ? bpWho(tk) : pick(s), a = { ty, s, p, vr, tk };
+    const mine = s === my, q = LV_Q[ty], bk = club && { pen: 'p', fk: 'f', cn: 'c' }[q.k], tk = bk ? bpTk(lu[s], bk, bpC(s)) : null, hd = tk && q.k === 'cn' ? bpHead(lu[s], tk.id) : null, p = hd ? bpWho(hd) : tk ? bpWho(tk) : pick(s), a = { ty, s, p, vr, tk, jg: mine && club ? enyFor(ty) : null };
     if (q.k === 'pen') { const g = Math.random(), side = g < .36 ? 0 : g < .64 ? 1 : 2; a.side = side; const tru = Math.random() < .15 ? side : R.pick([0, 1, 2]);
       const kn = ['para a esquerda', 'para o meio', 'para a direita'][tru]; a.tx = mine ? `${nwe(p.name) || 'Seu cobrador'} ajeita a bola. O goleiro parece querer ${['pular para a esquerda', 'ficar no meio', 'pular para a direita'][tru]}.` : `${nwe(p.name) || 'O cobrador deles'} olhou rápido ${kn}.`; }
     else { const k = R.pick(q.c); a.g = k[1]; a.tx = (tk ? `<b>${nwe(tk.name)}</b> ${q.k === 'cn' ? 'vai para a cobrança' : 'ajeita a bola'}. ` : mine && p.name ? '<b>' + nwe(p.name) + '</b> está com a bola. ' : '') + k[0]; }
@@ -11127,14 +11127,15 @@ function liveCoach(it) {
   const askP = (a, i) => {   // chance de sair o gol com a escolha i
     const q = LV_Q[a.ty], mine = a.s === my, d = club ? R.clamp((teamLv(a.s) + moraleMod(teams[a.s]) - teamLv(1 - a.s) - moraleMod(teams[1 - a.s])) / 260, -.08, .08) : 0;
     if (q.k === 'pen') return i === a.side ? 0 : bpPen(a.tk);   // goleiro no canto da bola sempre defende
+    if (i === 3 && a.jg) return R.clamp(enyP(a.jg, a.g) + d + bpAdd(a.tk, q.k === 'cn' ? 'c' : 'f'), .08, .66);   // jogada ensaiada (preparo.js)
     return R.clamp((mine ? (i === a.g ? .44 : .225) : (i === a.g ? .25 : .44)) + d + (a.tk ? bpAdd(a.tk, q.k === 'cn' ? 'c' : 'f') : 0), .08, .6);
   };
   const teamLv = s => { const l = lu[s].map(P).filter(Boolean); return l.reduce((x, p) => x + p.ovr, 0) / (l.length || 1); };
   const answer = (a, i, auto) => {
-    const q = LV_Q[a.ty], mine = a.s === my, pen = q.k === 'pen', ok = Math.random() < askP(a, i), good = pen ? (mine ? i !== a.side : i === a.side) : i === a.g, lab = q.o[i].replace(/^\S+\uFE0F? (?=Bater|Goleiro)/, '').toLowerCase();
+    const q = LV_Q[a.ty], mine = a.s === my, pen = q.k === 'pen', jg = i === 3 && a.jg, ok = Math.random() < askP(a, i), good = jg ? enyP(jg, a.g) >= .4 : pen ? (mine ? i !== a.side : i === a.side) : i === a.g, lab = (jg ? 'jogada ensaiada, ' + ENYJ[jg].n : q.o[i]).replace(/^\S+\uFE0F? (?=Bater|Goleiro)/, '').toLowerCase();
     log(min, `🎯 ${auto ? 'O auxiliar decide' : 'Você decide'}: ${lab}`);
     st.sh[a.s]++; if (ok) st.on[a.s]++; const w = !ok && (pen ? i === a.side : Math.random() < .55) ? 'sv' : 'wd'; if (!ok && w === 'sv') st.on[a.s]++; if (!ok) act.push([min, a.s, w]); if (!ok && !pc && !skipping) SM.ev(w, a.s); if (pen && !ok) rec({ m: min, t: 'pp', team: u ? tms[a.s].id : 0, s: a.s, pid: a.p.pid, name: a.p.name, w });
-    const cut = !mine && !pen && !ok && good, e = ok ? mkGoal(a.s, a.p, pen) : null; if (e && a.tk && !pen) { delete e.ast; delete e.astName; const x = q.k === 'fk' && i === 1 && bpHead(lu[a.s], a.tk.id); if (x) { e.pid = x.id; e.name = x.name; } if (x || q.k === 'cn') { e.ast = a.tk.id; e.astName = a.tk.name; } e.sp = x ? 'x' : q.k === 'cn' ? 'c' : 'f'; }
+    const cut = !mine && !pen && !ok && good, e = ok ? mkGoal(a.s, a.p, pen) : null; if (e && a.tk && !pen) { delete e.ast; delete e.astName; const x = q.k === 'fk' && i === 1 && bpHead(lu[a.s], a.tk.id); if (x) { e.pid = x.id; e.name = x.name; } if (x || q.k === 'cn') { e.ast = a.tk.id; e.astName = a.tk.name; } e.sp = x ? 'x' : q.k === 'cn' ? 'c' : 'f'; if (jg) enyGoal(e, jg, a.tk, lu[a.s], () => pick(a.s, { pid: a.tk.id })); } if (jg) enyUse(jg);
     const hit = () => { if (e) { apply(e, pen ? ' de pênalti' : ''); } };
     const end = () => { if (!ok) log(min, mine ? (w === 'sv' ? '🧤 O goleiro defende' : '😱 Pra fora') + (good ? '. A escolha foi boa, faltou capricho' : '. Havia opção melhor') : (pen ? '🧤 ' + (w === 'sv' ? 'Seu goleiro pega o pênalti!' : 'O rival manda para fora!') : cut ? '💪 Boa leitura: a defesa resolve o lance' : '😮‍💨 O rival desperdiça')); else if (!mine && !good && !pen) log(min, '⚠️ A defesa foi na opção errada');
       if (!mine && a.ty === 'dcont' && i === 0 && club) { const l = lu[my].filter((id, j) => id != null && slots[my][j] !== 'GL' && !yel[id]), id = l.length ? R.pick(l) : null; st.f[my]++; if (id != null) apply({ m: min, t: 'y', team: tms[my].id, s: my, pid: id, name: P(id).name }); } };
