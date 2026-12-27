@@ -10582,9 +10582,10 @@ function pchMake(o) {
     return ps.map((p, i) => Object.assign(p, { s, i, x: .5, y: .5, ph: Math.random() * 6.3, tg: null, off: 0 })); };
   const TM = [mkT(0, (o.form || [])[0]), mkT(1, (o.form || [])[1])], ALL = TM[0].concat(TM[1]);
   const J = jgMake({ TM, kit, GKC, teams: [o.H, o.A], form: o.form || [], who: o.who }), cam = { x: .5, y: .5, z: 1 }, calm = noMotion();   // J: desenho das peças (jogadores.js); cam: câmera, que chega perto nos lances decisivos e no gol
-  let fit = null, rp = null, wipe = null, shk = 0, bolaT = 0;   // fit: gravação do lance do gol; rp: replay no ar; wipe: vinheta que abre e fecha o replay; shk: tremida da câmera; bolaT: quando avisar ao som onde está a bola
+  let fit = null, rp = null, wipe = null, shk = 0, bolaT = 0, hdr = 0;   // hdr: o próximo chute é de cabeça; fit: gravação do lance do gol; rp: replay no ar; wipe: vinheta que abre e fecha o replay; shk: tremida da câmera; bolaT: quando avisar ao som onde está a bola
   let half = 0, md0 = 'play', fsh = null, pos = 0, hold = null, rcv = null, mode = 'kick', tAct = .7, sc = null, cap = null, big = null, vr = null, net = 0, nety = .5, marks = [], pend = [], amb = (o.amb || []).slice(), cool = 1.2, K = 1, last = 0, alive = true, endT = 0, clock = 0, fr = 0, W = 0, HH = 0, dpr = 1;
-  const ball = { bd: 0, x: .5, y: .5, z: 0, fx: .5, fy: .5, tx: .5, ty: .5, t: 1, d: 1, arc: 0, cb: null };
+  const ball = { bd: 0, z0: 0, z1: 0, x: .5, y: .5, z: 0, fx: .5, fy: .5, tx: .5, ty: .5, t: 1, d: 1, arc: 0, cb: null };
+  const GH = KL ? 2.5 / 25.8 : 6.2 / 68;   // meia largura do gol: maior que a real, na proporção dos bonecos
   const D = s => (s === 0) === (half === 0) ? 1 : -1;           // +1: ataca para a direita
   const ab = (s, ax) => D(s) > 0 ? ax : 1 - ax;                 // coordenada de ataque -> campo (e vice-versa)
   const aX = p => ab(p.s, p.x), aX2 = (p, s) => ab(s, p.x), dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * .65);
@@ -10594,7 +10595,7 @@ function pchMake(o) {
   const setKick = (s, snap) => { mode = 'kick'; pos = s; hold = null; rcv = null; ALL.forEach(p => { p.tg = null; if (snap) { const k = kickPos(p, p.s === s); p.x = k[0]; p.y = k[1]; } }); ball.x = ball.tx = .5; ball.y = ball.ty = .5; ball.t = 1; ball.z = 0; ball.cb = null; };
   const startPlay = s => { mode = 'play'; pos = s; hold = kickers(s)[0]; tAct = rnd(.3, .6); };
   const say = (txt, col, t) => { cap = { txt, col: col || '#fff', t: t || 1.6 }; };
-  const passTo = (x, y, d, arc, cb) => { if (hold) { J.pop(hold); if (sc || mode === 'play') SM.ev('toque', pos, ball.x); } hold = null; ball.fx = ball.x; ball.fy = ball.y; ball.tx = x; ball.ty = y; ball.t = 0; ball.d = d; ball.arc = arc || 0; ball.bd = 0; ball.cb = cb || null; };
+  const passTo = (x, y, d, arc, cb) => { if (hold) { J.pop(hold); if (sc || mode === 'play') SM.ev('toque', pos, ball.x); } hold = null; ball.fx = ball.x; ball.fy = ball.y; ball.tx = x; ball.ty = y; ball.t = 0; ball.d = d; ball.arc = arc || 0; ball.z0 = ball.z; ball.z1 = 0; ball.bd = 0; ball.cb = cb || null; };
   const passP = (p, d, arc) => { const tx = clamp(p.x + D(p.s) * .02, -.02, 1.02), ty = p.y; rcv = p; passTo(tx, ty, d || clamp(Math.hypot(tx - ball.x, ty - ball.y) / .8, .2, .85), arc != null ? arc : Math.hypot(tx - ball.x, ty - ball.y) > .3 ? .05 : 0, () => { hold = rcv; rcv = null; if (hold) pos = hold.s; }); };
   // roteiro de um lance: lista de [duração, função de início]
   const run = (steps, done) => { sc = { q: steps.slice(), t: 0, done }; nextStep(); };
@@ -10619,14 +10620,14 @@ function pchMake(o) {
     if (k === 'rd' || k === 'rc') {   // s = time de quem fez a falta
       const vt = hold && hold.s !== s ? hold : pickR(atkOf(1 - s)), of = J.find(s, nm) || atkOf(s).sort((a, b) => dist(a, vt) - dist(b, vt))[0] || TM[s][1];
       vrun(up => [[.45, () => { pos = 1 - s; hold = vt; of.tg = [vt.x, vt.y]; J.slide(of, .55); vt.tg = [vt.x + D(vt.s) * .02, vt.y]; }],
-        [1.1, () => { freeze(); ball.x = vt.x; ball.y = vt.y; marks.push({ p: vt, k: 'x', t: .8 }); up(0); if (k === 'rc') { marks.push({ p: of, k: 'r', t: 1 }); say('🟥 Vermelho: ' + (nm || NM[s]), no, 1.2); } else say('Entrada dura do ' + NM[s], '#fff', 1.2); }],
+        [1.1, () => { freeze(); ball.x = vt.x; ball.y = vt.y; marks.push({ p: vt, k: 'x', t: .8 }); J.fall(vt, 2.6); up(0); if (k === 'rc') { marks.push({ p: of, k: 'r', t: 1 }); say('🟥 Vermelho: ' + (nm || NM[s]), no, 1.2); } else say('Entrada dura do ' + NM[s], '#fff', 1.2); }],
         [1.7, () => { up(1); vShow(0, REV, 'Cartão vermelho?'); }],
         [1.5, () => { up(2); marks.push({ p: of, k: k === 'rd' ? 'r' : 'y', t: 1.5 }); SM.ev(k === 'rd' ? 'r' : 'y', s); if (k === 'rd') vShow(1, 'EXPULSÃO', nm || NM[s], no); else vShow(1, 'VIROU AMARELO', nm || NM[s], '#ffd23f'); }],
         [0, () => { vr = null; if (k === 'rd') of.off = 1; hold = vt; pos = 1 - s; mode = 'play'; tAct = .4; }]], cb, done); return;
     }
     const spot = [ab(s, KL ? .85 : 1 - 11 / 105), .5];   // pênaltis: s = time que ataca
     vrun(up => [[.7, () => { say('Lance na área do ' + NM[1 - s] + '!', kit[s][0], 1.2); pos = s; hold = null; sh.tg = [ab(s, .9), rnd(.38, .62)]; passTo(sh.tg[0], sh.tg[1], .6, .05, null); near().tg = [sh.tg[0] + D(s) * .01, sh.tg[1]]; }],
-      [k === 'pc' ? 1.1 : .5, () => { const d = near(); freeze(); marks.push({ p: sh, k: 'x', t: .8 }); if (k === 'pc') { up(0); SM.ev('pen', s); say('Pênalti para o ' + NM[s] + '!', kit[s][0], 1.2); } d.tg = [d.x, d.y]; }],
+      [k === 'pc' ? 1.1 : .5, () => { const d = near(); freeze(); marks.push({ p: sh, k: 'x', t: .8 }); J.fall(sh, 2.4); if (k === 'pc') { up(0); SM.ev('pen', s); say('Pênalti para o ' + NM[s] + '!', kit[s][0], 1.2); } d.tg = [d.x, d.y]; }],
       [1.7, () => { up(k === 'pc' ? 1 : 0); vShow(0, REV, 'Pênalti para o ' + NM[s] + '?'); }],
       [1.4, () => { up(k === 'pc' ? 2 : 1); if (k === 'pc') vShow(1, 'PÊNALTI CANCELADO', NM[s], no); else { SM.ev('pen', s); vShow(1, 'PÊNALTI!', NM[s], ok); } }],
       ...(k === 'pc' ? [[.5, () => { vr = null; ALL.forEach(p => { p.tg = null; }); passTo(ab(1 - s, .07), .5, .45, .02, null); gk.tg = [ab(1 - s, .06), .5]; }], [0, () => gkBall(1 - s)]] : [
@@ -10635,7 +10636,7 @@ function pchMake(o) {
         ...(k === 'pen' ? [...netSteps(s, nm, sh, () => up(2)), ...backKick(s)] : [[1.1, () => { SM.ev('sv', s, ball.x); up(2); say('🧤 Defendeu o pênalti!', kit[1 - s][0], 1.4); ball.t = 1; hold = gk; pos = 1 - s; }], [0, () => gkBall(1 - s)]])])], cb, done);
   };
   // batida na bola: anel no gramado, curva no ar e, nos gols, a marca de onde o replay fica lento
-  const strike = (s, x, y, bd) => { J.fx('kick', x, y, D(s)); ball.bd = calm ? 0 : bd; if (fit) fit.k = fit.t; };
+  const strike = (s, x, y, bd) => { J.fx('kick', x, y, D(s)); ball.bd = calm ? 0 : bd; if (fit) { fit.k = fit.t; fit.hd = hdr && J.hz > 0; } };
   // ---------- replay do gol ----------
   // o lance do gol é gravado enquanto acontece (posições, bola e rede) e volta em câmera lenta. Fica de fora com a partida acelerada, sem animações e no online
   const film = () => { fit = calm || o.nr ? null : { t: 0, k: 0, end: 0, f: [] }; };
@@ -10645,33 +10646,33 @@ function pchMake(o) {
     ALL.forEach((p, i) => { if (p.off) return; p.x = m(a.a[i * 2], b.a[i * 2]); p.y = m(a.a[i * 2 + 1], b.a[i * 2 + 1]); }); ball.x = m(a.b[0], b.b[0]); ball.y = m(a.b[1], b.b[1]); ball.z = m(a.b[2], b.b[2]); net = m(a.n, b.n); };
   const rpEnd = () => { const q = rp; if (!q) return; rp = null; net = 0; ALL.forEach((p, i) => { p.x = q.sv[i][0]; p.y = q.sv[i][1]; }); ball.x = ball.fx = ball.tx = q.b[0]; ball.y = ball.fy = ball.ty = q.b[1]; ball.z = 0; ball.t = 1; cam.z = 1; cam.x = cam.y = .5; J.cut(); };
   const replay = (s, nm, sh) => [[0, () => { if (!sc || !fit || K > 1 || !fit.end || fit.f.length < 12) { fit = null; return; } const f = fit.f, g = fit, u0 = Math.max(f[0].t, g.k - .8), me = sc; fit = null; let len = .1, u = u0; const u1 = f[f.length - 1].t; rp = { k: g.k }; while (u < u1) { u += rpV(u) * .02; len += .02; } rp = null;
-    sc.q.unshift([.2, () => { wipe = { s, t: 0 }; SM.rep(0, ball.x); }], [len, () => { big = null; cap = null; rp = { f, k: g.k, u: u0, i: 0, s, sc: me, nm: nm || NM[s], sh, sv: ALL.map(p => [p.x, p.y]), b: [ball.x, ball.y] }; rpSet(); cam.z = 1.7; cam.x = ball.x; cam.y = ball.y; J.cut(); }], [0, rpEnd]); }]];
-  const rpStep = dt => { const u = rp.u; rp.u += dt * rpV(rp.u); if (u < rp.k && rp.u >= rp.k) { SM.rep(1, ball.x); J.fx('kick', ball.x, ball.y, D(rp.s)); const g = ALL.indexOf(gkOf(1 - rp.s)), z = rp.f[rp.f.length - 1].a; J.dive(ALL[g], z[g * 2 + 1]); } rpSet(); if (sc.t < .2 && !rp.w) { rp.w = 1; wipe = { s: rp.s, t: 0 }; } };
+    sc.q.unshift([.2, () => { wipe = { s, t: 0 }; SM.rep(0, ball.x); }], [len, () => { big = null; cap = null; rp = { f, k: g.k, hd: g.hd, u: u0, i: 0, s, sc: me, nm: nm || NM[s], sh, sv: ALL.map(p => [p.x, p.y]), b: [ball.x, ball.y] }; rpSet(); cam.z = 1.7; cam.x = ball.x; cam.y = ball.y; J.cut(); }], [0, rpEnd]); }]];
+  const rpStep = dt => { const u = rp.u; rp.u += dt * rpV(rp.u); if (rp.hd && u < rp.k && rp.u >= rp.k - .14) { rp.hd = 0; J.head(rp.sh, 0); } if (u < rp.k && rp.u >= rp.k) { SM.rep(1, ball.x); J.fx('kick', ball.x, ball.y, D(rp.s)); const g = ALL.indexOf(gkOf(1 - rp.s)), z = rp.f[rp.f.length - 1].a; J.dive(ALL[g], z[g * 2 + 1]); } rpSet(); if (sc.t < .2 && !rp.w) { rp.w = 1; wipe = { s: rp.s, t: 0 }; } };
   cv.onclick = () => { if (rp && sc && sc.t > .2) sc.t = .2; };   // tocar no campo pula o replay
   // finalização: out = 'g' (gol), 'sv' (defesa), 'wd' (para fora), 'pt' (na trave)
   const netSteps = (s, nm, sh, hit) => [[1.25, () => { SM.ev('rede', s, ball.x); hit(); net = 1; nety = ball.y; shk = 1; if (fit) fit.end = fit.t + .4; J.party(s, ball.x, ball.y); big = { txt: 'GOL!', sub: nm || NM[s], col: kit[s][0], c2: kit[s][1], t: 0 }; say('⚽ GOL do ' + NM[s] + '!', kit[s][0], 2.2);
     const cy = Math.random() < .5 ? .1 : .9, cxp = ab(s, .9), fe = calm ? 0 : Math.floor(SMR() * 3), mates = atkOf(s); mates.forEach((p, i) => { p.tg = [cxp + rnd(-.05, .05) * (i % 3), cy + (cy < .5 ? 1 : -1) * rnd(0, .1)]; }); sh.tg = [ab(s, .96), cy];
     if (fe === 1) mates.forEach((p, i) => { const a = i * 2.4, q = .02 + i * .004; if (p !== sh) p.tg = [ab(s, .87) + Math.cos(a) * q, cy + (.5 - cy) * .35 + Math.sin(a) * q * 1.5]; else p.tg = [ab(s, .87), cy + (.5 - cy) * .35]; });   // montinho em cima de quem marcou
-    else if (fe === 2) J.slide(sh, 1.1); }]];   // de joelhos na grama
+    else if (fe === 2) J.slide(sh, 1.1); else J.plane(sh); const ls = TM[1 - s].filter(p => !p.off); ls.forEach(p => { p.tg = [p.x, p.y]; }); J.sad(ls.filter((p, i) => i % 3 !== 1), 2); }]];   // de joelhos na grama
   const backKick = s => [[.75, () => { big = null; vr = null; passTo(.5, .5, .7, .06, null); ALL.forEach(p => { const k = kickPos(p, p.s !== s); p.tg = k; }); }], [0, () => { setKick(1 - s, 0); startPlay(1 - s); }]];
   const shotSteps = (s, nm, onNet) => shot(s, 'g', nm, onNet, null, false, true);
   const shot = (s, out, nm, onNet, done, viaCorner, only) => {
-    const sh = shooter(s, nm), as = helper(s, sh), gk = gkOf(1 - s), gy = rnd(.44, .56), sy = rnd(.3, .7);
-    if (out === 'g' && !only) film(); else fit = null; let netDone = false; const hit = () => { if (!netDone) { netDone = true; if (onNet) onNet(); } };
+    const sh = shooter(s, nm), as = helper(s, sh), gk = gkOf(1 - s), gy = rnd(.435, .565), sy = rnd(.3, .7);
+    if (out === 'g' && !only) film(); else fit = null; const hd = viaCorner && hdr; hdr = 0; let netDone = false; const hit = () => { if (!netDone) { netDone = true; if (onNet) onNet(); } };
     const steps = viaCorner ? [] : [
       [.55, () => { SM.ev('atk', s); say(out === 'g' || Math.random() < .5 ? 'Ataque perigoso do ' + NM[s] + '!' : 'Ataque do ' + NM[s], kit[s][0], 1.2); as.tg = [ab(s, rnd(.6, .7)), rnd(.25, .75)]; sh.tg = [ab(s, rnd(.8, .86)), sy]; pos = s; passP(as, .5, .06); as.x += (as.tg[0] - as.x) * .5; as.y += (as.tg[1] - as.y) * .5; }],
       [.45, () => { sh.tg = [ab(s, rnd(.81, .86)), sy]; passP(sh, .42, 0); }]];
     if (viaCorner) steps.push([0, () => { rcv = null; hold = sh; }]);
     steps.push([out === 'g' ? .3 : .34, () => {
-      SM.ev('chute', s, sh.x);      hold = null; rcv = null; const tgy = out === 'g' ? gy : out === 'sv' ? rnd(.46, .54) : out === 'pt' ? (Math.random() < .5 ? .446 : .554) : (Math.random() < .5 ? rnd(.32, .4) : rnd(.6, .68));
+      SM.ev('chute', s, sh.x);      hold = null; rcv = null; const tgy = out === 'g' ? gy : out === 'sv' ? rnd(.46, .54) : out === 'pt' ? (Math.random() < .5 ? .5 - GH : .5 + GH) : (Math.random() < .5 ? rnd(.3, .38) : rnd(.62, .7));
       if (out === 'g' || out === 'sv') J.dive(gk, tgy, out === 'sv'); const tx = out === 'g' ? ab(s, 1.015) : out === 'sv' ? ab(s, .975) : out === 'pt' ? ab(s, 1) : ab(s, 1.035);
       gk.tg = out === 'g' ? [ab(s, .985), gy < .5 ? gy + .07 : gy - .07] : [ab(s, .975), tgy];
-      passTo(tx, tgy, out === 'g' ? .28 : .3, out === 'wd' ? .04 : .015, null); strike(s, sh.x, sh.y, (SMR() - .5) * .09); sh.tg = [sh.x + D(s) * .01, sh.y];
+      passTo(tx, tgy, out === 'g' ? .28 : .3, out === 'wd' ? .04 : .015, null); hdr = hd; strike(s, sh.x, sh.y, (SMR() - .5) * .09); hdr = 0; sh.tg = [sh.x + D(s) * .01, sh.y];
     }]);
     if (only) return steps.concat(netSteps(s, nm, sh, hit));   // gol que o VAR vai revisar: o resto do roteiro é do VAR
     if (out === 'g') steps.push(...netSteps(s, nm, sh, hit), ...replay(s, nm, sh), ...backKick(s));
     else if (out === 'sv') steps.push([.75, () => { SM.ev('sv', s, ball.x); J.fx('save', ball.x, ball.y, -D(s)); shk = .35; say('🧤 Defesa do goleiro!', kit[1 - s][0], 1.3); hold = gk; pos = 1 - s; }], [0, () => { mode = 'play'; tAct = .3; }]);
-    else steps.push([.6, () => { SM.ev(out, s, ball.x); say(out === 'pt' ? '😱 Na trave!' : 'Pra fora!', '#fff', 1.2); if (out === 'pt') { J.fx('post', ball.x, ball.y, -D(s)); shk = .7; passTo(ab(s, 1.04), rnd(.2, .8), .4, .03, null); } }],
+    else steps.push([.6, () => { SM.ev(out, s, ball.x); say(out === 'pt' ? '😱 Na trave!' : 'Pra fora!', '#fff', 1.2); J.sad([sh], 1.1); if (out === 'pt') { J.fx('post', ball.x, ball.y, -D(s)); shk = .7; passTo(ab(s, 1.04), rnd(.2, .8), .4, .03, null); } }],
       [.5, () => { passTo(ab(1 - s, .07), rnd(.4, .6), .45, .02, () => { hold = gk; }); pos = 1 - s; gk.tg = [ab(1 - s, .06), .5]; }], [0, () => { hold = gk; pos = 1 - s; mode = 'play'; tAct = .4; }]);
     run(steps, () => { hit(); if (done) done(); }); if (sc) { sc.hit = hit; sc.usr = done; }
   };
@@ -10680,18 +10681,18 @@ function pchMake(o) {
     run([[.7, () => { SM.ev('cn', s); say('🚩 Escanteio para o ' + NM[s], kit[s][0], 1.4); tk.tg = [ab(s, .995), cy]; passTo(ab(s, .995), cy, .6, .05, null); pos = s;
       atkOf(s).filter(p => p !== tk).forEach((p, i) => { p.tg = [ab(s, rnd(.8, .9)), rnd(.38, .62)]; }); dfs.forEach(p => { p.tg = [ab(s, rnd(.84, .93)), rnd(.36, .64)]; }); }],
     [.35, () => { hold = tk; }],
-    [.55, () => { SM.ev('cruz', s, ball.x); hold = null; const y = rnd(.42, .58); sh.tg = [ab(s, .9), y]; passTo(ab(s, .9), y, .55, .12, null); strike(s, ball.x, ball.y, (ball.y < .5 ? -1 : 1) * .07); }],
+    [.55, () => { SM.ev('cruz', s, ball.x); hold = null; const y = rnd(.42, .58); sh.tg = [ab(s, .9), y]; passTo(ab(s, .9), y, .55, .12, null); ball.z1 = J.hz; J.head(sh, .22); hdr = 1; strike(s, ball.x, ball.y, (ball.y < .5 ? -1 : 1) * .07); }],
     [0, () => { const r = Math.random(); if (r < .45) { const d = pickR(dfs); say('Zaga afasta', kit[1 - s][0], 1); passTo(ab(s, rnd(.55, .65)), rnd(.25, .75), .5, .07, null); run([[.5, () => { }], [0, () => { hold = d; d.x = ball.tx; d.y = ball.ty; pos = 1 - s; mode = 'play'; tAct = .3; }]]); }
       else { ball.x = ball.tx; ball.y = ball.ty; hold = fsh = sh; shot(s, r < .75 ? 'wd' : 'sv', '', null, null, true); fsh0(); } }]]);
   };
   const foul = (s, card, nm) => {   // s: time que comete a falta
     const vt = hold && hold.s !== s ? hold : pickR(atkOf(1 - s)), of = (card && J.find(s, nm)) || atkOf(s).sort((a, b) => dist(a, vt) - dist(b, vt))[0] || TM[s][1];
     run([[.45, () => { pos = 1 - s; hold = vt; of.tg = [vt.x, vt.y]; J.slide(of, .55); vt.tg = [vt.x + D(vt.s) * .02, vt.y]; }],
-    [card ? 1.4 : .8, () => { SM.ev(card || 'fl', s, vt.x); SM.ev('div', s, vt.x); shk = card ? .5 : .25; hold = null; ball.x = vt.x; ball.y = vt.y; marks.push({ p: vt, k: 'x', t: .8 }); of.tg = [of.x, of.y]; vt.tg = [vt.x, vt.y];
+    [card ? 1.5 : 1, () => { SM.ev(card || 'fl', s, vt.x); SM.ev('div', s, vt.x); shk = card ? .5 : .25; hold = null; ball.x = vt.x; ball.y = vt.y; marks.push({ p: vt, k: 'x', t: .8 }); J.fall(vt, card ? 1.75 : 1.2); of.tg = [of.x, of.y]; vt.tg = [vt.x, vt.y];
       if (card) { marks.push({ p: of, k: card, t: 1.5 }); say((card === 'r' ? '🟥 Expulso: ' : '🟨 Amarelo: ') + (nm || NM[s]), card === 'r' ? '#ff5a5a' : '#ffd23f', 1.6); } else say('Falta do ' + NM[s], '#fff', 1); }],
     [0, () => { if (card === 'r') of.off = 1; hold = vt; pos = 1 - s; mode = 'play'; tAct = .35; }]]);
   };
-  const injury = (s, nm) => { const p = J.find(s, nm) || pickR(atkOf(s)); run([[1.3, () => { SM.ev('i', s); hold = null; marks.push({ p, k: 'i', t: 1.4 }); say('🏥 Atendimento: ' + (nm || NM[s]), '#9fd3ff', 1.5); p.tg = [p.x, p.y]; }], [0, () => { mode = 'play'; tAct = .3; if (!hold) { const q = pickR(atkOf(pos)); if (q) passP(q, .4); } }]]); };
+  const injury = (s, nm) => { const p = J.find(s, nm) || pickR(atkOf(s)); run([[1.3, () => { SM.ev('i', s); hold = null; marks.push({ p, k: 'i', t: 1.4 }); J.fall(p, 1.9); say('🏥 Atendimento: ' + (nm || NM[s]), '#9fd3ff', 1.5); p.tg = [p.x, p.y]; }], [0, () => { mode = 'play'; tAct = .3; if (!hold) { const q = pickR(atkOf(pos)); if (q) passP(q, .4); } }]]); };
   const playAmb = a => { cool = rnd(.7, 1.2); if (a.k === 'cn') corner(a.s); else if (a.k === 'fl') foul(1 - a.s, null); else if (a.k === 'y' || a.k === 'r') foul(a.s, a.k, a.n); else if (a.k === 'i') injury(a.s, a.n); else shot(a.s, a.k, '', null, null); };
   const act = () => {
     if (!hold) return; const s = pos, hA = aX(hold);
@@ -10726,9 +10727,9 @@ function pchMake(o) {
     clock += dt; if (cap && (cap.t -= dt) <= 0) cap = null; if (big) big.t += dt; if (vr) vr.t += dt; if (net > 0) net = Math.max(0, net - dt * 1.2); cool -= dt;
     marks = marks.filter(m => (m.t -= dt) > 0);
     if (sc && (sc.t -= dt) <= 0) nextStep();
-    if (ball.t < 1) { ball.t = Math.min(1, ball.t + dt / ball.d); const t = ball.t, e = 1 - (1 - t) * (1 - t) * .35, qk = ball.arc >= .05 && ball.arc < .1 ? .8 : 1; ball.x = ball.fx + (ball.tx - ball.fx) * e; ball.y = ball.fy + (ball.ty - ball.fy) * e + ball.bd * Math.sin(Math.PI * t); ball.z = t < qk ? ball.arc * 4 * (t / qk) * (1 - t / qk) : ball.arc * 1.1 * ((t - qk) / (1 - qk)) * (1 - (t - qk) / (1 - qk));   // bola longa quica antes de chegar
-      if (t >= 1) { ball.z = 0; const cb = ball.cb; ball.cb = null; if (cb) cb(); } }
-    else if (hold) { const k = Math.min(1, dt * 14); const at = J.foot(hold); ball.x += (at[0] - ball.x) * k; ball.y += (at[1] - ball.y) * k; ball.z = 0; }
+    if (ball.t < 1) { ball.t = Math.min(1, ball.t + dt / ball.d); const t = ball.t, e = 1 - (1 - t) * (1 - t) * .35, qk = ball.arc >= .05 && ball.arc < .1 ? .8 : 1; ball.x = ball.fx + (ball.tx - ball.fx) * e; ball.y = ball.fy + (ball.ty - ball.fy) * e + ball.bd * Math.sin(Math.PI * t); ball.z = ball.z0 * (1 - t) + ball.z1 * t + (t < qk ? ball.arc * 4 * (t / qk) * (1 - t / qk) : ball.arc * 1.1 * ((t - qk) / (1 - qk)) * (1 - (t - qk) / (1 - qk)));   // bola longa quica antes de chegar
+      if (t >= 1) { ball.z = ball.z1; const cb = ball.cb; ball.cb = null; if (cb) cb(); } }
+    else if (hold) { const k = Math.min(1, dt * 14); const at = J.foot(hold); ball.x += (at[0] - ball.x) * k; ball.y += (at[1] - ball.y) * k; ball.z += ((hold.gk ? J.hz * .5 : 0) - ball.z) * k; }   // no 3D o goleiro segura com as mãos
     if (mode === 'play' && !sc && !hold && !rcv && ball.t >= 1) { const q = TM[pos].filter(p => !p.off).sort((a, b) => dist(a, ball) - dist(b, ball))[0]; if (q) rcv = q, passTo(q.x, q.y, .35, 0, () => { hold = rcv; rcv = null; }); }
     if (mode === 'play' && !sc && hold && (tAct -= dt) <= 0) act();
     const pr = mode === 'play' && !sc ? TM[1 - pos].filter(p => !p.gk && !p.off).sort((a, b) => dist(a, ball) - dist(b, ball)).slice(0, 1) : [];
@@ -10744,7 +10745,7 @@ function pchMake(o) {
       else if (pr.includes(p)) t = [ball.x - D(p.s) * .015, ball.y];
       else t = shape(p);
       if (mode === 'hyd' && !p.tg && !p.off) { if (p.hy == null) p.hy = t; t = p.hy; } else p.hy = null;
-      const dx = t[0] - p.x, dy = t[1] - p.y, d = Math.hypot(dx, dy), v = (p.tg || p === rcv || mode === 'kick' ? Math.max(.34, Math.min(.6, d * 1.5)) : p === hold ? .12 : .2) * dt;
+      const dx = t[0] - p.x, dy = t[1] - p.y, d = Math.hypot(dx, dy), v = (p.tg || p === rcv || mode === 'kick' ? Math.max(.34, Math.min(.6, d * 1.5)) : p === hold ? .12 : p === rcv || pr.includes(p) ? .22 : Math.min(.19 + .05 * Math.sin(p.ph * 5), .025 + d * 1.3)) * dt;   // perto do lugar vai no passo, longe corre, cada um no seu ritmo
       if (d > 1e-4) { const m = Math.min(1, v / d); p.x += dx * m; p.y += dy * m; }
     });
     if (fit) filmAdd(dt);
@@ -10790,15 +10791,15 @@ function pchMake(o) {
     cx.strokeStyle = 'rgba(255,255,255,.78)'; cx.lineWidth = Math.max(1, W / 360); cx.strokeRect(X(0), Y(0), fw, fh);
     cx.beginPath(); cx.moveTo(X(.5), Y(0)); cx.lineTo(X(.5), Y(1)); cx.stroke();
     cx.beginPath(); cx.arc(X(.5), Y(.5), (KL ? 3 : 9.15) * sy * fh, 0, 7); cx.stroke(); cx.fillStyle = 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(X(.5), Y(.5), 1.6, 0, 7); cx.fill();
-    const gw = (KL ? 5 : 7.32) * sy, bd = (KL ? 7 : 16.5) * sx, bw = (KL ? 13 : 40.3) * sy, sd = (KL ? 0 : 5.5) * sx, swd = 18.32 * sy, ps = (KL ? 6 : 11) * sx;
+    const gw = GH * 2, bd = (KL ? 7 : 16.5) * sx, bw = (KL ? 13 : 40.3) * sy, sd = (KL ? 0 : 5.5) * sx, swd = 18.32 * sy, ps = (KL ? 6 : 11) * sx;
     [0, 1].forEach(side => { const f = x => side ? 1 - x : x;
       const r = (x0, x1, h) => { const a = X(f(x0)), b = X(f(x1)); cx.strokeRect(Math.min(a, b), Y(.5 - h / 2), Math.abs(b - a), h * fh); };
       r(0, bd, bw); if (sd) r(0, sd, swd); cx.beginPath(); cx.arc(X(f(ps)), Y(.5), 1.4, 0, 7); cx.fill();
       if (!KL) { cx.beginPath(); const a0 = Math.acos(Math.min(1, (bd - ps) / (9.15 * sx))); cx.arc(X(f(ps)), Y(.5), 9.15 * sx * fw, side ? Math.PI - a0 : -a0, side ? Math.PI + a0 : a0); cx.stroke(); }
-      const hot = net > 0 && D(pos) * (side ? 1 : -1) > 0, gx = X(f(0)), gd = W * .0315, dir = side ? 1 : -1; J.net(cx, gx, Y(.5 - gw / 2), gd, gw * fh, dir, hot ? net : 0, (nety - .5) / gw + .5);
+      const hot = net > 0 && D(pos) * (side ? 1 : -1) > 0, gx = X(f(0)), gd = W * .0315, dir = side ? 1 : -1; if (J.d3()) { J.goal(side, { x: gx, y: Y(.5), w: gw * fh / 2, d: gd * 1.35, m: dir, k: hot ? net : 0, by: (nety - .5) / gw + .5 }); return; } J.net(cx, gx, Y(.5 - gw / 2), gd, gw * fh, dir, hot ? net : 0, (nety - .5) / gw + .5);
       cx.save(); cx.strokeStyle = '#fff'; cx.lineWidth = Math.max(1.8, W / 230); cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(gx + dir * gd * .25, Y(.5 - gw / 2)); cx.lineTo(gx, Y(.5 - gw / 2)); cx.lineTo(gx, Y(.5 + gw / 2)); cx.lineTo(gx + dir * gd * .25, Y(.5 + gw / 2)); cx.stroke(); cx.restore(); });
     const pr = Math.max(5.5, Math.min(W, HH * RAT) * (KL ? .027 : .0205)), nf = SK && !SK.S.up ? f => SK.font(f, Math.max(600, SK.S.fw)) : f => `700 ${f}px Rajdhani,'Arial Narrow',system-ui,sans-serif`, V = { X, Y, r: pr, z: dpr * (CZ > 1.05 || J.hd ? 1.32 : 1), fh, W, hold: hold || (mode === 'wait' ? fsh : null), ring: !rp && (mode === 'play' || mode === 'wait' || mode === 'still'), hop: big && net > 0 ? pos : -1, font: nf }; J.gap = pr * (J.d3() ? 2 : J.hd ? 2.35 : 2.06) / fw;
-    const bk = J.back(ball); J.floor(cx, V); if (!rp) J.refs(cx, V, refs); if (bk) J.ball(cx, V, ball, WK === 'nev'); J.players(cx, V); J.spark(cx, V);
+    const bk = J.d3(); J.floor(cx, V); if (!rp) J.refs(cx, V, refs); if (bk) J.ball(cx, V, ball, WK === 'nev'); J.players(cx, V); J.spark(cx, V);
     marks.forEach(m => { const x = X(m.p.x + m.p.ox), y0 = Y(m.p.y + m.p.oy), y = y0 - pr * (J.d3() ? 4.5 : 2.3), age = clock - (m.c0 == null ? (m.c0 = clock) : m.c0), e = Math.min(1, age * 5), k = e < 1 ? e * (2.2 - 1.2 * e) : 1;
       if (m.k === 'y' || m.k === 'r') { cx.save(); cx.translate(x, y); cx.rotate(-.12); cx.scale(k * 1.15, k * 1.15); cx.fillStyle = m.k === 'r' ? '#e53935' : '#ffd23f'; cx.fillRect(-pr * .5, -pr * .75, pr, pr * 1.5); cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(-pr * .5, -pr * .75, pr * .32, pr * 1.5); cx.strokeStyle = '#111'; cx.lineWidth = 1; cx.strokeRect(-pr * .5, -pr * .75, pr, pr * 1.5); cx.restore(); }
       else if (m.k === 'i') { const q = pr * .82 * k; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, q, 0, 7); cx.fill(); cx.strokeStyle = '#e53935'; cx.lineWidth = q * .42; cx.beginPath(); cx.moveTo(x - q * .55, y); cx.lineTo(x + q * .55, y); cx.moveTo(x, y - q * .55); cx.lineTo(x, y + q * .55); cx.stroke(); }
@@ -10837,7 +10838,7 @@ function pchMake(o) {
   setKick(0, 1); size(); draw(); requestAnimationFrame(loop);
   // lance decisivo: o time se posiciona e espera a escolha do técnico; depois o lance sai do mesmo lugar
   const penShot = (s, nm, out, hit0, done) => { let dn = 0; const hit = () => { if (!dn++) hit0(); }; if (out === 'g') film(); else fit = null; const sh = shooter(s, nm), gk = gkOf(1 - s), g = out === 'g', y = Math.random() < .5 ? rnd(.455, .47) : rnd(.53, .545);
-    run([[.35, () => { sh.tg = [ab(s, KL ? .83 : .885), .5]; gk.tg = [ab(s, .985), .5]; }], [.32, () => { SM.ev('chute', s, ball.x); gk.x = ab(s, .985); passTo(ab(s, g ? 1.015 : out === 'sv' ? .978 : 1.035), out === 'wd' ? (y < .5 ? .43 : .57) : y, .28, .01, null); strike(s, ball.x, ball.y, 0); J.dive(gk, g ? 1 - y : y, out === 'sv'); gk.tg = [ab(s, .98), g ? 1 - y : y]; }],
+    run([[.35, () => { sh.tg = [ab(s, KL ? .83 : .885), .5]; gk.tg = [ab(s, .985), .5]; }], [.32, () => { SM.ev('chute', s, ball.x); gk.x = ab(s, .985); passTo(ab(s, g ? 1.015 : out === 'sv' ? .978 : 1.035), out === 'wd' ? (y < .5 ? .37 : .63) : y, .28, .01, null); strike(s, ball.x, ball.y, 0); J.dive(gk, g ? 1 - y : y, out === 'sv'); gk.tg = [ab(s, .98), g ? 1 - y : y]; }],
       ...(g ? [...netSteps(s, nm, sh, hit), ...replay(s, nm, sh), ...backKick(s)] : [[1.1, () => { SM.ev(out, s, ball.x); say(out === 'sv' ? '🧤 Defendeu o pênalti!' : '😱 Pênalti para fora!', kit[1 - s][0], 1.4); ball.t = 1; hold = gk; pos = 1 - s; }], [0, () => gkBall(1 - s)]])], () => { hit(); if (done) done(); });
     if (sc) { sc.hit = hit; sc.usr = done; } };
   const clr = () => { sc = null; vr = null; big = null; cap = null; ALL.forEach(p => { p.tg = null; }); };
@@ -10848,11 +10849,11 @@ function pchMake(o) {
       clr(); mode = 'wait'; pos = s; hold = null; rcv = null; ball.cb = null; const sh = fsh = shooter(s, nm), cy = k === 'cn' ? .005 : rnd(.38, .62), bx = k === 'pen' ? (KL ? .85 : 1 - 11 / 105) : k === 'face' ? .86 : k === 'fk' ? .76 : k === 'cn' ? .995 : .68, by = k === 'pen' ? .5 : cy;
       const box = k === 'pen' ? () => [rnd(.7, .79), rnd(.2, .8)] : k === 'cn' ? () => [rnd(.85, .93), rnd(.36, .64)] : k === 'fk' ? () => [rnd(.82, .9), rnd(.3, .7)] : () => [rnd(.62, .8), rnd(.2, .8)];
       atkOf(s).forEach(p => { const b = p.bx > .3 ? box() : [.5, p.by]; p.tg = [ab(s, b[0]), b[1]]; }); atkOf(1 - s).forEach((p, i) => { const b = k === 'cont' || k === 'face' ? (i < 2 ? [bx + .07, by + (i ? .09 : -.09)] : [rnd(.45, .62), rnd(.2, .8)]) : k === 'fk' && i < 4 ? [bx + .085, by + (i - 1.5) * .028] : box(); p.tg = [ab(s, b[0]), b[1]]; });
-      sh.tg = [ab(s, bx - .015), k === 'cn' ? .02 : by]; gkOf(1 - s).tg = [ab(s, .98), .5]; passTo(ab(s, bx), by, .55, .05, null); say(txt, kit[s][0], 99);
+      if (k === 'cn') { const tk = helper(s, sh); tk.tg = [ab(s, .985), .01]; sh.tg = [ab(s, .87), rnd(.42, .58)]; } else sh.tg = [ab(s, bx - .015), by]; gkOf(1 - s).tg = [ab(s, .98), .5]; passTo(ab(s, bx), by, .55, .05, null); say(txt, kit[s][0], 99);
     },
     solve(s, k, out, nm, hit, done) {
       clr(); mode = 'play'; pos = s; const sh = shooter(s, nm);
-      if (k === 'pen') penShot(s, nm, out, hit, done); else { if (k === 'cn') { fsh = sh; const y = rnd(.42, .58); run([[.55, () => { SM.ev('cruz', s, ball.x); fsh.tg = [ab(s, .9), y]; passTo(ab(s, .9), y, .55, .12, null); strike(s, ball.x, ball.y, (ball.y < .5 ? -1 : 1) * .07); }], [0, () => { shot(s, out, nm, hit, done, true); }]]); if (sc) { sc.hit = hit; sc.usr = done; } } else { hold = sh; shot(s, out, nm, hit, done, true); } }
+      if (k === 'pen') penShot(s, nm, out, hit, done); else { if (k === 'cn') { fsh = sh; const y = rnd(.42, .58); run([[.55, () => { SM.ev('cruz', s, ball.x); fsh.tg = [ab(s, .9), y]; passTo(ab(s, .9), y, .55, .12, null); ball.z1 = J.hz; J.head(fsh, .22); hdr = 1; strike(s, ball.x, ball.y, (ball.y < .5 ? -1 : 1) * .07); }], [0, () => { shot(s, out, nm, hit, done, true); }]]); if (sc) { sc.hit = hit; sc.usr = done; } } else { hold = sh; shot(s, out, nm, hit, done, true); } }
       fsh0();
     },
     min(m) { while (amb.length && amb[0].m <= m) pend.push(amb.shift()); pend = pend.filter(a => a.m >= m - 6 || a.k === 'y' || a.k === 'r' || a.k === 'i').slice(-3); if (mode === 'kick' && !sc && m <= 1) startPlay(0); },
