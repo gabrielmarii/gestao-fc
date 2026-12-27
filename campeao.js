@@ -8,7 +8,7 @@
 // ===================== nome do título: "Campeão ..." =====================
 // texto único, ou [masculino, feminino]. O que não está aqui vira "da/do" + nome da competição.
 const CP_TI = {
-  lib: 'da América', flib: 'da América', ucl: 'da Europa', mund: 'do mundo', fmund: 'do mundo', wc: 'do mundo', wwc: 'do mundo', oly: ['olímpico', 'olímpica'], euro: 'da Europa', fz: 'da Finalíssima', liga: ['brasileiro', 'brasileira'], fem: ['brasileiro', 'brasileira'], inter: 'Intercontinental', sup: 'da Supercopa', rec: 'da Recopa', sula: 'da Sul-Americana', uel: 'da Europa League', uecl: 'da Conference League', uyl: 'da Youth League',
+  lib: 'da América', flib: 'da América', ucl: 'da Europa', mund: 'do mundo', fmund: 'do mundo', wc: 'do mundo', wwc: 'do mundo', oly: ['olímpico', 'olímpica'], euro: 'da Europa', ca: 'da América', fz: 'da Finalíssima', liga: ['brasileiro', 'brasileira'], fem: ['brasileiro', 'brasileira'], inter: 'Intercontinental', sup: 'da Supercopa', rec: 'da Recopa', sula: 'da Sul-Americana', uel: 'da Europa League', uecl: 'da Conference League', uyl: 'da Youth League',
   b: 'da Série B', c: 'da Série C', d: 'da Série D', ne: 'do Nordeste', cop: 'da Copinha', kl: 'da Kings League', ENG: ['inglês', 'inglesa'], ESP: ['espanhol', 'espanhola'], ITA: ['italiano', 'italiana'], GER: ['alemão', 'alemã'], FRA: ['francês', 'francesa'], facup: 'da Copa da Inglaterra',
   uAC: ['acreano', 'acreana'], uAL: ['alagoano', 'alagoana'], uAM: 'amazonense', uAP: 'amapaense', uBA: ['baiano', 'baiana'], uCE: 'cearense', uDF: 'brasiliense', uES: 'capixaba', uGO: ['goiano', 'goiana'], uMA: 'maranhense', uMG: ['mineiro', 'mineira'], uMS: 'sul-mato-grossense', uMT: 'mato-grossense', uPA: 'paraense',
   uPB: ['paraibano', 'paraibana'], uPE: ['pernambucano', 'pernambucana'], uPI: 'piauiense', uPR: 'paranaense', uRJ: 'carioca', uRN: 'potiguar', uRO: 'rondoniense', uRR: 'roraimense', uRS: ['gaúcho', 'gaúcha'], uSC: 'catarinense', uSE: ['sergipano', 'sergipana'], uSP: 'paulista', uTO: 'tocantinense'
@@ -80,8 +80,8 @@ const CP_F = {
 };
 function cpOf(k) {   // visual completo de uma competição
   const K = k === 'est' ? bjKey(k) : k, F = alFam(K), a = arOf({ fmund: 'mund', flib: 'lib', fcb: 'copa' }[K] || K);
-  const fm = K === 'kl' || K === 'uecl' || K === 'uyl' ? K : K === 'wwc' ? 'mdf' : K === 'fmund' ? 'mund' : CP_F[a.fam] ? a.fam : a.fam === 'br' ? 'br' : 'x';
-  const own = { kl: 1, uecl: 1, uyl: 1, mdf: 1 }[fm], bg = fm === 'kl' ? kgBg(0) : own ? F.bg : fm === 'mdo' ? 'linear-gradient(rgba(16,22,79,.8),rgba(16,22,79,.72) 34%,rgba(16,22,79,.1) 70%),' + a.bg : a.bg; let V = CP_F[fm], q = V && V.q;
+  const fm = K === 'kl' || K === 'uecl' || K === 'uyl' ? K : K === 'wwc' ? 'mdf' : K === 'fmund' ? 'mund' : CP_F[a.fam] || a.fam === 'cam' ? a.fam : a.fam === 'br' ? 'br' : 'x';
+  const own = { kl: 1, uecl: 1, uyl: 1, mdf: 1 }[fm], bg = fm === 'kl' ? kgBg(0) : own ? F.bg : fm === 'mdo' ? 'linear-gradient(rgba(16,22,79,.8),rgba(16,22,79,.72) 34%,rgba(16,22,79,.1) 70%),' + a.bg : a.bg; let V = fm === 'cam' ? kaCp() : CP_F[fm], q = V && V.q;
   if (fm === 'br') { q = [/--ark:([^;]+)/.exec(a.css)[1], 0, /--arb:([^;]+)/.exec(a.css)[1]]; V = { s: 'los', p: [[F.ac, F.ak], [q[2], '#fff'], [q[2], '#fff']], c: [F.ac, '#ffffff', q[2]], f: 'los' }; }
   let ac = F.ac;
   if (fm === 'x') { const b = !AL_X[alUF(K) || K] && BJ_COR[K], o = b ? [b[0], b[2]] : F.o ? F.o[1] : [F.ac, F.ak], h = _hsl(o[0]), dk = _hex(h[0], Math.min(.7, h[1]), .3); if (b) ac = b[3]; q = o; V = { s: 'mole', p: [[ac, F.ak], [dk, '#fff'], [dk, '#fff']], c: [ac, o[0], o[1]], f: 'fita' }; }
@@ -90,7 +90,7 @@ function cpOf(k) {   // visual completo de uma competição
 }
 const cpCup = (v, h) => v.cup === 'kl' ? `<img class="arcup" src="taca-kings.svg" height="${h}" alt="">` : arCupSvg(v.cup, h);
 function cpMk(v, nm, y) {   // marca da competição no topo
-  const k = v.K, e = isSP(k) ? '' : { ucl: () => uclBola(44), uel: () => uelMk(50), ENG: () => eplMarca(34), c: () => cscMk(66, { n: 1 }), b: () => sbMarca(46), ESP: () => esMk('laliga', 26), cdr: () => esMk('rey', 42, '', 'c'), sesp: () => esMk('sup', 62), sup: () => supEm(54), wc: () => cmEm(y, 58), cop: () => coMk(36, y), kl: () => kgLk(G.kl ? G.kl.sp : 0, 54) }[k];
+  const k = v.K, e = isSP(k) ? '' : { ucl: () => uclBola(44), uel: () => uelMk(50), ENG: () => eplMarca(34), c: () => cscMk(66, { n: 1 }), b: () => sbMarca(46), ESP: () => esMk('laliga', 26), cdr: () => esMk('rey', 42, '', 'c'), sesp: () => esMk('sup', 62), sup: () => supEm(54), wc: () => cmEm(y, 58), ca: () => kaEm(92, { y: y || kaNow().y, h: kaId() }), cop: () => coMk(36, y), kl: () => kgLk(G.kl ? G.kl.sp : 0, 54) }[k];
   return `<i class="cem">${e ? e() : compLogo(k, nm) || ''}</i>`;
 }
 const cpHd = (v, nm, y, club, t, sub) => `<header class="ceh">${cpMk(v, nm, y)}<p class="cec">${nwe(club)}</p><h2 class="cet${t.some(x => x.length > 18) ? ' m' : ''}">${t.map(x => `<span>${nwe(x)}</span>`).join(' ')}</h2><p class="ces">${nwe(sub)}</p></header>`;
