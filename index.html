@@ -10764,6 +10764,7 @@ function pchMake(o) {
   // arquibancada (público e cores das torcidas) e clima no campo
   const SK = alPitch(KL); if (SK) SK.S.T = NM;
   const PB = o.pub, ST = !!PB && ambOn('c'), WK = o.wx && o.wx.k, FILL = !PB || PB.cl ? 0 : o.dz ? .96 : PB.f != null ? PB.f / 100 : PB.neu ? .8 : .55; let stC = null, stK = '', stS = [];
+  const FAN = ST && !PB.cl && !KL && FILL > 0 ? esFans({ T: [o.H, o.A], kit, fill: Math.min(.97, FILL), neu: PB.neu, dz: o.dz }) : null; if (FAN) FAN.show('mos', 0, 0, 8);   // estadio.js
   const stands = (mx, my, fw, fh) => {
     const key = W + 'x' + HH;
     if (stK !== key) { stK = key; const st = Math.max(3.4, HH / 62), rd = st * .36, seat = [], ky = SK ? .5 : .62;
@@ -10788,13 +10789,13 @@ function pchMake(o) {
     const f = Math.max(10, Math.round(HH * .06)), t = WX[WK].i + ' ' + o.wx.t + '°'; cx.font = `700 ${f}px Rajdhani,system-ui,sans-serif`; cx.textAlign = 'left'; const w = cx.measureText(t).width + f; cx.fillStyle = 'rgba(8,14,10,.72)'; cx.fillRect(4, HH - f * 1.5 - 3, w, f * 1.5); cx.fillStyle = '#fff'; cx.fillText(t, 4 + f / 2, HH - f * .45 - 3);
   };
   // câmera escolhida (estadio.js): só com os bonecos 3D; segue a bola um pouco à frente do ataque
-  let cmN = esCam(); const cmi = () => J.d3() ? cmN : 0, camTo = k => { const c = cmi() && mode !== 'end', x = c ? ball.x + (mode === 'play' ? D(pos) * .05 : 0) : .5, y = c ? mode === 'hyd' ? 0 : ball.y : .5; cam.x += (x - cam.x) * k; cam.y += (y - cam.y) * k; }, cmB = esBtn(cv, () => !!J.d3());
+  let cmN = esCam(); const cmi = () => J.d3() ? cmN : 0, camTo = k => { const c = cmi() && mode !== 'end', x = c ? ball.x + (mode === 'play' ? D(pos) * .05 : 0) : .5, y = c ? mode === 'hyd' ? 0  : ball.y - (FAN && !rp && !fsh && cmi() < 3 && FAN.on(clock) ? .24 : 0) : .5; cam.x += (x - cam.x) * k; cam.y += (y - cam.y) * k; }, cmB = esBtn(cv, () => !!J.d3());
   window.__cam = () => { cmN = esCam(); cam.z = 1; camTo(1); if (cmB) cmB(); };
   const draw = () => {
     if (fr++ % 20 === 0) { size(); if (cmB) cmB(); } cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const mx = W * (ST ? .06 : .045), my = HH * (SK ? ST ? .16 : .1 : ST ? .115 : .07), fw = W - 2 * mx, fh = HH - 2 * my, X = x => mx + x * fw, Y = y => my + y * fh, sx = KL ? 1 / 40 : 1 / 105, sy = KL ? 1 / 25.8 : 1 / 68;
     const CZ = cam.z, VW = esView(cmi(), W, HH, X(cam.x), Y(cam.y), cmi() ? 1 + (CZ - 1) * .35 : CZ, D((SMO && SMO.my) || 0)), lens = () => cx.transform(...VW.m); cx.save(); if (shk > .02 && !calm) cx.translate(Math.sin(fr * 2.1) * shk * HH * .012, Math.cos(fr * 2.7) * shk * HH * .012); esBack(cx, VW, W, HH); lens();
-    if (ST) stands(mx, my, fw, fh); else { cx.fillStyle = '#1b7339'; cx.fillRect(0, 0, W, HH); }
+    if (ST) { stands(mx, my, fw, fh); if (FAN) FAN.draw(cx, { E: VW, W, H: HH, d: dpr, t: clock, hot: !!big && net > 0, s: pos, y1: my * (SK ? .5 : .62), x1: mx * .55, dir: D((SMO && SMO.my) || 0) }); } else { cx.fillStyle = '#1b7339'; cx.fillRect(0, 0, W, HH); }
     if (SK) { const bh = HH * .056, bx0 = ST ? mx * .55 : 0, by0 = ST ? my * .5 : HH * .008; SK.boards(cx, bx0, W - bx0 * 2, by0, HH - by0 - bh, bh, dpr, clock, big && !vr, pos); SK.grass(cx, X(0), Y(0), fw, fh, dpr); }
     else { const ns = KL ? 8 : 12; cx.fillStyle = '#20813f'; for (let i = 0; i < ns; i += 2) cx.fillRect(X(i / ns), Y(0), fw / ns, fh); } wxField(X, Y, fw, fh);
     cx.strokeStyle = 'rgba(255,255,255,.78)'; cx.lineWidth = Math.max(1, W / 360); cx.strokeRect(X(0), Y(0), fw, fh);
@@ -10813,7 +10814,7 @@ function pchMake(o) {
       if (m.k === 'y' || m.k === 'r') { cx.save(); cx.translate(x, y); cx.rotate(-.12); cx.scale(k * 1.15, k * 1.15); cx.fillStyle = m.k === 'r' ? '#e53935' : '#ffd23f'; cx.fillRect(-pr * .5, -pr * .75, pr, pr * 1.5); cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(-pr * .5, -pr * .75, pr * .32, pr * 1.5); cx.strokeStyle = '#111'; cx.lineWidth = 1; cx.strokeRect(-pr * .5, -pr * .75, pr, pr * 1.5); cx.restore(); }
       else if (m.k === 'i') { const q = pr * .82 * k; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, q, 0, 7); cx.fill(); cx.strokeStyle = '#e53935'; cx.lineWidth = q * .42; cx.beginPath(); cx.moveTo(x - q * .55, y); cx.lineTo(x + q * .55, y); cx.moveTo(x, y - q * .55); cx.lineTo(x, y + q * .55); cx.stroke(); }
       else { cx.strokeStyle = '#fff'; cx.lineCap = 'round'; cx.lineWidth = pr * .24; cx.globalAlpha = Math.max(0, 1 - age * 1.6); cx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .3, d = pr * (1.35 + age * 2.4); cx.moveTo(x + Math.cos(a) * d, y0 + Math.sin(a) * d); cx.lineTo(x + Math.cos(a) * (d + pr * .6), y0 + Math.sin(a) * (d + pr * .6)); } cx.stroke(); cx.globalAlpha = 1; } }); cx.restore();   // pancada
-    if (!bk) J.ball(cx, V, ball, WK === 'nev'); cx.restore(); wxSky(); if (SK) SK.cup(cx, W, HH); if (ST && !PB.cl) { if (o.dz) dzField(cx, W, HH, clock, o.dz, kit, SK && SK.S.ac); if (SK) SK.fire(cx, W, HH, clock); }
+    if (!bk) J.ball(cx, V, ball, WK === 'nev'); cx.restore(); wxSky(); if (SK) SK.cup(cx, W, HH); if (ST && !PB.cl && !VW.i) { if (o.dz) dzField(cx, W, HH, clock, o.dz, kit, SK && SK.S.ac); if (SK) SK.fire(cx, W, HH, clock); }
     if (rp) { const f = Math.max(11, Math.round(HH * .07)), on = Math.floor(clock * 2.5) % 2; cx.font = `700 ${f}px Rajdhani,system-ui,sans-serif`; cx.textAlign = 'left'; cx.textBaseline = 'middle'; const t = 'REPLAY  ' + rp.nm, w = cx.measureText(t).width + f * 2.2; cx.fillStyle = 'rgba(8,12,18,.86)'; cx.fillRect(6, 6, w, f * 1.6); cx.fillStyle = kit[rp.s][0]; cx.fillRect(6, 6 + f * 1.6, w, Math.max(2, f * .16)); if (on) { cx.fillStyle = '#ff3b3b'; cx.beginPath(); cx.arc(6 + f * .85, 6 + f * .8, f * .3, 0, 7); cx.fill(); } cx.fillStyle = '#fff'; cx.fillText(t, 6 + f * 1.5, 6 + f * .86); cx.textBaseline = 'alphabetic'; }
     if (wipe) { const k = wipe.t / .42, sl = HH * .45, w = W * 1.5, x = -w - sl + k * (W + w + sl), b = (a, e, c) => { cx.fillStyle = c; cx.beginPath(); cx.moveTo(x + a + sl, 0); cx.lineTo(x + e + sl, 0); cx.lineTo(x + e, HH); cx.lineTo(x + a, HH); cx.fill(); }; b(0, w, kit[wipe.s][1]); b(W * .07, w - W * .07, kit[wipe.s][0]); }   // vinheta nas cores de quem marcou
     const font = (sz, w) => SK && !w ? SK.font(sz) : `${w || 700} ${sz}px Rajdhani,'Arial Narrow',system-ui,sans-serif`, capT = cap ? SK ? SK.tx(cap.txt) : cap.txt : '';
@@ -10870,7 +10871,7 @@ function pchMake(o) {
     vr(k, s, nm, cb, done) { sc = null; ALL.forEach(p => { p.tg = null; }); cap = null; big = null; vr = null; mode = 'play'; varPlay(k, s, nm, cb, done); },
     goal(s, nm, onNet, done) { sc = null; ALL.forEach(p => { p.tg = null; }); cap = null; big = null; if (mode !== 'play') { mode = 'play'; } shot(s, 'g', nm, onNet, done); },
     flush(callDone) { if (!sc) return; const h = sc.hit, u = sc.usr; sc = null; big = null; vr = null; ALL.forEach(p => { p.tg = null; }); mode = 'play'; rcv = null; ball.t = 1; hold = kickers(pos)[0]; if (h) h(); if (callDone && u) u(); },
-    half() { sc = null; if (!half) J.flip(); half = 1; pend = []; setKick(1, 1); say('2º tempo', '#fff', 1.2); run([[.5, () => { }], [0, () => startPlay(1)]]); },
+    half() { if (FAN) FAN.show('pano', 0, clock, 7); sc = null; if (!half) J.flip(); half = 1; pend = []; setKick(1, 1); say('2º tempo', '#fff', 1.2); run([[.5, () => { }], [0, () => startPlay(1)]]); },
     hyd(on) { if (on) { sc = null; big = null; ALL.forEach(p => { p.tg = null; }); mode = 'hyd'; hold = null; rcv = null; ball.t = 1; say('💧 Pausa para hidratação', '#9fd3ff', 30); } else { cap = null; ALL.forEach(p => { p.hy = null; }); mode = 'play'; hold = pickR(atkOf(pos)) || null; tAct = .5; } },
     end() { sc = null; big = null; ALL.forEach(p => { p.tg = null; }); mode = 'end'; hold = null; rcv = null; say('🏁 Fim de jogo', '#fff', 99); },
     rep: () => !!rp, speed(v) { K = v >= 8 ? 3 : v >= 3 ? 1.8 : 1; },
