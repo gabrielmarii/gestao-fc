@@ -1,5 +1,5 @@
 /* Gestão FC: modo livre, na temporada online (G.on.fl) e na carreira sozinho (G.fl).
-   RETIRADO DO JOGO na v133: não dá mais para começar. O motor fica só para as salas e os saves que já estavam nesse modo.
+   RETIRADO DO JOGO na v134: não dá mais para começar. O motor fica só para as salas e os saves que já estavam nesse modo.
    Os clubes dos técnicos disputam todas as competições de clubes numa temporada só: Série A, Copa do Brasil, estadual, Copa do Nordeste, Copa Verde,
    Sul-Sudeste, Supercopa, Recopa, Libertadores, Sul-Americana, Mundial, Intercontinental, Champions, Europa League, Conference, as cinco grandes ligas da
    Europa e as copas e supercopas nacionais delas. flOn() (index.html) diz se o modo está ligado; o motor chama as funções fl* nos pontos em que o mundo muda.
