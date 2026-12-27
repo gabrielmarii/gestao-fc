@@ -11,23 +11,25 @@ const dir = process.argv[2], limit = Date.now() + (Number(process.argv[3]) || 8)
 if (!dir) { console.error('Informe a pasta de destino.'); process.exit(1); }
 mkdirSync(dir, { recursive: true });
 
-const PX = 200;   // lado da imagem final: cobre a ficha do jogador em tela de alta densidade
+const PX = 160;   // lado da imagem final: nítida na ficha do jogador sem pesar no APK
 const src = readFileSync(new URL('../fotos.js', import.meta.url), 'utf8'), a = src.indexOf('const FTD = `') + 13;
 const jobs = [...new Map(src.slice(a, src.indexOf('`;', a)).trim().split('\n').map(l => l.split('|')).map(([, , m, b]) => {
   if (!/^[a-z0-9]+$/i.test(m) || !/^-?\d+,-?\d+,\d+$/.test(b)) throw new Error('Linha fora do padrão no fotos.js: ' + m);
-  return [m, { m, b: b.split(',').map(Number), f: `${m}-${b.replace(/,/g, '_')}.webp` }];   // o recorte faz parte do nome: se mudar, baixa de novo
+  return [m, { m, b: b.split(',').map(Number), f: `${m}-${b.replace(/,/g, '_')}-${PX}.webp` }];   // o recorte faz parte do nome: se mudar, baixa de novo
 })).values()];
+// mesmos endereços de ftUrl, no fotos.js: P + número = Premier League, U + número = UEFA
+const url = m => m[0] === 'U' ? `https://img.uefa.com/imgml/TP/players/1/2027/324x324/${m.slice(1)}.jpg` : m[0] === 'P' ? `https://resources.premierleague.com/premierleague25/photos/players/110x140/${m.slice(1)}.png` : `https://r2.thesportsdb.com/images/media/player/cutout/${m}.png`;
 const have = new Set(readdirSync(dir).filter(f => f.endsWith('.webp') && statSync(join(dir, f)).size > 300));
 
 async function get(j) {
   const tmp = join(tmpdir(), j.m + '.png');
   for (let t = 1; t <= 4 && Date.now() < limit; t++) {
     try {
-      const r = await fetch(`https://r2.thesportsdb.com/images/media/player/cutout/${j.m}.png`, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; photo-fetch/1.0)' }, signal: AbortSignal.timeout(30000) });
+      const r = await fetch(url(j.m), { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; photo-fetch/1.0)' }, signal: AbortSignal.timeout(30000) });
       if (r.ok) {
         writeFileSync(tmp, Buffer.from(await r.arrayBuffer()));
-        const [w, h] = (await run('identify', ['-format', '%w %h', tmp])).stdout.split(' ').map(Number), [c, y, l] = j.b, s = Math.round(l / 100 * w), sg = v => (v < 0 ? '' : '+') + v;
-        await run('convert', [tmp, '-background', 'none', '+repage', '-crop', `${s}x${s}${sg(Math.round(c / 100 * w - s / 2))}${sg(Math.round(y / 100 * h))}!`, '-flatten', '-resize', `${PX}x${PX}`, '-quality', '82', join(dir, j.f)]);
+        const w = Number((await run('identify', ['-format', '%w', tmp])).stdout), [c, y, l] = j.b, s = Math.round(l / 100 * w), sg = v => (v < 0 ? '' : '+') + v;
+        await run('convert', [tmp, '-background', 'none', '+repage', '-crop', `${s}x${s}${sg(Math.round(c / 100 * w - s / 2))}${sg(Math.round(y / 100 * w))}!`, '-flatten', '-resize', `${PX}x${PX}`, '-quality', '76', join(dir, j.f)]);
         have.add(j.f); rmSync(tmp, { force: true }); return;
       }
       j.err = 'HTTP ' + r.status; if (r.status !== 429 && r.status < 500) return;
