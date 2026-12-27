@@ -55,6 +55,17 @@ const ogFam = () => { const p = ogP(); return { cup: 'oly', fam: p ? 'olp' : 'ol
 AR_CUP.oly = [['#0a6fb8', 'M12 0h26l22 52-13 17z'], ['#ffd400', 'M20 0h9l24 60-5 7z'], ['#3aab35', 'M88 0H62L40 52l13 17z'], ['#ffffff', 'M80 0h-9L47 60l5 7z'], ['G', 'M50 61a44 44 0 1 1 0 88 44 44 0 1 1 0-88z'], ['D', 'M50 67a38 38 0 1 1 0 76 38 38 0 1 1 0-76z', 1.4], ['D', 'M32 86q-10 22 6 40M68 86q10 22-6 40', 3], ['D', 'M50 82q14 14 9 28-3 9-9 11-6-2-9-11-3-12 9-28z'], ['W', 'M22 92q5-14 18-20', 2.6]];   // medalha de ouro da barra, do campo e do pódio
 const ogBarra = () => ogP() ? [`${bjR(230, `<defs>${ogGr}</defs><g transform="translate(102 0) scale(32)">${ogMos([0, 1], 0, 0, 4)}</g>`)},linear-gradient(100deg,#061f66,#0b57b0)`, '#fff', '#d3e6fb', OG.ro, OG.nv, '#2f6fc4'] : ['linear-gradient(90deg,#0a3a8e calc(100% - 230px),rgba(10,58,142,0) calc(100% - 50px)),url(arte-olimpiadas.svg) 100% 34%/360px auto no-repeat,#0a3a8e', '#fff', '#dbeafb', OG.am, '#08306f', '#2a72c8'];   // barra do botão Jogar (barra.js)
 
+// ===================== partida ao vivo (aovivo.js) e pódio do campeão (campeao.js) =====================
+const ogSo = l => l.map(([t, x, y, ...c]) => ogTl(t, x, y, ...c)).join('');   // azulejos em cor lisa: não dependem dos degradês de ogGr
+Object.assign(AL_L, { jogos: ['Jogos', 800, 100, 20, 50, 0], medalha: ['Medalha', 400, 100, 17, 46, 0] });
+AL_O.olp = () => ['', `<g transform="scale(40)">${ogSo([['r', 0, 0, OG.nv, OG.ro], ['q', 1, 0, OG.ce, '#ffffff'], ['o', 0, 1, OG.nv, OG.ou, '#ffffff'], ['p', 0, 2, OG.ro, OG.nv], ['s', 0, 3, OG.ce, OG.nv], ['e', 1, 3, OG.nv, OG.ro], ['h', 0, 4, OG.ou, OG.nv, '#ffffff'], ['w', 1, 4, OG.nv, OG.ce]])}</g>`];
+Object.assign(AL_F, {
+  olr: { l: 'jogos', bg: `radial-gradient(58% 130% at 50% 45%,#0a3a8e 52%,rgba(10,58,142,.12)),${OG_ART} 50% 46%/cover`, s: 'rgba(8,40,104,.86)', ac: OG.am, ak: '#08306f', p: ['#fff', '#0d3f86'], r: '18px 12px 20px 11px', g: ['c', '#1b7339', '#228544'], b: ['#0a3a8e', OG.am], c: 'leaf' },
+  olp: { l: 'medalha', bg: 'radial-gradient(75% 110% at 50% 30%,#0b57b0,#061f66 68%)', s: 'rgba(4,20,72,.8)', ac: OG.ro, ak: OG.nv, p: ['none', '#fff'], r: '14px 14px 0 0', o: ['olp'], g: ['q', '#1a7038', '#21803f'], b: [OG.nv, OG.ro], c: 'pill' }
+});
+CP_S.olr = CP_S.olp = () => `<path d="M58 292V148a122 122 0 0 1 244 0v144z" fill="#0b57b0"/><path d="M84 292V150a96 96 0 0 1 192 0v142z" fill="#0094dc" opacity=".55"/><g transform="translate(4 176) scale(54)">${ogSo([['r', 0, 0, OG.nv, OG.ro], ['q', 0, 1, OG.ou, '#ffffff']])}</g><g transform="translate(302 176) scale(54)">${ogSo([['o', 0, 0, OG.nv, OG.ou, '#ffffff'], ['h', 0, 1, OG.ro, OG.nv, '#ffffff']])}</g>`;
+CP_F.olr = CP_F.olp = { s: 'arco', p: [['linear-gradient(#f3e6a8,#d7c378 60%,#b59b45)', OG.nv], ['linear-gradient(#f2f5f8,#b9c3ce)', OG.nv], ['linear-gradient(#e9b27e,#b4733c)', OG.nv]], c: [OG.ro, OG.ou, '#ffffff', OG.ce], f: 'fita' };   // blocos em ouro, prata e bronze
+
 // ===================== peças dos quadros =====================
 const ogMe = (...l) => l.includes(brN()) ? ' me' : '';
 const ogF = (n, w, cls) => `<span class="og-f ${cls || ''}" style="--w:${w}px" title="${nwe(n)}">${n ? flag(n, Math.round(w / 1.5)) : ''}</span>`;
