@@ -20,9 +20,9 @@ const MN_COR = {
 };
 const _mnO = {};
 function mnOf(k) {
-  k = bjKey(k); const id = (k === 'cc' ? 'cc' + TH.cc.c[0] : k) + (k === 'fz' ? fzId() : '') + (ofOn() ? '' : '-'); if (_mnO[id]) return _mnO[id];
+  k = bjKey(k); const id = (k === 'cc' ? 'cc' + TH.cc.c[0] : k) + (k === 'fz' ? fzId() : k === 'ca' ? kaId() : '') + (ofOn() ? '' : '-'); if (_mnO[id]) return _mnO[id];
   if (k === 'cc') delete _arO.cc;   // o criador de campeonato troca de cor
-  const B = bjOf(k), f = B.f, M = MN_COR[f] || {}, g = f === 'kl' ? kgBg(0) : arOf(f === 'copa' ? 'copaz' : k).bg,   // g: fundo da tela; a: arte do topo
+  const B = bjOf(k), f = B.f, M = f === 'cam' ? kaMn() : MN_COR[f] || {}, g = f === 'kl' ? kgBg(0) : arOf(f === 'copa' ? 'copaz' : k).bg,   // g: fundo da tela; a: arte do topo
     a = f === 'copa' ? arOf(k).bg : f === 'cop' ? coTopo() : f === 'esp' && ofOn() ? esUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 107 100"><path fill="#ff4b44" d="${ES_M.ll[2]}"/></svg>`) + ' right -74px top -62px/300px no-repeat,#03031f' : g, p = M.p || /--bt:([^;]+)/.exec(B.s)[1], n = M.n || [p, 'var(--bb)', 'var(--bt)', 'var(--b2)'];
   // a arte do cartaz é em pé: no topo da tela ela ocupa a largura toda e mostra a parte de cima
   const top = a.replace(/ center\/cover( no-repeat)?/, ' center top/max(100%,400px) auto no-repeat') + (/#[0-9a-f]{6}$/.test(a) || /gradient\([^']*\)$/.test(a) ? '' : ',' + p), vu = f === 'x' || f === 'esp' ? `linear-gradient(90deg,${p}f2 46%,${p}00 88%),` : '';   // vu: véu atrás do nome e da data
