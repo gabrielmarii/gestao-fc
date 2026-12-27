@@ -1,4 +1,4 @@
-/* Gestão FC: os sons das partidas (torcida, apito, chute, rede, trave, defesa, cartões, VAR, chuva e coração).
+/* Gestão FC: os sons das partidas (torcida, apito, chute, passe, dividida, rede, trave, defesa, cartões, VAR, chuva, coração e o eco do estádio).
    smOn(o) é chamada por liveCoach, liveMatch e xLive (index.html) e por ddOpen (temporada.js) depois de abrir a tela. O campo animado (pchMake) avisa
    cada lance por SM.ev; o placar avisa os gols por SM.gol; finais e mata-matas (decisao.js) usam SM.pk, SM.heart, SM.hold e SM.end.
    Aqui só há som: nada muda o resultado e o acaso é próprio (SMR), porque a temporada online depende do Math.random com semente.
@@ -15,16 +15,17 @@ const smVol = () => { let v = null; try { v = localStorage.getItem(SMVOL); } cat
 const SMR = lvRng(Date.now() % 4294967296);
 
 const SM = (() => {
-  let C = null, out = null, cr = null, fx = null, nz = null, nf = null, ng = null, buf = null, ld = null, beds = null, rain = null, iv = null, hv = null, dv = null, zz = null;
+  let C = null, out = null, cr = null, fx = null, ec = null, nz = null, nf = null, ng = null, buf = null, ld = null, beds = null, rain = null, iv = null, hv = null, dv = null, zz = null;
   let S = null, base = .1, cool = {}, live = [], mood = 0, sing = 0, nextSing = 0, silent = 0, endAt = 0, trial = 0;   // S: a partida aberta; mood: agitação da torcida (0 a 1)
   let XB = {}, ult = {}, canto = 'canto', saida = null;   // XB: sons do mais.mp3 já abertos; ult: última variação tocada; canto: o que a torcida canta agora
-  const VARS = { gol: ['gol2', 'gol3'], quase: ['quase2', 'quase3'], vaia: ['vaia2'] }, LACO = ['canto2', 'canto3', 'bateria'];
+  const VARS = { gol: ['gol2', 'gol3'], quase: ['quase2', 'quase3'], vaia: ['vaia2'], chute: ['chute2', 'chute3'], toque: ['toque2', 'toque3'], carrinho: ['carrinho2'] }, LACO = ['canto2', 'canto3', 'bateria'];
   const now = () => C.currentTime, ok = () => !!C && !!S && smSnd() && C.state !== 'closed';
   const ramp = (p, v, t) => { const n = now(); p.cancelScheduledValues(n); p.setValueAtTime(p.value, n); p.linearRampToValueAtTime(v, n + t); };
   const mesa = () => {   // mesa de som: torcida (cr) e campo (fx) passam pelo volume geral (out) e por um limitador
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; C = new AC();
     out = C.createGain(); out.gain.value = 0; const cp = C.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 6; cp.attack.value = .004; cp.release.value = .22; out.connect(cp); cp.connect(C.destination); saida = cp;
     cr = C.createGain(); cr.connect(out); fx = C.createGain(); fx.connect(out);
+    { const n = Math.floor(C.sampleRate * .9), ir = C.createBuffer(1, n, C.sampleRate), d = ir.getChannelData(0), q = C.createConvolver(); let l = 0; for (let i = Math.floor(C.sampleRate * .03); i < n; i++) { l = l * .55 + (SMR() * 2 - 1) * .45; d[i] = l * Math.pow(1 - i / n, 3.2); } q.buffer = ir; ec = C.createGain(); ec.gain.value = 0; fx.connect(ec); ec.connect(q); q.connect(out); }   // eco do estádio: apito, chute e trave batem nas arquibancadas
     nz = C.createBuffer(1, C.sampleRate * 4, C.sampleRate); const z = nz.getChannelData(0); let l = 0; for (let i = 0; i < z.length; i++) { l = l * .6 + (SMR() * 2 - 1) * .4; z[i] = l * 1.6; }
     const s = C.createBufferSource(); s.buffer = nz; s.loop = true; nf = C.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 620; nf.Q.value = .55; ng = C.createGain(); ng.gain.value = 0; s.connect(nf); nf.connect(ng); ng.connect(cr); s.start(); return true;
   };
@@ -34,7 +35,7 @@ const SM = (() => {
   };
   const pan = p => { if (!C.createStereoPanner) return null; const n = C.createStereoPanner(); n.pan.value = Math.max(-1, Math.min(1, p)); return n; };
   const fonte = k => {   // sorteia uma variação do som, sem repetir a última
-    if (XB[k] && !SOMS[k]) return XB[k]; const l = [k, ...(VARS[k] || []).filter(x => XB[x])], q = l.length > 1 ? l.filter(x => x !== ult[k]) : l, v = ult[k] = q[Math.floor(SMR() * q.length)]; return v === k ? { b: buf, o: SOMS[k][0], d: SOMS[k][1] } : XB[v];
+    const l = [k, ...(VARS[k] || [])].filter(x => SOMS[x] || XB[x]), q = l.length > 1 ? l.filter(x => x !== ult[k]) : l, v = ult[k] = q[Math.floor(SMR() * q.length)]; return SOMS[v] ? { b: buf, o: SOMS[k][0], d: SOMS[k][1] } : XB[v];
   };
   // um som do arquivo. o: { p lado (-1 a 1), at atraso, r velocidade, t torcida (vem dos dois lados), cd intervalo mínimo }. Devolve false se o arquivo não está pronto
   const shot = (k, v, o = {}) => {
@@ -55,7 +56,7 @@ const SM = (() => {
   const outro = () => { const l = ['canto', ...LACO].filter(b => beds && beds[b] && b !== canto); if (l.length) canto = l[Math.floor(SMR() * l.length)]; };   // a torcida muda de música
   // sons extras desta partida: poucos por vez, porque cada um aberto ocupa memória
   const extras = () => {
-    if (!SOM_LIB || S.cl) return; const s0 = S, l = S.sz > .1 ? ['gol2', 'gol3', 'quase2', 'quase3', 'vaia2'] : []; if (S.sz > .3) { l.push('ole'); if (!S.eu) { const q = LACO.slice(); q.splice(Math.floor(SMR() * 3), 1); l.push(...q); } if (S.riv) l.push('provoca'); if (S.dz) l.push('contagem', 'sinal'); if (S.fin) l.push('fogos', 'festa'); } if (S.wet) l.push('trovao');
+    if (!SOM_LIB || S.cl) return; const s0 = S, l = ['chute2', 'toque', 'carrinho', 'chute3', 'toque2', 'toque3', 'carrinho2']; if (S.sz > .1) l.push('gol2', 'gol3', 'quase2', 'quase3', 'vaia2'); if (S.sz > .3) { l.push('ole'); if (!S.eu) { const q = LACO.slice(); q.splice(Math.floor(SMR() * 3), 1); l.push(...q); } if (S.riv) l.push('provoca'); if (S.dz) l.push('contagem', 'sinal'); if (S.fin) l.push('fogos', 'festa'); } if (S.wet) l.push('trovao');
     l.reduce((p, k) => p.then(() => S !== s0 ? null : TR.abre('mais', k).then(x => { if (S !== s0) return; XB[k] = x; if (LACO.includes(k) && beds) { bedOn(k); mix(.5); } }).catch(() => { })), Promise.resolve());
   };
   const bedsOff = () => { if (!beds) return; Object.values(beds).forEach(b => b.ss.forEach(s => { try { s.stop(); } catch (e) { } })); beds = null; };
@@ -93,7 +94,7 @@ const SM = (() => {
         sz: p && p.cl ? 0 : o.yth || o.ind ? .16 : n && !(p.neu) ? Math.max(.08, Math.min(1, (Math.log10(Math.max(300, n)) - 2.9) / 1.6)) : .9 };   // 800 pessoas = 0, 8 mil = .63, 32 mil = 1
       S.d = S.sc[0] - S.sc[1]; S.atras = S.sc[S.my] < S.sc[1 - S.my]; if (!smSnd()) return; try { if (!C && !mesa()) return; } catch (e) { C = null; return; }
       clearTimeout(zz); cool = {}; XB = {}; ult = {}; canto = 'canto'; S.tr = now() + 8 + SMR() * 12; mood = S.dz ? .5 : .2; sing = S.dz ? 1 : 0; nextSing = now() + (sing ? 26 : 5 + SMR() * 8); silent = 0; endAt = 0; base = S.cl ? 0 : S.dz ? .1 : .07; if (C.state === 'suspended') C.resume().catch(() => { });
-      bedsOff(); cut(null, .2); ramp(out.gain, SMVS[smVol()][1], .5); chuva(); if (buf) bedsOn(); else ramp(ng.gain, base * (S.sz * .7 + .3), 1.5); load().then(() => { if (S) extras(); }); TR.on(S); clearInterval(iv); iv = setInterval(tick, 500);
+      bedsOff(); cut(null, .2); ramp(out.gain, SMVS[smVol()][1], .5); ec.gain.value = o.ind ? .3 : S.cl ? .34 : .08 + .16 * S.sz; chuva(); if (buf) bedsOn(); else ramp(ng.gain, base * (S.sz * .7 + .3), 1.5); load().then(() => { if (S) extras(); }); TR.on(S); clearInterval(iv); iv = setInterval(tick, 500);
     },
     stop, mesa() { try { return C || mesa() ? { C, saida, fx } : null; } catch (e) { C = null; return null; } }, viva: () => !!S,
     baixa(at, d) { if (!ok()) return; const n = now() + at; cr.gain.cancelScheduledValues(now()); cr.gain.setTargetAtTime(.6, n, .08); cr.gain.setTargetAtTime(1, n + d, .25); },   // a torcida baixa um pouco enquanto o narrador fala
@@ -102,9 +103,10 @@ const SM = (() => {
     // lances do campo. s: time do lance (nas faltas e cartões, quem cometeu); x: posição no campo, de 0 a 1
     ev(k, s, x) {
       if (!ok()) return; const h = side(s), p = x == null ? 0 : (x - .5) * .9; TR.nar(k, s, S);
-      if (k === 'toque') { shot('chute', .09 + SMR() * .05, { p, cd: .16, r: 1.05 + SMR() * .25 }); if (h > 0 && lider() >= 3 && S.min >= 55 && XB.ole) crowd('ole', .6, { cd: 1.5 }); return; }
-      if (k === 'chute' || k === 'cruz') { shot('chute', k === 'chute' ? .95 : .5, { p, r: .92 + SMR() * .1 }) || (tone(150, 45, .16, .7), hit(900, .06, .25)); return; }
-      if (k === 'rede') { shot('rede', .7, { p }) || hit(2400, .25, .12); return; }
+      if (k === 'toque') { (XB.toque ? shot('toque', .2 + SMR() * .12, { p, cd: .16, r: .92 + SMR() * .2 }) : shot('chute', .09 + SMR() * .05, { p, cd: .16, r: 1.05 + SMR() * .25 })); if (h > 0 && lider() >= 3 && S.min >= 55 && XB.ole) crowd('ole', .6, { cd: 1.5 }); return; }
+      if (k === 'chute' || k === 'cruz') { shot('chute', k === 'chute' ? .95 : .5, { p, r: .92 + SMR() * .1 }) || (tone(150, 45, .16, .7), hit(900, .06, .25)); if (k === 'chute') tone(130, 42, .15, .32); return; }
+      if (k === 'div') { if (!shot('carrinho', .5, { p, cd: .5, r: .92 + SMR() * .18 })) hit(500, .12, .2); return; }
+      if (k === 'rede') { shot('rede', .85, { p }) || hit(2400, .25, .12); if (S.sz > .1) tone(84, 30, .5, .3 * S.sz, .05); return; }
       if (k === 'atk') { crowd('ataque', h > 0 ? .62 : .3, { cd: 2.2 }); hot(h > 0 ? .7 : .4); swell(.16, .9, .4, 1.6, 800); }
       else if (k === 'sv') { shot('defesa', .85, { p, cd: .3 }) || hit(700, .08, .3); if (h > 0) crowd('quase', .6, { at: .08 }); else crowd('aplauso', .6, { at: .15 }); swell(.24, .15, .4, 1.4, 900); hot(.6); }
       else if (k === 'pt') { shot('trave', 1, { p, cd: .4 }) || tone(900, 860, .5, .22, 0, 'triangle'); crowd('quase', h > 0 ? 1 : .5, { at: .06 }); swell(.32, .12, .5, 1.6, 950); hot(.8); }
@@ -121,6 +123,15 @@ const SM = (() => {
       else if (k === 'hyd') crowd('aplauso', .3, { cd: 4 });
       else if (k === 'ht') { shot('fim', .42, { cd: 2 }) || pip(2); S.ht = 1; crowd(S.neu || !S.d ? 'aplauso' : S.d > 0 ? 'aplauso' : 'vaia', .5, { at: 1.2 }); mix(3); }
       else if (k === 'h2') { S.ht = 0; shot('apito', .46, { cd: .5 }) || pip(1); crowd('aplauso', .4, { at: .3 }); hot(.5); }
+    },
+    // onde está a bola (campo, a cada meio segundo): s tem a posse, a vai de 0 (defesa) a 1 (área do rival). A torcida sobe junto com o ataque e assobia quando o visitante prende a bola
+    bola(s, a) {
+      if (!ok() || S.cl || S.ht || S.over) return; const h = side(s), k = Math.max(0, (a - .5) / .45); if (h > 0) { S.pr = 0; if (now() >= silent) mood = Math.max(mood, Math.min(.72, k * .75)); if (k > .75) crowd('ataque', .26, { cd: 7 }); }
+      else { S.pr = (S.pr || 0) + 1; if (k > .7) mood = Math.max(mood, .35); if (S.pr > 14 && S.sz > .3 && !S.neu) { S.pr = 0; crowd('vaia', .2, { cd: 16 }); } }
+    },
+    rep(i, x) {   // replay do gol: 0 a vinheta, 1 a batida em câmera lenta
+      if (!ok()) return; const n = now(); if (!i) { const w = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); w.buffer = nz; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(400, n); f.frequency.exponentialRampToValueAtTime(3200, n + .32); g.gain.setValueAtTime(.0008, n); g.gain.exponentialRampToValueAtTime(.3, n + .22); g.gain.exponentialRampToValueAtTime(.0008, n + .45); w.connect(f); f.connect(g); g.connect(fx); w.start(n, SMR() * 2, .5); }
+      else { shot('chute', .7, { p: (x - .5) * .9, r: .55, cd: 0 }); tone(90, 34, .35, .4); }
     },
     gol(s, n) {   // o placar mudou: n > 0 gol, n < 0 gol anulado
       if (!S) return; const h = side(s); S.d += s ? -n : n; S.sc[s] = Math.max(0, S.sc[s] + n); if (S.sc[S.my] < S.sc[1 - S.my]) S.atras = 1; if (!ok()) return; TR.nar(n < 0 ? 'anulado' : 'gol', s, S); cut(['ataque', 'quase', 'gol', 'contagem', 'provoca', 'ole'], .25); cool.gol = 0;
@@ -160,6 +171,6 @@ Object.assign(A, {
   smset() { smTog(); render(); }, smvol(x) { try { localStorage.setItem(SMVOL, x.v); } catch (e) { } SM.vol(); render(); }, smprova() { SM.prova(); }
 });
 function smPanel() {
-  const on = smSnd(); return panel('Sons da partida', '🔊', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Torcida, apito, chute, rede, trave, defesa e cartões em todas as partidas ao vivo. A torcida é a do dono da casa: comemora, lamenta e vaia, e muda com o público do estádio. Final tem fogos e sinalizador, clássico tem provocação e temporal tem trovão. Também dá para desligar dentro da partida, no botão do alto-falante.</div><button class="btn sm ${on ? 'gold' : 'ghost'}" data-a="smset">${on ? 'Ligados' : 'Desligados'}</button></div>
+  const on = smSnd(); return panel('Sons da partida', '🔊', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Torcida, apito, chute, passe, dividida, rede, trave, defesa e cartões em todas as partidas ao vivo, com o eco do estádio. A torcida cresce quando a bola chega perto da área. A torcida é a do dono da casa: comemora, lamenta e vaia, e muda com o público do estádio. Final tem fogos e sinalizador, clássico tem provocação e temporal tem trovão. Também dá para desligar dentro da partida, no botão do alto-falante.</div><button class="btn sm ${on ? 'gold' : 'ghost'}" data-a="smset">${on ? 'Ligados' : 'Desligados'}</button></div>
   ${on ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><span class="mu" style="font-size:13px">Volume</span>${SMVS.map((v, i) => `<button type="button" class="chip ${smVol() === i ? 'on' : ''}" data-a="smvol" data-v="${i}">${v[0]}</button>`).join('')}<button class="btn ghost sm" data-a="smprova" style="margin-left:auto">▶ Ouvir um gol</button></div>` : ''}${SOM_LIB ? '<div class="mu" style="font-size:11px;margin-top:8px">Sons gerados com ElevenLabs (elevenlabs.io).</div>' : ''}`) + trPanel();
 }
