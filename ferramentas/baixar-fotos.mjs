@@ -17,11 +17,15 @@ const jobs = [...new Map(src.slice(a, src.indexOf('`;', a)).trim().split('\n').m
   if (!/^[a-z0-9]+(-\d+-\d+)?$/i.test(m) || !/^-?\d+,-?\d+,\d+$/.test(b)) throw new Error('Linha fora do padrão no fotos.js: ' + m);
   return [m, { m, b: b.split(',').map(Number), f: `${m}-${b.replace(/,/g, '_')}-${PX}.webp` }];   // o recorte faz parte do nome: se mudar, baixa de novo
 })).values()];
+// times da Serie A italiana, pela letra do código (Ia..., Ib...)
+const IT = '0ae9210dce6f4f9b9d50aeeb19b0d371 25aecd0eda3e4453aabd9a9d5e7fba0d 3294993c79b14d918ccdc78da0fb90c5 367e70bf50b346209f8a0f16429850cb 4af71b35aab34ad5a7d06148abe66ad6 5bce12d5bd864c2297695d970f92576d 630b1e3631db42498d1b7bc94595c5e0 8c7aa94d22f44738951748e2ccdf319a 8ddc09c1aa73448da2dff953edd95d82 9ba470f39580450fac7654956ba574fa a28236708d214df3a2e2e04ceb7e5c54 a55dcc2058e94976b572262fc564a74c b283fcc0aeda401bb081fcd764e290db b5846a2413804c2e8cab8b773b18370a b70390ba4e3c4bc2947a37617d53e8a3 b7421caff23448c49134fa4f9095ee09 ced7bf0df3a140dfa48138311122133b d0867ddf777c41789ca282b8276002b0 f791dab8f0e4449e9884dd8dbd42dbcc fe6490f2b16e45be9956a1cd04aaf3a2'.split(' ');
 // mesmos códigos do fotos.js
 const url = m => {
   const [i, c = 1, y = 2027] = m.slice(1).split('-');
   return m[0] === 'U' ? `https://img.uefa.com/imgml/TP/players/${c}/${y}/324x324/${i}.jpg`
     : m[0] === 'P' ? `https://resources.premierleague.com/premierleague25/photos/players/110x140/${i}.png`
+    : m[0] === 'F' ? `https://s3.eu-west-3.amazonaws.com/ligue1.image/players/${y}/all/player_official_${y}_${c}_${i}-125x125.png`
+    : m[0] === 'I' ? `https://media-sdp.legaseriea.it/playerImages/ec93b94f74294dc98ab5bcfd67fc0d88/ed7fdc2a3e7b408b942ec177b7b956b5/${IT[m.charCodeAt(1) - 97]}/home/${m.slice(2)}_left.webp`
     : m[0] === 'C' ? `https://www.cbf.com.br/futebol-brasileiro/atletas/campeonato-brasileiro/serie-a/2026/${i}`
     : `https://r2.thesportsdb.com/images/media/player/cutout/${m}.png`;
 };
