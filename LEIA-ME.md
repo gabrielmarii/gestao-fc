@@ -129,7 +129,7 @@ Os escudos dos clubes, os logos dos campeonatos e as bandeiras **não ficam nest
 
 Enquanto uma imagem não chega aparece uma silhueta neutra, por no máximo 8 segundos; depois vale o escudo minimalista do jogo até a imagem vir. O jogador liga e desliga em *Config. › Escudos e logos oficiais*.
 
-As marcas são dos clubes e das organizadoras. Para uma versão de loja (Play Store), troque `OF_LIB = true` por `false` no `index.html` (o botão some e nada é baixado) e tire do workflow o passo *Escudos dentro do app*.
+As marcas são dos clubes e das organizadoras. Para uma versão de loja (Play Store), troque `OF_LIB = true` por `false` no `index.html` (o botão some e nada é baixado) e tire do workflow o passo *Escudos dentro do app*. Com `false`, os patrocinadores reais (`patrocinios.js`) também dão lugar a nomes inventados.
 
 ---
 

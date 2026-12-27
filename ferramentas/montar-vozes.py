@@ -31,6 +31,7 @@ MAIS = {
     'canto2': (True, 0, 15, -21, .3), 'canto3': (True, 0, 15, -21, .3), 'bateria': (True, 0, 12, -21, .2), 'ole': (False, .2, 1.1, -18, 0), 'provoca': (False, 0, 7, -21, .3), 'contagem': (False, 0, 7, -19, 0),
     'sinal': (False, 0, 4.8, -25, .5), 'fogos': (False, 0, 7.4, -20, .4), 'trovao': (False, .1, 6.4, -20, .2), 'festa': (False, .4, 11.8, -18, .2),
     'contrato': (False, .36, 1.4, -20, 0), 'dinheiro': (False, 0, 1.5, -21, 0), 'bolas': (False, 0, 3, -21, 0), 'cameras': (False, 0, 4, -23, 0),
+    'chute2': (False, 0, .4, -17, 0), 'chute3': (False, 0, .4, -17, 0), 'toque': (False, 0, .3, -19, 0), 'toque2': (False, 0, .3, -19, 0), 'toque3': (False, 0, .3, -19, 0), 'carrinho': (False, 0, .8, -20, 0), 'carrinho2': (False, 0, .8, -20, 0),
 }
 
 
@@ -84,7 +85,7 @@ def extras(pasta):
             k = SR // 2; y = np.concatenate([x[-k:], x, x[:k]]) if laco else np.pad(x, k, mode='reflect'); c = np.concatenate([[0], np.cumsum(y * y)]); v = np.sqrt((c[2 * k:2 * k + len(x)] - c[:len(x)]) / (2 * k)) + 1e-4; x = x * (v.mean() / v) ** niv
         x = nivel(x, db, .95)
         if laco: q = int(.1 * SR); yield n, np.concatenate([x[-q:], x, x[:q]]), .1
-        else: yield n, pontas(x, .004, .35), 0
+        else: yield n, pontas(x, .002 if dur < 1 else .004, min(.35, dur * .4)), 0
 
 
 def monta(itens, saida):
