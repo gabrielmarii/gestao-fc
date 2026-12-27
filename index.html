@@ -6629,7 +6629,7 @@ function jrBuild(ev) {
     if (d >= 8 && (!sur || d > sur.d)) sur = { w, l, d, sc };
     if (df >= 3 && (!gol || df > gol.df)) gol = { w, l, df, sc };
   });
-  const fresh = (G.nw || []).filter(x => x.i > (J.last || 0)), mi = fresh.find(x => x.u && x.k !== 'mercado') || fresh[0] || null;
+  const fresh = (G.nw || []).filter(x => x.i > (J.last || 0) && nwLoc(x)), mi = fresh.find(x => x.u && x.k !== 'mercado') || fresh[0] || null;
   const tys = new Set(mi ? [mi.ty] : []), sec = [];
   fresh.forEach(x => { if (x === mi || sec.length >= 4 || tys.has(x.ty)) return; tys.add(x.ty); sec.push(x); });
   const cut = x => x ? { i: x.i, h: x.h, b: x.b, o: x.o, k: x.k, u: x.u, t: (x.tm || [])[0] || 0 } : null, my = rr.find(m => m.h === G.me || m.a === G.me);
@@ -6956,6 +6956,21 @@ function nwCp(v) {   // chave da competição a partir do {C} usado no texto
   if (!nwCp.m) { nwCp.m = {}; Object.keys(CONTN).forEach(k => { nwCp.m[CONTN[k]] = k; }); }
   return nwCp.m[c.n] || '';
 }
+// Alcance da notícia: o Painel, os avisos, o Jornal e a aba Notícias mostram só o que é do país do seu clube ou das copas do continente dele.
+// Vale o clube envolvido ou a competição; as matérias do resto do mundo continuam guardadas e aparecem na aba Notícias, em 🌍 Mundo todo.
+const NWCUP = { facup: 'ENG', eflc: 'ENG', csh: 'ENG', cdr: 'ESP', sesp: 'ESP', cit: 'ITA', sita: 'ITA', dfb: 'GER', dfls: 'GER', cdf: 'FRA', tdc: 'FRA', flib: 'SA', fmund: 'WD', ball: 'WD' };   // copas nacionais da Europa e exceções à região de COMPS
+const nwPais = t => brClub(t) || t.conf === 'BR' ? 'BR' : t.lg || t.l2 || t.uf + (t.foreign ? '*' : '');   // o * separa a sigla do país da sigla do estado (PE é Peru e Pernambuco)
+const nwCont = t => t.foreign || nwPais(t) === 'BR' ? 'SA' : t.conf;
+const nwCpLoc = cp => NWCUP[cp] || (LGS.includes(cp) ? cp : ['SA', 'EU', 'WD'].includes((COMPS[cp] || {}).r) ? COMPS[cp].r : 'BR');   // país ou continente da competição
+function nwLoc(n) {
+  const me = T(G.me); if (n.u || G.mode || G.av || !me) return true;
+  if (/^(window|jan)_/.test(n.ty)) return true;   // balanço e prazos da janela: já são escritos para o seu clube
+  const pais = nwPais(me), tm = (n.tm || []).map(T).filter(Boolean);
+  if (tm.some(t => nwPais(t) === pais)) return true;
+  if (tm.length && !n.cp) return false;
+  if (n.ty === 'fx_champ' || n.ty === 'fx_open') return pais === 'BR' && !/^Mundial/.test(n.h);
+  const c = nwCpLoc(n.cp); return c === pais || c === nwCont(me);
+}
 function nwCat(n) {
   if (n.cat) return n.cat; let c = TC[n.ty];
   if (!c) c = n.k === 'mercado' ? 'mer' : n.k === 'premios' ? 'prem' : n.k === 'mundo' ? 'intl' : n.k === 'clube' ? 'bas' : 'nac';
@@ -6980,7 +6995,7 @@ function nwPush(it, d) {
   it.i = ++G.nwId; G.nw.unshift(it);
   if (G.nw.length > 600) { for (let i = G.nw.length - 1; i >= 0 && G.nw.length > 600; i--) if (!G.nw[i].f) G.nw.splice(i, 1); }
   if (Object.keys(dd).length > 900) { const lim = addDays(G.date, -50); [dd, fc, tcn].forEach(o => Object.keys(o).forEach(x => { if ((typeof o[x] === 'string' ? o[x] : x.slice(0, 10)) < lim) delete o[x]; })); }
-  if (c.nt && NTQ.length < 4 && ((imp >= 4 && NWNOT.has(it.ty) && (it.u || imp >= 5)) || (it.ty === 'lider' && it.cp === 'liga'))) NTQ.push(it.i);
+  if (c.nt && NTQ.length < 4 && nwLoc(it) && ((imp >= 4 && NWNOT.has(it.ty) && (it.u || imp >= 5)) || (it.ty === 'lider' && it.cp === 'liga'))) NTQ.push(it.i);
   return it;
 }
 const NTQ = [];
@@ -7352,7 +7367,8 @@ function nwMatchCat(n, c) {
   return k === c;
 }
 function nwSorted(F) {
-  const q = nwNorm(F.q.trim()); let l = (G.nw || []).filter(n => (!F.cat || nwMatchCat(n, F.cat)) && (!F.club || (n.tm || []).includes(+F.club)) && (!F.cp || n.cp === F.cp) && (!F.fav || n.f) && (!F.unr || !n.r) && (!q || nwNorm(n.h + ' ' + n.b).includes(q)));
+  const q = nwNorm(F.q.trim()); const wd = F.wd || F.club || F.cp || F.fav || q;   // quem procura um clube, uma competição ou uma palavra acha em qualquer país
+  let l = (G.nw || []).filter(n => (wd || nwLoc(n)) && (!F.cat || nwMatchCat(n, F.cat)) && (!F.club || (n.tm || []).includes(+F.club)) && (!F.cp || n.cp === F.cp) && (!F.fav || n.f) && (!F.unr || !n.r) && (!q || nwNorm(n.h + ' ' + n.b).includes(q)));
   if (F.sort === 'i') l = l.slice().sort((a, b) => (nwImp(b) - nwImp(a)) || (b.i - a.i));
   return l;
 }
@@ -7364,24 +7380,24 @@ function nwListHtml(F, prev) {
 }
 function nwRefreshList() { const e = document.getElementById('nwlist'), u = ui(); if (e) e.innerHTML = EI(nwListHtml(nwF(), u.nwPrev || 0)); }
 function tNews() {
-  const u = ui(), F = nwF(), all = G.nw || [];
+  const u = ui(), F = nwF(), all = G.nw || [], loc = F.wd ? all : all.filter(nwLoc);
   if (u.nwSnap !== G.nwId) { u.nwPrev = G.nwSeen || 0; u.nwSnap = G.nwId; }
   G.nwSeen = G.nwId;
   const prev = u.nwPrev || 0, jr = G.jr && G.jr.ed;
   const mast = `<div class="nmast"><div class="nlogo"><svg width="38" height="38" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 9l7 5-2.6 8h-8.8L13 14z" fill="currentColor"/><path d="M20 9V3M27 14l6-3M25.4 22l4 6M14.6 22l-4 6M13 14l-6-3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg><div><b>ZONA MISTA</b><small>Portal de futebol</small></div></div><div class="nmd">${nwDayL(G.date)}</div></div>`;
-  const tk = all.filter(n => nwImp(n) >= 3 && nwAge(n.d) <= 5).slice(0, 8).map(n => nwe(n.h)); const tick = tk.length ? `<div class="ntick"><span class="tkl">AGORA</span><div class="trk"><div class="trki">${tk.concat(tk).map(x => `<span>${x}</span>`).join('')}</div></div></div>` : '';
+  const tk = loc.filter(n => nwImp(n) >= 3 && nwAge(n.d) <= 5).slice(0, 8).map(n => nwe(n.h)); const tick = tk.length ? `<div class="ntick"><span class="tkl">AGORA</span><div class="trk"><div class="trki">${tk.concat(tk).map(x => `<span>${x}</span>`).join('')}</div></div></div>` : '';
   const jrb = jr ? `<div class="jrbn" data-a="jropen"><span style="font-size:26px">📰</span><div><b>Jornal da Rodada</b><small>Edição nº ${jr.n} • ${nwe(jr.cn)} • ${jr.rd}ª rodada • ${fd(jr.d)}</small></div></div>` : '';
-  const hero = F.log ? null : nwDestaque(all);
+  const hero = F.log ? null : nwDestaque(loc);
   const heroH = hero ? `<div class="nday" data-a="nws" data-id="${hero.i}" style="--cc:${NWC[nwCat(hero)][1]}">${nwArt(hero, true)}<div class="ndb"><div class="ndt"><span>DESTAQUE DO DIA</span>${nwUrgent(hero) ? '<em>URGENTE</em>' : ''}</div><div class="ndh2">${nwe(hero.h)}</div><div class="ndl">${nwe(hero.b)}</div><div class="ndf"><small>${NWO[hero.o][0]} • ${fd(hero.d)}${hero.hr ? ' • ' + hero.hr : ''}</small><span class="btn sm">Ler matéria</span></div></div></div>` : '';
   const clubs = [...new Set(all.map(n => (n.tm || [])[0]).filter(x => x && T(x)))].sort((a, b) => T(a).name.localeCompare(T(b).name)), cps = [...new Set(all.map(n => n.cp).filter(Boolean))].sort((a, b) => (CONTN[a] || a).localeCompare(CONTN[b] || b));
   const chip = (act, k, v, lab, on, col) => `<div class="chip ${on ? 'on' : ''}" data-a="${act}" data-k="${k}" data-v="${v}"${col ? ` style="--cc:${col}"` : ''}>${lab}</div>`;
-  const chips = `<div class="subs nchips">${chip('nwf', 'cat', '', 'Últimas notícias', !F.cat && !F.log && !F.fav && !F.unr && F.sort === 't')}${chip('nwf', 'sort', 'i', '🔥 Mais importantes', F.sort === 'i')}${chip('nwf', 'fav', '1', '★ Favoritas', F.fav)}${chip('nwf', 'unr', '1', '● Não lidas', F.unr)}${Object.keys(NWC).map(k => chip('nwf', 'cat', k, `<i class="cdot" style="background:${NWC[k][1]}"></i>${NWCS[k]}`, F.cat === k, NWC[k][1])).join('')}${chip('nwf', 'log', '1', '🔔 Avisos do clube', F.log)}</div>`;
+  const chips = `<div class="subs nchips">${chip('nwf', 'cat', '', 'Últimas notícias', !F.cat && !F.log && !F.fav && !F.unr && F.sort === 't')}${chip('nwf', 'wd', '1', '🌍 Mundo todo', F.wd)}${chip('nwf', 'sort', 'i', '🔥 Mais importantes', F.sort === 'i')}${chip('nwf', 'fav', '1', '★ Favoritas', F.fav)}${chip('nwf', 'unr', '1', '● Não lidas', F.unr)}${Object.keys(NWC).map(k => chip('nwf', 'cat', k, `<i class="cdot" style="background:${NWC[k][1]}"></i>${NWCS[k]}`, F.cat === k, NWC[k][1])).join('')}${chip('nwf', 'log', '1', '🔔 Avisos do clube', F.log)}</div>`;
   const tool = `<div class="ntool"><input id="nwq" class="nwq" type="search" placeholder="Pesquisar manchetes..." value="${nwe(F.q)}" autocomplete="off"><select class="sel" data-nwf="club"><option value="0">Todos os clubes</option>${G.me ? `<option value="${G.me}" ${+F.club === G.me ? 'selected' : ''}>★ Meu clube</option>` : ''}${clubs.filter(c => c !== G.me).map(c => `<option value="${c}" ${+F.club === c ? 'selected' : ''}>${nwe(T(c).name)}</option>`).join('')}</select><select class="sel" data-nwf="cp"><option value="">Todas as competições</option>${cps.map(c => `<option value="${c}" ${F.cp === c ? 'selected' : ''}>${nwe(CONTN[c] || c)}</option>`).join('')}</select></div>`;
   let body;
   if (F.log) body = (G.news || []).slice(0, 40).map(n => `<div class="nw"><div style="font-size:20px">${NICON[n.type] || '📰'}</div><div><div>${nwe(n.text)}</div><small>${fd(n.d)}</small></div></div>`).join('') || '<div class="pb mu">Sem avisos.</div>';
   else body = `<div id="nwlist">${nwListHtml(F, prev)}</div>`;
-  const unread = all.filter(n => !n.r).length;
-  return panelNP(F.log ? 'Avisos do clube' : 'Notícias', F.log ? '🔔' : '📰', mast + tick + jrb + heroH + chips + (F.log ? '' : tool) + body + `<div class="pnote">${unread ? `<span class="nlink" data-a="nwreadall">Marcar todas como lidas (${unread})</span> • ` : ''}As matérias são fictícias, escritas pela simulação a partir do que acontece com os clubes do jogo. Zona Mista e os demais portais são inventados.</div>`, F.log ? '' : all.length + ' matérias');
+  const unread = loc.filter(n => !n.r).length;
+  return panelNP(F.log ? 'Avisos do clube' : 'Notícias', F.log ? '🔔' : '📰', mast + tick + jrb + heroH + chips + (F.log ? '' : tool) + body + `<div class="pnote">${unread ? `<span class="nlink" data-a="nwreadall">Marcar todas como lidas (${unread})</span> • ` : ''}As matérias são fictícias, escritas pela simulação a partir do que acontece com os clubes do jogo. Zona Mista e os demais portais são inventados.</div>`, F.log ? '' : loc.length + ' matérias');
 }
 function nwMxHtml(mx) {
   const cn = mx.cp === 'fr' ? 'Amistoso' : CONTN[mx.cp] || mx.cp || '';
@@ -9283,7 +9299,7 @@ setInterval(() => { try { dlTick(); } catch (e) { } }, 500);
 const DMAN = `<svg class="man" viewBox="0 0 300 360" aria-hidden="true"><path d="M150 34c30 0 47 22 46 52-1 34-20 62-46 62s-45-28-46-62c-1-30 16-52 46-52z" fill="#26303a"/><path d="M126 132h48v34l-24 22-24-22z" fill="#212b34"/><path d="M18 360c0-104 12-158 56-176l52-22 24 26 24-26 52 22c44 18 56 72 56 176z" fill="#0d1318"/><path d="M126 162l24 26 24-26 10 8-34 92-34-92z" fill="#dfe6ea"/><path d="M142 190h16l-4 14 8 48-12 18-12-18 8-48z" style="fill:var(--c1)"/><path d="M116 168l34 104-22-26-28 6 6-64zM184 168l-34 104 22-26 28 6-6-64z" fill="#161f26"/><path d="M196 86c1-30-16-52-46-52M74 184c-44 18-56 72-56 176M282 360c0-104-12-158-56-176" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.5"/></svg>`;
 function dashSlides(skip) {   // skip: matérias que já estão no quadro do técnico
     // manchetes do carrossel: o destaque do dia e as mais fortes dos últimos dias
-  const all = (G.nw || []).filter(n => !skip.includes(n.i)), top = nwDestaque(all); if (!top) return [];
+  const all = (G.nw || []).filter(n => !skip.includes(n.i) && nwLoc(n)), top = nwDestaque(all); if (!top) return [];
   const l = all.slice(0, 120).filter(n => n !== top && n.ty !== 'rod_res' && n.ty !== 'est_rod' && nwAge(n.d) <= 7).sort((a, b) => nwImp(b) * 10 - nwAge(b.d) * 1.6 - (nwImp(a) * 10 - nwAge(a.d) * 1.6) || b.i - a.i);
   return [top].concat(l.slice(0, 7));
 }
@@ -9457,10 +9473,10 @@ const nwe = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const NWCH = [['all', 'Todas'], ['club', 'Meu clube'], ['liga', 'Brasileirão'], ['copas', 'Copas'], ['mercado', 'Mercado'], ['mundo', 'Mundo'], ['base', 'Base'], ['premios', 'Prêmios'], ['log', 'Avisos']];
 function nwBadge() {
   const u = ui(); if (u.tab === 'news') return ''; const s = G.nwSeen || 0, l = G.nw || [], m = l.filter(x => x.i > s && x.u).length;
-  return m ? `<b class="bdg">${m > 9 ? '9+' : m}</b>` : (l.some(x => x.i > s) ? '<i class="dot"></i>' : '');
+  return m ? `<b class="bdg">${m > 9 ? '9+' : m}</b>` : (l.some(x => x.i > s && nwLoc(x)) ? '<i class="dot"></i>' : '');
 }
 function nwMini() {
-  const l = G.nw || []; if (!l.length) return '';
+  const l = (G.nw || []).filter(nwLoc); if (!l.length) return '';
   const pick = l.filter(x => x.u).slice(0, 2).concat(l.filter(x => !x.u).slice(0, 2)).sort((a, b) => b.i - a.i);
   return panelNP('Manchetes', '📰', pick.map(n => { const t = n.tm && n.tm[0] && T(n.tm[0]), o = NWO[n.o]; return `<div class="nmini" data-a="nws" data-id="${n.i}">${t ? crest(t, 30) : ''}<div style="min-width:0"><div class="hh">${nwe(n.h)}</div><div class="nmt"><span class="ob o-${n.o}">${o[1]}</span><span>${o[0]} • ${fd(n.d).slice(0, 5)}</span></div></div></div>`; }).join('') + `<div class="pnote" data-a="tab" data-v="news" style="cursor:pointer;color:var(--ac);font-weight:600">Ver todas as notícias</div>`).replace('class="panel"', 'class="panel nwp"');
 }
@@ -11691,7 +11707,7 @@ document.addEventListener('input', e => { const t = e.target; if (t && t.id === 
 document.addEventListener('change', e => { const t = e.target; if (t && t.dataset && t.dataset.nwf) { const F = nwF(); F[t.dataset.nwf] = t.dataset.nwf === 'club' ? +t.value : t.value; F.n = 30; render(); } });
 function nwCopy(txt) { try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(() => nwFlash('Notícia copiada!'), () => nwFlash('Não foi possível copiar.')); return; } const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); nwFlash('Notícia copiada!'); } catch (e) { nwFlash('Não foi possível copiar.'); } }
 Object.assign(A, {
-  nwf(d) { const F = nwF(); F.n = 30; if (d.k === 'cat') { F.log = 0; F.fav = 0; F.unr = 0; F.sort = 't'; F.cat = d.v && F.cat === d.v ? '' : d.v; } else if (d.k === 'sort') { F.log = 0; F.sort = F.sort === 'i' ? 't' : 'i'; } else if (d.k === 'fav') { F.log = 0; F.fav = F.fav ? 0 : 1; } else if (d.k === 'unr') { F.log = 0; F.unr = F.unr ? 0 : 1; } else if (d.k === 'log') { F.log = F.log ? 0 : 1; } render(); },
+  nwf(d) { const F = nwF(); F.n = 30; if (d.k === 'cat') { F.log = 0; F.fav = 0; F.unr = 0; F.sort = 't'; F.cat = d.v && F.cat === d.v ? '' : d.v; } else if (d.k === 'wd') { F.log = 0; F.wd = F.wd ? 0 : 1; } else if (d.k === 'sort') { F.log = 0; F.sort = F.sort === 'i' ? 't' : 'i'; } else if (d.k === 'fav') { F.log = 0; F.fav = F.fav ? 0 : 1; } else if (d.k === 'unr') { F.log = 0; F.unr = F.unr ? 0 : 1; } else if (d.k === 'log') { F.log = F.log ? 0 : 1; } render(); },
   nwmore() { nwF().n += 40; render(); },
   nwfav(d) { const n = (G.nw || []).find(x => x.i === +d.id); if (!n) return; n.f = n.f ? 0 : 1; save(); if (d.m) nwsModal(n.i); else render(); },
   nwunread(d) { const n = (G.nw || []).find(x => x.i === +d.id); if (n) { n.r = 0; save(); } closeModal(); },

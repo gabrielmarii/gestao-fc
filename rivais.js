@@ -127,7 +127,7 @@ function rvWindow(win, d) {
     for (const q in cm) while ((c[q] || 0) < cm[q] && (t.squad.length < full - 1 || (c[q] || 0) < (q === 'GL' ? 2 : 1))) { t.squad.push(mkPlayer(q, Math.max(36, bov(t) + R.rnd(-9, 0)), R.rnd(18, 24), t.id, { name: nameFor(t) }).id); c[q] = (c[q] || 0) + 1; }
     while (t.squad.length > (t.lite ? 18 : 28)) if (!rvDrop(t)) break;
   });
-  const mx = T(G.me).lg ? doneE.concat(done) : done; if (!mx.length) return;   // notícias: só a tela muda conforme o seu clube
+  const pl = T(G.me).lg, mx = pl ? doneE.concat(done).filter(x => x.a.lg === pl || x.b.lg === pl) : done; if (!mx.length) return;   // notícias: só a tela muda conforme o seu clube
   const S = mx.slice().sort((x, y) => y.v - x.v || x.p.id - y.p.id), dv = T(G.me).div, cl = x => dv && (x.a.div === dv || x.b.div === dv), top = S.slice(0, win === 'pre' ? 4 : 3), own = S.filter(x => cl(x) && !top.includes(x)).slice(0, 3);
   top.concat(own).forEach(x => nwNow(x.ty, { P: x.p.name, pos: NPOS[x.p.pos], age: x.p.age, A: tmv(x.a), B: tmv(x.b), fee: money(x.v), end: String(G.year + x.yrs) }, 'mercado', [x.a.id, x.b.id], 0, d));
   const L = S.slice(0, 5); nwNow(win === 'pre' ? 'window_pre' : 'window_mid', { list: L.map(x => x.p.name + ' (' + x.a.name + ' para ' + x.b.name + ', ' + money(x.v) + ')').join('; ') }, 'mercado', L.slice(0, 3).map(x => x.b.id), 0, d);
