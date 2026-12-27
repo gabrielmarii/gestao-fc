@@ -228,6 +228,7 @@ public class MainActivity extends Activity {
         // Voltar fecha a janela aberta no jogo; sem janela aberta, dois toques saem do app.
         web.evaluateJavascript(
                 "(function(){if(document.getElementById('guia')&&typeof guEnd==='function'){guEnd();return 1}" +
+                "if(typeof MMO!=='undefined'&&MMO){mmClose();return 1}" +
                 "var m=document.getElementById('modal');" +
                 "if(m&&m.innerHTML.trim()&&typeof closeModal==='function'){closeModal();return 1}return 0})()",
                 r -> {

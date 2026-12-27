@@ -464,7 +464,7 @@ function ddFlash(h) { DV.fl = [h, Date.now() + 5000]; ddSt(); }
 function ddSt() { const e = $('#ddst'); if (!e) return; const D = DV.D, s = 1 - DV.my, on = DV.fl && DV.fl[1] > Date.now(), h = on ? DV.fl[0] : DV.over ? '' : `${D.au[s] ? '🤖' : '🟢'} ${nwe(D.nk[s])}: ${D.au[s] ? 'time no automático' : LV_MENT[D.ment[s]][0].replace(/^\S+ /, '') + ' • ' + STY[D.sty[s]][0]} • ${D.subs[s]} trocas`; if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = EI(h); e.classList.toggle('on', !!on); } }
 function ddFoot() {
   const f = $('#ctl'), D = DV.D; if (!f) return; const go = DV.ht && D.ph === 'ht', sk = D.au[1 - DV.my] && !DV.over ? '<button class="btn ghost sm" data-a="skip" style="flex:1">⏭ Pular</button>' : '';
-  const h = DV.over ? '<button class="btn" style="flex:1" data-a="close">Continuar</button>' : go ? (D.go[DV.my] || DV.gone ? `<button class="btn ghost sm" style="flex:2" disabled>Esperando ${nwe(D.nk[1 - DV.my])}…</button>` : '<button class="btn sm" style="flex:2" data-a="lvgo">▶ Começar o 2º tempo</button>') + sk
+  const h = DV.over ? mmBtn() + '<button class="btn" style="flex:1" data-a="close">Continuar</button>' : go ? (D.go[DV.my] || DV.gone ? `<button class="btn ghost sm" style="flex:2" disabled>Esperando ${nwe(D.nk[1 - DV.my])}…</button>` : '<button class="btn sm" style="flex:2" data-a="lvgo">▶ Começar o 2º tempo</button>') + sk
     : `<button class="btn ghost sm" style="flex:1" data-a="ddauto">${D.au[DV.my] ? '🎮 Voltar a comandar' : '🤖 Automático'}</button>${pchBtn()}${sk}`;
   if (f.dataset.h !== h) { f.dataset.h = h; f.innerHTML = EI(h); }
 }
