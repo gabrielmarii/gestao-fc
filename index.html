@@ -11408,7 +11408,7 @@ const HS = { sv: undefined, on: undefined, aj: false, det: false };   // det = d
 const hsBt = (k, on, ico, t, s) => `<button class="hsb" data-a="hsopen" data-k="${k}" data-v="${on ? 0 : 1}" aria-expanded="${on}"><span class="hsi">${ico}</span><span class="g"><b>${t}</b><small>${s}</small></span><i>›</i></button>`;
 function slotCards(aj, ajp) {   // aj, ajp = botão e quadro dos ajustes da carreira, que dividem a linha com os outros saves
   const h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, ''), ou = [];
-  let me = '', ls = '';
+  let me = '', ls = '', ev = '';
   for (let n = 1; n <= NSLOT; n++) {
     const s = saveInfo(n), on = n === SLOT;
     const mc = s && !s.bad && typeof mnCd === 'function' ? mnCd(DK[s.div]) : ['', ''];   // cartão com a arte do campeonato do clube
@@ -11419,13 +11419,13 @@ function slotCards(aj, ajp) {   // aj, ajp = botão e quadro dos ajustes da carr
       + (s && !s.bad ? `<button class="btn gold sm" data-a="slotplay" data-n="${n}" style="white-space:nowrap">▶ Jogar</button>` : '')
       + (s ? `<button class="btn ghost sm" data-a="slotmenu" data-n="${n}" aria-label="Opções do Save ${n}" style="padding:6px 10px">⋯</button>` : '')
       + `</div>`;
-    if (on) me = o; else ls += o;
+    if (on) me = o; else if (s) ls += o; else ev += `<div class="chip" data-a="slotpick" data-n="${n}" style="text-align:center">💾 Save ${n}</div>`;   // vazios: só um botãozinho
   }
   const mb = svUsed() * 2 / 1048576, full = mb > 7.5;
   const op = HS.sv === undefined ? !saveInfo(SLOT) && ou.length > 0 : HS.sv;   // save escolhido vazio e outros em uso: já mostra os outros
   return `<div class="stit">Seu save<i></i></div>${me}${full ? `<div class="mu" style="font-size:12px;margin:-2px 0 10px">Espaço usado pelo jogo: <b class="red">${mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB</b> (perto do limite do aparelho: se não salvar, apague um save que você não usa ou exporte um backup).</div>` : ''}`
     + `<div class="hs2">` + hsBt('sv', op, '💾', 'Outros saves', ou.length ? ou.slice(0, 2).join(', ') + (ou.length > 2 ? ` +${ou.length - 2}` : '') : 'Todos vazios') + aj + '</div>'
-    + (op ? `<div class="hsp">${ls}<div class="mu" style="font-size:12px;margin:-2px 0 10px">Toque num save para escolhê-lo. Nova carreira e restaurar backup usam o save escolhido.${mb >= 1 && !full ? ` Espaço usado pelo jogo: <b>${mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB</b>.` : ''}</div><button class="btn sm ghost" data-a="importsave" style="width:100%">📂 Restaurar backup no Save ${SLOT}</button></div>` : '') + ajp;
+    + (op ? `<div class="hsp">${ls}${ev ? `<div class="mu" style="font-size:12px;margin:2px 0 6px">Saves vazios</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">${ev}</div>` : ''}<div class="mu" style="font-size:12px;margin:-2px 0 10px">Toque num save para escolhê-lo. Nova carreira e restaurar backup usam o save escolhido.${mb >= 1 && !full ? ` Espaço usado pelo jogo: <b>${mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB</b>.` : ''}</div><button class="btn sm ghost" data-a="importsave" style="width:100%">📂 Restaurar backup no Save ${SLOT}</button></div>` : '') + ajp;
 }
 function modeCards() {   // todos os modos em cartões pequenos: fila de arrastar no celular, dois por linha em tela larga; o online abre os botões dele logo abaixo
   let o = '', w = '';
