@@ -72,22 +72,22 @@ function uelCaminho() {   // a chave inteira, dos playoffs à final: a metade de
 }
 
 // ===================== números e história do save =====================
-function uelVet() {   // quem marcou com mais idade
-  const v = uclTodos('uel'), l = Object.keys(v).filter(id => v[id][2] > 0 && v[id][4]).sort((a, b) => v[b][4] - v[a][4] || v[b][2] - v[a][2]).slice(0, 5); if (l.length < 5) return ''; const c = id => v[id][3][v[id][3].length - 1], hi = l.find(id => c(id) === G.me) || l[0];
-  return atBox('uel', 'eu-ve', `${uclCab('uel', 'Goleadores veteranos', 'Os mais velhos a marcar na Europa League neste save')}<div class="w"><div class="l">${l.map(id => `<div class="${id === hi ? 'on' : ''}"><span>${uclBust(c(id), 'uel')}</span>${T(c(id)) ? atC(c(id), 22) : ''}<b>${nwe(uclPt(v[id][0]))}</b><strong>${v[id][4]}<small>anos</small></strong></div>`).join('')}</div><img src="${uclMan(c(hi), 2, uclCor('uel'))}" alt=""></div>`);
+function uelVet(k = 'uel') {   // quem marcou com mais idade
+  const v = uclTodos(k), l = Object.keys(v).filter(id => v[id][2] > 0 && v[id][4]).sort((a, b) => v[b][4] - v[a][4] || v[b][2] - v[a][2]).slice(0, 5); if (l.length < 5) return ''; const c = id => v[id][3][v[id][3].length - 1], hi = l.find(id => c(id) === G.me) || l[0];
+  return atBox(k, 'eu-ve', `${uclCab(k, 'Goleadores veteranos', 'Os mais velhos a marcar na ' + UCL_CN[k] + ' neste save')}<div class="w"><div class="l">${l.map(id => `<div class="${id === hi ? 'on' : ''}"><span>${uclBust(c(id), k)}</span>${T(c(id)) ? atC(c(id), 22) : ''}<b>${nwe(uclPt(v[id][0]))}</b><strong>${v[id][4]}<small>anos</small></strong></div>`).join('')}</div><img src="${uclMan(c(hi), 2, uclCor(k))}" alt=""></div>`);
 }
-function uelGal() {
-  const h = atHist('uel').slice(-40), y0 = h.length ? h[h.length - 1].y + 1 : G.year, n = Math.max(15, Math.ceil((h.length + 1) / 5) * 5) - h.length;
-  return atBox('uel', 'eu-ga', `${uclCab('uel', 'Todos os campeões', 'Só as edições deste save')}<div class="g">${h.map(x => `<div class="${atMe(x.champ)}" title="${nwe(tn(x.champ))}"><span>${atC(x.champ, 44)}</span><b>${x.y}</b></div>`).join('')}${Array.from({ length: n }, (_, i) => `<div class="v"><span>${uelMk(38)}</span><b>${y0 + i}</b></div>`).join('')}</div>`);
+function uelGal(k = 'uel') {
+  const h = atHist(k).slice(-40), y0 = h.length ? h[h.length - 1].y + 1 : G.year, n = Math.max(15, Math.ceil((h.length + 1) / 5) * 5) - h.length;
+  return atBox(k, 'eu-ga', `${uclCab(k, 'Todos os campeões', 'Só as edições deste save')}<div class="g">${h.map(x => `<div class="${atMe(x.champ)}" title="${nwe(tn(x.champ))}"><span>${atC(x.champ, 44)}</span><b>${x.y}</b></div>`).join('')}${Array.from({ length: n }, (_, i) => `<div class="v"><span>${uclMk(k, 38)}</span><b>${y0 + i}</b></div>`).join('')}</div>`);
 }
-function uelVices() {
-  const h = atHist('uel').filter(x => x.vice && T(x.vice)).slice(-32); if (!h.length) return '';
-  return atBox('uel', 'eu-vc', `<div class="uc-c">${uelMk(34)}<p>Todos os campeões e vices da</p><h2><em>Europa League</em></h2></div><div class="g">${h.map(x => `<div class="${atMe(x.champ, x.vice)}" title="${nwe(tn(x.champ))}, vice ${nwe(tn(x.vice))}"><small>${x.y}</small><p>${atC(x.vice, 38)}${atC(x.champ, 46)}</p></div>`).join('')}</div>`);
+function uelVices(k = 'uel') {
+  const h = atHist(k).filter(x => x.vice && T(x.vice)).slice(-32); if (!h.length) return '';
+  return atBox(k, 'eu-vc', `<div class="uc-c">${uclMk(k, 34)}<p>Todos os campeões e vices da</p><h2><em>${UCL_CN[k]}</em></h2></div><div class="g">${h.map(x => `<div class="${atMe(x.champ, x.vice)}" title="${nwe(tn(x.champ))}, vice ${nwe(tn(x.vice))}"><small>${x.y}</small><p>${atC(x.vice, 38)}${atC(x.champ, 46)}</p></div>`).join('')}</div>`);
 }
-function uelSemis() {   // as semifinais de cada edição guardada; o campeão vem marcado
-  const o = {}, ys = []; uclPassado('uel').filter(m => m[5] === 'Semifinal').forEach(m => { if (!o[m[0]]) { o[m[0]] = []; ys.push(m[0]); } if (!o[m[0]].some(t => t.includes(m[1])) && T(m[1]) && T(m[2])) o[m[0]].push([m[1], m[2]]); }); const l = ys.filter(y => o[y].length === 2).slice(-14).reverse(); if (!l.length) return '';
-  const H = atHist('uel'), fy = y => /\//.test(y) ? parseInt(y) + 1 : +y, now = uclC('uel'), ch = y => (H.find(x => x.y === fy(y)) || {}).champ || (String(y) === String(syr('uel')) && now ? now.champ : 0), tm = (id, c) => `<span class="${id === c ? 'c' : ''}">${atC(id, 24)}</span>`;
-  return atBox('uel', 'eu-sf', `${uclCab('uel', 'Semifinais, <em>a história</em>', 'Só as edições deste save. O campeão está sublinhado')}<div class="l">${l.map(y => { const c = ch(y); return `<div class="${o[y].flat().includes(G.me) ? 'me' : ''}"><b>${y}</b><p>${o[y].map(t => `${tm(t[0], c)}<i>x</i>${tm(t[1], c)}`).join('<u></u>')}</p></div>`; }).join('')}</div><div class="arc atw">${arCupSvg('uel', 150)}</div>`);
+function uelSemis(k = 'uel') {   // as semifinais de cada edição guardada; o campeão vem marcado
+  const o = {}, ys = []; uclPassado(k).filter(m => m[5] === 'Semifinal').forEach(m => { if (!o[m[0]]) { o[m[0]] = []; ys.push(m[0]); } if (!o[m[0]].some(t => t.includes(m[1])) && T(m[1]) && T(m[2])) o[m[0]].push([m[1], m[2]]); }); const l = ys.filter(y => o[y].length === 2).slice(-14).reverse(); if (!l.length) return '';
+  const H = atHist(k), fy = y => /\//.test(y) ? parseInt(y) + 1 : +y, now = uclC(k), ch = y => (H.find(x => x.y === fy(y)) || {}).champ || (String(y) === String(syr(k)) && now ? now.champ : 0), tm = (id, c) => `<span class="${id === c ? 'c' : ''}">${atC(id, 24)}</span>`;
+  return atBox(k, 'eu-sf', `${uclCab(k, 'Semifinais, <em>a história</em>', 'Só as edições deste save. O campeão está sublinhado')}<div class="l">${l.map(y => { const c = ch(y); return `<div class="${o[y].flat().includes(G.me) ? 'me' : ''}"><b>${y}</b><p>${o[y].map(t => `${tm(t[0], c)}<i>x</i>${tm(t[1], c)}`).join('<u></u>')}</p></div>`; }).join('')}</div><div class="arc atw">${arCupSvg(k, 150)}</div>`);
 }
 Object.assign(A, { eupot(d) { ui().sub.eup = +d.p; render(); } });
 // ordem da aba Artes: decisão primeiro, depois a fase de liga, o seu clube, os números e a história
