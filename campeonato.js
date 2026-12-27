@@ -379,7 +379,7 @@ Object.assign(A, {
 });
 Object.assign(C, {
   ccname(v) { CCU.d.name = ccClean(v); const b = document.querySelector('.dock b'); if (b) b.textContent = CCU.d.name || 'Meu Campeonato'; }, ccven(v) { CCU.d.ven = +v; },
-  ccsrc(v) { const d = CCU.d, a = ccWorld(d.src), b = ccWorld(+v); if (!b) { alert2('Não consegui ler os elencos desse save.'); return; } const nm = d.ids.map(i => a.by[i].name); d.src = +v; d.ids = nm.map(n => (b.L.find(t => t.name === n) || {}).id).filter(Boolean); d.my = null; render(); },
+  async ccsrc(v) { if (+v && !CCW[+v] && typeof svGet === 'function') await svGet(+v); const d = CCU.d, a = ccWorld(d.src), b = ccWorld(+v); if (!b) { alert2('Não consegui ler os elencos desse save.'); return; } const nm = d.ids.map(i => a.by[i].name); d.src = +v; d.ids = nm.map(n => (b.L.find(t => t.name === n) || {}).id).filter(Boolean); d.my = null; render(); },
   ccr(v) { ui().ccr = +v; render(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'ccq' && CCU) { CCU.q = e.target.value; const l = $('#ccl'); if (l) l.innerHTML = EI(ccList()); } });

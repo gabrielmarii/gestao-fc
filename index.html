@@ -8179,7 +8179,7 @@ Object.assign(NWTP, {
 // salvamento comprimido (LZW em 15 bits por caractere, sem pares substitutos): o jogo tem milhares de jogadores e o save puro passava de 2,5 MB
 // ---------- SAVES (cinco espaços: Save 1 usa a chave antiga 'gestaofc5', então quem já jogava continua no Save 1 sem migração) ----------
 const ONKEY = 'gestaofc5_on';   // temporada online com amigo: save separado
-const NSLOT = 5, SLKEY = 'gestaofc5_slot', svSlotKey = n => n === 1 ? 'gestaofc5' : 'gestaofc5_s' + n;
+const NSLOT = 15, SLKEY = 'gestaofc5_slot', svSlotKey = n => n === 1 ? 'gestaofc5' : 'gestaofc5_s' + n;
 let SLOT = (() => { try { const n = +localStorage.getItem(SLKEY); return n >= 1 && n <= NSLOT ? n : 1; } catch (e) { return 1; } })();
 let SKEY = svSlotKey(SLOT);
 function slotSet(n) { n = +n; if (!(n >= 1 && n <= NSLOT)) return; SLOT = n; SKEY = svSlotKey(n); try { localStorage.setItem(SLKEY, String(n)); } catch (e) { } }
@@ -11327,21 +11327,36 @@ function startTag(div, r) {
 const svCache = {};
 // O localStorage só tem uns 5 milhões de caracteres e um save de 3 temporadas já passa de 1,7 milhão. Por isso só o save escolhido
 // fica no localStorage (o jogo lê e grava ali na hora, como sempre); os outros ficam no IndexedDB, que tem muito mais espaço.
-// Regra: se um save existe nos dois lugares, vale o do localStorage. SVDB.raw guarda na memória os saves do IndexedDB.
+// Regra: se um save existe nos dois lugares, vale o do localStorage. SVDB.info tem o resumo de todos os saves (store 'i', lido ao abrir);
+// SVDB.raw guarda na memória só o save escolhido e os que acabaram de ser lidos com svGet (com 15 saves grandes, todos juntos não cabem na memória).
 const SVDB = { db: null, raw: {}, info: {}, ready: false };
 function svLs(n) { try { return localStorage.getItem(svSlotKey(n)); } catch (e) { return null; } }
-function svIdb(mode, fn) {
-  return new Promise((ok, no) => { if (!SVDB.db) { no(new Error('sem IndexedDB')); return; } let r; const tx = SVDB.db.transaction('s', mode);
-    tx.oncomplete = () => ok(r && r.result); tx.onerror = tx.onabort = () => no(tx.error || new Error('IndexedDB')); try { r = fn(tx.objectStore('s')); if (mode === 'readwrite' && tx.commit) tx.commit(); } catch (e) { no(e); } });
+function svIdb(mode, fn, sts) {
+  return new Promise((ok, no) => { if (!SVDB.db) { no(new Error('sem IndexedDB')); return; } let r; const tx = SVDB.db.transaction(sts || 's', mode);
+    tx.oncomplete = () => ok(r && r.result); tx.onerror = tx.onabort = () => no(tx.error || new Error('IndexedDB')); try { r = fn(tx.objectStore('s'), sts ? tx.objectStore('i') : null); if (mode === 'readwrite' && tx.commit) tx.commit(); } catch (e) { no(e); } });
 }
+const svPut = (n, raw, info) => svIdb('readwrite', (st, it) => { it.put(info, n); return st.put({ n, raw, info }, n); }, ['s', 'i']);   // save inteiro + resumo
+const svDel = n => svIdb('readwrite', (st, it) => { it.delete(n); return st.delete(n); }, ['s', 'i']);
+async function svGet(n) {   // lê um save inteiro (localStorage, memória ou IndexedDB)
+  const l = svLs(n); if (l != null) return l; if (SVDB.raw[n] != null) return SVDB.raw[n]; if (!SVDB.db || !SVDB.info[n]) return null;
+  try { const x = await svIdb('readonly', st => st.get(n)); if (x && typeof x.raw === 'string') { if (SVDB.info[n]) SVDB.raw[n] = x.raw; return x.raw; } } catch (e) { } return null;
+}
+function svDrop() { for (let n = 1; n <= NSLOT; n++) if (n !== SLOT) delete SVDB.raw[n]; }   // libera a memória dos saves fora de uso
 function svInfoOf(raw) {
   try { const g = unpackSave(raw), t0 = g.teams[g.me - 1], t = {}; Object.keys(t0).forEach(k => { const v = t0[k]; if (v == null || typeof v !== 'object') t[k] = v; });
     return { club: t0.name, year: g.year, div: t0.div || t0.lg, t, coach: g.coach && g.coach.name || '', fired: !!g.fired, fl: g.fl ? 1 : 0, kb: Math.round(raw.length / 1024) }; } catch (e) { return { bad: true }; }
 }
 async function svBoot() {
   try {
-    SVDB.db = await new Promise((ok, no) => { const q = indexedDB.open('gestaofc-saves', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
-    ((await svIdb('readonly', st => st.getAll())) || []).forEach(x => { if (x && x.n === 'on' && typeof x.raw === 'string') SVDB.raw.on = SVDB.raw.on || x.raw; if (x && x.n >= 1 && x.n <= NSLOT && typeof x.raw === 'string') { SVDB.raw[x.n] = x.raw; SVDB.info[x.n] = x.info || svInfoOf(x.raw); } });
+    SVDB.db = await new Promise((ok, no) => { const q = indexedDB.open('gestaofc-saves', 2);
+      q.onupgradeneeded = () => { const db = q.result; if (!db.objectStoreNames.contains('s')) db.createObjectStore('s');
+        if (!db.objectStoreNames.contains('i')) { const it = db.createObjectStore('i');   // versão 2: resumo de cada save num store à parte (abrir o jogo não lê os saves inteiros)
+          q.transaction.objectStore('s').openCursor().onsuccess = e => { const c = e.target.result; if (!c) return; const x = c.value; if (x && typeof x.n === 'number' && typeof x.raw === 'string') it.put(x.info || svInfoOf(x.raw), x.n); c.continue(); }; } };
+      q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+    const [ks, vs] = await new Promise((ok, no) => { const tx = SVDB.db.transaction('i', 'readonly'), st = tx.objectStore('i'), a = st.getAllKeys(), b = st.getAll(); tx.oncomplete = () => ok([a.result || [], b.result || []]); tx.onerror = () => no(tx.error); });
+    ks.forEach((k, i) => { if (k >= 1 && k <= NSLOT) SVDB.info[k] = vs[i] || { bad: true }; });
+    const on = await svIdb('readonly', st => st.get('on')); if (on && typeof on.raw === 'string') SVDB.raw.on = SVDB.raw.on || on.raw;
+    if (SVDB.info[SLOT]) await svGet(SLOT);
   } catch (e) { SVDB.db = null; }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { }   // pede ao aparelho para não apagar os saves sozinho
   SVDB.ready = true; await svTidy();
@@ -11353,10 +11368,10 @@ function svTidy() {   // deixa no localStorage só o save escolhido; os outros v
   return svTidyP = (svTidyP || Promise.resolve()).then(async () => {
     for (let n = 1; n <= NSLOT; n++) {
       const ls = svLs(n);
-      if (n === SLOT) { if (ls && SVDB.raw[n] !== ls) { try { const info = svInfoOf(ls); await svIdb('readwrite', st => st.put({ n, raw: ls, info }, n)); if (svLs(n) === ls) { SVDB.raw[n] = ls; SVDB.info[n] = info; } } catch (e) { } } continue; }   // o save em uso fica nos dois lugares
+      if (n === SLOT) { if (ls && SVDB.raw[n] !== ls) { try { const info = svInfoOf(ls); await svPut(n, ls, info); if (svLs(n) === ls) { SVDB.raw[n] = ls; SVDB.info[n] = info; } } catch (e) { } } continue; }   // o save em uso fica nos dois lugares
       if (!ls) continue;
-      try { const info = svInfoOf(ls); await svIdb('readwrite', st => st.put({ n, raw: ls, info }, n));
-        if (n !== SLOT && svLs(n) === ls) { SVDB.raw[n] = ls; SVDB.info[n] = info; localStorage.removeItem(svSlotKey(n)); delete svCache[n]; } } catch (e) { }
+      try { const info = svInfoOf(ls); await svPut(n, ls, info);
+        if (n !== SLOT && svLs(n) === ls) { delete SVDB.raw[n]; SVDB.info[n] = info; localStorage.removeItem(svSlotKey(n)); delete svCache[n]; } } catch (e) { }
     }
   });
 }
@@ -11365,7 +11380,7 @@ function svInfoG(g, raw) {   // resumo do save direto do jogo aberto (sem descom
   try { const t0 = g.teams[g.me - 1], t = {}; Object.keys(t0).forEach(k => { const v = t0[k]; if (v == null || typeof v !== 'object') t[k] = v; });
     return { club: t0.name, year: g.year, div: t0.div || t0.lg, t, coach: g.coach && g.coach.name || '', fired: !!g.fired, fl: g.fl ? 1 : 0, kb: Math.round(raw.length / 1024) }; } catch (e) { return svInfoOf(raw); }
 }
-// Grava um save. Os saves da carreira (Save 1 a 5) vão SEMPRE para o IndexedDB, que não tem o limite de uns 5 milhões de caracteres do
+// Grava um save. Os saves da carreira (Save 1 a 15) vão SEMPRE para o IndexedDB, que não tem o limite de uns 5 milhões de caracteres do
 // localStorage; a cópia no localStorage é só para abrir rápido. Se o save não couber mais no localStorage, a cópia de lá é apagada
 // (para nunca ficar uma versão velha valendo) e o jogo segue só com o IndexedDB.
 function svWrite(k, raw, g) {
@@ -11380,17 +11395,17 @@ function svWrite(k, raw, g) {
   if (!n || !SVDB.db) { localStorage.setItem(k, raw); return; }   // outros modos, ou aparelho sem IndexedDB: como antes
   const info = g ? svInfoG(g, raw) : svInfoOf(raw); SVDB.raw[n] = raw; SVDB.info[n] = info; delete svCache[n];
   if (raw.charAt(0) !== 'Z') {   // sem compactar: a cópia do localStorage (mais velha) só sai depois de gravar aqui; se não der, volta a compactar
-    svIdb('readwrite', st => st.put({ n, raw, info }, n)).then(() => { if (SVDB.raw[n] === raw) try { localStorage.removeItem(k); delete svCache[n]; } catch (e) { } })
+    svPut(n, raw, info).then(() => { if (SVDB.raw[n] === raw) try { localStorage.removeItem(k); delete svCache[n]; } catch (e) { } })
       .catch(() => { if (SVDB.raw[n] !== raw) return; try { localStorage.setItem(k, 'Z' + lzPack(lzEsc(raw))); } catch (x) { svFail(x); } });
     return;
   }
-  svIdb('readwrite', st => st.put({ n, raw, info }, n)).catch(e => { if (SVDB.raw[n] === raw && svLs(n) !== raw) svFail(e); });
+  svPut(n, raw, info).catch(e => { if (SVDB.raw[n] === raw && svLs(n) !== raw) svFail(e); });
   try { localStorage.setItem(k, raw); } catch (e) { try { localStorage.removeItem(k); } catch (x) { } }
 }
 function saveRaw(n) { n = n || SLOT; const l = svLs(n); return l != null ? l : SVDB.raw[n] != null ? SVDB.raw[n] : null; }
 function saveInfo(n) {   // resumo de um save (sem carregar o jogo); n = número do save, padrão o escolhido
   n = n || SLOT; const ls = svLs(n);
-  if (ls == null) return SVDB.raw[n] != null ? SVDB.info[n] || { bad: true } : null;
+  if (ls == null) return SVDB.info[n] || (SVDB.raw[n] != null ? { bad: true } : null);
   if (svCache[n] && svCache[n].raw === ls) return svCache[n].info;
   const info = svInfoOf(ls); svCache[n] = { raw: ls, info }; return info;
 }
@@ -11400,7 +11415,7 @@ const HS = { sv: undefined, on: undefined, aj: false, det: false };   // det = d
 const hsBt = (k, on, ico, t, s) => `<button class="hsb" data-a="hsopen" data-k="${k}" data-v="${on ? 0 : 1}" aria-expanded="${on}"><span class="hsi">${ico}</span><span class="g"><b>${t}</b><small>${s}</small></span><i>›</i></button>`;
 function slotCards(aj, ajp) {   // aj, ajp = botão e quadro dos ajustes da carreira, que dividem a linha com os outros saves
   const h = x => String(x == null ? '' : x).replace(/[<>&"'`]/g, ''), ou = [];
-  let me = '', ls = '';
+  let me = '', ls = '', ev = '';
   for (let n = 1; n <= NSLOT; n++) {
     const s = saveInfo(n), on = n === SLOT;
     const mc = s && !s.bad && typeof mnCd === 'function' ? mnCd(DK[s.div]) : ['', ''];   // cartão com a arte do campeonato do clube
@@ -11411,13 +11426,13 @@ function slotCards(aj, ajp) {   // aj, ajp = botão e quadro dos ajustes da carr
       + (s && !s.bad ? `<button class="btn gold sm" data-a="slotplay" data-n="${n}" style="white-space:nowrap">▶ Jogar</button>` : '')
       + (s ? `<button class="btn ghost sm" data-a="slotmenu" data-n="${n}" aria-label="Opções do Save ${n}" style="padding:6px 10px">⋯</button>` : '')
       + `</div>`;
-    if (on) me = o; else ls += o;
+    if (on) me = o; else if (s) ls += o; else ev += `<div class="chip" data-a="slotpick" data-n="${n}" style="text-align:center">💾 Save ${n}</div>`;   // vazios: só um botãozinho
   }
   const mb = svUsed() * 2 / 1048576, full = mb > 7.5;
   const op = HS.sv === undefined ? !saveInfo(SLOT) && ou.length > 0 : HS.sv;   // save escolhido vazio e outros em uso: já mostra os outros
   return `<div class="stit">Seu save<i></i></div>${me}${full ? `<div class="mu" style="font-size:12px;margin:-2px 0 10px">Espaço usado pelo jogo: <b class="red">${mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB</b> (perto do limite do aparelho: se não salvar, apague um save que você não usa ou exporte um backup).</div>` : ''}`
-    + `<div class="hs2">` + hsBt('sv', op, '💾', 'Outros saves', ou.length ? ou.join(', ') : 'Todos vazios') + aj + '</div>'
-    + (op ? `<div class="hsp">${ls}<div class="mu" style="font-size:12px;margin:-2px 0 10px">Toque num save para escolhê-lo. Nova carreira e restaurar backup usam o save escolhido.${mb >= 1 && !full ? ` Espaço usado pelo jogo: <b>${mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB</b>.` : ''}</div><button class="btn sm ghost" data-a="importsave" style="width:100%">📂 Restaurar backup no Save ${SLOT}</button></div>` : '') + ajp;
+    + `<div class="hs2">` + hsBt('sv', op, '💾', 'Outros saves', ou.length ? ou.slice(0, 2).join(', ') + (ou.length > 2 ? ` +${ou.length - 2}` : '') : 'Todos vazios') + aj + '</div>'
+    + (op ? `<div class="hsp">${ls}${ev ? `<div class="mu" style="font-size:12px;margin:2px 0 6px">Saves vazios</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">${ev}</div>` : ''}<div class="mu" style="font-size:12px;margin:-2px 0 10px">Toque num save para escolhê-lo. Nova carreira e restaurar backup usam o save escolhido.${mb >= 1 && !full ? ` Espaço usado pelo jogo: <b>${mb.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB</b>.` : ''}</div><button class="btn sm ghost" data-a="importsave" style="width:100%">📂 Restaurar backup no Save ${SLOT}</button></div>` : '') + ajp;
 }
 function modeCards() {   // todos os modos em cartões pequenos: fila de arrastar no celular, dois por linha em tela larga; o online abre os botões dele logo abaixo
   let o = '', w = '';
@@ -11427,21 +11442,22 @@ function modeCards() {   // todos os modos em cartões pequenos: fila de arrasta
   }
   return `<div class="stit">Modos de jogo<i></i></div><div class="hsm">${o}${typeof hyCard === 'function' ? hyCard(1) : ''}${typeof avCard === 'function' ? avCard(1) : ''}${mdCards()}${typeof ccCard === 'function' ? ccCard(1) : ''}</div>${w}`;
 }
-function slotFree(ex) { for (let n = 1; n <= NSLOT; n++) if (n !== ex && !saveRaw(n)) return n; return 0; }   // primeiro save vazio (fora o ex)
+function slotFree(ex) { for (let n = 1; n <= NSLOT; n++) if (n !== ex && !saveInfo(n)) return n; return 0; }   // primeiro save vazio (fora o ex)
 function svUsed() { let t = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); t += k.length + (localStorage.getItem(k) || '').length; } } catch (e) { } return t; }   // caracteres guardados pelo jogo no aparelho
 function slotWrite(n, raw) {   // apagar (raw null) ou gravar um save inteiro; os saves que não estão em uso vão para o IndexedDB
   delete svCache[n];
-  if (raw == null) { try { localStorage.removeItem(svSlotKey(n)); } catch (e) { } if (SVDB.raw[n] != null) { delete SVDB.raw[n]; delete SVDB.info[n]; svIdb('readwrite', st => st.delete(n)).catch(() => { }); } return true; }
+  if (raw == null) { try { localStorage.removeItem(svSlotKey(n)); } catch (e) { } if (SVDB.raw[n] != null || SVDB.info[n] != null) { delete SVDB.raw[n]; delete SVDB.info[n]; svDel(n).catch(() => { }); } return true; }
   if (SVDB.db && n !== SLOT) {
     const info = svInfoOf(raw), had = [SVDB.raw[n], SVDB.info[n]]; SVDB.raw[n] = raw; SVDB.info[n] = info; try { localStorage.removeItem(svSlotKey(n)); } catch (e) { }
-    svIdb('readwrite', st => st.put({ n, raw, info }, n)).catch(() => { if (had[0] != null) { SVDB.raw[n] = had[0]; SVDB.info[n] = had[1]; } else { delete SVDB.raw[n]; delete SVDB.info[n]; } if (!G) startScreen(); alert2(`Não foi possível gravar o Save ${n}: o armazenamento do aparelho está cheio.`); });
+    svPut(n, raw, info).then(() => { if (n !== SLOT && SVDB.raw[n] === raw) delete SVDB.raw[n]; }).catch(() => { if (had[0] != null) { SVDB.raw[n] = had[0]; SVDB.info[n] = had[1]; } else { delete SVDB.raw[n]; delete SVDB.info[n]; } if (!G) startScreen(); alert2(`Não foi possível gravar o Save ${n}: o armazenamento do aparelho está cheio.`); });
     return true;
   }
   try { svWrite(svSlotKey(n), raw); return true; } catch (e) { return false; }
 }
 async function slotUse(n) {   // escolhe o save n e traz ele do IndexedDB para o localStorage (onde o jogo grava)
   slotSet(n); await svTidy();
-  const r = SVDB.raw[n]; if (r != null && r.charAt(0) === 'Z' && svLs(n) == null) { try { localStorage.setItem(svSlotKey(n), r); } catch (e) { } await svTidy(); }
+  const r = await svGet(n); if (r != null && r.charAt(0) === 'Z' && svLs(n) == null) { try { localStorage.setItem(svSlotKey(n), r); } catch (e) { } await svTidy(); }
+  svDrop();
 }
 const injTxt = nm => pick.inj ? `💰 O caixa do <b>${nm}</b> começa com <b class="gold">+${money(pick.inj)}</b> além do orçamento normal do clube.` : 'Sem injeção: o clube começa com o orçamento normal.';
 function injSync() {   // atualiza chips e texto sem redesenhar a tela (preserva o foco do campo)
@@ -11605,8 +11621,8 @@ const A = {
       + (s.bad ? '' : `<button class="btn gold" style="width:100%" data-a="slotplay" data-n="${n}">▶ Jogar</button><div class="sp"></div><button class="btn" style="width:100%" data-a="slotexp" data-n="${n}">📤 Exportar backup</button><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="slotcopyto" data-n="${n}">📄 Copiar para outro save</button><div class="sp"></div>`)
       + `<button class="btn red" style="width:100%" data-a="slotdel" data-n="${n}">🗑️ Apagar o Save ${n}</button>`);
   },
-  slotexp(d) {
-    const n = +d.n, raw = saveRaw(n), s = saveInfo(n); if (!raw || !s || s.bad) return;
+  async slotexp(d) {
+    const n = +d.n, raw = await svGet(n), s = saveInfo(n); if (!raw || !s || s.bad) return;
     const nm = `gestaofc-save${n}-${norm(s.club).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'carreira'}-${s.year}.gfc`, txt = BKTAG + raw;
     if (window.GFCAndroid && GFCAndroid.saveFile) { try { GFCAndroid.saveFile(nm, txt); return; } catch (e) { } }
     try { const u = URL.createObjectURL(new Blob([txt], { type: 'application/octet-stream' })), a = document.createElement('a'); a.href = u; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); alert2(`📤 Backup do Save ${n} exportado: <b>${nm}</b>`); } catch (e) { alert2('Não foi possível exportar o save neste navegador.'); }
@@ -11617,10 +11633,11 @@ const A = {
       l += `<div class="rowb" data-a="slotcopy" data-n="${n}" data-to="${o}">${so && !so.bad ? crest(so.t, 30) : `<div style="font-size:22px;width:30px;text-align:center">${so ? '⚠️' : '💾'}</div>`}<div class="g"><b>Save ${o}</b><div class="mu" style="font-size:12px">${so ? (so.bad ? 'Save danificado' : `${h(so.club)} • temporada ${so.year}`) + ' • será substituído' : 'Vazio'}</div></div></div>`; }
     openModal(`${X()}<h3>Copiar o Save ${n} para…</h3><div class="mu" style="margin-bottom:8px">A cópia vira uma carreira separada: o que você fizer numa não muda a outra.</div>${l}`);
   },
-  slotcopy(d) {
+  async slotcopy(d) {
     const n = +d.n, o = +d.to, so = saveInfo(o); if (!(o >= 1 && o <= NSLOT) || o === n) return;
     if (so && !d.ok) { openModal(`${X()}<h3>Copiar para o Save ${o}?</h3><div class="mu">A carreira do Save ${o}${so.bad ? '' : ` (<b>${so.club}</b>, temporada ${so.year})`} será apagada e substituída por uma cópia do Save ${n}.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="slotcopy" data-n="${n}" data-to="${o}" data-ok="1">Sim, substituir o Save ${o}</button>`); return; }
-    if (!slotWrite(o, saveRaw(n))) { alert2('Não foi possível copiar: o armazenamento do aparelho está cheio.'); return; }
+    const raw = await svGet(n); if (raw == null) { alert2(`Não consegui ler o Save ${n}.`); return; }
+    if (!slotWrite(o, raw)) { alert2('Não foi possível copiar: o armazenamento do aparelho está cheio.'); return; }
     $('#modal').innerHTML = ''; startScreen(); alert2(`📄 Save ${n} copiado para o Save ${o}. As carreiras agora seguem separadas.`);
   },
   slotdel(d) {
