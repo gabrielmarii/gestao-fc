@@ -227,7 +227,8 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         // Voltar fecha a janela aberta no jogo; sem janela aberta, dois toques saem do app.
         web.evaluateJavascript(
-                "(function(){var m=document.getElementById('modal');" +
+                "(function(){if(document.getElementById('guia')&&typeof guEnd==='function'){guEnd();return 1}" +
+                "var m=document.getElementById('modal');" +
                 "if(m&&m.innerHTML.trim()&&typeof closeModal==='function'){closeModal();return 1}return 0})()",
                 r -> {
                     if ("1".equals(r)) return;
