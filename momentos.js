@@ -1,5 +1,6 @@
-/* Gestão FC: mapa de calor da partida ao vivo.
+/* Gestão FC: mapa de calor e melhores momentos da partida ao vivo.
    pchMake (index.html) guarda por onde cada peça andou em cv.hm; aqui isso vira mapa. Os dois times são sempre mostrados atacando para a direita.
+   Os lances (gols, defesas, bolas na trave e chutes para fora) ficam gravados como posições das peças, uns 10 KB cada, no banco MMDB do aparelho; o save não cresce.
    Só leitura do que o campo mostrou: não muda o resultado e não usa Math.random. */
 'use strict';
 const HM_W = 36, HM_H = 24;
@@ -36,3 +37,61 @@ const hmEnd = () => HMC && HMC.hm && HMC.isConnected && HMC.hm.seen ? `<div clas
 const hmUp = () => { if ($('#hmc')) hmDraw(); };
 Object.assign(A, { hmsel(d) { HMS = { s: +d.s, p: d.p || '' }; const k = $('#hmk'), h = HMC && HMC.hm; if (k && h) k.innerHTML = EI(hmChips(h)); hmDraw(); } });
 { const s = document.createElement('style'); s.textContent = `.hm{padding:4px 0 10px;flex:0 0 auto}.hm .subs{margin:0 0 4px;padding:0}.hmj{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.hmj::-webkit-scrollbar{display:none}.hmj .chip{flex:0 0 auto;font-size:13px}#hmc{display:block;width:100%;border-radius:10px}.hma{text-align:right;font-size:12px;margin-top:4px}#hml{display:flex;gap:8px;margin-top:4px}#hml>div{flex:1;text-align:center;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.06)}#hml b{display:block;font-size:20px;line-height:1.1}#hml span{font-size:12px}`; document.head.appendChild(s); }
+
+// ===================== melhores momentos =====================
+const MMDB = 'gestaofc-lances', MM_KEEP = 12, MM_MAX = 12, MM_K = { g: ['⚽', 'Gol'], an: ['🚫', 'Gol anulado'], sv: ['🧤', 'Defesa'], pt: ['😱', 'Na trave'], wd: ['↗️', 'Para fora'] };
+let MMC = null, MMO = null, mmDbP = null;   // MMC: última partida gravada; MMO: o que está aberto na tela
+function mmDb(mode, fn) {
+  if (!mmDbP) mmDbP = new Promise((ok, no) => { const r = indexedDB.open(MMDB, 1); r.onupgradeneeded = () => r.result.createObjectStore('s', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error || new Error('bloqueado')); });
+  return mmDbP.then(db => new Promise((ok, no) => { const t = db.transaction('s', mode), q = fn(t.objectStore('s')); t.oncomplete = () => ok(q ? q.result : undefined); t.onerror = t.onabort = () => no(t.error); }), e => { mmDbP = null; throw e; });
+}
+const mmAll = () => mmDb('readonly', s => s.getAll()).then(l => l.sort((a, b) => b.id - a.id));
+const mmPurge = f => mmAll().then(l => { const d = l.filter(f); return d.length ? mmDb('readwrite', s => { d.forEach(m => s.delete(m.id)); }) : 0; }).catch(() => { });
+// gravador: guarda os últimos segundos do campo; no desfecho de um chute, o trecho vira um lance. st(): placar escrito na tela
+function mmRec(L, ball) {
+  let f = [], t = 0, acc = 0, k = -9, cur = null; const N = L.length * 2 + 5, list = [];
+  const close = () => { if (!cur) return; const c = cur, a = Math.max(0, c.k - 2), q = f.filter(x => x.t >= a), n = q.length; cur = null; if (n < 12) return; const d = new Int16Array(n * N); q.forEach((x, i) => { d.set(x.d, i * N); d[i * N + N - 1] = Math.round((x.t - q[0].t) * 1000); }); c.kt = c.k - q[0].t; c.d = d; c.nf = n; delete c.k; delete c.end; c.sc = [$('#sh'), $('#sa')].map(e => e ? +e.textContent || 0 : 0); list.push(c); };
+  return {
+    list, close, hit(hd, p) { k = t; this.hd = hd; this.pen = p; },   // hora do chute
+    add(dt, net) { t += dt; acc += dt; if (cur && t > cur.end) close(); if (acc < .045) return; acc = 0; const d = new Int16Array(N); L.forEach((p, i) => { d[i * 2] = p.x * 9000; d[i * 2 + 1] = p.y * 9000; }); const o = L.length * 2; d[o] = ball.x * 9000; d[o + 1] = ball.y * 9000; d[o + 2] = ball.z * 9000; d[o + 3] = net * 9000; f.push({ t, d }); while (f.length && f[0].t < t - 5) f.shift(); },
+    snap(out, s, nm, sh, m, h) { close(); if (t - k > 2.5) return; cur = { o: out, s, m, h, k, end: t + 1.05, si: L.indexOf(sh), hd: this.hd ? 1 : 0, pen: this.pen ? 1 : 0, nm: nm || (sh && sh.nm) || '', pl: L.map(p => [p.no, p.nm || '', p.id != null ? p.id : null]) }; },
+    undo() { close(); const c = list[list.length - 1]; if (c && c.o === 'g') { c.o = 'an'; } }
+  };
+}
+function mmEnd(rec, o) {   // fim de jogo: escolhe os melhores e guarda
+  rec.close(); const R_ = { g: 0, an: 1, pt: 2, sv: 3, wd: 4 }, l = rec.list.slice().sort((a, b) => R_[a.o] - (a.pen ? .5 : 0) - R_[b.o] + (b.pen ? .5 : 0)).slice(0, MM_MAX); if (!l.length || !HMC || !HMC.isConnected) return;
+  const cl = t => { const q = {}; ['name', 'n', 'short', 's', 'c1', 'c2', 'pat'].forEach(k => { if (typeof t[k] === 'string') q[k] = t[k]; }); return q; }, e = $('#sheet .lvcp'), wx = o.wx ? { k: o.wx.k, t: o.wx.t } : null, pub = o.pub ? { n: o.pub.n, f: o.pub.f, neu: o.pub.neu, cl: o.pub.cl } : null;
+  const m = { id: Date.now(), sk: svKey(), y: G && G.year, T: [cl(o.H), cl(o.A)], n: o.n, form: (o.form || []).slice(), wx, pub, comp: e ? e.textContent.trim().slice(0, 90) : '', sc: [$('#sh'), $('#sa')].map(x => x ? +x.textContent || 0 : 0), L: l.sort((a, b) => a.h - b.h || a.m - b.m) };
+  if (MMC && MMC.cv === HMC) return; MMC = { cv: HMC, m }; mmDb('readwrite', s => { s.put(m); }).then(mmAll).then(q => { const old = q.slice(MM_KEEP); if (old.length) return mmPurge(x => old.some(z => z.id === x.id)); }).catch(() => { });
+}
+const mmNow = () => MMC && MMC.cv === HMC && HMC.isConnected ? MMC.m : null;
+const mmBtn = () => mmNow() ? '<button class="btn ghost" style="flex:1" data-a="mmopen">🎬 Melhores momentos</button>' : '';
+const mmT = t => t.short || t.s || t.name || t.n || '?', mmLb = c => `${MM_K[c.o][1]}${c.pen ? ' de pênalti' : ''}${c.nm ? (c.o === 'g' || c.o === 'an' ? ' de ' : ', chute de ') + c.nm : ''}`;
+function mmShow(l, i) {   // l: partidas gravadas; fica por cima da tela aberta, que não é fechada
+  mmClose(); const e = document.createElement('div'); e.className = 'mmo'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Melhores momentos'); document.body.append(e); MMO = { e, l, i, c: 0, pc: null, cam: window.__cam, v: 1, on: 1, un: null }; MMO.un = pcFocus(e); mmMatch(i);
+}
+const pcFocus = e => { const a = document.activeElement; e.tabIndex = -1; e.focus({ preventScroll: true }); return () => { try { if (a && a.isConnected) a.focus({ preventScroll: true }); } catch (x) { } }; };
+function mmClose() { const O = MMO; if (!O) return; MMO = null; if (O.pc) O.pc.stop(); O.e.remove(); window.__cam = O.cam; if (O.un) O.un(); }
+function mmMatch(i) {
+  const O = MMO, m = O.l[i]; if (O.pc) O.pc.stop(); O.i = i; O.c = 0; O.on = 1;
+  O.e.innerHTML = EI(`<div class="mmb"><div class="mmh"><b>Melhores momentos</b><button data-a="mmx" aria-label="Fechar">✕</button></div>${O.l.length > 1 ? `<div class="hmj">${O.l.map((q, j) => `<div class="chip ${j === i ? 'on' : ''}" data-a="mmm" data-i="${j}">${mmT(q.T[0])} ${q.sc.join(' x ')} ${mmT(q.T[1])}</div>`).join('')}</div>` : ''}
+  <div class="mms"><span>${m.T[0].name || m.T[0].n || mmT(m.T[0])}</span><b>${m.sc.join(' x ')}</b><span>${m.T[1].name || m.T[1].n || mmT(m.T[1])}</span></div>${m.comp ? `<div class="mu mmc">${nwe(m.comp)}</div>` : ''}<div class="pchw mmw"><canvas aria-label="Lance em replay"></canvas></div><div class="mmt" aria-live="polite"></div>
+  <div class="mmp"><button class="btn ghost sm" data-a="mmgo" data-d="-1" aria-label="Lance anterior">‹</button><button class="btn sm" data-a="mmpp" style="flex:1"></button><button class="btn ghost sm" data-a="mmv" aria-pressed="false">Mais lento</button><button class="btn ghost sm" data-a="mmgo" data-d="1" aria-label="Próximo lance">›</button></div>
+  <div class="mml">${m.L.map((c, j) => `<button data-a="mmgo" data-i="${j}"><i>${MM_K[c.o][0]}</i><b class="num">${c.m}'</b><span>${mmLb(c)}<small>${mmT(m.T[c.s])} • ${c.sc.join(' x ')}</small></span></button>`).join('')}${m.L.filter(c => c.o === 'g').length < m.sc[0] + m.sc[1] ? '<div class="mu" style="font-size:12.5px;padding:6px 4px">Só entram os lances que você viu no campo. O que foi pulado não fica gravado.</div>' : ''}</div></div>`);
+  O.pc = pchMake({ cv: O.e.querySelector('canvas'), H: m.T[0], A: m.T[1], n: m.n, form: m.form, wx: m.wx, pub: m.pub, amb: [], film: () => { if (MMO === O && O.on) { if (O.c < m.L.length - 1) mmClip(O.c + 1); else { O.on = 0; mmUi(); } } } }); mmClip(0);
+}
+function mmClip(i) { const O = MMO, m = O.l[O.i], n = m.L.length; O.c = (i + n) % n; O.on = 1; if (O.pc) O.pc.film(m.L[O.c], O.v); mmUi(); }
+function mmUi() {
+  const O = MMO, c = O.l[O.i].L[O.c], q = s => O.e.querySelector(s); q('.mmt').innerHTML = EI(`${MM_K[c.o][0]} <b>${c.m}'</b> ${mmLb(c)}`); q('[data-a=mmpp]').textContent = O.on ? 'Pausar' : 'Ver de novo'; if (!O.on && O.pc && !O.pc.over()) q('[data-a=mmpp]').textContent = 'Continuar'; const v = q('[data-a=mmv]'); v.classList.toggle('gold', O.v < 1); v.setAttribute('aria-pressed', O.v < 1);
+  O.e.querySelectorAll('.mml button').forEach((b, j) => { b.classList.toggle('on', j === O.c); if (j === O.c) { const l = b.parentNode, y = b.offsetTop - l.offsetTop; if (y < l.scrollTop || y + b.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = y - 40; } });
+}
+Object.assign(A, {
+  mmopen() { const m = mmNow(); if (m) mmShow([m], 0); }, mmx() { mmClose(); }, mmm(d) { if (MMO) mmMatch(+d.i); }, mmgo(d) { if (MMO) mmClip(d.d ? MMO.c + +d.d : +d.i); },
+  mmpp() { const O = MMO; if (!O) return; if (!O.on && O.pc && O.pc.over()) { mmClip(O.c); return; } O.on = O.on ? 0 : 1; if (O.pc) O.pc.hold(!O.on); mmUi(); }, mmv() { const O = MMO; if (!O) return; O.v = O.v < 1 ? 1 : .45; if (O.pc) O.pc.vel(O.v); mmUi(); },
+  mmlist() { const k = svKey(); mmAll().then(l => l.filter(m => m.sk === k && !(G && m.y > G.year)), () => []).then(l => { if (l.length) mmShow(l, 0); else alert2('Ainda não há lances guardados nesta carreira. Assista a uma partida com o campo ligado: os gols, as defesas e as bolas na trave ficam aqui.'); }); }
+});
+addEventListener('keydown', e => { if (!MMO) return; const k = { Escape: 'mmx', ' ': 'mmpp', k: 'cam' }[e.key]; e.stopImmediatePropagation(); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); mmClip(MMO.c + (e.key === 'ArrowRight' ? 1 : -1)); } else if (k) { if (e.key === ' ' && e.target.closest && e.target.closest('.mmo button')) return; e.preventDefault(); if (k === 'cam') A.camera(); else A[k]({}); } }, true);
+{ const ng = newGame; newGame = function (...a) { const r = ng(...a); try { const k = svKey(); mmPurge(m => m.sk === k); } catch (e) { } return r; }; }   // carreira nova no mesmo save: os lances da antiga saem
+{ const s = document.createElement('style'); s.textContent = `.mmo{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(4,8,12,.975);padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));outline:0}.mmb{display:flex;flex-direction:column;width:100%;max-width:760px;height:100%;max-height:900px;min-height:0;color:var(--tx)}.mmh{display:flex;align-items:center;justify-content:space-between;font:700 19px/1.1 var(--disp)}.mmh button{width:44px;height:44px;border:0;background:none;color:inherit;font-size:20px;cursor:pointer}
+.mms{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;font-weight:600}.mms span:first-child{text-align:right}.mms b{font:700 26px/1 var(--disp)}.mmc{text-align:center;font-size:12.5px;margin-top:2px}.mmw{margin:8px 0 6px;flex:0 0 auto}.mmt{text-align:center;font-size:15px;min-height:22px}.mmp{display:flex;gap:8px;margin:8px 0;flex:0 0 auto}.mmp .btn{min-height:44px;margin:0}.mmp [data-d]{width:48px;padding:0;font-size:24px;line-height:1}.mml{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px}.mml button{display:grid;grid-template-columns:24px 40px 1fr;gap:8px;align-items:center;flex:0 0 auto;min-height:50px;padding:6px 12px;text-align:left;border:1px solid var(--bd2);border-radius:12px;background:var(--s1);color:inherit;font:inherit;font-size:14px;cursor:pointer}.mml i{font-style:normal}.mml .num{font-size:18px}.mml small{display:block;color:var(--tx2);font-size:12px}.mml .on{border-color:var(--acb);background:var(--acs)}
+@media(max-height:520px){.mmb{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto auto auto auto 1fr;column-gap:12px;max-width:none}.mmb>*{grid-column:2}.mmh{grid-column:1/-1}.mmw{grid-column:1;grid-row:2/7;align-self:start;margin:0}.mms b{font-size:20px}.mms{font-size:13px}}`; document.head.appendChild(s); }

@@ -9426,7 +9426,7 @@ function tDash() {
   const news = slides.length ? `<div class="dcv dh-hd"><div class="hnt" id="hnt">${(ns > 1 ? slides.concat(slides[0]) : slides).map((n, i) => `<div class="hns${i % ns === hi ? ' on' : ''}"${i === ns && ns > 1 ? ' aria-hidden="true"' : ''} data-a="nws" data-id="${n.i}">${nwArt(n, true)}<div class="dcp"><b>${nwe(n.h)}</b><p>${nwe(n.b)}</p></div></div>`).join('')}</div>${slides.length > 1 ? `<div class="hnd">${slides.map((n, i) => `<button class="${i === hi ? 'on' : ''}" data-a="hndot" data-i="${i}" aria-label="Manchete ${i + 1} de ${slides.length}"></button>`).join('')}</div>` : ''}</div>`
     : '<div class="dcv dh-hd"><div class="dcp"><b>A imprensa ainda não tem assunto</b><p>Jogue a primeira partida para as manchetes aparecerem aqui.</p></div></div>';
   const nx = `<div class="dh-nx">${gsStrip()}</div>`;
-  const lr = dlRes(), rn = Math.min(lr.length, dlResN()), res = panelNP('Resultados', '🕑', rn ? `<div class="drw"><div class="drs">${Array.from({ length: rn }, (x, i) => dlResRow(lr[(DL.ri + i) % lr.length])).join('')}</div></div>` : '<div class="pb mu">Os resultados aparecem aqui depois da primeira partida.</div>', '<span data-a="dres" style="cursor:pointer">Ver no calendário</span>').replace('class="panel"', 'class="panel dh-rs"');
+  const lr = dlRes(), rn = Math.min(lr.length, dlResN()), res = panelNP('Resultados', '🕑', rn ? `<div class="drw"><div class="drs">${Array.from({ length: rn }, (x, i) => dlResRow(lr[(DL.ri + i) % lr.length])).join('')}</div></div>` : '<div class="pb mu">Os resultados aparecem aqui depois da primeira partida.</div>', '<span data-a="mmlist" style="cursor:pointer;margin-right:14px">🎬 Lances</span><span data-a="dres" style="cursor:pointer">Ver no calendário</span>').replace('class="panel"', 'class="panel dh-rs"');
   const as = `<div class="dh-as"><div class="rw" data-a="tab" data-v="stats">${crest(t, 38)}<div><small>Seguidores</small><div class="fol"><b id="fol">${folNow(t).toLocaleString('pt-BR')}</b><span class="fdt"></span></div></div></div>${t.spon ? `<div class="rw" data-a="go" data-p="fin" data-f="spon"><span class="dsp">${nwe(t.spon.name)}</span><div><small>Patrocinador</small>${money(t.spon.val)}/ano</div></div>` : ''}<div class="bt"><button class="btn sm" data-a="go" data-p="squad" data-s="lineup">📋 Escalação</button><button class="btn sm" data-a="go" data-p="squad" data-s="market">🔁 Mercado</button></div></div>`;
   const al = ban + cmFaixa() + kaFaixa() + fzFaixa() + ogFaixa() + (G.fired || sl[1] !== 'red' ? '' : sackPanel());
   return (al ? `<div class="dal">${al}</div>` : '') + `<div class="dh"><div class="dh-l">${club}${scPainel()}</div>${tab}<div class="dh-n">${news}${sqPainel()}</div>${nx}<div class="dh-sd">${res}${as}</div></div>`;
@@ -10577,7 +10577,7 @@ function pchAmb(dur, gm, st, kl) {
 // o: { H, A (com c1/c2 e short), n: 11 ou 7, form: [formação casa, formação fora], poss: posse do mandante (0-100), amb: lances de enfeite, who: as escalações do momento, para os nomes }
 const PCQ = { d: 2 };   // nitidez máxima do campo (pontos por pixel); vale até fechar o jogo
 function pchMake(o) {
-  const cv = $('#pch'); if (!cv || !cv.getContext) return null; const cx = cv.getContext('2d'); if (!cx) return null;
+  const cv = o.cv || $('#pch'); if (!cv || !cv.getContext) return null; const cx = cv.getContext('2d'); if (!cx) return null;
   const KL = o.n === 7, RAT = KL ? 1.55 : 105 / 68, kit = pchKits(o.H, o.A), NM = [o.H.short || o.H.s || o.H.name || 'Casa', o.A.short || o.A.s || o.A.name || 'Fora'];
   const GKC = [pchDist(kit[0][0], '#f2c230') > 110 && pchDist(kit[1][0], '#f2c230') > 110 ? '#f2c230' : '#ff7a1a', pchDist(kit[1][0], '#8a5cff') > 110 && pchDist(kit[0][0], '#8a5cff') > 110 ? '#8a5cff' : '#18c8d8'];
   const share = s => { const p = R.clamp(o.poss == null ? 50 : o.poss, 25, 75) / 100; return s ? 1 - p : p; };
@@ -10588,10 +10588,11 @@ function pchMake(o) {
     return ps.map((p, i) => Object.assign(p, { s, i, x: .5, y: .5, ph: Math.random() * 6.3, tg: null, off: 0 })); };
   const TM = [mkT(0, (o.form || [])[0]), mkT(1, (o.form || [])[1])], ALL = TM[0].concat(TM[1]);
   const J = jgMake({ TM, kit, GKC, teams: [o.H, o.A], form: o.form || [], who: o.who }), cam = { x: .5, y: .5, z: 1 }, calm = noMotion();   // J: desenho das peças (jogadores.js); cam: câmera, que chega perto nos lances decisivos e no gol
-  const hm = cv.hm || (cv.hm = hmNew()); if (HMC !== cv) { HMC = cv; HMS = { s: (SMO && SMO.my) || 0, p: '' }; } let hmT = 0;   // mapa de calor (momentos.js)
+  const hm = cv.hm || (cv.hm = hmNew()); if (!o.film && HMC !== cv) { HMC = cv; HMS = { s: (SMO && SMO.my) || 0, p: '' }; } let hmT = 0;   // mapa de calor (momentos.js)
   let fit = null, rp = null, wipe = null, shk = 0, bolaT = 0, hdr = 0, aimC = null;   // hdr: o próximo chute é de cabeça; fit: gravação do lance do gol; rp: replay no ar; wipe: vinheta que abre e fecha o replay; shk: tremida da câmera; bolaT: quando avisar ao som onde está a bola
   let half = 0, md0 = 'play', fsh = null, pos = 0, hold = null, rcv = null, mode = 'kick', tAct = .7, sc = null, cap = null, big = null, vr = null, net = 0, nety = .5, marks = [], pend = [], amb = (o.amb || []).slice(), cool = 1.2, K = 1, last = 0, alive = true, endT = 0, clock = 0, fr = 0, W = 0, HH = 0, dpr = 1;
   const ball = { bd: 0, z0: 0, z1: 0, x: .5, y: .5, z: 0, fx: .5, fy: .5, tx: .5, ty: .5, t: 1, d: 1, arc: 0, cb: null };
+  const rec = o.film ? null : cv.mm || (cv.mm = mmRec(ALL, ball)); let mnt = 0; const snap = (out, s, nm, sh) => { if (rec) rec.snap(out, s, nm, sh, mnt, half); };   // melhores momentos (momentos.js)
   const GH = KL ? 2.5 / 25.8 : 6.2 / 68;   // meia largura do gol: maior que a real, na proporção dos bonecos
   const D = s => (s === 0) === (half === 0) ? 1 : -1;           // +1: ataca para a direita
   const ab = (s, ax) => D(s) > 0 ? ax : 1 - ax;                 // coordenada de ataque -> campo (e vice-versa)
@@ -10622,7 +10623,7 @@ function pchMake(o) {
     const REV = 'REVISÃO EM ANDAMENTO', ok = '#2dd36f', no = '#ff5a5a', sh = shooter(s, k === 'rd' || k === 'rc' ? '' : nm), gk = gkOf(1 - s), dfs = atkOf(1 - s), near = () => dfs.slice().sort((a, b) => dist(a, sh) - dist(b, sh))[0] || gk;
     if (k === 'an' || k === 'ok') { vrun(up => [...shotSteps(s, nm, () => up(0)),
       [1.7, () => { big = null; cap = null; freeze(); up(1); vShow(0, REV, 'Gol do ' + NM[s]); }],
-      [1.5, () => { up(2); if (k === 'an') vShow(1, 'GOL ANULADO', NM[s], no); else vShow(1, 'GOL CONFIRMADO', NM[s], ok); }],
+      [1.5, () => { up(2); if (k === 'an' && rec) rec.undo(); if (k === 'an') vShow(1, 'GOL ANULADO', NM[s], no); else vShow(1, 'GOL CONFIRMADO', NM[s], ok); }],
       ...(k === 'an' ? [[.6, () => { vr = null; passTo(ab(1 - s, .07), .5, .5, .03, null); ALL.forEach(p => { p.tg = null; }); gk.tg = [ab(1 - s, .06), .5]; }], [0, () => gkBall(1 - s)]] : backKick(s))], cb, done); return; }
     if (k === 'rd' || k === 'rc') {   // s = time de quem fez a falta
       const vt = hold && hold.s !== s ? hold : pickR(atkOf(1 - s)), of = J.find(s, nm) || atkOf(s).sort((a, b) => dist(a, vt) - dist(b, vt))[0] || TM[s][1];
@@ -10640,10 +10641,10 @@ function pchMake(o) {
       ...(k === 'pc' ? [[.5, () => { vr = null; ALL.forEach(p => { p.tg = null; }); passTo(ab(1 - s, .07), .5, .45, .02, null); gk.tg = [ab(1 - s, .06), .5]; }], [0, () => gkBall(1 - s)]] : [
         [1.5, () => { vr = null; say('🎯 ' + (nm || NM[s]) + ' na cobrança', kit[s][0], 1.6); passTo(spot[0], spot[1], .4, 0, null); ALL.forEach(p => { p.tg = [ab(s, Math.min(.79, aX2(p, s))), p.y]; }); sh.tg = [ab(s, KL ? .81 : .865), .5]; gk.tg = [ab(s, .985), .5]; }],
         [.32, () => { SM.ev('chute', s, spot[0]); const y = Math.random() < .5 ? rnd(.455, .47) : rnd(.53, .545), g = k === 'pen'; gk.x = ab(s, .985); passTo(ab(s, g ? 1.015 : .978), y, .28, .01, null); strike(s, spot[0], .5, 0); J.dive(gk, g ? 1 - y : y, !g); gk.tg = [ab(s, .98), g ? 1 - y : y]; sh.tg = [spot[0], .5]; }],
-        ...(k === 'pen' ? [...netSteps(s, nm, sh, () => up(2)), ...backKick(s)] : [[1.1, () => { SM.ev('sv', s, ball.x); up(2); say('🧤 Defendeu o pênalti!', kit[1 - s][0], 1.4); ball.t = 1; hold = gk; pos = 1 - s; }], [0, () => gkBall(1 - s)]])])], cb, done);
+        ...(k === 'pen' ? [...netSteps(s, nm, sh, () => up(2)), ...backKick(s)] : [[1.1, () => { snap('sv', s, nm, sh); SM.ev('sv', s, ball.x); up(2); say('🧤 Defendeu o pênalti!', kit[1 - s][0], 1.4); ball.t = 1; hold = gk; pos = 1 - s; }], [0, () => gkBall(1 - s)]])])], cb, done);
   };
   // batida na bola: anel no gramado, curva no ar e, nos gols, a marca de onde o replay fica lento
-  const strike = (s, x, y, bd) => { J.fx('kick', x, y, D(s)); ball.bd = calm ? 0 : bd; if (fit) { fit.k = fit.t; fit.hd = hdr && J.hz > 0; } };
+  const strike = (s, x, y, bd) => { J.fx('kick', x, y, D(s)); ball.bd = calm ? 0 : bd; if (rec) rec.hit(hdr && J.hz > 0, dist({ x, y }, { x: ab(s, KL ? .85 : 1 - 11 / 105), y: .5 }) < .004); if (fit) { fit.k = fit.t; fit.hd = hdr && J.hz > 0; } };
   // ---------- replay do gol ----------
   // o lance do gol é gravado enquanto acontece (posições, bola e rede) e volta em câmera lenta. Fica de fora com a partida acelerada, sem animações e no online
   const film = () => { fit = calm || o.nr ? null : { t: 0, k: 0, end: 0, f: [] }; };
@@ -10657,7 +10658,7 @@ function pchMake(o) {
   const rpStep = dt => { const u = rp.u; rp.u += dt * rpV(rp.u); if (rp.hd && u < rp.k && rp.u >= rp.k - .14) { rp.hd = 0; J.head(rp.sh, 0); } if (u < rp.k && rp.u >= rp.k) { SM.rep(1, ball.x); J.fx('kick', ball.x, ball.y, D(rp.s)); const g = ALL.indexOf(gkOf(1 - rp.s)), z = rp.f[rp.f.length - 1].a; J.dive(ALL[g], z[g * 2 + 1]); } rpSet(); if (sc.t < .2 && !rp.w) { rp.w = 1; wipe = { s: rp.s, t: 0 }; } };
   cv.onclick = () => { if (rp && sc && sc.t > .2) sc.t = .2; };   // tocar no campo pula o replay
   // finalização: out = 'g' (gol), 'sv' (defesa), 'wd' (para fora), 'pt' (na trave)
-  const netSteps = (s, nm, sh, hit) => [[1.25, () => { SM.ev('rede', s, ball.x); hit(); net = 1; nety = ball.y; shk = 1; if (fit) fit.end = fit.t + .4; J.party(s, ball.x, ball.y); big = { txt: 'GOL!', sub: nm || NM[s], col: kit[s][0], c2: kit[s][1], t: 0 }; say('⚽ GOL do ' + NM[s] + '!', kit[s][0], 2.2);
+  const netSteps = (s, nm, sh, hit) => [[1.25, () => { SM.ev('rede', s, ball.x); hit(); snap('g', s, nm, sh); net = 1; nety = ball.y; shk = 1; if (fit) fit.end = fit.t + .4; J.party(s, ball.x, ball.y); big = { txt: 'GOL!', sub: nm || NM[s], col: kit[s][0], c2: kit[s][1], t: 0 }; say('⚽ GOL do ' + NM[s] + '!', kit[s][0], 2.2);
     const cy = Math.random() < .5 ? .1 : .9, cxp = ab(s, .9), fe = calm ? 0 : Math.floor(SMR() * 3), mates = atkOf(s); mates.forEach((p, i) => { p.tg = [cxp + rnd(-.05, .05) * (i % 3), cy + (cy < .5 ? 1 : -1) * rnd(0, .1)]; }); sh.tg = [ab(s, .96), cy];
     if (fe === 1) mates.forEach((p, i) => { const a = i * 2.4, q = .02 + i * .004; if (p !== sh) p.tg = [ab(s, .87) + Math.cos(a) * q, cy + (.5 - cy) * .35 + Math.sin(a) * q * 1.5]; else p.tg = [ab(s, .87), cy + (.5 - cy) * .35]; });   // montinho em cima de quem marcou
     else if (fe === 2) J.slide(sh, 1.1); else J.plane(sh); const ls = TM[1 - s].filter(p => !p.off); ls.forEach(p => { p.tg = [p.x, p.y]; }); J.sad(ls.filter((p, i) => i % 3 !== 1), 2); }]];   // de joelhos na grama
@@ -10678,8 +10679,8 @@ function pchMake(o) {
     }]);
     if (only) return steps.concat(netSteps(s, nm, sh, hit));   // gol que o VAR vai revisar: o resto do roteiro é do VAR
     if (out === 'g') steps.push(...netSteps(s, nm, sh, hit), ...replay(s, nm, sh), ...backKick(s));
-    else if (out === 'sv') steps.push([.75, () => { SM.ev('sv', s, ball.x); J.fx('save', ball.x, ball.y, -D(s)); shk = .35; say('🧤 Defesa do goleiro!', kit[1 - s][0], 1.3); hold = gk; pos = 1 - s; }], [0, () => { mode = 'play'; tAct = .3; }]);
-    else steps.push([.6, () => { SM.ev(out, s, ball.x); say(out === 'pt' ? '😱 Na trave!' : 'Pra fora!', '#fff', 1.2); J.sad([sh], 1.1); if (out === 'pt') { J.fx('post', ball.x, ball.y, -D(s)); shk = .7; passTo(ab(s, 1.04), rnd(.2, .8), .4, .03, null); } }],
+    else if (out === 'sv') steps.push([.75, () => { snap('sv', s, nm, sh); SM.ev('sv', s, ball.x); J.fx('save', ball.x, ball.y, -D(s)); shk = .35; say('🧤 Defesa do goleiro!', kit[1 - s][0], 1.3); hold = gk; pos = 1 - s; }], [0, () => { mode = 'play'; tAct = .3; }]);
+    else steps.push([.6, () => { snap(out, s, nm, sh); SM.ev(out, s, ball.x); say(out === 'pt' ? '😱 Na trave!' : 'Pra fora!', '#fff', 1.2); J.sad([sh], 1.1); if (out === 'pt') { J.fx('post', ball.x, ball.y, -D(s)); shk = .7; passTo(ab(s, 1.04), rnd(.2, .8), .4, .03, null); } }],
       [.5, () => { passTo(ab(1 - s, .07), rnd(.4, .6), .45, .02, () => { hold = gk; }); pos = 1 - s; gk.tg = [ab(1 - s, .06), .5]; }], [0, () => { hold = gk; pos = 1 - s; mode = 'play'; tAct = .4; }]);
     run(steps, () => { hit(); if (done) done(); }); if (sc) { sc.hit = hit; sc.usr = done; }
   };
@@ -10756,17 +10757,18 @@ function pchMake(o) {
       if (d > 1e-4) { const m = Math.min(1, v / d); p.x += dx * m; p.y += dy * m; }
     });
     if (mode === 'play' && (hmT -= dt) <= 0) { hmT = .2; hmAdd(hm, ALL, D, hold); }
+    if (rec) rec.add(dt, net);
     if (fit) filmAdd(dt);
   };
   const size = () => {
-    const w = Math.max(200, (cv.parentNode && cv.parentNode.clientWidth) || 320); let ww = w, hh = w / RAT; const mx = Math.max(150, PC_WIDE_LIVE.matches ? (cv.parentNode && cv.parentNode.clientHeight) || innerHeight * .5 : Math.min(320, innerHeight * .3)); if (hh > mx) { hh = mx; ww = hh * RAT; }
+    const w = Math.max(200, (cv.parentNode && cv.parentNode.clientWidth) || 320); let ww = w, hh = w / RAT; const mx = o.film ? Math.max(150, innerHeight * (innerHeight < 520 ? .8 : .48)) : Math.max(150, PC_WIDE_LIVE.matches ? (cv.parentNode && cv.parentNode.clientHeight) || innerHeight * .5 : Math.min(320, innerHeight * .3)); if (hh > mx) { hh = mx; ww = hh * RAT; }
     const d = Math.min(PCQ.d, window.devicePixelRatio || 1);
     if (Math.round(ww) !== W || Math.round(hh) !== HH || d !== dpr) { W = Math.round(ww); HH = Math.round(hh); dpr = d; cv.width = W * dpr; cv.height = HH * dpr; cv.style.width = W + 'px'; cv.style.height = HH + 'px'; }
   };
   // arquibancada (público e cores das torcidas) e clima no campo
   const SK = alPitch(KL); if (SK) SK.S.T = NM;
   const PB = o.pub, ST = !!PB && ambOn('c'), WK = o.wx && o.wx.k, FILL = !PB || PB.cl ? 0 : o.dz ? .96 : PB.f != null ? PB.f / 100 : PB.neu ? .8 : .55; let stC = null, stK = '', stS = [];
-  const FAN = ST && !PB.cl && !KL && FILL > 0 ? esFans({ T: [o.H, o.A], kit, fill: Math.min(.97, FILL), neu: PB.neu, dz: o.dz }) : null; if (FAN) FAN.show('mos', 0, 0, 8);   // estadio.js
+  const FAN = ST && !PB.cl && !KL && FILL > 0 ? esFans({ T: [o.H, o.A], kit, fill: Math.min(.97, FILL), neu: PB.neu, dz: o.dz }) : null; if (FAN && !o.film) FAN.show('mos', 0, 0, 8);   // estadio.js
   const stands = (mx, my, fw, fh) => {
     const key = W + 'x' + HH;
     if (stK !== key) { stK = key; const st = Math.max(3.4, HH / 62), rd = st * .36, seat = [], ky = SK ? .5 : .62;
@@ -10811,7 +10813,7 @@ function pchMake(o) {
       const hot = net > 0 && D(pos) * (side ? 1 : -1) > 0, gx = X(f(0)), gd = W * .0315, dir = side ? 1 : -1; if (J.d3()) { J.goal(side, { x: gx, y: Y(.5), w: gw * fh / 2, d: gd * 1.35, m: dir, k: hot ? net : 0, by: (nety - .5) / gw + .5 }); return; } J.net(cx, gx, Y(.5 - gw / 2), gd, gw * fh, dir, hot ? net : 0, (nety - .5) / gw + .5);
       cx.save(); cx.strokeStyle = '#fff'; cx.lineWidth = Math.max(1.8, W / 230); cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(gx + dir * gd * .25, Y(.5 - gw / 2)); cx.lineTo(gx, Y(.5 - gw / 2)); cx.lineTo(gx, Y(.5 + gw / 2)); cx.lineTo(gx + dir * gd * .25, Y(.5 + gw / 2)); cx.stroke(); cx.restore(); });
     const pr = Math.max(5.5, Math.min(W, HH * RAT) * (KL ? .027 : .0205)), nf = SK && !SK.S.up ? f => SK.font(f, Math.max(600, SK.S.fw)) : f => `700 ${f}px Rajdhani,'Arial Narrow',system-ui,sans-serif`, V = { X, Y, r: pr, z: dpr * (CZ > 1.05 || J.hd ? 1.32 : 1), d: dpr, vw: VW, fh, W, H: HH, hold: hold || (mode === 'wait' ? fsh : null), ring: !rp && (mode === 'play' || mode === 'wait' || mode === 'still'), hop: big && net > 0 ? pos : -1, font: nf }; J.gap = pr * (J.d3() ? 2 : J.hd ? 2.35 : 2.06) / fw;
-    const bk = J.d3(); J.floor(cx, V); if (!rp) J.refs(cx, V, refs); if (bk) J.ball(cx, V, ball, WK === 'nev'); if (WT) J.mud = WT.mud; J.players(cx, V); if (WT) WT.over(cx, V, ALL, { x: ball.x, y: ball.y, z: ball.z, v: J.bv || 0 }, clock); J.spark(cx, V);
+    const bk = J.d3(); J.floor(cx, V); if (!rp && !o.film) J.refs(cx, V, refs); if (bk) J.ball(cx, V, ball, WK === 'nev'); if (WT) J.mud = WT.mud; J.players(cx, V); if (WT) WT.over(cx, V, ALL, { x: ball.x, y: ball.y, z: ball.z, v: J.bv || 0 }, clock); J.spark(cx, V);
     cx.save(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); const pr0 = pr; marks.forEach(m => { const pr = pr0 * VW.k, [x, y0] = VW.at(X(m.p.x + m.p.ox), Y(m.p.y + m.p.oy)), y = y0 - pr0 * VW.up * (J.d3() ? 4.5 : 2.3), age = clock - (m.c0 == null ? (m.c0 = clock) : m.c0), e = Math.min(1, age * 5), k = e < 1 ? e * (2.2 - 1.2 * e) : 1;
       if (m.k === 'y' || m.k === 'r') { cx.save(); cx.translate(x, y); cx.rotate(-.12); cx.scale(k * 1.15, k * 1.15); cx.fillStyle = m.k === 'r' ? '#e53935' : '#ffd23f'; cx.fillRect(-pr * .5, -pr * .75, pr, pr * 1.5); cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(-pr * .5, -pr * .75, pr * .32, pr * 1.5); cx.strokeStyle = '#111'; cx.lineWidth = 1; cx.strokeRect(-pr * .5, -pr * .75, pr, pr * 1.5); cx.restore(); }
       else if (m.k === 'i') { const q = pr * .82 * k; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, q, 0, 7); cx.fill(); cx.strokeStyle = '#e53935'; cx.lineWidth = q * .42; cx.beginPath(); cx.moveTo(x - q * .55, y); cx.lineTo(x + q * .55, y); cx.moveTo(x, y - q * .55); cx.lineTo(x, y + q * .55); cx.stroke(); }
@@ -10837,10 +10839,17 @@ function pchMake(o) {
       if (!vr.st) { const p = (vr.t * .7) % 1; cx.fillStyle = 'rgba(77,163,255,.25)'; cx.fillRect(x0 + bw2 * .1, y0 + bh * .87, bw2 * .8, 3); cx.fillStyle = col; cx.fillRect(x0 + bw2 * (.1 + .6 * p), y0 + bh * .87, bw2 * .2, 3); }
       cx.globalAlpha = 1; cx.textBaseline = 'alphabetic'; }
   };
+  // lance gravado: as posições vêm do arquivo e o resto (corrida, chute, mergulho, festa) é refeito na hora
+  let fm = null; const fmSet = () => { const { c, N } = fm, d = c.d, n = c.nf, T_ = i => d[i * N + N - 1] / 1000; while (fm.i < n - 2 && T_(fm.i + 1) <= fm.u) fm.i++; const a = fm.i * N, b = Math.min(n - 1, fm.i + 1) * N, t0 = d[a + N - 1] / 1000, t1 = d[b + N - 1] / 1000, k = t1 > t0 ? clamp((fm.u - t0) / (t1 - t0), 0, 1) : 0, g = e => (d[a + e] + (d[b + e] - d[a + e]) * k) / 9000; ALL.forEach((p, i) => { p.x = g(i * 2); p.y = g(i * 2 + 1); p.off = p.y < -.06 ? 1 : 0; }); ball.x = g(N - 5); ball.y = g(N - 4); ball.z = g(N - 3); net = g(N - 2); };
+  const fmStep = rt => { const c = fm.c, u = fm.u, sh = ALL[c.si], T_ = c.d[c.d.length - 1] / 1000; if (!fm.on) return 0; if (u >= T_) { if (!fm.w && o.film) fm.w = 1; if (fm.w && (fm.w += rt) > 1.9) { fm.w = 1e9; if (fm.w0 !== c) { fm.w0 = c; o.film(); } } return 0; }
+    const dt = rt * fm.v * (u > c.kt - .15 && u < c.kt + .45 ? .5 : 1); fm.u = Math.min(T_, u + dt); clock += dt; const v = fm.u, cr = x => u < x && v >= x; if (c.hd && cr(c.kt - .14)) J.head(sh, 0); fmSet();
+    if (cr(c.kt)) { SM.rep(1, ball.x); J.fx('kick', ball.x, ball.y, D(c.s)); const gi = ALL.indexOf(gkOf(1 - c.s)); if (c.o !== 'wd') J.dive(ALL[gi], c.d[(c.nf - 1) * fm.N + gi * 2 + 1] / 9000, c.o === 'sv'); }
+    if (net > .5 && !fm.g) { fm.g = 1; nety = ball.y; shk = 1; if (c.o === 'g') { J.party(c.s, ball.x, ball.y); if (sh) J.plane(sh); if (FAN) FAN.show('pano', c.s, clock, 6); } } return dt; };
   let qn = -20, qt = 0;   // mede 45 quadros depois de um começo sem contar; se o aparelho não dá conta, baixa um pouco a nitidez do campo
   const pace = d => { if (PCQ.d <= 1 && !J.d3() || d > 250) return; if (++qn > 0) qt += d; if (qn < 45) return; if (qt / qn > 25) { if (PCQ.d > 1) PCQ.d -= .5; else { BN.off = true; PCQ.d = 1.5; } } qn = 0; qt = 0; };   // nem no mínimo ficou liso: os bonecos 3D dão lugar às cabeças
   const loop = now => {
     if (last && mode !== 'still') pace(now - last);
+    if (o.film) { if (!alive || !cv.isConnected) { alive = false; return; } const rt = Math.min(.05, last ? (now - last) / 1000 : 0), q = Math.min(1, rt * 5); last = now; mode = 'film'; const dt = fm ? fmStep(rt) : 0; shk = Math.max(0, shk - rt * 2.2); cam.z += ((cmi() ? 1 : 1.7) - cam.z) * q; if (cmi()) camTo(q); else { cam.x += (ball.x - cam.x) * q; cam.y += (ball.y - cam.y) * q; } J.step(dt, fm && !fm.on ? 0 : rt, ball, null, fm && ALL[fm.c.si] ? [ALL[fm.c.si]] : []); draw(); requestAnimationFrame(loop); return; }
     if (!alive) return; const rt = Math.min(.05, last ? (now - last) / 1000 : 0); if (mode === 'still') { last = now; J.step(0, rt, ball, hold, hold ? [hold] : []); draw(); requestAnimationFrame(loop); return; } if (!cv.isConnected) { alive = false; if (sc && sc.done) { const d = sc.done; sc = null; d(); } return; }
     const dt = rt * K; last = now; upd(dt); shk = Math.max(0, shk - rt * 2.2); if (wipe && (wipe.t += rt) > .42) wipe = null;
     if (rp) { const q = Math.min(1, rt * 6); cam.z += (1.75 - cam.z) * q; cam.x += (ball.x - cam.x) * q; cam.y += (ball.y - cam.y) * q; } else { const cl = cmi(), nr = !noMotion() && (mode === 'wait' || (sc && fsh)) ? 1.32 : !noMotion() && big && net > 0 ? 1.18 : 1, ck = Math.min(1, rt * 2.6); cam.z += (nr - cam.z) * ck; if (cl) camTo(Math.min(1, rt * 3.2)); else { cam.x += ((nr > 1 ? ab(pos, .82) : .5) - cam.x) * ck; cam.y += (.5 - cam.y) * ck; } }
@@ -10851,7 +10860,7 @@ function pchMake(o) {
   // lance decisivo: o time se posiciona e espera a escolha do técnico; depois o lance sai do mesmo lugar
   const penShot = (s, nm, out, hit0, done) => { let dn = 0; const hit = () => { if (!dn++) hit0(); }; if (out === 'g') film(); else fit = null; const sh = shooter(s, nm), gk = gkOf(1 - s), g = out === 'g', y = Math.random() < .5 ? rnd(.455, .47) : rnd(.53, .545);
     run([[.35, () => { sh.tg = [ab(s, KL ? .83 : .885), .5]; gk.tg = [ab(s, .985), .5]; }], [.32, () => { SM.ev('chute', s, ball.x); gk.x = ab(s, .985); passTo(ab(s, g ? 1.015 : out === 'sv' ? .978 : 1.035), out === 'wd' ? (y < .5 ? .37 : .63) : y, .28, .01, null); strike(s, ball.x, ball.y, 0); J.dive(gk, g ? 1 - y : y, out === 'sv'); gk.tg = [ab(s, .98), g ? 1 - y : y]; }],
-      ...(g ? [...netSteps(s, nm, sh, hit), ...replay(s, nm, sh), ...backKick(s)] : [[1.1, () => { SM.ev(out, s, ball.x); say(out === 'sv' ? '🧤 Defendeu o pênalti!' : '😱 Pênalti para fora!', kit[1 - s][0], 1.4); ball.t = 1; hold = gk; pos = 1 - s; }], [0, () => gkBall(1 - s)]])], () => { hit(); if (done) done(); });
+      ...(g ? [...netSteps(s, nm, sh, hit), ...replay(s, nm, sh), ...backKick(s)] : [[1.1, () => { snap(out, s, nm, sh); SM.ev(out, s, ball.x); say(out === 'sv' ? '🧤 Defendeu o pênalti!' : '😱 Pênalti para fora!', kit[1 - s][0], 1.4); ball.t = 1; hold = gk; pos = 1 - s; }], [0, () => gkBall(1 - s)]])], () => { hit(); if (done) done(); });
     if (sc) { sc.hit = hit; sc.usr = done; } };
   const clr = () => { sc = null; vr = null; big = null; cap = null; ALL.forEach(p => { p.tg = null; }); };
   const api = {
@@ -10879,16 +10888,18 @@ function pchMake(o) {
       if (k === 'pen') penShot(s, nm, out, hit, done); else { if (k === 'cn') { fsh = sh; const y = rnd(.42, .58); run([[.55, () => { SM.ev('cruz', s, ball.x); fsh.tg = [ab(s, .9), y]; passTo(ab(s, .9), y, .55, .12, null); ball.z1 = J.hz; J.head(fsh, .22); hdr = 1; strike(s, ball.x, ball.y, (ball.y < .5 ? -1 : 1) * .07); }], [0, () => { shot(s, out, nm, hit, done, true); }]]); if (sc) { sc.hit = hit; sc.usr = done; } } else { hold = sh; shot(s, out, nm, hit, done, true); } }
       fsh0();
     },
-    min(m) { if (hm.n > hm.last) { hm.last = hm.n; hm.seen++; if (m % 3 === 0) hmUp(); } if (WT) WT.set(m); while (amb.length && amb[0].m <= m) pend.push(amb.shift()); pend = pend.filter(a => a.m >= m - 6 || a.k === 'y' || a.k === 'r' || a.k === 'i').slice(-3); if (mode === 'kick' && !sc && m <= 1) startPlay(0); },
+    min(m) { mnt = m; if (hm.n > hm.last) { hm.last = hm.n; hm.seen++; if (m % 3 === 0) hmUp(); } if (WT) WT.set(m); while (amb.length && amb[0].m <= m) pend.push(amb.shift()); pend = pend.filter(a => a.m >= m - 6 || a.k === 'y' || a.k === 'r' || a.k === 'i').slice(-3); if (mode === 'kick' && !sc && m <= 1) startPlay(0); },
     evt(k, s, n) { if (k === 'y' || k === 'r' || k === 'i') pend.unshift({ m: 999, k, s, n }); },
     vr(k, s, nm, cb, done) { sc = null; ALL.forEach(p => { p.tg = null; }); cap = null; big = null; vr = null; mode = 'play'; varPlay(k, s, nm, cb, done); },
     goal(s, nm, onNet, done) { sc = null; ALL.forEach(p => { p.tg = null; }); cap = null; big = null; if (mode !== 'play') { mode = 'play'; } shot(s, 'g', nm, onNet, done); },
     flush(callDone) { if (!sc) return; const h = sc.hit, u = sc.usr; sc = null; big = null; vr = null; ALL.forEach(p => { p.tg = null; }); mode = 'play'; rcv = null; ball.t = 1; hold = kickers(pos)[0]; if (h) h(); if (callDone && u) u(); },
     half() { if (FAN) FAN.show('pano', 0, clock, 7); sc = null; if (!half) J.flip(); half = 1; pend = []; setKick(1, 1); say('2º tempo', '#fff', 1.2); run([[.5, () => { }], [0, () => startPlay(1)]]); },
     hyd(on) { if (on) { sc = null; big = null; ALL.forEach(p => { p.tg = null; }); mode = 'hyd'; hold = null; rcv = null; ball.t = 1; say('💧 Pausa para hidratação', '#9fd3ff', 30); } else { cap = null; ALL.forEach(p => { p.hy = null; }); mode = 'play'; hold = pickR(atkOf(pos)) || null; tAct = .5; } },
-    end() { hmFill(hm, ALL, KL ? 40 : 90, D); sc = null; big = null; ALL.forEach(p => { p.tg = null; }); mode = 'end'; hold = null; rcv = null; say('🏁 Fim de jogo', '#fff', 99); },
+    end() { hmFill(hm, ALL, KL ? 40 : 90, D); if (rec) mmEnd(rec, o); sc = null; big = null; ALL.forEach(p => { p.tg = null; }); mode = 'end'; hold = null; rcv = null; say('🏁 Fim de jogo', '#fff', 99); },
     rep: () => !!rp, speed(v) { K = v >= 8 ? 3 : v >= 3 ? 1.8 : 1; },
-    sync(m, h2) { if (WT) WT.set(m); if (h2) { if (!half) J.flip(); half = 1; setKick(1, 1); } amb = amb.filter(a => a.m > m); mode = 'play'; hold = kickers(pos)[0]; },
+    sync(m, h2) { mnt = m; if (WT) WT.set(m); if (h2) { if (!half) J.flip(); half = 1; setKick(1, 1); } amb = amb.filter(a => a.m > m); mode = 'play'; hold = kickers(pos)[0]; },
+    film(c, v) { fm = { c, N: ALL.length * 2 + 5, u: 0, i: 0, v: v || 1, on: 1, w: 0 }; half = c.h; pos = c.s; if (WT) WT.set(c.m); c.pl.forEach((q, i) => { const p = ALL[i]; if (!p) return; p.no = q[0]; p.nm = q[1]; p.id = q[2]; p.off = 0; }); if (c.nm && ALL[c.si] && !ALL[c.si].nm) ALL[c.si].nm = c.nm; J.cut(); net = 0; fmSet(); cam.x = ball.x; cam.y = ball.y; camTo(1); },
+    hold(x) { if (fm) fm.on = !x; }, vel(v) { if (fm) fm.v = v; }, over: () => !!fm && fm.w > 0,
     stop() { alive = false; }
   };
   return api;
@@ -10917,7 +10928,7 @@ function liveMatch(out) {
     const mine = m.r === 'V' ? '<span class="neon">VITÓRIA!</span>' : m.r === 'D' ? '<span class="red">DERROTA</span>' : '<span class="gold">EMPATE</span>';
     const rd = out.results.find(x => x.cont && CONTN[x.cont] === m.comp) || out.results.find(x => !x.cup && !x.cont && x.div === lkey(me())) || out.results.find(x => x.cup);
     const others = rd ? rd.rr.filter(x => x.h !== G.me && x.a !== G.me).map(x => `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px"><span>${T(x.h).short}</span><b>${x.hg} x ${x.ag}${x.pen ? ' (pên ' + x.pen[0] + '-' + x.pen[1] + ')' : ''}</b><span>${T(x.a).short}</span></div>${koSub(x)}`).join('') : '';
-    $('#ctl').innerHTML = '<button class="btn" style="flex:1" data-a="close">Continuar</button>'; $('#post').innerHTML = `<div style="text-align:center;font-family:Rajdhani,'Arial Narrow',system-ui,sans-serif;font-size:26px;font-weight:700;margin:8px 0">${mine}${r.pen ? `<div class="mu" style="font-size:14px">Pênaltis: ${r.pen[0]} x ${r.pen[1]}</div>` : ''}</div>
+    $('#ctl').innerHTML = EI(mmBtn()) + '<button class="btn" style="flex:1" data-a="close">Continuar</button>'; $('#post').innerHTML = `<div style="text-align:center;font-family:Rajdhani,'Arial Narrow',system-ui,sans-serif;font-size:26px;font-weight:700;margin:8px 0">${mine}${r.pen ? `<div class="mu" style="font-size:14px">Pênaltis: ${r.pen[0]} x ${r.pen[1]}</div>` : ''}</div>
     ${res(s.poss, 100 - s.poss).replace('%L', 'Posse %')}${res(s.shH, s.shA).replace('%L', 'Finalizações')}${res(s.onH, s.onA).replace('%L', 'No alvo')}${res(s.fH, s.fA).replace('%L', 'Faltas')}${varCount(evs) ? `<div class="mu" style="text-align:center">🖥️ Revisões do VAR: ${varCount(evs)}</div>` : ''}${r.att || (r.pub && r.pub.n) ? `<div class="mu" style="text-align:center">Público: ${(r.att || r.pub.n).toLocaleString('pt-BR')}</div>` : ''}${moEnd(r)}${hmEnd()}
     ${others ? `<div class="lab">Outros resultados</div>${others}` : ''}<div class="sp"></div>`;
     if (dz) dzEnd(dz, [r.hg, r.ag], r.pen || r.ko && r.ko.p); else SM.end(smWin([r.hg, r.ag]));
@@ -11109,7 +11120,7 @@ function liveCoach(it) {
     el.innerHTML = EI(`<div class="lvtb">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" data-a="lvtab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div class="lvc" id="lvc">${tab === 'time' ? teamH() : tab === 'mapa' ? hmH() : tab === 'num' ? `<div id="lvn">${numH()}</div>` : talkH() + (paused === 'pre' || paused === 'ht' && !talked ? '' : `<div id="lvcm">${cmds()}</div>`) + `<div id="lvmo" style="display:contents">${mom()}</div><div class="evs" id="evs">${logs.join('')}</div>`}</div>`);
   };
   const foot = () => { const f = $('#ctl'); if (!f) return; const go = { pre: '▶ Começar o jogo', ht: '▶ Começar o 2º tempo', hyd: '💧 Pausa • ▶ Voltar ao jogo', us: '▶ Continuar o jogo' }[paused];
-    f.innerHTML = EI(over ? `<button class="btn" style="flex:1" data-a="${last ? 'close' : 'lvnext'}">Continuar</button>` : go ? `<button class="btn sm" style="flex:2" data-a="lvgo">${go}</button><button class="btn ghost sm" data-a="skip" style="flex:1">⏭ Pular</button>` : `<button class="btn ghost sm" data-a="lvgo" aria-label="Pausar" title="Pausar a partida">⏸ <span class="lvx">Pausar</span></button><button class="btn ghost sm" data-a="speed" id="spb" style="flex:1" title="Velocidade">×${speed}</button>${pchBtn()}<button class="btn sm" data-a="skip" style="flex:1">⏭ Pular</button>`); };
+    f.innerHTML = EI(over ? `${mmBtn()}<button class="btn" style="flex:1" data-a="${last ? 'close' : 'lvnext'}">Continuar</button>` : go ? `<button class="btn sm" style="flex:2" data-a="lvgo">${go}</button><button class="btn ghost sm" data-a="skip" style="flex:1">⏭ Pular</button>` : `<button class="btn ghost sm" data-a="lvgo" aria-label="Pausar" title="Pausar a partida">⏸ <span class="lvx">Pausar</span></button><button class="btn ghost sm" data-a="speed" id="spb" style="flex:1" title="Velocidade">×${speed}</button>${pchBtn()}<button class="btn sm" data-a="skip" style="flex:1">⏭ Pular</button>`); };
   const log = (mm, html) => { const h = `<div><b>${mm}'</b>${html}</div>`; logs.unshift(h); if (skipping) return; const el = $('#evs'); if (el) { const d = document.createElement('div'); d.innerHTML = EI(h); el.prepend(d.firstChild); } };
   const score = (s, n) => { sc[s] += n; const a = $('#sh'), b = $('#sa'); if (a) a.textContent = sc[0]; if (b) b.textContent = sc[1]; koUp(ko, sc, nK); if (dz && !skipping) dzUp(dz, sc, n > 0 ? s : null); if (!skipping) SM.gol(s, n); };
   const upd = () => { if (skipping) return; const b = $('#lvdb'); if (b) b.firstElementChild.style.width = domF() + '%'; const t = $('#lvcd'); if (t) t.textContent = cdTx(); const g = $('#lvmo'); if (g) g.innerHTML = EI(mom()); if (tab === 'num' && $('#lvn')) $('#lvn').innerHTML = EI(numH()); else if (tab === 'time' && min % 5 === 0 && out < 0 && !ask) pan(); };
@@ -12420,7 +12431,7 @@ function xLive(x) {
   const finish = () => {
     clearInterval(liveTimer); liveTimer = null; if (pc) pc.end(); const res = r === 'V' ? '<span class="neon">VITÓRIA!</span>' : r === 'D' ? '<span class="red">DERROTA</span>' : '<span class="gold">EMPATE</span>';
     const oth = (typeof x.others === 'function' ? x.others() : x.others || []).map(m => `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px"><span>${m[0]}</span><b>${m[2]} x ${m[3]}</b><span>${m[1]}</span></div>`).join('');
-    koUp(ko, [x.hg, x.ag], nK, 1); const c = $('#ctl'), p = $('#post'); if (!c || !p) return; c.innerHTML = '<button class="btn" style="flex:1" data-a="close">Continuar</button>';
+    koUp(ko, [x.hg, x.ag], nK, 1); const c = $('#ctl'), p = $('#post'); if (!c || !p) return; c.innerHTML = EI(mmBtn()) + '<button class="btn" style="flex:1" data-a="close">Continuar</button>';
     p.innerHTML = EI(`<div style="text-align:center;font-family:Rajdhani,'Arial Narrow',system-ui,sans-serif;font-size:26px;font-weight:700;margin:8px 0">${res}${x.pen ? `<div class="mu" style="font-size:14px">${dur === 40 ? 'Shootout' : 'Pênaltis'}: ${x.pen[0]} x ${x.pen[1]}</div>` : ''}</div>${hmEnd()}${oth ? `<div class="lab">Outros resultados</div>${oth}` : ''}<div class="sp"></div>`);
     if (dz) dzEnd(dz, [x.hg, x.ag], x.pen); else SM.end(smWin([x.hg, x.ag]));
   };
