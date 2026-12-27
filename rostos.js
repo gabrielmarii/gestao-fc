@@ -1,6 +1,6 @@
 /* Gestão FC: rosto desenhado de cada jogador. O mesmo nome dá sempre o mesmo rosto, em qualquer tela, save ou aparelho (nada fica gravado e não há Math.random).
    rsOf(nome, idade, fem) devolve os traços; rsHead desenha a cabeça num canvas; rsDisc monta a peça do campo (cabeça e ombros com a camisa) para jogadores.js;
-   rsImg(p, px) devolve uma imagem pronta para as outras telas. É desenho, não foto: RS_K dá o jeito de alguns jogadores conhecidos, os demais são sorteados pelo nome. */
+   rsImg(p, px, fem) devolve uma imagem pronta para as outras telas. É desenho, não foto: RS_K dá o jeito de alguns jogadores conhecidos, os demais são sorteados pelo nome. */
 'use strict';
 const RSKEY = 'gestaofc_cabecas';
 const rsOn = () => { try { return localStorage.getItem(RSKEY) !== '0'; } catch (e) { return true; } };
@@ -51,8 +51,8 @@ function rsDisc(r, z, a, b, q, num, f) {
   return [cv, m];
 }
 const _rsI = new Map();
-function rsImg(p, px) {   // para as outras telas: imagem (data:) do rosto do jogador p, com a camisa do clube dele
-  const t = p.club != null && T(p.club), k = p.name + '|' + (p.age > 33 ? 1 : 0) + '|' + px + '|' + (t ? t.id : ''); let u = _rsI.get(k); if (u) return u; const K = t ? pchKits(t, t)[0] : ['#8b93a1', '#ffffff'];
-  u = rsDisc(px / 3.5, 2, K[0], K[1], t ? jgPat(t) : null, '', rsOf(p.name, p.age))[0].toDataURL(); if (_rsI.size > 300) _rsI.clear(); _rsI.set(k, u); return u;
+function rsImg(p, px, fem) {   // para as outras telas: imagem (data:) do rosto do jogador p, com a camisa do clube dele
+  const t = p.club != null && T(p.club), k = p.name + '|' + (p.age > 33 ? 1 : 0) + '|' + px + '|' + (t ? t.id : '') + (fem ? 'f' : ''); let u = _rsI.get(k); if (u) return u; const K = t ? pchKits(t, t)[0] : ['#8b93a1', '#ffffff'];
+  u = rsDisc(px / 3.5, 2, K[0], K[1], t ? jgPat(t) : null, '', rsOf(p.name, p.age, fem))[0].toDataURL(); if (_rsI.size > 300) _rsI.clear(); _rsI.set(k, u); return u;
 }
 Object.assign(A, { rsset() { try { localStorage.setItem(RSKEY, rsOn() ? '0' : '1'); } catch (e) { } render(); } });
