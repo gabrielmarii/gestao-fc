@@ -79,7 +79,7 @@ function jgMake(o) {
     if (!nm) return null; const k = jgNm(nm), l = TM[s].filter(p => !p.gk && !p.off), p = l.find(q => q.nm === k); if (p || live) return p || null;
     const f = l.filter(q => !q.nm).sort((a, b) => b.bx - a.bx)[0]; if (f) f.nm = k; return f || null;
   };
-  const rim = kit.map((k, s) => jgRim(k[0], k[1], pat[s])); let spr = new Map(), sk = '', ball = null, trail = [], roll = 0, con = [], n = 0, tm = 0;
+  const rim = kit.map((k, s) => jgRim(k[0], k[1], pat[s])); let spr = new Map(), sk = '', ball = null, trail = [], roll = 0, con = [], efx = [], rfS = null, n = 0, tm = 0;
   const get = (p, r, z) => { const k = p.s + '|' + (p.gk ? 'g' : '') + p.no; let v = spr.get(k); if (!v) spr.set(k, v = p.gk ? jgDisc(r, z, GKC[p.s], '#ffffff', null, p.no) : jgDisc(r, z, kit[p.s][0], kit[p.s][1], pat[p.s], p.no)); return v; };
   let sh = null; const shadow = (r, z) => {   // refletores do estádio: uma sombra forte e outra leve do lado oposto
     const m = Math.ceil(r * 2.05), cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(m * 2 * z); const c = cv.getContext('2d'); c.scale(z, z); c.translate(m, m);
@@ -88,7 +88,12 @@ function jgMake(o) {
   };
   const J = {
     find, foot: p => { const g = (J.gap || .03) * .6; return [p.x + p.ox + p.hx * g, p.y + p.oy + p.hy * g / .65]; },   // onde a bola fica: à frente de quem a conduz
-    pop(p) { if (p) p.pop = 1; }, flip() { ALL.forEach(p => { p.by = 1 - p.by; }); },
+    pop(p) { if (p) p.pop = 1; },
+    cut() { ALL.forEach(p => { p.lx = p.x; p.ly = p.y; p.sp = 0; p.dv = 0; p.cr = 0; }); trail = []; ball = null; con = []; efx = []; },   // corte de câmera: nada de rastro ligando uma cena à outra
+    dive(p, y, got) { if (calm || !p) return; p.dv = 1; p.dg = got; p.da = y < p.y ? -1 : 1; },   // o goleiro se estica para o lado de y
+    slide(p, t) { if (calm || !p) return; p.cr = p.ct = t; },   // carrinho (ou festa de joelhos): marca na grama e corpo esticado
+    // efeitos curtos: 'kick' batida, 'save' defesa, 'post' trave, 'div' dividida, 'mark' risco do carrinho. d: para onde (1 direita)
+    fx(k, x, y, d) { if (calm) return; if (efx.length > 40) efx.shift(); efx.push({ k, x, y, d: d || 1, t: 0, T: k === 'mark' ? 3.2 : k === 'post' ? .55 : .42 }); }, flip() { ALL.forEach(p => { p.by = 1 - p.by; }); },
     party(s, x, y) { if (calm) return; for (let i = 0; i < 70; i++) { const a = i * 2.399, v = .15 + (i * .7548 % 1) * .85; con.push({ x, y, vx: Math.cos(a) * v * .5, vy: Math.sin(a) * v * .5 - .28, t: 1.5 + (i * .37 % 1) * 1.1, c: i % 3 ? kit[s][0] : i % 2 ? kit[s][1] : '#ffffff', a }); } },
     // passo de tempo: dt é o da partida (acelera com a velocidade) e rt o do relógio, para efeitos que valem também com o jogo parado
     step(dt, rt, b, hold, lab) {
@@ -104,9 +109,28 @@ function jgMake(o) {
       const R_ = J.gap || .03; for (let z = 0; z < 3; z++) for (let i = 0; i < ALL.length; i++) for (let k = i + 1; k < ALL.length; k++) {
         const p = ALL[i], q = ALL[k], x = q.x + q.ox - p.x - p.ox; if (x > R_ || x < -R_) continue; const y = (q.y + q.oy - p.y - p.oy) * .65, d = Math.hypot(x, y); if (d >= R_) continue;
         const u = d > 1e-4 ? [x / d, y / d] : [Math.cos(i + k), Math.sin(i + k)], f = (R_ - d) * .6, a = p === hold ? 0 : q === hold ? 1 : .5; p.ox -= u[0] * f * a; p.oy -= u[1] * f * a / .65; q.ox += u[0] * f * (1 - a); q.oy += u[1] * f * (1 - a) / .65; }
+      ALL.forEach(p => { if (p.dv > 0) p.dv = Math.max(0, p.dv - rt * 1.15); if (p.cr > 0) { p.cr = Math.max(0, p.cr - dt); if (p.sp > .05) { const q = p.mk; if (!q || Math.hypot(q.x - p.x, q.y - p.y) > .012) { J.fx('mark', p.x, p.y, Math.atan2(p.hy, p.hx) || .001); p.mk = { x: p.x, y: p.y }; } } } });
+      efx = efx.filter(e => (e.t += e.k === 'mark' ? dt : rt) < e.T);
       if (ball) { const d = Math.hypot(b.x - ball.x, (b.y - ball.y) * .65); roll += d * 46; J.bv = dt > 0 ? d / dt : 0; J.ba = d > 1e-4 ? Math.atan2((b.y - ball.y) * .65, b.x - ball.x) : J.ba || 0; } ball = { x: b.x, y: b.y };
       trail.push([b.x, b.y, b.z]); if (trail.length > 9) trail.shift();
       con = con.filter(c => { c.t -= rt; c.vy += rt * .55; c.vx *= 1 - rt * 1.1; c.x += c.vx * rt; c.y += c.vy * rt; return c.t > 0; });
+    },
+    floor(c, v) {   // no gramado, embaixo das peças
+      const { X, Y, r } = v; efx.forEach(e => { const k = e.t / e.T, x = X(e.x), y = Y(e.y);
+        if (e.k === 'mark') { c.save(); c.translate(x, y); c.rotate(e.d); c.globalAlpha = (1 - k) * .5; c.fillStyle = '#5b4a2a'; c.fillRect(-r * .7, -r * .32, r * 1.5, r * .22); c.fillRect(-r * .7, r * .14, r * 1.5, r * .18); c.restore(); }
+        else if (e.k === 'kick') { c.globalAlpha = (1 - k) * .8; c.strokeStyle = '#ffffff'; c.lineWidth = r * .22 * (1 - k); c.beginPath(); c.arc(x, y, r * (.6 + k * 2.2), 0, 7); c.stroke(); } });
+      c.globalAlpha = 1;
+    },
+    spark(c, v) {   // por cima das peças: grama que voa, faíscas da trave, impacto da defesa
+      const { X, Y, r } = v; efx.forEach(e => { if (e.k === 'mark') return; const k = e.t / e.T, x = X(e.x), y = Y(e.y), n = e.k === 'post' ? 9 : 7; c.globalAlpha = 1 - k; c.strokeStyle = c.fillStyle = e.k === 'post' ? '#fff3b0' : e.k === 'save' ? '#ffffff' : '#8fe08a'; c.lineCap = 'round'; c.lineWidth = r * .16;
+        if (e.k === 'post' || e.k === 'save') { c.beginPath(); for (let i = 0; i < n; i++) { const a = (i / (n - 1) - .5) * 2.6 + (e.d > 0 ? 0 : Math.PI), d = r * (.8 + k * 2.6); c.moveTo(x + Math.cos(a) * d, y + Math.sin(a) * d); c.lineTo(x + Math.cos(a) * (d + r * .8 * (1 - k)), y + Math.sin(a) * (d + r * .8 * (1 - k))); } c.stroke(); }
+        else for (let i = 0; i < n; i++) { const a = (i / (n - 1) - .5) * 1.8 + (e.d > 0 ? Math.PI : 0), d = r * (.5 + k * (1.4 + i % 3 * .7)), q = r * .13; c.fillRect(x + Math.cos(a) * d - q, y + Math.sin(a) * d - Math.sin(k * Math.PI) * r * .8 - q, q * 2, q * 2); } });
+      c.globalAlpha = 1;
+    },
+    refs(c, v, l) {   // árbitro e assistentes: peças menores, sem número, numa cor que nenhum time usa
+      const { X, Y, r, z } = v, R_ = r * .78, key = R_.toFixed(2) + '|' + z; if (!rfS || rfS.k !== key) { const use = [kit[0][0], kit[1][0], GKC[0], GKC[1]], cor = ['#15181d', '#ffe14d', '#ff5fa2', '#39e0e6'].find(h => use.every(u => pchDist(u, h) > 100)) || '#ff5fa2'; rfS = { k: key, d: jgDisc(R_, z, cor, cor === '#15181d' ? '#ffe14d' : '#15181d', { p: 'c', n: 3, c: '#fff' }, '') }; }
+      const s = rfS.d; l.forEach((q, i) => { const x = X(q.x), y = Y(q.y); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(x + R_ * .4, y + R_ * .5, R_, R_ * .75, 0, 0, 7); c.fill(); c.drawImage(s[0], x - s[1], y - s[1], s[1] * 2, s[1] * 2);
+        if (i) { const u = q.up ? -1 : .25, a = q.up ? Math.sin(tm * 9) * .3 : 0; c.save(); c.translate(x + R_ * .8, y); c.rotate(a); c.strokeStyle = '#eee'; c.lineWidth = Math.max(1, R_ * .16); c.beginPath(); c.moveTo(0, 0); c.lineTo(R_ * .5, R_ * 1.3 * u); c.stroke(); c.fillStyle = '#ff5a1f'; c.fillRect(R_ * .5, R_ * 1.3 * u - R_ * .35, R_ * .9, R_ * .7); c.restore(); } });
     },
     // v: { X, Y, r, z (densidade), hold, ring (destaca quem tem a bola), ac (cor de destaque), font, hop: time em festa, W }
     players(c, v) {
@@ -119,6 +143,11 @@ function jgMake(o) {
       l.forEach((p, i) => {
         let [x, y] = at(p); const s = get(p, r, z), a = Math.atan2(p.hy, p.hx), run = Math.min(1, p.sp / .3), hop = v.hop === p.s && !calm ? Math.abs(Math.sin(tm * 7 + p.i * 1.3)) * r * .75 : 0;
         if (run > .45 && !calm) { c.globalAlpha = (run - .45) * .5; c.strokeStyle = p.gk ? GKC[p.s] : kit[p.s][0]; c.lineCap = 'round'; c.lineWidth = r * 1.25; c.beginPath(); c.moveTo(x, y); c.lineTo(x - p.hx * r * 2.1 * run, y - p.hy * r * 2.1 * run); c.stroke(); c.globalAlpha = 1; }   // rastro da corrida
+        if (p.dv > 0) {   // goleiro no ar: corpo esticado de lado, com as duas luvas à frente
+          const u = 1 - p.dv, e = Math.min(1, u * 5) * Math.min(1, p.dv * 3), an = Math.atan2(p.da, p.hx * .35); c.save(); c.translate(x, y - Math.sin(Math.min(1, u * 1.8) * Math.PI) * r * .5); c.rotate(an); c.fillStyle = GKC[p.s]; c.strokeStyle = 'rgba(6,14,10,.85)'; c.lineWidth = Math.max(.7, r * .1);
+          c.beginPath(); c.ellipse(-r * .7 * e, 0, r * (1 + .9 * e), r * .62, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#ffffff'; [-1, 1].forEach(q => { c.beginPath(); c.arc(r * (.9 + .95 * e), q * r * .36, r * .34, 0, 7); c.fill(); c.stroke(); }); c.rotate(-an); c.drawImage(s[0], -s[1], -s[1], s[1] * 2, s[1] * 2); c.restore(); return;
+        }
+        if (p.cr > 0 && !p.gk) { c.save(); c.translate(x, y); c.rotate(a); c.lineCap = 'round'; c.strokeStyle = 'rgba(6,14,10,.85)'; c.lineWidth = r * .62; c.beginPath(); c.moveTo(0, -r * .25); c.lineTo(r * 1.7, -r * .25); c.moveTo(0, r * .35); c.lineTo(r * 1.25, r * .35); c.stroke(); c.strokeStyle = rim[p.s]; c.lineWidth = r * .4; c.stroke(); c.restore(); }   // pernas esticadas no carrinho
         y -= hop; c.save(); c.translate(x, y); c.rotate(a);
         c.fillStyle = p.gk ? '#ffffff' : rim[p.s]; c.strokeStyle = 'rgba(6,14,10,.85)'; c.lineWidth = Math.max(.7, r * .1); c.lineJoin = 'round';
         if (p.gk) [-1, 1].forEach(q => { c.beginPath(); c.arc(r * .92, q * r * .62, r * .3, 0, 7); c.fill(); c.stroke(); });   // luvas do goleiro
