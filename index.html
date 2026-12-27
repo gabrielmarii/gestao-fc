@@ -1419,6 +1419,15 @@ i.cr{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;pla
 @media (orientation:landscape) and (max-height:500px){.cex{padding:8px 12px}.cem{display:none}.cec{margin-top:0;font-size:calc(var(--anz)*.85)}.cet{font-size:calc(var(--asz)*.56);padding:.08em 0}.ces{margin-top:0;font-size:12px}.ceg{margin-top:4px;max-width:330px}.ceo{top:-14px;width:230px}
   .cea>*{height:112px!important;width:auto!important}.ceb{grid-template-rows:auto auto 20px}.ceb:has(>small){grid-template-rows:auto auto auto 14px}.ceb .k{height:82px;gap:2px}.b2 .k,.b3 .k{height:64px}.ceb .k em{font-size:16px}.b1 .k>:is(svg,img){height:42px;width:auto}:is(.b2,.b3) .k>:is(svg,img){height:32px;width:auto}.ceb strong{font-size:calc(var(--asz)*.5)}.ceb>b{margin-top:4px;font-size:calc(var(--anz)*.66)}.cp-placa .k{padding-bottom:17px}
   .cet.m{font-size:calc(var(--asz)*.46)}.cp-placa .k{padding:3px 0 17px}.cp .jr-mast{padding:7px 14px 6px}.cp .jr-mast h2{font-size:22px;margin:2px 0}.cey{padding:12px 14px 4px;align-self:start}.ceq{padding-right:44px;font-size:13px}.cez{padding:8px 14px 10px}}
+/* ----- guia de primeiros passos (guia.js) ----- */
+#guia{position:fixed;inset:0;z-index:70}#guia.gu0{display:flex;align-items:center;justify-content:center;background:rgba(3,6,4,.8)}
+.guh{position:absolute;border-radius:14px;outline:2px solid var(--gold);box-shadow:0 0 0 200vmax rgba(3,6,4,.76);transition:left .25s,top .25s,width .25s,height .25s}
+.guc{position:absolute;width:min(400px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:16px;border:1px solid var(--bd2);border-radius:18px;background:var(--s1);box-shadow:0 18px 50px rgba(0,0,0,.55);outline:0}.gu0 .guc{position:static}
+.guc h3{margin:0 0 6px;font:700 22px/1.15 var(--disp);text-wrap:balance}.guc p{margin:0;font-size:15px;line-height:1.45;color:var(--tx)}.guc small{display:block;margin-top:12px;color:var(--mu);font-size:12.5px}
+.gud{display:flex;gap:5px;margin-bottom:12px}.gud i{flex:1;height:4px;border-radius:2px;background:var(--bd2)}.gud i.on{background:var(--gold)}
+.gub{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.gub .btn{flex:1 1 40%}.gux{flex:1 0 100%;margin:-2px 0 -8px;min-height:40px;padding:0 14px;border:0;background:none;color:var(--mu);font:500 13px var(--ui);cursor:pointer}
+@media (max-height:500px){.guc{width:min(620px,calc(100vw - 16px));padding:12px 14px}.gud{margin-bottom:8px}.guc h3{font-size:19px;margin-bottom:3px}.guc p{font-size:14px;line-height:1.35}.gub{flex-wrap:nowrap;margin-top:10px}.gub .btn{min-height:40px;flex:1}.gux{order:-1;flex:0 0 auto;margin:0}}
+@media (prefers-reduced-motion:reduce){.guh{transition:none}}
 /* ----- animações das telas (movimento.js) ----- */
 #app{overflow-x:clip}.mvgh{position:fixed;inset:0;z-index:49;pointer-events:none;background:rgba(3,6,4,.8)}
 .mvd{position:absolute;right:6px;top:-9px;z-index:3;padding:1px 7px;border-radius:9px;font:700 13px/1.35 var(--disp);color:#04140a;background:#5fe39a;pointer-events:none}.mvd.dn{color:#fff;background:#d8443c}
@@ -10385,6 +10394,7 @@ function oriPanel() {
 function pSet() {
   return panel('Configurações', '⚙️', `<div class="lab">Nome do treinador</div><input type="text" id="cname" value="${G.coach.name}" data-c="cname"><div class="lab">Dificuldade</div><select class="sel" style="max-width:100%;width:100%" data-c="diff"><option value="0" ${G.diff == 0 ? 'selected' : ''}>Fácil</option><option value="1" ${G.diff == 1 ? 'selected' : ''}>Normal</option><option value="2" ${G.diff == 2 ? 'selected' : ''}>Difícil</option></select>
   <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">💾 Salvar</button><button class="btn red" data-a="newgame">🔄 Novo jogo</button></div><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="slotswap">🔁 Trocar de save (você está no Save ${SLOT})</button><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva automaticamente após cada rodada (neste aparelho). Você tem ${NSLOT} saves para carreiras diferentes: a tela inicial mostra todos.</div>`)
+    + guPanel()
     + abPanel()
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
     + lvSetPanel() + smPanel()
@@ -13166,5 +13176,6 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="historico-2001.js"></script>
 <script src="historico-2002.js"></script>
 <script src="movimento.js"></script>
+<script src="guia.js"></script>
 <script src="pwa.js" defer></script>
 </body></html>
