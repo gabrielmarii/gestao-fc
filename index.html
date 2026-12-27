@@ -474,7 +474,7 @@ kbd{font:600 11px var(--ui);min-width:20px;padding:2px 6px;border:1px solid var(
 .lvcp{text-align:center;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sheet.live .ambl{margin:0 0 4px;font-size:12px}
 .sheet.live>.lvp{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:auto}.lvp>#post:empty{display:none}
 .sheet.live .lvp .evs{max-height:none;overflow:visible;margin-top:8px}.sheet.live>#ctl{display:flex;gap:8px;padding-top:8px}
-.lvtb{display:flex;gap:6px;flex:0 0 auto;margin-bottom:6px}.lvtb button{flex:1;min-height:36px;padding:0 6px;border:1px solid var(--bd2);border-radius:10px;background:var(--s1);color:var(--tx2);font:600 13px var(--ui);cursor:pointer;white-space:nowrap}
+.lvtb{display:flex;gap:6px;flex:0 0 auto;margin-bottom:6px}.lvtb button{flex:1;min-height:36px;padding:0 6px;border:1px solid var(--bd2);border-radius:10px;background:var(--s1);color:var(--tx2);font:600 13px var(--ui);cursor:pointer;white-space:nowrap}.lvtb:has(button:nth-child(4)){gap:4px}.lvtb:has(button:nth-child(4)) button{padding:0 3px;font-size:12px}
 .lvtb .on,.lvseg .on,.lvg .on{border-color:var(--acb)!important;background:var(--acs)!important;color:var(--ac)!important}
 .lvc{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column}.lvc>*{flex:0 0 auto}
 /* o painel preenche a altura que houver: estatísticas, jogadores, gráfico e lances esticam em vez de deixar um vazio embaixo */
@@ -10588,6 +10588,7 @@ function pchMake(o) {
     return ps.map((p, i) => Object.assign(p, { s, i, x: .5, y: .5, ph: Math.random() * 6.3, tg: null, off: 0 })); };
   const TM = [mkT(0, (o.form || [])[0]), mkT(1, (o.form || [])[1])], ALL = TM[0].concat(TM[1]);
   const J = jgMake({ TM, kit, GKC, teams: [o.H, o.A], form: o.form || [], who: o.who }), cam = { x: .5, y: .5, z: 1 }, calm = noMotion();   // J: desenho das peças (jogadores.js); cam: câmera, que chega perto nos lances decisivos e no gol
+  const hm = cv.hm || (cv.hm = hmNew()); if (HMC !== cv) { HMC = cv; HMS = { s: (SMO && SMO.my) || 0, p: '' }; } let hmT = 0;   // mapa de calor (momentos.js)
   let fit = null, rp = null, wipe = null, shk = 0, bolaT = 0, hdr = 0;   // hdr: o próximo chute é de cabeça; fit: gravação do lance do gol; rp: replay no ar; wipe: vinheta que abre e fecha o replay; shk: tremida da câmera; bolaT: quando avisar ao som onde está a bola
   let half = 0, md0 = 'play', fsh = null, pos = 0, hold = null, rcv = null, mode = 'kick', tAct = .7, sc = null, cap = null, big = null, vr = null, net = 0, nety = .5, marks = [], pend = [], amb = (o.amb || []).slice(), cool = 1.2, K = 1, last = 0, alive = true, endT = 0, clock = 0, fr = 0, W = 0, HH = 0, dpr = 1;
   const ball = { bd: 0, z0: 0, z1: 0, x: .5, y: .5, z: 0, fx: .5, fy: .5, tx: .5, ty: .5, t: 1, d: 1, arc: 0, cb: null };
@@ -10754,6 +10755,7 @@ function pchMake(o) {
       const dx = t[0] - p.x, dy = t[1] - p.y, d = Math.hypot(dx, dy), v = (p.tg || p === rcv || mode === 'kick' ? Math.max(.34, Math.min(.6, d * 1.5)) : p === hold ? .12 : p === rcv || pr.includes(p) ? .22 : Math.min(.19 + .05 * Math.sin(p.ph * 5), .025 + d * 1.3)) * dt;   // perto do lugar vai no passo, longe corre, cada um no seu ritmo
       if (d > 1e-4) { const m = Math.min(1, v / d); p.x += dx * m; p.y += dy * m; }
     });
+    if (mode === 'play' && (hmT -= dt) <= 0) { hmT = .2; hmAdd(hm, ALL, D, hold); }
     if (fit) filmAdd(dt);
   };
   const size = () => {
@@ -10866,14 +10868,14 @@ function pchMake(o) {
       if (k === 'pen') penShot(s, nm, out, hit, done); else { if (k === 'cn') { fsh = sh; const y = rnd(.42, .58); run([[.55, () => { SM.ev('cruz', s, ball.x); fsh.tg = [ab(s, .9), y]; passTo(ab(s, .9), y, .55, .12, null); ball.z1 = J.hz; J.head(fsh, .22); hdr = 1; strike(s, ball.x, ball.y, (ball.y < .5 ? -1 : 1) * .07); }], [0, () => { shot(s, out, nm, hit, done, true); }]]); if (sc) { sc.hit = hit; sc.usr = done; } } else { hold = sh; shot(s, out, nm, hit, done, true); } }
       fsh0();
     },
-    min(m) { if (WT) WT.set(m); while (amb.length && amb[0].m <= m) pend.push(amb.shift()); pend = pend.filter(a => a.m >= m - 6 || a.k === 'y' || a.k === 'r' || a.k === 'i').slice(-3); if (mode === 'kick' && !sc && m <= 1) startPlay(0); },
+    min(m) { if (hm.n > hm.last) { hm.last = hm.n; hm.seen++; if (m % 3 === 0) hmUp(); } if (WT) WT.set(m); while (amb.length && amb[0].m <= m) pend.push(amb.shift()); pend = pend.filter(a => a.m >= m - 6 || a.k === 'y' || a.k === 'r' || a.k === 'i').slice(-3); if (mode === 'kick' && !sc && m <= 1) startPlay(0); },
     evt(k, s, n) { if (k === 'y' || k === 'r' || k === 'i') pend.unshift({ m: 999, k, s, n }); },
     vr(k, s, nm, cb, done) { sc = null; ALL.forEach(p => { p.tg = null; }); cap = null; big = null; vr = null; mode = 'play'; varPlay(k, s, nm, cb, done); },
     goal(s, nm, onNet, done) { sc = null; ALL.forEach(p => { p.tg = null; }); cap = null; big = null; if (mode !== 'play') { mode = 'play'; } shot(s, 'g', nm, onNet, done); },
     flush(callDone) { if (!sc) return; const h = sc.hit, u = sc.usr; sc = null; big = null; vr = null; ALL.forEach(p => { p.tg = null; }); mode = 'play'; rcv = null; ball.t = 1; hold = kickers(pos)[0]; if (h) h(); if (callDone && u) u(); },
     half() { if (FAN) FAN.show('pano', 0, clock, 7); sc = null; if (!half) J.flip(); half = 1; pend = []; setKick(1, 1); say('2º tempo', '#fff', 1.2); run([[.5, () => { }], [0, () => startPlay(1)]]); },
     hyd(on) { if (on) { sc = null; big = null; ALL.forEach(p => { p.tg = null; }); mode = 'hyd'; hold = null; rcv = null; ball.t = 1; say('💧 Pausa para hidratação', '#9fd3ff', 30); } else { cap = null; ALL.forEach(p => { p.hy = null; }); mode = 'play'; hold = pickR(atkOf(pos)) || null; tAct = .5; } },
-    end() { sc = null; big = null; ALL.forEach(p => { p.tg = null; }); mode = 'end'; hold = null; rcv = null; say('🏁 Fim de jogo', '#fff', 99); },
+    end() { hmFill(hm, ALL, KL ? 40 : 90, D); sc = null; big = null; ALL.forEach(p => { p.tg = null; }); mode = 'end'; hold = null; rcv = null; say('🏁 Fim de jogo', '#fff', 99); },
     rep: () => !!rp, speed(v) { K = v >= 8 ? 3 : v >= 3 ? 1.8 : 1; },
     sync(m, h2) { if (WT) WT.set(m); if (h2) { if (!half) J.flip(); half = 1; setKick(1, 1); } amb = amb.filter(a => a.m > m); mode = 'play'; hold = kickers(pos)[0]; },
     stop() { alive = false; }
@@ -10905,7 +10907,7 @@ function liveMatch(out) {
     const rd = out.results.find(x => x.cont && CONTN[x.cont] === m.comp) || out.results.find(x => !x.cup && !x.cont && x.div === lkey(me())) || out.results.find(x => x.cup);
     const others = rd ? rd.rr.filter(x => x.h !== G.me && x.a !== G.me).map(x => `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px"><span>${T(x.h).short}</span><b>${x.hg} x ${x.ag}${x.pen ? ' (pên ' + x.pen[0] + '-' + x.pen[1] + ')' : ''}</b><span>${T(x.a).short}</span></div>${koSub(x)}`).join('') : '';
     $('#ctl').innerHTML = '<button class="btn" style="flex:1" data-a="close">Continuar</button>'; $('#post').innerHTML = `<div style="text-align:center;font-family:Rajdhani,'Arial Narrow',system-ui,sans-serif;font-size:26px;font-weight:700;margin:8px 0">${mine}${r.pen ? `<div class="mu" style="font-size:14px">Pênaltis: ${r.pen[0]} x ${r.pen[1]}</div>` : ''}</div>
-    ${res(s.poss, 100 - s.poss).replace('%L', 'Posse %')}${res(s.shH, s.shA).replace('%L', 'Finalizações')}${res(s.onH, s.onA).replace('%L', 'No alvo')}${res(s.fH, s.fA).replace('%L', 'Faltas')}${varCount(evs) ? `<div class="mu" style="text-align:center">🖥️ Revisões do VAR: ${varCount(evs)}</div>` : ''}${r.att || (r.pub && r.pub.n) ? `<div class="mu" style="text-align:center">Público: ${(r.att || r.pub.n).toLocaleString('pt-BR')}</div>` : ''}${moEnd(r)}
+    ${res(s.poss, 100 - s.poss).replace('%L', 'Posse %')}${res(s.shH, s.shA).replace('%L', 'Finalizações')}${res(s.onH, s.onA).replace('%L', 'No alvo')}${res(s.fH, s.fA).replace('%L', 'Faltas')}${varCount(evs) ? `<div class="mu" style="text-align:center">🖥️ Revisões do VAR: ${varCount(evs)}</div>` : ''}${r.att || (r.pub && r.pub.n) ? `<div class="mu" style="text-align:center">Público: ${(r.att || r.pub.n).toLocaleString('pt-BR')}</div>` : ''}${moEnd(r)}${hmEnd()}
     ${others ? `<div class="lab">Outros resultados</div>${others}` : ''}<div class="sp"></div>`;
     if (dz) dzEnd(dz, [r.hg, r.ag], r.pen || r.ko && r.ko.p); else SM.end(smWin([r.hg, r.ag]));
   };
@@ -11092,8 +11094,8 @@ function liveCoach(it) {
   const pan = () => {
     const el = $('#lvp'); if (!el) return; el.classList.toggle('ask', !!ask);
     if (ask) { el.innerHTML = EI(askH()); return; }
-    const tabs = [['jogo', '📋 Jogo'], ...(club ? [['time', '👥 Time' + (over ? '' : ' (' + subs + ')')]] : []), ['num', '📊 Números']];
-    el.innerHTML = EI(`<div class="lvtb">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" data-a="lvtab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div class="lvc" id="lvc">${tab === 'time' ? teamH() : tab === 'num' ? `<div id="lvn">${numH()}</div>` : talkH() + (paused === 'pre' || paused === 'ht' && !talked ? '' : `<div id="lvcm">${cmds()}</div>`) + `<div id="lvmo" style="display:contents">${mom()}</div><div class="evs" id="evs">${logs.join('')}</div>`}</div>`);
+    const tabs = [['jogo', '📋 Jogo'], ...(club ? [['time', '👥 Time' + (over ? '' : ' (' + subs + ')')]] : []), ['num', '📊 Números'], ['mapa', '🔥 Mapa']];
+    el.innerHTML = EI(`<div class="lvtb">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" data-a="lvtab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div class="lvc" id="lvc">${tab === 'time' ? teamH() : tab === 'mapa' ? hmH() : tab === 'num' ? `<div id="lvn">${numH()}</div>` : talkH() + (paused === 'pre' || paused === 'ht' && !talked ? '' : `<div id="lvcm">${cmds()}</div>`) + `<div id="lvmo" style="display:contents">${mom()}</div><div class="evs" id="evs">${logs.join('')}</div>`}</div>`);
   };
   const foot = () => { const f = $('#ctl'); if (!f) return; const go = { pre: '▶ Começar o jogo', ht: '▶ Começar o 2º tempo', hyd: '💧 Pausa • ▶ Voltar ao jogo', us: '▶ Continuar o jogo' }[paused];
     f.innerHTML = EI(over ? `<button class="btn" style="flex:1" data-a="${last ? 'close' : 'lvnext'}">Continuar</button>` : go ? `<button class="btn sm" style="flex:2" data-a="lvgo">${go}</button><button class="btn ghost sm" data-a="skip" style="flex:1">⏭ Pular</button>` : `<button class="btn ghost sm" data-a="lvgo" aria-label="Pausar" title="Pausar a partida">⏸ <span class="lvx">Pausar</span></button><button class="btn ghost sm" data-a="speed" id="spb" style="flex:1" title="Velocidade">×${speed}</button>${pchBtn()}<button class="btn sm" data-a="skip" style="flex:1">⏭ Pular</button>`); };
@@ -12379,7 +12381,7 @@ function xLive(x) {
     clearInterval(liveTimer); liveTimer = null; if (pc) pc.end(); const res = r === 'V' ? '<span class="neon">VITÓRIA!</span>' : r === 'D' ? '<span class="red">DERROTA</span>' : '<span class="gold">EMPATE</span>';
     const oth = (typeof x.others === 'function' ? x.others() : x.others || []).map(m => `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px"><span>${m[0]}</span><b>${m[2]} x ${m[3]}</b><span>${m[1]}</span></div>`).join('');
     koUp(ko, [x.hg, x.ag], nK, 1); const c = $('#ctl'), p = $('#post'); if (!c || !p) return; c.innerHTML = '<button class="btn" style="flex:1" data-a="close">Continuar</button>';
-    p.innerHTML = EI(`<div style="text-align:center;font-family:Rajdhani,'Arial Narrow',system-ui,sans-serif;font-size:26px;font-weight:700;margin:8px 0">${res}${x.pen ? `<div class="mu" style="font-size:14px">${dur === 40 ? 'Shootout' : 'Pênaltis'}: ${x.pen[0]} x ${x.pen[1]}</div>` : ''}</div>${oth ? `<div class="lab">Outros resultados</div>${oth}` : ''}<div class="sp"></div>`);
+    p.innerHTML = EI(`<div style="text-align:center;font-family:Rajdhani,'Arial Narrow',system-ui,sans-serif;font-size:26px;font-weight:700;margin:8px 0">${res}${x.pen ? `<div class="mu" style="font-size:14px">${dur === 40 ? 'Shootout' : 'Pênaltis'}: ${x.pen[0]} x ${x.pen[1]}</div>` : ''}</div>${hmEnd()}${oth ? `<div class="lab">Outros resultados</div>${oth}` : ''}<div class="sp"></div>`);
     if (dz) dzEnd(dz, [x.hg, x.ag], x.pen); else SM.end(smWin([x.hg, x.ag]));
   };
   let pc = null, hold = false, skipping = false;
@@ -13343,6 +13345,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="bonecos.js"></script>
 <script src="campinho.js"></script>
 <script src="estadio.js"></script>
+<script src="momentos.js"></script>
 <script src="preparo.js"></script>
 <script src="arte.js"></script>
 <script src="artes.js"></script>
