@@ -241,7 +241,7 @@ function ccHome() {
   else a = panel(G.me ? ccIn() ? 'Rodada sem jogo do seu time' : 'Seu time está fora' : 'Você está assistindo', G.me ? '⏳' : '📺', `<div class="mu">${G.me && !ccIn() ? 'O campeonato continua. Simule as próximas rodadas para ver quem fica com a taça.' : 'Simule a rodada para seguir em frente.'} Agora: <b>${d.lb}</b>.</div>`);
   const gi = c.gs ? Math.max(0, c.gs.findIndex(g => g.includes(G.me))) : -1, last = c.rs[c.rs.length - 1];
   const nx = d ? ccPanN('Jogos da rodada', '📅', ccRowsT(d.ms), d.lb) : '';
-  return `<div class="g2"><div class="gc">${a}${nx}</div><div class="gc">${!c.ks.length && gi >= 0 ? ccTable(gi, 1) : ''}${last ? ccPanN('Últimos resultados', '🕑', ccRowsT(last.rr), last.lb) : ''}${ccTop('g', 1).length ? ccPanN('Artilharia', '📈', ccTopT('g', 5, 'Gols')) : ''}</div></div>`;
+  return `${sqMd()}<div class="g2"><div class="gc">${a}${nx}</div><div class="gc">${!c.ks.length && gi >= 0 ? ccTable(gi, 1) : ''}${last ? ccPanN('Últimos resultados', '🕑', ccRowsT(last.rr), last.lb) : ''}${ccTop('g', 1).length ? ccPanN('Artilharia', '📈', ccTopT('g', 5, 'Gols')) : ''}</div></div>`;
 }
 function ccTab() {
   const c = G.cc, br = ccBracket(), gs = c.gs ? c.gs.map((g, i) => ccTable(i)).join('') : '', n = c.rs.length, u = ui(), r = u.ccr != null && u.ccr < n ? u.ccr : n - 1;
