@@ -420,6 +420,7 @@ Alisson Becker|1992|xj6j4o1788592263|42,1,39
 Alisson Farias|1996|A14601|50,4,32
 Alisson Oliveira|2002|C647737|52,0,100
 Alisson Santana|2005|U250209228|50,3,74
+Alisson Soares|1999|C597405|52,0,74
 Alisson|1995|A42216|50,6,56
 Alistair Johnston|1998|U250181680-14-2026|50,3,74
 Alix Vinicius|1999|bfvptz1767202341|56,-1,37
@@ -534,6 +535,7 @@ Andrew Irving|2000|U250103431-14-2027|50,3,74
 Andrew Omobamidele|2002|U250130347-14-2027|50,3,74
 Andrew Robertson|1994|P122798|48,-1,57
 Andrews Tetteh|2001|U250216430-2019-2027|50,3,74
+Andrew|2000|C310804|50,2,67
 Andrew|2001|C554750|45,32,55
 Andrey Estupiñán|1994|W05f1e3bff8|50,29,66
 Andrey Krastev|2008|A197767|43,0,57
@@ -631,6 +633,7 @@ Anthony Ralston|1998|U250096737|50,3,74
 Anthony Ribelin|1996|Wd189b865f0|42,16,72
 Anthony Roncaglia|2000|A99473|51,3,48
 Anthony Rouault|2001|U250188511-14-2027|50,3,74
+Anthony|2007|C751503|51,0,74
 Antino Lopez|2002|tj015v1778766622|54,6,51
 Antoine Bernede|1999|A52596|49,1,55
 Antoine Hainaut|2002|A117023|52,5,59
@@ -821,6 +824,7 @@ Bafodé Diakité|2001|P242882|49,1,51
 Bahmed Deuff|2006|Wa44ffe057c|50,11,41
 Baila Diallo|2001|A117657|51,5,54
 Bakéry Jatta|1998|A45894|49,1,56
+Bala|2003|C719315|50,0,72
 Baldomero Perlaza|1992|A13416|50,0,59
 Balsa Popovic|2000|U250089594-2014-2027|50,3,74
 Baltasar Rodríguez|2003|0c5vnn1750315482|51,-1,42
@@ -1042,6 +1046,7 @@ Bruno Zuculini|1993|A1756|49,3,62
 Bruno/GL|1994|A39982|45,1,57
 Bruno/LD|1994|U250121287|50,3,74
 Bruno|1995|A59018|47,3,60
+Brunão|1999|C449652|53,0,63
 Bryan Bentaberry|1997|A47258|48,3,64
 Bryan Borges|1996|A49911|50,3,85
 Bryan Carabalí|1997|A54693|50,7,63
@@ -1074,6 +1079,7 @@ Cadu|2005|A151109|49,1,77
 Caetano Dias|2005|C646704|48,5,62
 Cain Fara|1994|A60835|48,4,59
 Caio Alexandre|1999|x7knrg1763831462|49,-1,32
+Caio César|2000|C543050|55,8,55
 Caio Dantas|1993|A66944|49,0,60
 Caio De Oliveira|2003|C716657|54,3,67
 Caio Felipe|1999|A230933|56,0,59
@@ -1182,6 +1188,7 @@ Carlos Vinícius|1995|cq3lps1767545462|50,0,52
 Carlos Álvarez|2003|bt2no81762463748|50,0,42
 Carlton Morris|1995|W520a8fafe6|49,0,35
 Carlão|1992|A195337|49,0,70
+Carlão|2003|C614427|51,4,51
 Carmelo Algarañaz|1996|A41785|50,1,66
 Carney Chukwuemeka|2003|oa3p4i1741868651|49,-2,44
 Caro|1994|L229320-407-2026|50,0,26
@@ -1573,6 +1580,7 @@ Davi Gabriel|1997|A150819|48,3,57
 Davi Gabriel|2002|C529928|48,10,41
 Davi Goes|2005|A155895|49,0,54
 Davi Pereira|1998|C804449|50,14,68
+Davi/GL|2002|C586080|51,0,69
 Davi/ZG|2002|A230872|54,0,82
 David Affengruber|2001|P442299|52,-2,59
 David Alaba|1992|U1906540-1-2026|50,3,74
@@ -1852,6 +1860,7 @@ Dudu|1992|11l0pt1763755196|44,2,30
 Dudu|2001|A195884|47,0,54
 Dudu|2003|A151996|49,29,50
 Dudu|2006|A234781|52,0,58
+Dudú|1991|C188494|48,0,56
 Duje Ćaleta-Car|1996|U250058183-2014-2027|50,3,74
 Dujon Sterling|1999|U250076244-14-2026|50,3,74
 Duplexe Tchamba|1998|A77007|50,0,55
@@ -2132,6 +2141,7 @@ Ericson|1999|A134458|50,0,62
 Eric|2000|A151719|49,0,60
 Erik Ahlstrand|2001|A91438|50,2,55
 Erik Gabriel|2001|C437184|55,5,66
+Erik Henrique|1997|C409961|49,3,36
 Erik Kojzek|2006|A177595|50,2,61
 Erik Palmer-Brown|1997|U250090690-2019-2027|50,3,74
 Erik Rebello|2005|A173727|50,0,58
@@ -2619,6 +2629,7 @@ Gabriel Souza|2001|A153243|51,0,48
 Gabriel Souza|2004|A124648|49,5,56
 Gabriel Suazo|1997|A39185|49,0,59
 Gabriel Taliari/CA|1997|C407221|52,2,70
+Gabriel Taliari/ZG|1997|C407221|52,2,70
 Gabriel Teixeira|2004|A88762|56,1,59
 Gabriel Terra|1997|A79060|50,0,41
 Gabriel Tobias|2005|A231131|51,0,51
@@ -2693,6 +2704,7 @@ Georgios Vagiannidis|2001|A77992|50,0,55
 Georgiy Sudakov|2002|U250119181|50,3,74
 Geovane Maranhão|1989|A42054|50,0,60
 Geovane Santana Meurer|2002|A151029|51,2,60
+Geovane|1998|C393447|47,1,51
 Geovane|1999|A102405|45,2,60
 Geovani Silva|1994|C367541|49,5,69
 Geovany Quenda|2007|xus0gs1787690603|51,4,60
@@ -3022,12 +3034,14 @@ Henrique Almeida|1991|A3529|51,7,57
 Henrique Arreiol|2005|U250164892-1-2025|50,3,74
 Henrique Avila|2002|A50026|52,1,57
 Henrique Garbelini|2000|C527023|50,0,100
+Henrique Melo Pereira|2004|C718665|50,0,94
 Henrique Rocha|2004|A151277|52,0,73
 Henrique Rodrigues|2003|C866153|47,0,56
 Henrique Silva|2005|A202331|49,0,58
 Henrique/GL|1999|C415232|49,4,72
 Henrique/MC|1999|A79703|49,1,59
 Henrique|1993|A40684|49,1,71
+Henrique|2002|C568543|52,0,70
 Henrique|2005|A155612|49,9,32
 Henry Caparó|2005|A154709|50,4,63
 Henry Martín|1992|A8601|52,9,66
@@ -3466,6 +3480,7 @@ Jayden Oosterwolde|2001|U250182326-14-2026|50,3,74
 Jaydon Banel|2004|U250164736-14-2025|50,3,74
 Jayme|1993|C369409|62,5,46
 Jayson Molumby|1999|U250089904-2014-2027|50,3,74
+Jeam|1996|C394353|53,0,60
 Jean Butez|1995|U250074004|50,3,74
 Jean Carlos Pestaña|1997|A48745|51,1,73
 Jean Carlos|1996|U250076719-2019-2026|50,3,74
@@ -3506,6 +3521,7 @@ Jeferson|1996|A15800|52,0,45
 Jefersson Martínez|1993|A11523|50,6,67
 Jeff Chabot|1998|U250107477|50,3,74
 Jeff Ekhator|2006|U250203206-14-2027|50,3,74
+Jefferson Baiano|1995|C419526|50,3,57
 Jefferson Intriago|1996|A41259|48,2,62
 Jefferson Lerma|1994|P152551|47,-1,50
 Jefferson Renan|1993|A151161|51,0,69
@@ -3648,6 +3664,7 @@ Joe Willock|1999|P200089|47,0,50
 Joel Amoroso|1988|A13289|48,6,59
 Joel Bernal|2003|A125124|45,3,70
 Joel Chima Fujita|2002|A90626|51,4,54
+Joel Dos Santos|1996|C372262|44,0,73
 Joel Drommel|1996|U250081931-2019-2027|50,3,74
 Joel Graterol|1997|A47181|52,0,74
 Joel Latibeaudiere|2000|P204813|48,1,55
@@ -3931,6 +3948,7 @@ João Gabriel|2005|A133148|48,6,43
 João Gomes|2001|P448089|53,0,49
 João Lazzari|2000|C586006|49,0,66
 João Lopes|1996|A60128|52,0,70
+João Lucas|2000|C463527|49,1,84
 João Mafra|2001|A153508|47,5,50
 João Mandovani|2000|A196140|50,0,60
 João Maranhão|2005|A231870|47,2,63
@@ -4275,6 +4293,7 @@ Kerem Aktürkoğlu|1998|U250146674|50,3,74
 Kerim Alajbegović|2007|Ia2db98f2ff47d40c497d1a44d75b9fb7c|64,7,37
 Kervin Arriaga|1998|U250197123|50,3,74
 Kerwin Vargas|2002|A113722|42,6,60
+Kesley Mattes Feitoza|1999|C556021|53,0,58
 Keven Schlotterbeck|1997|A65009|50,0,67
 Keven|2002|C826108|49,0,62
 Kevin Akpoguma|1995|U250041764-14-2025|50,3,74
@@ -4642,6 +4661,7 @@ Luca Netz|2003|P470315|53,0,55
 Luca Orellano|2000|A65788|50,3,68
 Luca Pellegrini|1999|U250088146-14-2025|50,3,74
 Luca Philipp|2000|U250124239-14-2027|50,3,74
+Luca Raimund|2004|We0dadc8a0b|48,3,86
 Luca Ranieri|1999|U250135208-2019-2026|50,3,74
 Luca Ravanelli|1997|A60726|32,0,52
 Luca Regiardo|2006|A194149|51,5,64
@@ -4681,6 +4701,7 @@ Lucas Cepeda|2002|A96597|50,0,70
 Lucas Chevalier|2001|U250135068|50,3,74
 Lucas Colitto|1994|A10636|50,0,67
 Lucas Crispim|1994|A15782|52,8,63
+Lucas Cruz|2004|C613249|52,0,81
 Lucas Cueva|2001|A70726|47,8,46
 Lucas Cunha|1999|A57619|51,1,69
 Lucas Cândido|1993|A3255|50,2,61
@@ -4690,6 +4711,7 @@ Lucas Duni|1996|C434223|51,3,62
 Lucas Eduardo|1996|C583675|46,0,35
 Lucas Emanuel|1999|C561069|65,0,85
 Lucas Esquivel|2001|ju1u9h1767187446|50,3,44
+Lucas Evangelista|1994|W12463367ef|47,4,37
 Lucas Evangelista|1995|7phli11755631326|48,-2,47
 Lucas Fernandes|2003|A41633|48,4,50
 Lucas Ferreira|2000|A79706|50,4,64
@@ -4792,7 +4814,9 @@ Luciano Juba|1999|b2gavi1763831644|50,-1,32
 Luciano Valente|2003|U250208803|50,3,74
 Luciano|1993|A3024|49,0,58
 Lucien Agoumé|2002|U250118951-13-2025|50,3,74
+Lucão/CA|2000|C500243|51,0,51
 Lucão/LE|2000|C588891|49,1,48
+Lucão/ZG|2000|C317152|53,8,50
 Ludovic Ajorque|1994|U250132407-1-2025|50,3,74
 Ludovic Blas|1997|U250077610-14-2027|50,3,74
 Ludovit Reis|2000|U250126495-1-2026|50,3,74
@@ -5216,6 +5240,7 @@ Marlon|1990|A56713|52,0,51
 Marlon|1995|U250101096|50,3,74
 Marlos Moreno|1996|W84f2115731|69,4,21
 Marlyson|1997|A64517|50,7,58
+Marlyson|2001|C511781|49,2,61
 Maroan Sannadi|2001|U250205750-1-2026|50,3,74
 Marquinhos Calazans|1996|C408877|49,3,48
 Marquinhos Gabriel|1990|A3298|49,0,56
@@ -5322,6 +5347,7 @@ Mateusz Zukowski|2001|A82030|50,0,55
 Matheo Raab|1998|h8veyj1763641287|50,-1,47
 Matheus Aias|1996|U250196432-2019-2026|50,3,74
 Matheus Albino|1995|A65451|51,0,61
+Matheus Aleksander|1998|C337245|49,11,62
 Matheus Alexandre|1999|C517052|45,4,64
 Matheus Alves|1994|A38869|48,0,63
 Matheus Andrade|2002|C545392|51,10,65
@@ -5345,6 +5371,7 @@ Matheus Guilherme|2000|A202847|47,0,60
 Matheus Henrique/ZG|1999|C716229|50,6,90
 Matheus Henrique|1997|2edju71767454674|49,2,44
 Matheus Iacovelli|1998|A48688|46,4,75
+Matheus Julião|2002|C583701|52,0,62
 Matheus Leal|1995|A152092|51,0,51
 Matheus Lira|1998|A66756|49,1,69
 Matheus Mancini|1994|A48425|48,4,36
@@ -5367,6 +5394,7 @@ Matheus/ME|1997|C412971|46,10,64
 Matheus/ZG|1997|C405612|50,1,57
 Matheusinho|1998|C433799|49,14,41
 Matheus|1992|U250087291|50,3,74
+Matheus|1998|C458438|54,26,25
 Matheus|1999|A152639|50,0,63
 Matheuzinho/MD|1998|A42009|51,1,51
 Matheuzinho|1993|A38289|51,0,70
@@ -5667,6 +5695,7 @@ Miguel Silva|2000|A90245|50,0,78
 Miguel Vargas|1996|A16028|48,0,68
 Miguel Vegas|2006|A129884|48,1,64
 Miguel de la Fuente|1999|A66309|50,0,58
+Miguel|2001|C599679|45,1,56
 Miguel|2005|A224470|50,3,52
 Miha Zajc|1994|U250025007|50,3,74
 Mihai Toma|2007|U250182775-14-2026|50,3,74
@@ -5818,6 +5847,7 @@ Muriel|1987|A2945|54,4,40
 Murillo|2002|P575476|50,1,48
 Murilo Rhikman|2006|A202295|49,5,42
 Murilo|1997|2dsmlk1750412043|50,2,34
+Murilo|1999|C414138|49,0,77
 Musa Isah|2002|A196823|48,8,81
 Musa Qurbanly|2002|A80814|50,0,64
 Mustafa Eskihellac|1997|U250208989-2019-2027|50,3,74
@@ -6210,6 +6240,7 @@ Oso|2003|F637705-153-2026|50,12,77
 Osvaldo Bosso|1993|A13726|49,0,68
 Osvaldo|1987|A3117|50,0,59
 Oswaldo Enrique|2002|C943514|50,0,76
+Otacílio Marcos|1999|C442425|41,1,72
 Otavio|2002|F448093-2338-2026|51,16,65
 Otto Rosengren|2003|U250185953-14-2026|50,3,74
 Otto Ruoppi|2006|U250173291-2019-2026|50,3,74
@@ -6751,6 +6782,7 @@ Richie Sagrado|2004|A114858|49,0,61
 Rick Campodónico|1996|A45968|52,2,63
 Rick Van Drongelen|1998|U250081551-2019-2027|50,3,74
 Rickelme Lopes|2004|C680882|59,0,70
+Rickson|1998|C317454|48,0,65
 Rick|1999|A67389|49,4,60
 Rico Henry|1997|P194010|47,1,51
 Rico Lewis|2004|P477064|51,-1,52
@@ -6864,6 +6896,7 @@ Rodrigo Souza|1987|A3560|50,0,53
 Rodrigo Urena|1993|A13883|48,1,70
 Rodrigo Villagra|2001|ot0hkb1721221426|50,-1,49
 Rodrigo Zalazar|1999|U250187727|50,3,74
+Rodrigo da Silva|2003|C522759|50,0,63
 Rodrigo|1987|A40314|54,9,56
 Rodrigo|2002|A124750|52,0,61
 Rodrigo|2003|A127535|49,0,54
@@ -6909,6 +6942,7 @@ Ronald Araújo|1999|P445087|49,0,47
 Ronald Barcellos|2002|A151337|50,0,60
 Ronald Briones|2000|A91928|50,4,62
 Ronald Falkoski|2003|C600270|48,9,60
+Ronald Makalysten/CA|2000|C423055|52,6,40
 Ronaldo Alves|2003|A3542|52,0,63
 Ronaldo Henrique|1994|A6918|52,0,63
 Ronaldo Martínez|1996|8sobcc1765228593|49,1,39
@@ -7066,6 +7100,7 @@ Samu Aghehowa|2004|W6ff8e1a5f5|40,14,28
 Samuel Adeniran|1998|U250223201|50,3,74
 Samuel Amo-Ameyaw|2006|U250170107-2019-2026|50,3,74
 Samuel Chukwueze|1999|U250122746-14-2027|50,3,74
+Samuel Conceição|2004|C620465|45,26,56
 Samuel Dahl|2003|U250130428|50,3,74
 Samuel Edozie|2003|U250135613-14-2025|50,3,74
 Samuel Giovane|2003|A113252|49,0,55
@@ -7090,6 +7125,7 @@ Samuele Inácio|2008|U250200715|50,3,74
 Samuele Perisan|1997|A26314|50,0,60
 Samuele Ricci|2001|U250117839|50,3,74
 Samuele Vignato|2004|U250139239-2019-2026|50,3,74
+Samuel|2001|C545223|53,0,69
 Samuel|2005|C655125|49,8,60
 Samuel|2007|C830738|54,5,51
 Samukele Kabini|2004|A201749|51,3,54
@@ -7144,11 +7180,13 @@ Santiago Solari|1998|A89127|51,0,65
 Santiago Sosa/CA|1999|A59417|51,0,61
 Santiago Sosa/VL|1999|9u7x7y1716468510|50,1,34
 Santino Barbi|2005|cuxxhm1765474190|50,2,37
+Santos|1989|C293428|48,4,66
 Sasa Kalajdzic|1997|U250116789|50,3,74
 Sasa Lukić|1996|P212314|46,-1,56
 Sascha Britschgi|2006|A189333|50,4,64
 Sascha Horvath|1996|U250055894|50,3,74
 Sasha Marcich|1998|x07kl11764933697|55,2,38
+Sasso|2006|C629557|51,0,49
 Satoshi Tanaka|2002|A83626|49,6,58
 Saud Abdulhamid|1999|U250181167|50,3,74
 Saulo Guerra|1992|A47425|51,0,72
@@ -7429,6 +7467,7 @@ Tajon Buchanan|1999|U250173127|50,3,74
 Takefusa Kubo|2001|U250147279-14-2027|50,3,74
 Takumi Minamino|1995|U250081223|50,3,74
 Takuro Kaneko|1997|A82043|50,4,52
+Tales|1998|C427448|46,9,43
 Tamar Svetlin|2001|U250105335-2019-2025|50,3,74
 Tammy Abraham|1997|P173879|49,0,48
 Tanguy Ahile|2004|F686546-428-2026|48,17,70
@@ -7469,6 +7508,7 @@ Teun Koopmeiners|1998|U250081553|50,3,74
 Thabang Matuludi|1999|A224392|51,11,48
 Thaciano|1995|C391953|53,0,73
 Thainler|1996|C370343|51,2,51
+Thales|1994|C318837|52,0,48
 Thallyson|1991|A13101|50,0,51
 Thallyson|1996|A45301|47,1,82
 Thalyson|2006|C797741|48,0,72
@@ -7504,6 +7544,7 @@ Thiago Serpa|1999|A74321|50,1,65
 Thiago Servin|2003|A122634|49,2,66
 Thiago Silva|1984|81cvg01750614116|49,1,34
 Thiago Silvero|2006|ui9oxd1764106037|50,1,37
+Thiago/MC|1999|C836270|47,0,58
 Thiago|1995|C510097|49,9,44
 Thiago|1996|A38867|49,3,51
 Thiaguinho|1993|C431004|51,0,68
@@ -7535,6 +7576,7 @@ Thomas Robinet|1996|F205292-430-2026|50,13,72
 Thomas Sajous|2008|U250201706|50,3,74
 Thomas Strakosha|1995|U250046901|50,3,74
 Thomas van den Belt|2001|U250187220-2019-2027|50,3,74
+Thomas|2002|C555280|46,10,51
 Thomaz Carvalho|2001|W6e20d5d931|48,0,27
 Thomazella|1990|A40173|48,0,61
 Thorgan Hazard|1993|U250012551|50,3,74
@@ -7548,6 +7590,7 @@ Théo Magnin|2003|F560536-915-2026|52,15,70
 Théo Sainte-Luce|1998|F435615-147-2026|49,8,80
 Théo Vermot|1997|U250134250|50,3,74
 Tiago Araújo|2001|U250106763-2019-2027|50,3,74
+Tiago Bagagem|1996|C360824|45,11,72
 Tiago Dantas|2000|U250113183-2019-2026|50,3,74
 Tiago Djaló|2000|A63976|48,1,56
 Tiago Gabriel|2004|A151509|48,0,55
@@ -7562,6 +7605,7 @@ Tiago/ZG|2004|A90385|51,0,64
 Tiago|1990|A7543|52,4,57
 Tico|2006|A233291|48,11,55
 Tidiam Gomis|2006|U250183342|50,3,74
+Tiepo|1998|C365361|55,0,69
 Tigran Barseghyan|1993|U250013022|50,3,74
 Tijjani Noslin|1999|It7c06889abf144462a381039c0a5bb5df|57,12,40
 Tijn Smolenaars|2005|U250187771|50,3,74
@@ -7865,6 +7909,7 @@ Vitinho Mota|2000|A199102|54,0,70
 Vitinho/CA|1999|A66768|50,0,55
 Vitinho/LD|1999|A61478|56,0,58
 Vitinho|1993|C307245|51,4,54
+Vitinho|1997|C543301|48,5,58
 Vitinho|2001|A113857|49,0,60
 Vitinho|2003|A125343|45,1,52
 Vitor Barreto|2000|A148690|51,0,59
@@ -7912,7 +7957,9 @@ Víctor Valdepeñas|2006|U250201436-1-2026|50,3,74
 Vítor Carvalho|1997|U250174903-2019-2027|50,3,74
 Vítězslav Jaroš|2001|P432987|52,-1,49
 Wael Mohya|2008|A223228|51,1,63
+Wagerson Ramos|2002|C648497|47,10,28
 Wagner Balotelli|1992|A111056|52,0,72
+Wagner Henrique|1984|C166860|43,0,100
 Wagner Leonardo|1999|wnok1f1767541643|50,-1,53
 Wagner Lima Vidal|1997|A154066|50,3,64
 Wagner Pina|2002|U250208992-2019-2027|50,3,74
@@ -8294,6 +8341,7 @@ Zé Roberto|1993|A40163|50,0,57
 Éderson|1999|U250188474|50,3,74
 Éder|1995|A68716|50,0,56
 Édouard Mendy|1992|Scc057625e40ff420a875b535031d241cd|50,7,30
+Élie Joel|2006|C921116|53,0,75
 Érik Lira|2000|A79372|50,0,71
 Éverton Alemão|1993|A57660|51,4,60
 Éverton Ribeiro|1989|8p52tw1763831878|48,-2,38
@@ -8317,8 +8365,6 @@ Zé Roberto|1993|A40163|50,0,57
 İrfan Can Kahveci|1995|U250046542|50,3,74
 İsmail Yüksek|1999|U250174144|50,3,74
 Žan Celar|1999|U250076515-2014-2027|50,3,74
-Lucas Evangelista|1994|W12463367ef|47,4,37
-Luca Raimund|2004|We0dadc8a0b|48,3,86
 `;
 // Clubes de ligas-dados.js (Jogar um campeonato) e futebol feminino, só com fotos do 365Scores: nome|ano|código|caixa. Ano 0 = vale pelo nome (a fonte do elenco não informa o ano);
 // * na frente = jogadora; + na frente = garoto da base (base-real.js). Nome repetido leva o setor: nome/G, /D, /M ou /A. Na base, a posição: nome/LD.
@@ -8329,8 +8375,10 @@ const FTLD = `
 *Adele Connesson|0|A228151|52,0,67
 *Adriana Achcińska|0|A183891|45,5,47
 *Adriana Nanclares|0|A143932|47,2,49
+*Adriana Ranera|2005|W43fdea4a57|51,4,39
 *Agathe Ollivier|0|A224300|49,0,84
 *Aggie Beever-Jones|0|A94696|47,0,49
+*Agnese Bonfantini|0|W92d6b54898|60,4,60
 *Agnete Marcussen|0|A191083|48,9,55
 *Agustina Barroso|0|A102307|51,1,48
 *Aiara Agirrezabala|0|A203071|48,1,55
@@ -8339,10 +8387,12 @@ const FTLD = `
 *Ainhoa Doménech|0|A222124|44,2,62
 *Ainhoa Marín|0|A193304|52,3,50
 *Ainhoa Moraza|0|A143751|48,0,54
+*Airine Fontaine|2004|Wcbfa5faa0a|48,27,21
 *Aitana Bonmatí|0|A66205|52,1,45
 *Aitana Zumarraga|0|A222040|50,3,62
 *Aithiara Carballo|0|A221959|50,2,58
 *Aivi Luik|0|A67966|48,4,55
+*Akane Okuma|2004|W47686427c1|54,10,69
 *Alanna Kennedy|0|A67956|50,2,59
 *Alara Sehitler|0|A151630|49,6,60
 *Alayah Pilgrim|0|A151920|50,3,51
@@ -8362,10 +8412,12 @@ const FTLD = `
 *Alexia Fernández|0|A193766|50,0,55
 *Alexia Putellas|0|A66204|50,6,45
 *Alice Benoît|0|A144228|49,0,54
+*Alice Bergström|2003|W6f24ec8210|48,13,26
 *Alice Corelli|0|A85279|50,0,56
 *Alice Goedert|0|A131554|51,1,51
 *Alice Marques|0|A151609|52,0,53
 *Alice Pellinghelli|0|A86550|52,0,54
+*Alice Santos|0|C600626|49,13,60
 *Alice Sombath|0|A104035|47,2,39
 *Alice Söndergaard|0|A144242|51,2,45
 *Alice Tortelli|0|A85298|53,11,52
@@ -8380,17 +8432,22 @@ const FTLD = `
 *Allyne|0|A234209|50,0,64
 *Allyson Swaby|0|A85260|50,11,51
 *Alma Hilaj|0|A143981|49,1,45
+*Almedina Sisic|2006|Wd8ff363d70|60,25,38
+*Altamires|0|C397496|54,3,60
 *Alyssa Thompson|0|A130582|50,1,55
 *Amaia Iribarren|0|A193760|48,2,49
 *Amaia Martínez|0|A192906|49,0,54
 *Amaiur Sarriegi|0|A110324|50,0,60
 *Amalie Vangsgaard|0|A129312|50,0,56
+*Amanda Brunner|0|C384279|49,6,59
 *Amanda Chaney|0|A228098|53,4,60
 *Amanda Coimbra|0|A152598|49,1,50
 *Amanda Ilestedt|0|A68127|51,1,58
 *Amanda Nildén|0|A113645|47,0,56
+*Amanda|0|C835429|48,7,48
 *Amandine Béché|0|A228099|52,1,67
 *Amandine Pierre-Louis|0|A228142|51,6,64
+*Amber Barrett|1996|W87ce2bac40|51,4,29
 *Amber Tysiak|0|A113957|47,6,57
 *Amelie Bohnen|0|A193363|50,1,49
 *Amira Arfaoui|0|A134505|54,12,57
@@ -8398,15 +8455,19 @@ const FTLD = `
 *Amália|0|A131526|50,0,69
 *Amélie Thöle|0|A224722|51,4,60
 *Ana Alice|0|A131078|51,0,48
+*Ana Barboza|0|C694409|49,2,38
 *Ana Beatriz|0|A180759|52,0,46
 *Ana Borges|0|A113885|54,5,59
 *Ana Carla|0|A130995|53,0,68
+*Ana Caroline|0|C610478|52,11,52
 *Ana Clara|0|A156277|50,5,48
+*Ana Donato|0|C756978|51,3,37
 *Ana Franco|0|A143970|50,0,69
 *Ana González|0|A193797|50,0,63
 *Ana Guimarães|0|A155696|49,1,69
 *Ana Guzmán|0|A102550|50,0,72
 *Ana Hansen|0|A131532|47,0,69
+*Ana Laura|0|C634324|53,7,42
 *Ana Luiza|0|A234212|48,0,55
 *Ana Marcos|0|A143735|54,3,54
 *Ana Morganti|0|A233095|50,2,51
@@ -8428,6 +8489,7 @@ const FTLD = `
 *Andreia Norton|0|A113883|50,3,56
 *Andressa Alves|0|A66215|45,0,69
 *Andressa Kreski|0|A233774|50,0,47
+*Andressa Pereira|0|W07a108f185|63,10,83
 *Andressa|0|A155716|49,0,57
 *Andressinha|0|A121613|51,0,65
 *Ane Azkona|0|A143923|46,0,58
@@ -8437,6 +8499,8 @@ const FTLD = `
 *Angelica Soffia|0|A85282|49,2,55
 *Aninha Bigeschi|0|A233775|49,0,57
 *Aninha|0|A223307|47,2,52
+*Anita Melo|0|C708358|50,0,45
+*Anja Heuschkel|0|W8bd04f0150|51,5,43
 *Anna Aehling|0|A190429|50,2,58
 *Anna Anvegard|0|A68130|49,2,58
 *Anna Bia|0|A133902|49,0,46
@@ -8451,6 +8515,8 @@ const FTLD = `
 *Anna Sandberg|0|A127184|52,0,60
 *Anna Weiß|0|A224585|50,1,62
 *Anna Wellmann|0|A151635|51,6,56
+*Anna-Lena Stolze|0|Wcbe6992152|54,23,61
+*Annabel Blanchard|2001|W3bf7ea3f99|66,17,42
 *Annabel Schasching|0|A127196|57,0,58
 *Annahita Zamanian|0|A85214|48,2,49
 *Annaleen Böhler|0|A224607|48,0,58
@@ -8465,6 +8531,7 @@ const FTLD = `
 *Antonietta Castiello|0|A192376|49,9,50
 *Aoba Fujino|0|A133494|42,0,62
 *Apoliana|0|A203192|48,0,55
+*Araya Dennis|0|Wc36e2edbe6|72,5,19
 *Ariadna Domènech|0|A203310|48,0,60
 *Ariadna Mingueza|0|A143911|49,0,57
 *Ariana Arias|0|A101588|50,0,59
@@ -8480,6 +8547,7 @@ const FTLD = `
 *Astrid Gilardi|0|A85446|47,8,58
 *Asun Martínez|0|A143734|46,5,56
 *Athenea del Castillo|0|A101583|52,3,86
+*Aurora De Rita|0|Wa63258a7ca|43,1,24
 *Aurora Galli|0|A67680|50,8,55
 *Aurélie Csillag|0|A160386|49,9,57
 *Aurélie Reynders|0|A224222|51,0,49
@@ -8491,6 +8559,7 @@ const FTLD = `
 *Barbara Dunst|0|A113770|50,2,61
 *Barbara Martinez|0|A130347|47,0,48
 *Bascu|0|A143791|50,0,58
+*Batcheba Louis|1997|W9110edf7cf|47,6,26
 *Beata Olsson|0|A220617|46,2,56
 *Beatrice Merlo|0|A85434|48,4,54
 *Bell Silva|0|A143416|49,3,52
@@ -8508,12 +8577,16 @@ const FTLD = `
 *Bia Menezes|0|A130989|52,1,47
 *Bia Santos|0|A156738|48,0,53
 *Bia Zaneratto|0|A67795|51,0,60
+*Bianca Martins|0|C746973|50,1,69
 *Bianca Vergani|0|A85450|50,0,58
 *Bibi|0|A152281|51,0,47
 *Blanca Muñoz|0|A143826|49,0,52
 *Blessing Demehin|0|A133322|49,0,60
 *Brena Carolina|0|A130991|50,7,68
 *Brenda Pinheiro|0|A156055|50,0,65
+*Brenda Woch|0|C519353|51,8,55
+*Brendha|0|C816715|50,5,34
+*Brito|0|C646032|49,12,67
 *Bruna Benites|0|A72847|50,0,49
 *Bruna Calderan|0|A121614|52,9,40
 *Bruna Emília|0|A201023|46,7,56
@@ -8523,12 +8596,14 @@ const FTLD = `
 *Bárbara López|0|A161321|46,0,61
 *Bárbara Melo|0|A131011|46,0,58
 *Bárbara/G|0|A67778|50,0,48
+*Cabral|0|C706966|48,8,54
 *Caitlin Cosme|0|A134308|49,0,64
 *Caitlin Dijkstra|0|A113905|48,2,57
 *Caitlin Foord|0|A67955|50,0,56
 *Caitlin Hayes|0|A157607|48,0,67
 *Camelia Ceasar|0|A85257|49,4,43
 *Camila Ambrozio|0|A131091|47,11,46
+*Camila Arrieta|0|C750777|48,9,68
 *Camila Barbosa|0|A130579|53,1,43
 *Camila Pini|0|A131138|53,3,56
 *Camila Rodrigues|0|A129279|52,8,48
@@ -8545,6 +8620,7 @@ const FTLD = `
 *Cara Bösl|0|A224583|50,3,58
 *Carina Brunold|0|A224293|50,15,70
 *Carina Wenninger|0|A66273|52,4,51
+*Carina|0|C191053|49,0,75
 *Carla Andrés|0|A143851|50,6,57
 *Carla Camacho|0|A125024|46,5,55
 *Carla Humphrey|0|A85607|51,13,58
@@ -8556,6 +8632,7 @@ const FTLD = `
 *Carlota Suárez|0|A143895|47,2,53
 *Carlotta Imping|0|A183901|42,6,48
 *Carlotta Wamser|0|A190435|52,1,61
+*Carmen Menayo|0|Wf7e745cf6a|51,11,53
 *Carmen Álvarez|0|A143832|50,3,52
 *Carol Baiana|0|A131099|50,0,45
 *Carol Gil|0|A131056|52,4,45
@@ -8572,12 +8649,15 @@ const FTLD = `
 *Caroline Kehrer|0|A190184|52,0,63
 *Caroline Møller|0|A85440|50,5,55
 *Caroline Siems|0|A85694|50,3,52
+*Cassandra Korhonen|1998|W15288fdba3|49,26,37
 *Cata Coll|0|A84008|49,3,45
 *Catalina Ongaro|0|A105244|50,0,65
 *Catarina Amado|0|A85766|48,0,57
+*Catarina Ferreira|0|C647074|53,7,73
 *Caterina Ambrosi|0|A85372|50,1,45
 *Caterina Bargi|0|A224429|50,4,43
 *Caterina Venturelli|0|A224483|52,0,54
+*Catherine Paulson|2001|W40078753f7|40,7,77
 *Cathinka Tandberg|0|A157610|52,1,54
 *Caty|0|A131282|51,0,51
 *Cecilia Marcos|0|A150696|49,5,56
@@ -8604,8 +8684,11 @@ const FTLD = `
 *Charlotte Verdier|0|A227404|49,0,45
 *Charlotte Voll|0|A85754|52,14,57
 *Chasity Grant|0|A151645|50,0,66
+*Chelsea Cornet|1998|Wa6f5a51ac1|59,13,56
+*Chiamaka Nnadozie|2000|W74858c5e95|37,1,38
 *Chiara Baylet|0|A228163|49,2,58
 *Chiara Bianchi|0|A144198|51,3,58
+*Chiara Bouziane|0|Wd2cf421559|55,3,30
 *Chiara D'Angelo|0|A186372|52,3,53
 *Chiara Hahn|0|A190447|51,6,56
 *Chiara Mele|0|A224434|50,0,45
@@ -8632,8 +8715,11 @@ const FTLD = `
 *Clare Hunt|0|A130551|45,0,51
 *Clare Wheeler|0|A128568|47,0,60
 *Clarinha|0|A224696|53,0,64
+*Clarisse Le Bihan|0|We23b04b7ed|33,9,51
+*Clarisse Le Bihan|1994|We23b04b7ed|33,9,51
 *Claudia Blanco|0|A144002|49,2,53
 *Claudia Florentino|0|A125025|48,0,60
+*Claudia Iglesias|2003|Wef405e34b4|50,20,34
 *Claudia Wenger|0|A127190|54,1,61
 *Claudine Meffometou|0|A227768|51,4,62
 *Claudinha|0|A153208|46,16,54
@@ -8658,11 +8744,16 @@ const FTLD = `
 *Célina Ould Hocine|0|A151577|53,1,52
 *Daiana Falfán|0|A102313|50,3,61
 *Damaris Egurrola|0|A85497|48,1,42
+*Dandara|0|C607583|50,0,83
 *Dani Barão|0|A131275|52,10,54
 *Dani Ortolan|0|A131279|50,2,50
 *Daniela Agote|0|A199941|43,4,58
+*Daniela Arques|2006|W9d760fc1a6|51,11,77
+*Daniela Caracas|1997|W3d58300694|49,15,44
 *Daniela Luque Fernández|0|A193024|51,8,52
 *Daniela Miñambres|0|A193284|48,2,54
+*Daniela Montoya|0|Wf1ff46bf51|48,13,27
+*Danielle Marcano|1997|W4b2c0ee6d3|78,35,27
 *Danique Noordman|0|A151650|39,7,56
 *Danique Tolhoek|0|A151656|42,6,62
 *Daniëlle de Jong|0|A189841|48,0,60
@@ -8689,6 +8780,7 @@ const FTLD = `
 *Dominika Skorvankova|0|A66283|50,11,58
 *Dominique Janssen|0|A85815|53,11,57
 *Drew Spence|0|A66261|47,1,48
+*Drika|0|C556392|48,20,56
 *Duda Basílio|0|A155710|54,4,63
 *Duda Calazans|0|A233771|49,0,57
 *Duda Mineira|0|A152291|52,20,66
@@ -8705,6 +8797,7 @@ const FTLD = `
 *Ebony Salmon|0|A85616|47,0,66
 *Eden Le Guilly|0|A156743|51,5,57
 *Edna Imade|0|A143905|48,1,55
+*Eduarda Tosti|0|C669699|48,3,56
 *Eider Arana|0|A143850|48,6,56
 *Eileen Campbell|0|A127197|50,5,57
 *Elba Vergés|0|A143840|49,14,55
@@ -8718,12 +8811,16 @@ const FTLD = `
 *Elene Lete|0|A130512|49,0,57
 *Elene Viles|0|A143991|52,4,65
 *Eleonora Goldoni|0|A85262|50,2,53
+*Eli del Estal|0|W4d3358ce28|50,7,43
 *Elin Rubensson|0|A68123|52,3,63
 *Elisa Bartoli|0|A67673|50,3,53
 *Elisa Bonanomi|0|A225940|50,3,66
+*Elisa Pfattner|2004|Wa14635c2dc|70,5,25
 *Elisa Polli|0|A85233|49,5,42
 *Elisa Senß|0|A157605|49,0,57
 *Elisabeth Terland|0|A113777|50,1,55
+*Elisabetta Oliviero|0|W06917d44b0|40,14,64
+*Elisabetta Oliviero|1997|W06917d44b0|40,14,64
 *Elise Pilmes|0|A228113|53,0,56
 *Elise Stenevik|0|A128567|49,1,54
 *Elisha N'Dow|0|A85692|46,16,53
@@ -8733,25 +8830,30 @@ const FTLD = `
 *Ella Toone|0|A85465|49,1,65
 *Ellen|0|A131154|49,1,53
 *Ellie Carpenter|0|A67953|51,0,54
+*Ellie Mason|1996|W7cb3c8c32e|80,5,31
 *Ellie Roebuck|0|A85661|50,0,68
 *Elma Junttila Nelhage|0|A151622|44,2,39
 *Elvira Herzog|0|A160383|52,4,59
 *Emelyne Laurent|0|A67584|53,4,67
 *Emilia Navarro|0|A224744|51,1,61
+*Emilie Haavi|0|W67ae7a534a|54,6,32
 *Emilie Joramo|0|A183415|50,1,57
 *Emilie Nautnes|0|A68078|46,0,62
 *Emilie Woldvik|0|A157609|42,0,55
+*Emilie Østerås|0|W304fbbe460|46,6,20
 *Emilly|0|A232696|52,1,57
 *Emily Assis|0|A131021|50,1,69
 *Emily Burns|0|A228222|51,0,64
 *Emily Dubai|0|A222463|49,0,52
 *Emily Fox|0|A96360|51,8,56
+*Emily Murphy|2003|W517088cb04|49,0,48
 *Emily Ramsey|0|A85463|48,0,52
 *Emily Reske|0|A190589|57,2,64
 *Emily van Egmond|0|A67959|50,0,50
 *Emilía Ásgeirsdóttir|0|A196890|55,0,56
 *Emina Ekić|0|A96352|46,3,58
 *Emma Godø|0|A183645|49,0,54
+*Emma Jansson|0|W7d980e2cd2|41,5,33
 *Emma Koivisto|0|A113831|48,6,51
 *Emma Kullberg|0|A97585|47,2,50
 *Emma Lombardi|0|A201095|52,0,59
@@ -8763,17 +8865,22 @@ const FTLD = `
 *Emma Snerle|0|A128445|49,1,62
 *Emma Templier|0|A228156|47,0,70
 *Emma Watson|0|A142411|50,8,59
+*Emmi Siren|0|W693a0d7663|31,9,33
+*Emmi Siren|2001|W693a0d7663|31,9,33
 *Emmy Lefevre|0|A227825|47,0,50
 *Emőke Pápai|0|A190613|53,4,52
 *Ena Mahmutovic|0|A127182|49,8,60
+*Enith Salón|2001|Wff92e29391|46,0,47
 *Erika Rubio|0|A224560|49,4,58
 *Erika Santoro|0|A86555|50,1,50
 *Erin Cuthbert|0|A66263|53,0,52
 *Erin Maria Patrizia Cesarini|0|A191031|50,4,52
 *Erëleta Memeti|0|A190446|51,3,63
+*Eseosa Aigbogun|0|W9a4c020be2|66,8,74
 *Eskerdinha|0|A131054|48,1,50
 *Esmee Brugts|0|A113916|51,4,40
 *Estefanía Botero|0|A192893|50,2,56
+*Estefanía Palomar|0|C894636|54,0,71
 *Estela Carbonell|0|A143789|50,0,58
 *Estelle Cascarino|0|A128805|49,0,51
 *Ester Marcelino|0|A131029|48,9,59
@@ -8794,6 +8901,7 @@ const FTLD = `
 *Evelyne Viens|0|A95904|50,0,60
 *Ewa Pajor|0|A85817|50,0,47
 *Fabi Simões|0|A152283|51,0,50
+*Fabiola Sandoval|0|C715483|48,9,80
 *Fany Gauto|0|A98777|48,10,60
 *Fany Proniez|0|A228084|52,5,55
 *Fatoumata Kanteh|0|A143946|50,1,60
@@ -8801,8 +8909,10 @@ const FTLD = `
 *Faye Kirby|0|A128552|38,1,53
 *Faye Lammertijn|0|A224241|50,2,52
 *Fe Palermo|0|A108254|51,0,69
+*Federica Cafferata|0|Wcc2f6d610e|47,1,28
 *Federica Di Criscio|0|A85252|54,7,42
 *Federica D´Auria|0|A192369|50,0,48
+*Federica Veritti|0|W77ad7fc013|48,5,46
 *Feerine Belhadj|0|A148922|52,0,56
 *Felicia Schröder|0|A151627|49,6,58
 *Felicia Sträßer|0|A190567|62,4,63
@@ -8814,15 +8924,18 @@ const FTLD = `
 *Flavine Mawete|0|A222663|50,11,57
 *Flo Hermans|0|A224235|55,0,51
 *Florianne Jourde|0|A180947|52,0,61
+*Flourish Sabastine|2004|W3468ec4a89|51,5,49
 *Flávia Mota|0|A130872|52,3,48
 *Fogaça|0|A233065|50,0,68
 *Fortesa Berisha|0|A157608|49,1,62
 *Fran Kirby|0|A66262|48,6,60
 *Francesca De Bona|0|A86551|50,0,48
+*Francesca Durante|0|W6d0d8265c3|64,9,65
 *Francisca Altgelt|0|A140097|50,3,59
 *Franziska Harsch|0|A105392|48,10,49
 *Franziska Kett|0|A129704|49,1,62
 *Frederikke Thøgersen|0|A85302|50,2,53
+*Freja Olofsson|0|W8053e2b4ed|49,4,35
 *Freya Godfrey|0|A132345|51,2,57
 *Frida Maanum|0|A68077|47,2,57
 *Frøya Brennskag-Dorsin|0|A188408|53,2,58
@@ -8834,6 +8947,7 @@ const FTLD = `
 *Gabi Barbieri|0|A113644|52,0,46
 *Gabi Inácio|0|A223308|50,0,52
 *Gabi Medeiros|0|A201078|52,2,84
+*Gabi Nunes|1997|W9553d356cb|46,4,49
 *Gabi Zanotti|0|A121454|48,19,34
 *Gabriela Rocío Álvarez Huerta|0|A99442|48,0,73
 *Gaby Santos|0|A156040|52,0,77
@@ -8845,6 +8959,7 @@ const FTLD = `
 *Gema Soliveres|0|A143830|51,3,54
 *Gemma Font|0|A67204|52,0,52
 *Gemma Gili Giner|0|A143966|47,2,51
+*Gentiana Fetaj|0|Wb923b24fe6|46,0,50
 *Georgia Mullett|0|A142468|47,3,55
 *Georgia Stanway|0|A67990|51,0,63
 *Gessica|0|A199901|52,1,57
@@ -8856,13 +8971,17 @@ const FTLD = `
 *Giada Greggi|0|A129696|50,6,52
 *Giada Pondini|0|A86546|50,3,46
 *Gica|0|A130964|51,0,58
+*Gina Chmielinski|0|W69cece97c9|44,5,27
+*Gina Ebels|0|W31dc67b8e6|34,2,86
 *Ginevra D'Agostino|0|A193337|50,0,60
 *Ginevra Moretti|0|A148540|52,1,52
 *Giorgia Arrigoni|0|A143939|48,0,45
 *Giorgia Bettineschi|0|A191515|49,0,65
+*Giovaninha|0|C567408|48,9,61
 *Giovanna Barraca|0|A155723|48,0,64
 *Giovanna Campiolo|0|A121452|51,13,73
 *Giovanna Crivelari|0|A130962|51,0,42
+*Giovanna Hoffmann|1998|W504e1cbbe8|51,3,28
 *Gisela Robledo|0|A97337|52,5,76
 *Gisele|0|A158212|50,0,58
 *Gislaine|0|A153205|51,0,49
@@ -8886,7 +9005,10 @@ const FTLD = `
 *Greta Stegemann|0|A183879|51,6,62
 *Griedge Mbock Bathy|0|A66226|50,3,52
 *Grâce Kazadi|0|A228110|55,8,59
+*Génesis Pérez|2005|W39a8e1af93|62,6,63
 *Géraldine Reuteler|0|A113910|50,0,55
+*Géssica Nascimento|0|C357431|49,0,67
+*Göknur Güleryüz|2003|Wb39fb8e7d1|78,14,37
 *Haley Bugeja|0|A86545|49,0,56
 *Halimatu Ayinde|0|A68045|51,2,36
 *Hanane Aït El Haj|0|A134781|51,0,73
@@ -8903,9 +9025,11 @@ const FTLD = `
 *Hawa Cissoko|0|A85640|49,0,46
 *Hawa Sangare|0|A226511|52,0,54
 *Hayley Ladd|0|A85473|51,0,50
+*Hayley Nolan|1997|We5e9e70113|57,5,44
 *Hayley Raso|0|A67958|52,7,52
 *Heather Payne|0|A133557|49,4,52
 *Heidi Giles|0|A224427|50,3,43
+*Helena Sampaio|2002|We0b6a0693d|44,31,44
 *Helô Faria|0|A199898|48,0,54
 *Henar Muiña|0|A193293|51,2,50
 *Henrietta Csiszár|0|A143886|48,0,54
@@ -8913,6 +9037,7 @@ const FTLD = `
 *Hillary Diaz|0|A180914|52,11,53
 *Hinata Miyazawa|0|A133493|50,9,53
 *Hingredy|0|A156271|46,0,60
+*Holly Mcnamara|2003|W74f488253f|43,13,58
 *Honoka Hayashi|0|A98839|54,4,50
 *Héloïse Mansuy|0|A228143|49,0,62
 *Hélène Fercocq|0|A224478|51,0,52
@@ -8921,20 +9046,24 @@ const FTLD = `
 *Iasmin Paixão|0|A131262|43,13,47
 *Ida Heikkinen|0|A224591|50,6,62
 *Ikram Adjabi|0|A227824|50,11,50
+*Ilana Mendonça|0|C383472|48,3,58
 *Ilona Koko|0|A228165|49,2,63
 *Ilse van der Zanden|0|A192661|51,2,60
 *Iman Beney|0|A192654|55,4,53
 *Imane Saoud|0|A228230|54,2,56
 *Ina Kristoffersen|0|A228175|52,0,68
 *Ines Benyahia|0|A104037|40,1,42
+*Inga Schuldt|0|Wa7490e074d|48,10,58
 *Ingibjörg Sigurðardóttir|0|A113969|48,2,68
 *Ingrid Syrstad Engen|0|A68060|46,0,44
 *Ingryd Avancini|0|A156364|51,0,49
 *Ingryd Lima|0|A129281|49,26,70
 *Intza Eguiguren|0|A161750|48,1,54
+*Inès Arouaissa|2001|Wdeb7af59ba|51,13,41
 *Inès Belloumou|0|A151633|46,1,60
 *Inès Konan|0|A228100|53,7,56
 *Inés Rizo|0|A161327|52,7,52
+*Inês Pereira|1999|We76fd55963|64,5,25
 *Ioanna Papatheodorou|0|A224223|50,0,54
 *Iratxe Perez|0|A221961|48,5,50
 *Irene Oguiza|0|A152465|46,5,52
@@ -8959,6 +9088,8 @@ const FTLD = `
 *Isabela Chagas|0|A130863|51,9,60
 *Isabela Mello|0|A131290|49,3,48
 *Isabella Jaron|0|A201500|56,2,64
+*Isadora Amaral|0|C505170|54,6,47
+*Isadora Ramires|0|C658317|51,6,67
 *Isa|0|A131102|53,8,42
 *Isina|0|A150145|49,2,63
 *Isobel Goodwin|0|A220533|52,1,56
@@ -8968,6 +9099,7 @@ const FTLD = `
 *Ivana Fuso|0|A88235|49,0,66
 *Izarne Sarasola|0|A143994|50,3,65
 *Iza|0|A234211|50,16,62
+*Jacintha Weimar|1998|Wddea69dd22|53,4,60
 *Jackie Groenen|0|A68166|53,4,60
 *Jacqueline Baumgärtel|0|A224738|49,2,64
 *Jacynta Galabadaarachchi|0|A85283|50,0,53
@@ -8980,6 +9112,8 @@ const FTLD = `
 *Jamilla Rankin|0|A190443|50,3,57
 *Jana Feldkamp|0|A105389|50,3,60
 *Jana Fernández|0|A66199|51,1,64
+*Jana Kappes|1996|W51f2e6ad62|50,3,16
+*Jana Vojteková|0|W15a85d1e01|58,19,67
 *Jane Tavares|0|A130992|58,8,59
 *Janina Hechler|0|A183895|50,1,61
 *Janina Leitzig|0|A104034|51,0,53
@@ -8988,6 +9122,7 @@ const FTLD = `
 *Janne Krumme|0|A223246|48,0,58
 *Janni Thomsen|0|A113871|51,8,58
 *Janou Levels|0|A190171|51,4,59
+*Janyele Almeida|0|C719261|47,19,62
 *Jaqueline Dönges|0|A224726|51,8,48
 *Jaqueline|0|A117313|51,10,50
 *Jarne Teulings|0|A198976|53,0,54
@@ -9000,16 +9135,20 @@ const FTLD = `
 *Jenna Clark|0|A142420|36,0,62
 *Jenni Hermoso|0|A67949|50,8,61
 *Jennifer Echegini|0|A151503|52,0,57
+*Jennifer Falk|1993|W2ea4b3bd4a|51,15,24
 *Jenny Hipp|0|A190484|50,8,57
 *Jenny Perret|0|A228128|47,0,53
 *Jennyfer Limage|0|A134751|48,0,48
 *Jeslynn Kuijpers|0|A224219|47,0,52
+*Jess Park|2001|W541893aa83|28,14,42
 *Jess Simpson|0|A142407|56,12,54
 *Jess Ziu|0|A131835|50,9,51
 *Jessica Naz|0|A105757|54,1,51
+*Jessie Stapleton|0|W89217ace7e|55,2,15
 *Jessika Nash|0|A223963|48,1,45
 *Jhonson|0|A152295|50,7,59
 *Jill Baijings|0|A151632|50,0,63
+*Joana Marchão|1996|Wc876d5238c|57,18,50
 *Joana|0|A233714|52,2,49
 *Jodie Hutton|0|A85681|48,8,62
 *Jody Brown|0|A134449|50,1,60
@@ -9020,6 +9159,7 @@ const FTLD = `
 *Jonna van de Velde|0|A151643|46,5,58
 *Jordana|0|A131133|53,2,51
 *Josefine Rybrink|0|A156033|45,5,56
+*Josie Green|1993|W1b8fd61446|50,38,59
 *Jovana Damjanovic|0|A66287|50,4,60
 *Joyce Manfio|0|A131323|50,0,55
 *Ju Ferreira|0|A130937|50,0,51
@@ -9035,14 +9175,17 @@ const FTLD = `
 *Julia Bianchi|0|A88234|51,0,51
 *Julia Landenberger|0|A127595|62,5,58
 *Julia Magerl|0|A190481|59,5,57
+*Julia Martins|0|C746372|50,8,65
 *Julia Mickenhagen|0|A190168|48,1,58
 *Julia Pollak|0|A90702|49,6,56
 *Julia Schiffarth|0|A190439|50,8,47
 *Julia Stierli|0|A113904|49,6,65
+*Julia Zigiotti Olme|1997|Wd966be4200|44,8,38
 *Juliane Denizot/D|0|A227425|48,6,60
 *Juliane Wirtz|0|A190603|57,4,55
 *Julie Biesmans|0|A113942|48,2,43
 *Julie Blakstad|0|A113783|49,1,58
+*Julie Machart-Rabanne|1989|W7dbdbb48d4|42,9,37
 *Julie Pasquereau|0|A228224|52,0,59
 *Julie Piga|0|A143929|49,0,51
 *Julie Swierot|0|A148925|48,2,57
@@ -9065,6 +9208,8 @@ const FTLD = `
 *Kadeisha Buchanan|0|A66225|50,0,43
 *Kadhiya De Ceuster|0|A224232|51,3,48
 *Kadidiatou Diani|0|A67583|44,1,40
+*Kah|0|C530237|49,11,56
+*Kaila Gomes|0|C683670|49,2,79
 *Kaiuska|0|A131124|46,20,45
 *Kaja Korosec|0|A224181|52,0,47
 *Kamilla Melgard|0|A193522|55,0,61
@@ -9073,6 +9218,7 @@ const FTLD = `
 *Karen Holmgaard|0|A131813|50,0,66
 *Karla Alves|0|A131298|54,3,44
 *Karla Torres|0|A111011|57,4,53
+*Karol Alves|0|C551630|51,6,50
 *Karol Araújo|0|A233715|50,7,51
 *Karol Bermúdez|0|A114169|46,2,75
 *Karol Dias|0|A156278|48,0,65
@@ -9082,6 +9228,8 @@ const FTLD = `
 *Kate Taylor|0|A127134|48,0,48
 *Katharina Naschenweng|0|A105384|51,0,60
 *Katharina Piljić|0|A190173|52,1,62
+*Katharina Schiechtl|1993|W9f036930f0|62,15,41
+*Kathleen Luane|0|C515004|52,10,59
 *Kathrin Hendrich|0|A66269|49,3,63
 *Katie Keane|0|A222772|50,0,52
 *Katie McCabe|0|A85488|52,0,58
@@ -9091,6 +9239,8 @@ const FTLD = `
 *Kati|0|A133052|51,0,54
 *Katja Skupień|0|A227250|50,0,51
 *Katla Tryggvadóttir|0|A206364|53,4,63
+*Katriina Talaslahti|0|We6ed855209|44,11,22
+*Katriina Talaslahti|2000|We6ed855209|44,11,22
 *Kay-Lee de Sanders|0|A151637|49,7,47
 *Kaylaine|0|A130956|50,1,53
 *Kaylane|0|A232697|49,0,50
@@ -9111,10 +9261,13 @@ const FTLD = `
 *Kethna Louis|0|A134749|51,2,50
 *Ketlen|0|A131000|51,0,43
 *Ketlin|0|A131555|51,0,52
+*Kewllen|0|C666811|52,2,59
 *Khadija Shaw|0|A101575|41,4,53
 *Khiara Keating|0|A131847|41,17,51
+*Kiara Beck|0|W663abd4ea8|48,11,36
 *Kiera Skeels|0|A85658|49,3,63
 *Kika Brandino|0|A131084|50,0,67
+*Kika Moreno|0|C839975|49,0,60
 *Kika Nazareth|0|A130536|47,0,43
 *Kiko Seike|0|A133483|52,9,56
 *Kim Everaerts|0|A189842|52,0,50
@@ -9136,6 +9289,7 @@ const FTLD = `
 *Kédima|0|A227623|49,0,82
 *Kélen Bender|0|A155713|53,2,56
 *Késia Sena|0|A199846|52,5,43
+*Laia Ballesté|1999|W899d4b8b10|63,1,55
 *Laia Codina|0|A90782|50,0,58
 *Laia López De La Morena|0|A191005|51,7,57
 *Lais Estevam|0|A130865|49,3,68
@@ -9163,6 +9317,7 @@ const FTLD = `
 *Laura Freigang|0|A113811|48,0,58
 *Laura Giuliani|0|A67672|48,0,55
 *Laura Gloning|0|A129705|48,4,57
+*Laura Kiontke|0|Wb6f293adba|51,9,45
 *Laura Maria|0|A158770|46,0,66
 *Laura Martí|0|A222560|47,1,63
 *Laura Miller|0|A224717|47,3,60
@@ -9186,13 +9341,16 @@ const FTLD = `
 *Lavinia Tornaghi|0|A191028|49,2,49
 *Laysa|0|A133049|51,0,53
 *Layssa Santos|0|A230855|50,8,59
+*Layza Cavalcanti|0|C670774|52,5,68
 *Laëtitia Philippe|0|A227789|50,0,58
 *Laís Melo|0|A156048|50,1,58
 *Laís|0|A131266|51,0,51
 *Lea Khelifi|0|A104995|50,1,58
 *Lea Schüller|0|A67601|53,1,61
 *Leah Williamson|0|A67985|47,0,62
+*Leane Souza|0|C809001|49,9,40
 *Leda Gemmi|0|A225943|50,2,52
+*Lee Geum-Min|1994|W60b696409c|28,1,35
 *Leela Egli|0|A190204|48,3,59
 *Leidiane|0|A130953|49,12,57
 *Leighanne Robe|0|A128555|48,7,57
@@ -9214,10 +9372,14 @@ const FTLD = `
 *Letícia Alves|0|A131081|51,0,48
 *Letícia Bussatto|0|A153204|48,2,66
 *Letícia Debiasi|0|A155697|52,0,57
+*Letícia Ferreira|0|Wda5c075ebb|61,13,59
 *Letícia Monteiro|0|A142801|48,0,57
 *Letícia Rodrigues|0|A132582|54,11,70
 *Letícia Santos|0|A67789|48,20,40
 *Letícia/M|0|A158210|50,2,51
+*Letícia|0|W74e863fe0b|50,2,42
+*Lexi Lloyd-Smith|2003|Wc95eed56fd|53,3,47
+*Lexi Potter|2006|Wbe95502264|48,23,56
 *Lia Wälti|0|A85487|48,0,58
 *Liana Joseph|0|A148928|44,6,52
 *Libby Bance|0|A128372|49,3,58
@@ -9246,6 +9408,7 @@ const FTLD = `
 *Lisa Heiseler|0|A224586|51,1,63
 *Lisa Karl|0|A183876|51,8,69
 *Lisa Kolb|0|A113775|47,9,60
+*Lisa Lichtfus|0|We9f5de5b4b|45,13,25
 *Lisa Löwing|0|A151619|46,4,58
 *Lisa Marchetti|0|A224433|47,3,46
 *Lisa Martinez|0|A228199|46,0,71
@@ -9256,6 +9419,7 @@ const FTLD = `
 *Liucija Vaitukaityte|0|A144204|48,7,62
 *Livia Peng|0|A113884|50,0,47
 *Lize Kop|0|A142387|52,0,49
+*Lizzie Waldie|2000|Wb4070439e6|45,0,32
 *Lola Gallardo|0|A67939|52,4,60
 *Lola Gstalter|0|A228159|50,0,47
 *Loreen Bender|0|A190179|50,0,63
@@ -9274,9 +9438,11 @@ const FTLD = `
 *Louann Archier|0|A228092|50,2,54
 *Louisa Remien|0|A226212|51,0,60
 *Louise Fleury|0|A151581|48,5,59
+*Louise Schöffel|2001|Wc180a1e789|49,12,19
 *Louna Ribadeira|0|A151584|51,1,64
 *Lourdes Romero|0|A224718|49,5,56
 *Lowiese Seynhaeve|0|A224214|46,0,48
+*Luana Spindler|0|C305169|48,13,57
 *Luana|0|A130975|51,2,55
 *Luaninha|0|A131090|49,0,52
 *Luany|0|A134570|48,10,52
@@ -9289,18 +9455,24 @@ const FTLD = `
 *Lucilene|0|A131311|51,0,59
 *Lucy Ashworth-Clifford|0|A189875|50,1,47
 *Lucy Bronze|0|A66221|50,0,52
+*Lucy Fitzgerald|2000|Waf49983a62|53,10,37
 *Lucy Parker|0|A128420|46,0,64
 *Lucy Parry|0|A142418|47,3,47
+*Lucy Thomas|2000|W8427b4be05|45,7,25
 *Lucía Corrales|0|A138316|55,0,59
 *Lucía Martínez|0|A143910|50,1,50
 *Lucía Moral|0|A143755|48,0,60
 *Luisa Guttenberger|0|A224711|50,4,60
 *Luiza Calazans|0|A233058|54,2,43
+*Lumbardha Misini|0|W0aa8d3420a|50,1,44
+*Luna Vanzeir|0|W22323ca383|51,20,42
 *Lurdinha|0|A157963|48,13,73
 *Luzie Zähringer|0|A189628|52,1,56
 *Lydia Andrade|0|A160384|48,5,50
 *Lydia Rodríguez|0|A204019|49,6,53
 *Lynn Wilms|0|A74698|50,1,57
+*Léa Declercq|0|Wb3ba87bd64|55,0,59
+*Léa Declercq|1995|Wb3ba87bd64|55,0,59
 *Léa Sylejmani|0|A228119|51,5,63
 *Léa-Laëtitia Morissaint|0|A224322|54,4,57
 *Léna Goetsch|0|A227764|50,2,60
@@ -9316,6 +9488,7 @@ const FTLD = `
 *Magou Doucouré|0|A186264|49,8,44
 *Maiara|0|A131300|45,1,57
 *Maika Hamano|0|A133498|50,5,47
+*Maike Weber|0|C304941|49,0,56
 *Maisa|0|A156281|50,0,55
 *Maisie Symonds|0|A131846|48,2,61
 *Maite Oroz|0|A88488|50,0,46
@@ -9345,11 +9518,14 @@ const FTLD = `
 *Maressa|0|A131092|50,2,62
 *Margarita Giménez|0|A157771|45,0,61
 *Margherita Monnecchi|0|A85315|50,0,51
+*Margot Shore|0|Wfc8089d19f|47,13,37
 *Mari Andrade|0|A156274|51,0,51
 *Mari Pires|0|A152269|51,2,64
 *Mari Ribeiro|0|A131048|50,0,49
 *Mari Ward|0|A142404|48,5,56
 *Maria Barquero|0|A221965|50,5,57
+*Maria Dias|0|C453182|48,29,52
+*Maria Fernanda|0|C818750|48,0,85
 *Maria Luisa Grohs|0|A90701|51,0,68
 *Maria Luisa|0|A201173|46,0,49
 *Mariah Gueguen|0|A224989|51,0,46
@@ -9384,6 +9560,7 @@ const FTLD = `
 *Marta Pandini|0|A85448|50,2,54
 *Marta Torrejón|0|A66201|52,5,43
 *Marta|0|A233813|45,0,63
+*Martha Harris|1994|W840139bddf|61,13,25
 *Marthine Østenstad|0|A151704|53,1,62
 *Martina Brustia|0|A85444|50,0,57
 *Martina Del Trecco|0|A140068|46,0,82
@@ -9391,15 +9568,19 @@ const FTLD = `
 *Martina Fernández|0|A138314|48,0,52
 *Martina Lenzini|0|A86543|50,2,52
 *Martina Piemonte/A|0|A85309|47,0,48
+*Martina Piemonte|0|W436c736c4c|44,10,33
 *Martina Rosucci|0|A67684|51,0,60
 *Martina Terra|0|A142830|49,3,50
 *Martina Tomaselli|0|A86547|49,3,56
+*Martina Toniolo|0|W333b3676cd|35,8,25
 *Martina Tufekovic|0|A105387|48,3,60
 *Martina Zanoli|0|A85297|51,15,54
 *Martine Fenger|0|A225909|49,0,64
+*Martyna Wiankowska|0|W8f5167e50d|53,12,23
 *Mary Camilo|0|A181745|46,9,49
 *Mary Earps|0|A67976|53,1,56
 *Mary Fowler|0|A67973|47,5,58
+*Marzia Coutinho|0|C691163|51,2,76
 *María Alharilla|0|A143780|50,12,51
 *María Echezarreta|0|A161752|51,9,57
 *María Gabaldón|0|A151403|50,5,49
@@ -9409,9 +9590,11 @@ const FTLD = `
 *María Molina|0|A143736|48,4,51
 *María Méndez|0|A143786|49,2,49
 *María Pérez|0|A110102|50,0,58
+*Marília Furiel|0|C672543|49,6,66
 *Masa Tomasevic|0|A224450|47,4,53
 *Mathilde Bourdieu|0|A151572|49,7,45
 *Mathilde Harviken|0|A130532|48,1,48
+*Matilda Nildén|2004|Wffd903e67e|48,5,32
 *Matilda Vinberg|0|A130533|49,8,50
 *Matilde Copetti|0|A143904|51,2,43
 *Matilde Pavan|0|A85453|50,5,53
@@ -9420,10 +9603,13 @@ const FTLD = `
 *Mawa Sesay|0|A183657|48,16,54
 *Maximiliane Rall|0|A102957|48,2,54
 *Maya Cherubini|0|A191930|48,1,62
+*Maya Doms|0|W403b307938|61,11,83
+*Maya Doms|2001|W403b307938|61,11,83
 *Maya Hijikata|0|A225107|47,3,63
 *Maya Le Tissier|0|A85556|50,0,59
 *Mayara Vaz|0|A155706|51,1,48
 *Mayara|0|A131047|50,0,47
+*Mayerli Rodríguez|0|C945006|48,0,82
 *Mayumi Pacheco|0|A85621|51,1,55
 *Mayzee Davies|0|A194081|36,4,56
 *Maël Dore|0|A227827|50,0,62
@@ -9445,12 +9631,15 @@ const FTLD = `
 *Mercedes Pérez|0|A222665|50,6,53
 *Meret Felde|0|A190192|46,4,60
 *Meriame Terchoun/M|0|A113918|47,0,49
+*Meriame Terchoun|0|W0fb7f1263b|42,2,34
 *Meritxell Font|0|A125022|50,7,55
 *Meritxell Muñoz|0|A222123|52,0,58
+*Merle Barth|1994|Wd454e8c01d|65,15,31
 *Merle Frohms|0|A67589|49,2,52
 *Merle Hokamp|0|A228690|51,2,62
 *Merveille Kanjinga|0|A200956|55,0,55
 *Mia Enderby|0|A142417|46,0,51
+*Mia Mcaulay|2006|W5b3888438f|51,24,58
 *Mia-Lena Maas|0|A222979|49,5,60
 *Micaelly|0|A117312|50,0,61
 *Michela Cambiaghi|0|A86552|49,1,53
@@ -9460,9 +9649,12 @@ const FTLD = `
 *Mila Santos|0|A131118|50,2,50
 *Milagros Martín|0|A130342|48,0,54
 *Milena Ferreira|0|A158227|50,0,50
+*Milena Monteiro|0|C582354|52,14,64
 *Milena Röder|0|A224742|49,10,57
 *Milicia Keijzer|0|A151648|49,8,49
 *Mille Gejl|0|A105354|49,6,59
+*Millene Cabral|1997|Wfe57a7d515|51,13,19
+*Millene Fernandes|0|W4f432141e4|67,13,86
 *Millie Turner|0|A85469|51,1,56
 *Mimi|0|A131080|50,1,50
 *Mina Bergersen|0|A144200|48,8,57
@@ -9470,10 +9662,13 @@ const FTLD = `
 *Mireia Masegur Torrent|0|A192907|49,2,55
 *Miri Taylor|0|A188494|48,0,66
 *Miriam Chiara Longo|0|A143727|49,0,60
+*Miriã dos Santos|0|C530183|53,6,60
 *Misa Rodríguez|0|A124992|49,1,54
 *Missy Bo Kearns|0|A128560|46,0,64
 *Missy Goodwin|0|A142393|52,3,58
 *Moeka Minami|0|A68143|47,2,64
+*Moira Kelley|0|W223be5405b|49,3,100
+*Moira Kelley|2002|W223be5405b|49,3,100
 *Molly Bartrip|0|A105763|48,1,53
 *Momoko Tanikawa|0|A147656|51,2,60
 *Monalisa|0|A130944|50,0,50
@@ -9483,6 +9678,7 @@ const FTLD = `
 *Monique|0|A204000|50,3,58
 *Morgane Martins|0|A227769|51,0,70
 *Mssoudy Sanaa|0|A232275|50,6,69
+*Mylena Pedroso|0|C451781|50,2,63
 *Mylena|0|A130981|51,1,44
 *Mylene Chavas|0|A113895|55,1,51
 *Mégane Hoeltzel|0|A228106|53,2,64
@@ -9491,6 +9687,7 @@ const FTLD = `
 *Mónica Ramos|0|A98782|53,0,62
 *Nadia Krezyman|0|A193019|47,3,43
 *Nadia Nadim|0|A85753|47,0,64
+*Nadine Anstatt|0|W289441582c|45,16,20
 *Nadine Bitzer|0|A224598|53,0,56
 *Nadine Böhi|0|A160382|50,0,57
 *Nadine Nischler|0|A191084|48,4,61
@@ -9500,6 +9697,7 @@ const FTLD = `
 *Nahia Aparicio|0|A143985|49,1,54
 *Nahia Zunzunegui|0|A224965|48,5,56
 *Naia Landaluze|0|A143924|44,0,54
+*Naima García|1998|W16b1eaa038|52,19,16
 *Naná|0|A131098|50,5,59
 *Naomi Girma|0|A114697|48,0,46
 *Naomi Layzell|0|A85614|56,0,60
@@ -9512,13 +9710,16 @@ const FTLD = `
 *Natalia Ramos|0|A144007|49,10,56
 *Natalia|0|A199616|52,3,62
 *Natalie Nalon|0|A155700|49,0,51
+*Natane Locatelli|0|C372634|54,4,42
 *Natasa Andonova|0|A66217|46,0,62
 *Natascha|0|A114091|47,2,64
 *Natasha Kowalski|0|A190242|50,3,57
 *Nath Pitbull|0|A130954|56,0,45
 *Nath Rodrigues|0|A233084|49,13,68
+*Nathalia|0|C536214|51,8,68
 *Nathalie Björn|0|A68119|50,1,54
 *Natália Vendito|0|A158226|46,0,65
+*Nayadet López|1994|W945517f36f|48,15,80
 *Nayara|0|A232698|48,2,57
 *Nayluisa Cáceres|0|A114135|50,0,56
 *Nazareth Martín|0|A143973|46,0,64
@@ -9535,17 +9736,21 @@ const FTLD = `
 *Nerea Sánchez|0|A203001|44,0,60
 *Nia Szenk|0|A183889|47,11,59
 *Niamh Charles|0|A85454|52,0,52
+*Niamh Peacock|2008|W6fa363d3d5|53,18,79
 *Nicole Anyomi|0|A113816|50,4,56
 *Nicole Billa|0|A105385|52,7,52
 *Nicole Marussi|0|A152294|51,9,53
 *Nicole Ojukwu|0|A183880|48,7,61
+*Nicole Vernis|0|W03122993b9|47,5,60
 *Nicole|0|A131005|49,19,38
 *Nicoli|0|A233702|47,0,70
 *Nicoly|0|A130973|49,0,69
+*Nigar Mirzaliyeva|0|W557117fb5c|55,18,37
 *Nikita Parris|0|A67987|49,8,54
 *Nikolina Istocki|0|A204468|52,1,63
 *Nikoline Dudek|0|A224410|62,6,60
 *Nikée van Dijk|0|A189824|51,1,50
+*Nina Garrit|0|C679551|47,19,48
 *Nina Lührßen|0|A190427|51,3,64
 *Nine|0|A152271|47,9,45
 *Noelia Ramos|0|A144006|52,3,57
@@ -9557,6 +9762,8 @@ const FTLD = `
 *Noemí Bejarano|0|A199938|53,9,55
 *Nora Scherer|0|A190205|52,11,60
 *Norma Cinotti|0|A85243|53,2,39
+*Noémie Carage|0|W7161a16def|56,8,38
+*Noémie Carage|1996|W7161a16def|56,8,38
 *Noémie Mouchon|0|A222773|50,4,51
 *Nycole Raysla|0|A85775|54,0,64
 *Nágila|0|A200953|46,0,40
@@ -9578,6 +9785,7 @@ const FTLD = `
 *Olivia Smith|0|A135287|47,0,62
 *Olivie Lukasova|0|A130518|50,0,51
 *Oliwia Domin|0|A227420|46,1,50
+*Olufolasade Adamolekun|2001|Wf84709f014|51,1,39
 *Olívia|0|A233716|48,3,48
 *Ona Baradad|0|A110101|52,0,55
 *Ona Batlle|0|A85472|52,2,46
@@ -9611,6 +9819,7 @@ const FTLD = `
 *Paula León|0|A143774|49,9,59
 *Paula Partido|0|A110104|50,7,57
 *Paula Perea|0|A145690|50,0,54
+*Paula Serrano|1991|Wbd297f4220|50,12,40
 *Paula Sánchez|0|A144235|50,1,58
 *Pauleta/M|0|A85767|50,0,63
 *Paulina Ali|0|A220633|52,6,48
@@ -9646,6 +9855,7 @@ const FTLD = `
 *Rachel Maltby|0|A200533|49,0,64
 *Rachele Baldi|0|A85277|50,1,52
 *Rachele Giudici|0|A226339|47,4,54
+*Radija|0|C631289|52,1,52
 *Rafa Andrade|0|A131083|52,4,47
 *Rafa Levis|0|A131274|51,1,50
 *Rafa Martins|0|A233597|52,4,47
@@ -9656,6 +9866,7 @@ const FTLD = `
 *Rafinha|0|A131126|49,1,46
 *Raiara|0|A156070|49,3,65
 *Raiderlin Carrasco|0|A114153|51,3,54
+*Raquel Fernandes|0|W4eb0bc842c|33,19,67
 *Raquel García|0|A193297|50,4,58
 *Raquel Gil|0|A143747|46,4,56
 *Raquel Morcillo|0|A143950|50,0,56
@@ -9670,6 +9881,8 @@ const FTLD = `
 *Rebecca Adamczyk|0|A190190|49,6,60
 *Rebecca Holloway|0|A85575|48,3,61
 *Rebecca Knaak|0|A195969|45,3,55
+*Rebecca McKenna|2001|We07b944159|52,8,15
+*Rebecca Spencer|1991|W1c1afe437f|49,4,37
 *Rebecka Blomqvist|0|A90711|47,4,56
 *Rebekah Dowsett|0|A154586|48,0,55
 *Reena Wichmann|0|A190596|52,6,52
@@ -9680,11 +9893,14 @@ const FTLD = `
 *Rhaizza|0|A199897|48,0,45
 *Rhay Coutinho|0|A156363|53,8,50
 *Rieke Tietz|0|A223786|57,3,68
+*Rikke Marie Madsen|1997|W4509ab2a19|58,4,100
 *Riko Ueki|0|A133497|44,3,52
 *Rillary|0|A152289|49,16,36
 *Rinsola Babajide|0|A144005|48,1,54
+*Riola Xhemaili|0|Wff8af5e438|66,9,86
 *Rion Ishikawa|0|A133491|52,0,52
 *Risa Shimizu|0|A68147|48,6,54
+*Rita Bove|0|C191147|53,4,40
 *Robinha|0|A131104|52,9,43
 *Rofiat Imuran|0|A133320|51,1,57
 *Romane Lejeune|0|A228081|50,5,57
@@ -9699,14 +9915,18 @@ const FTLD = `
 *Rose Kadzere|0|A228160|44,6,49
 *Ruby Mace|0|A85485|48,0,55
 *Rute|0|A233250|46,3,63
+*Rylee Foster|1998|W4c2d4114ee|59,3,60
 *Saar Janssen|0|A224253|52,0,50
+*Sabah Seghir|0|Wcd05cec2a5|43,0,64
 *Saki Kumagai|0|A66228|48,4,55
 *Sakina Karchaoui|0|A67575|52,4,62
 *Salma Paralluelo|0|A125021|47,0,47
 *Salomé Elisor|0|A228130|48,0,49
 *Salomé Prat|0|A224176|51,5,58
 *Sam Coffey|0|A114698|49,0,63
+*Sam Tierney|0|We334ef15e9|39,4,35
 *Samantha Fisher|0|A134317|50,0,56
+*Samantha Kerr|1999|W934c281f07|54,8,67
 *Samantha Steuerwald|0|A183875|51,5,60
 *Samantha Van Diemen|0|A223918|50,2,56
 *Samara Ortíz|0|A193289|50,1,54
@@ -9717,6 +9937,7 @@ const FTLD = `
 *Sandra Jessen|0|A130510|48,5,55
 *Sandra Starke|0|A127810|56,6,62
 *Sandra Villafañe|0|A145744|48,0,59
+*Sandy Baltimore|2000|W86678efbad|41,14,80
 *Sandy|0|A200909|50,0,53
 *Sanja Homann|0|A224712|51,8,59
 *Sara Agrez|0|A127803|51,6,49
@@ -9736,6 +9957,7 @@ const FTLD = `
 *Sarah Maciel|0|A233091|50,0,50
 *Sarah Mattner-Trembleau|0|A186270|48,8,71
 *Sarah Mayling|0|A85578|48,0,60
+*Sarah Thygesen|2003|Wddd29fa491|48,3,50
 *Sarah Wijnants|0|A113953|49,1,58
 *Sarah Zadrazil|0|A90705|48,2,60
 *Sarah|0|A233066|51,0,64
@@ -9743,18 +9965,22 @@ const FTLD = `
 *Sara|0|A131096|45,13,64
 *Saskia Matheis|0|A190606|48,16,52
 *Scarlett Hill|0|A203674|49,3,60
+*Selen Gul Altunkulak|1997|W68cc1a25de|53,17,28
 *Selena Babb|0|A148537|50,0,52
 *Selina Cerci|0|A190453|51,11,52
 *Selina Ostermeier|0|A190167|50,0,62
 *Selina Vobian|0|A183877|48,4,66
 *Selma Bacha|0|A66222|44,0,48
 *Selma Ličina|0|A224716|50,6,59
+*Selma Panengstuen|2003|Wc269a90901|48,28,21
 *Seraina Piubel|0|A130514|49,4,55
 *Serrana|0|A132576|52,2,43
 *Shae Yañez|0|A134236|49,4,52
 *Shana Chossenotte|0|A180929|48,5,59
 *Shannon Cooke|0|A128421|48,3,59
 *Shannon O'Brien|0|A105705|55,2,51
+*Shao Ziqin|2003|W3e9375d3ef|43,12,64
+*Shashá|0|C567212|52,1,81
 *Sheika Scott|0|A134553|54,0,52
 *Sheila García|0|A113789|50,1,51
 *Sheila Guijarro|0|A143757|48,1,59
@@ -9771,18 +9997,27 @@ const FTLD = `
 *Simone Boye|0|A66276|48,1,65
 *Simone Magill|0|A85507|46,2,59
 *Simone Sherwood|0|A146900|52,5,49
+*Sinara|0|C437573|51,0,52
 *Sissi|0|A223306|50,6,55
 *Sjoeke Nüsken|0|A127178|51,3,56
 *Smilla Holmberg|0|A183664|50,3,58
 *Smilla Vallotto|0|A160389|50,0,57
+*Sofia Colombo|0|Wda327f2f65|64,0,36
+*Sofia|0|C801521|51,3,58
 *Sofie Bredgaard|0|A113872|50,1,60
+*Sofie Hornemann|0|W76d0d57ccd|37,13,31
 *Sofie Lundgaard|0|A128561|35,0,61
+*Sofie Svava|0|Wb6b1dd3ba2|32,12,77
 *Sofie Zdebel|0|A190174|51,0,64
+*Sofía Domínguez|2005|W7abcfaa162|43,12,78
 *Sofía Fuente|0|A101586|50,5,56
 *Sofía Hernandéz|0|A220183|46,0,55
 *Sole Jaimes|0|A130963|51,0,49
 *Soll|0|A233090|52,2,46
+*Sol|0|C459713|52,10,61
+*Solène Durand|1994|Weaeaeed12f|47,9,43
 *Sonia García Majarín|0|A143758|50,0,62
+*Sonia Ouchéne|2000|W04f0f79a08|47,3,68
 *Sonya Keefe|0|A121293|48,3,57
 *Sophia Kleinherne|0|A113796|50,4,56
 *Sophia Poor|0|A128519|50,4,63
@@ -9792,6 +10027,7 @@ const FTLD = `
 *Sophie Howard|0|A105693|48,8,55
 *Sophie Jackson|0|A220621|53,3,51
 *Sophie Lindner|0|A190457|48,3,54
+*Sophie Peskett|2002|Wd55b8e1ca8|46,2,59
 *Sophie Proost|0|A189837|48,7,56
 *Sophie Román Haug|0|A113776|36,0,51
 *Sophie Weidauer|0|A190610|48,0,66
@@ -9803,6 +10039,7 @@ const FTLD = `
 *Stina Blackstenius|0|A68129|50,0,61
 *Stina Johannes|0|A134657|47,4,57
 *Stine Ballisager Pedersen|0|A113867|49,3,57
+*Stine Sandbech|1996|Wc66aa700b3|52,2,51
 *Suelen|0|A131129|52,0,50
 *Suyane|0|A233107|50,12,62
 *Suzane Pires|0|A130982|51,0,46
@@ -9815,19 +10052,25 @@ const FTLD = `
 *Sylwia Matysik|0|A130558|43,7,57
 *Synne Jensen|0|A143989|52,0,60
 *Sára Pusztai|0|A224220|49,0,51
+*Tabby Tindell|1995|Wf7958d2498|56,12,31
+*Tabitha Chawinga|1996|W59fa446dc6|55,26,52
 *Tailane|0|A233729|49,4,55
 *Taina Maranhão|0|A131003|51,0,54
 *Tainara|0|A102958|50,0,55
 *Talila Seika|0|A227838|48,13,58
 *Taluane|0|A131006|51,0,49
+*Tamires Lima|0|C677887|46,5,52
 *Tamires|0|A67786|45,2,52
 *Tanja Pawollek|0|A130560|49,1,61
 *Tante Diakite|0|A182463|52,0,57
 *Tara Elimbi|0|A129310|51,0,58
 *Tarciane|0|A121464|47,17,38
 *Tatiana Pinto|0|A113886|51,2,54
+*Tatiana Solanet|0|W275cc4e899|51,0,33
+*Tatjana Weiss|2004|W9ecc9aeefe|48,15,44
 *Taty Amaro|0|A131069|51,0,48
 *Taty Sena|0|A144239|52,0,52
+*Tauane Zóio|0|C540894|49,17,73
 *Tayane Fabiano|0|A131317|45,16,54
 *Tayla|0|A67784|51,3,44
 *Taylor Hinds|0|A128554|48,3,60
@@ -9840,8 +10083,10 @@ const FTLD = `
 *Teresa Morató|0|A143947|53,2,63
 *Teresa Mérida|0|A143972|50,0,66
 *Tessa Blumenberg|0|A183881|48,6,63
+*Tessa Wullaert|0|W65057ae58a|23,5,63
 *Teté|0|A158766|47,2,53
 *Teyah Goldie|0|A101566|49,0,63
+*Thaiane Camurça|0|C582125|52,3,40
 *Thaina|0|A202700|48,19,68
 *Thais Helena|0|A131119|49,5,55
 *Thaisinha|0|A131002|49,0,47
@@ -9858,19 +10103,27 @@ const FTLD = `
 *Thea Bjelde|0|A113989|49,1,59
 *Thea Greboval|0|A151575|50,0,48
 *Thea Kyvåg|0|A224462|52,0,57
+*Thelma Eninger|2001|W5eff40daf0|53,23,70
 *Thelma Pálmadóttir|0|A273826|49,5,72
+*Therese Simonsson|0|W345b43ffb2|48,12,26
 *Thiniba Samoura|0|A151605|49,4,57
+*Tipa|0|C403593|53,8,36
 *Toko Koga|0|A147653|47,5,52
 *Tomke Schneider|0|A190437|50,1,62
 *Toni Payne|0|A133324|50,1,60
 *Treyci|0|A200955|47,0,54
 *Tuana Mahmoud|0|A190612|55,9,53
 *Tuva Hansen|0|A91021|52,1,61
+*Tyler Mccamey|2001|Wd9a7432734|44,13,64
 *Valentina Bergamaschi|0|A67685|49,4,51
+*Valentina Cernoia|0|W470e520957|50,1,59
 *Valentina Donolato|0|A224461|49,0,48
 *Valentina Gallazzi|0|A143681|49,0,55
+*Valentina Giacinti|0|W1c69483031|47,1,45
 *Valentina Mädl|0|A186374|49,0,60
+*Valentina Pötzl|0|W13bc8d3966|40,10,30
 *Valeria Monterubbiano|0|A86542|46,7,46
+*Valeria Paula|0|C362465|51,8,61
 *Valery Vigilucci|0|A85313|50,2,40
 *Valesca Ampoorter|0|A222786|46,5,55
 *Valéria Cantuário|0|A101573|49,1,50
@@ -9880,10 +10133,15 @@ const FTLD = `
 *Vanessa Fudalla|0|A190492|52,3,59
 *Vanessa Gilles|0|A88242|47,1,56
 *Vanessa López|0|A100363|45,0,61
+*Vanessa Pipoca|0|C556695|56,0,67
+*Vanessinha|0|C447786|53,3,70
 *Vanina Preininger|0|A102333|52,5,43
 *Veatriki Sarri|0|A128371|46,0,61
 *Veerle Buurman|0|A192663|51,1,51
+*Verena Hanshaw|1994|W3a6a0f2e5b|52,16,55
 *Veronica Bernardi|0|A224437|54,0,60
+*Veronica|0|C384518|48,15,34
+*Verónica Boquete|0|W58e55560b5|51,4,78
 *Vi Amaral|0|A155730|52,0,48
 *Vicki Bècho|0|A91457|44,1,55
 *Vicky Losada|0|A66203|50,5,51
@@ -9894,16 +10152,19 @@ const FTLD = `
 *Victoria Pelova|0|A68179|52,0,54
 *Victoria Schulz|0|A224608|50,0,56
 *Victória|0|A121456|47,0,53
+*Viktoria Pinther|1998|W83aa168217|48,19,57
 *Viktoria Schwalm|0|A202998|49,6,57
 *Viktória Szabó|0|A224435|47,8,54
 *Vilariño|0|A189325|43,3,55
 *Vilma|0|A131137|51,7,52
 *Viola Calligaris|0|A113893|49,1,48
+*Virginia Kirchberger|1993|We50edafa6c|42,14,26
 *Virág Nagy|0|A144207|51,2,52
 *Vitorinha/A|0|A205654|50,9,42
 *Vitorinha/M|0|A155705|48,0,58
 *Vitória Calhau|0|A131077|50,0,48
 *Vitória Yaya|0|A122765|49,14,52
+*Vivi Holzel|0|C305031|47,4,74
 *Viviane Asseyi|0|A67582|41,4,49
 *Vivianne Miedema|0|A68172|51,0,57
 *Vivian|0|A131085|50,0,48
@@ -9911,6 +10172,7 @@ const FTLD = `
 *Wassa Sangaré|0|A148926|49,0,56
 *Weena Simmen|0|A190201|51,7,64
 *Wendie Renard|0|A66224|47,1,44
+*Wendy Rosa|0|C713032|49,0,67
 *Weronika Zawistowska|0|A130562|49,10,55
 *Wieke Kaptein|0|A134457|49,0,51
 *Winonah Heatley|0|A160540|50,0,50
@@ -9918,7 +10180,10 @@ const FTLD = `
 *Xenia Barrios|0|A197142|50,0,55
 *Ximena Velazco|0|A114168|50,0,62
 *Xènia Pérez|0|A143759|48,3,52
+*Yamila Rodríguez|0|Wb12b59fc63|51,0,52
 *Yanne|0|A131531|47,4,49
+*Yasmin Cosmann|0|C556224|53,13,45
+*Yasmin Mrabet|1999|W1b1d1868fb|53,0,56
 *Yasmin Souza|0|A131843|52,7,46
 *Yerliane Moreno|0|A144008|53,0,58
 *Ylinn Tennebø|0|A183646|47,1,59
@@ -9935,113 +10200,475 @@ const FTLD = `
 *Zoe Stievenart|0|A227812|50,0,52
 *Ángela Barón|0|A114053|49,0,56
 *Ángela Gómez|0|A142828|47,0,49
+*Ángela Sosa|1993|W73ce7021f9|44,17,46
 *Ángeles Del Álamo|0|A192905|48,0,56
 *Élisa De Almeida|0|A104994|51,2,57
 *Élise Bonet|0|A228103|52,1,63
+*Élodie Nakkach|1995|Wf4af62a3f3|44,6,58
 *Érika|0|A70985|48,1,64
++Adrielson|0|C714462|50,8,50
++Airton|0|C806818|46,5,67
++Alan Santos|0|C829578|57,20,62
++Alejandro Almaraz|0|C926605|51,8,39
++Alemão|0|C699150|50,9,62
++Alessandro/MD|0|C716587|47,8,70
 +Alessio Marcaccini|0|A196116|48,5,60
 +Alex Campos|0|A188129|50,1,55
++Alexis Vargas|0|C930223|44,10,46
++Alexsandro|0|C699447|49,4,75
++Alisson/ZG|0|C772764|51,13,55
++Aloisio|0|C719213|49,2,60
++Andelison|0|C814612|49,5,80
 +André Lucas|0|A199566|53,12,52
 +André Miranda|0|A219838|53,1,60
++André|0|C694333|52,0,65
++Anthonny|0|C794337|49,1,69
++Anthony/VL|0|C723743|52,0,70
++Antônio Carlos|0|C739701|54,1,70
 +Antônio Marcos|0|A199530|52,1,66
 +Arman Durmiši|0|A176916|47,2,55
++Arthur Borges|0|C720911|48,4,75
++Arthur Henrique|0|C710670|54,0,71
 +Arthur Izaque|0|A231476|49,3,60
 +Arthur Novaes|0|A232054|50,1,64
++Axel Grimaud|0|C932722|45,0,72
++Bahia|0|C693928|50,1,84
++Baldini|0|C754528|51,0,63
 +Bendito Mantato|0|A203244|57,2,63
++Benjamín Brito|0|C943539|49,2,68
++Benício|0|C756808|50,8,63
++Bernardo Ferreira|0|C904529|47,0,46
 +Bernardo Lima|0|A199919|54,3,57
++Bernardo Manes|0|C701774|48,2,49
++Bernardo Tramontini|0|C764709|50,2,59
 +Bernardo Valim|0|A129821|53,0,59
++Berrío|0|C752392|49,1,63
++Bezerra|0|C710888|51,3,51
++Breno/VL|0|C676733|52,0,72
++Breno/ZG|0|C851051|49,0,64
++Bruce|0|C748624|47,14,60
 +Bruno Lopes|0|A172849|52,4,70
++Caio Joshua|0|C646442|45,21,58
++Caio Lucas|0|C781682|52,2,69
 +Caio Valle|0|A196197|48,5,69
 +Caio Wesley|0|A200793|49,0,55
++Caio Wunsch|0|C667113|47,1,65
++Caraguá|0|C711019|50,1,84
++Carioca|0|C749223|47,0,53
 +Carlos Eduardo|0|A203246|51,0,60
 +Cauan Baptistella|0|A228369|46,0,60
++Cauan Ouricuri|0|C758143|48,6,61
++Cauã Ribeiro|0|C733005|50,2,69
 +Cauã Soares|0|A231215|48,0,68
 +Cauã Zappelini|0|A196198|55,0,64
++Cauê Araújo|0|C636830|54,5,50
++Cauê/LD|0|C658929|52,0,58
++Caíque|0|C752526|50,0,56
++Christian|0|C669780|49,2,64
++Chrystian|0|C757787|47,0,71
 +Cleber Lucas|0|A226421|50,12,46
++Contreras|0|C870239|51,11,56
++Coutinho|0|C716816|54,13,37
 +Cristhian Loor|0|A129788|53,2,55
 +Cristian Orozco|0|A201448|52,0,62
++Cristian|0|C815240|36,1,69
++César|0|C656681|48,4,64
 +Daniel Lima|0|A204954|52,0,78
 +Daniel Sales|0|A171618|49,0,61
++Danillo/ZG|0|C713899|51,8,93
++Dante|0|C710266|49,5,72
++Davi Alves|0|C713681|50,5,84
++Davi Lucas|0|C793041|51,4,51
++Davi Nery|0|C699314|53,0,69
++Davi Santos|0|C718761|53,0,70
++Davi Waisman|0|C740148|59,3,82
++Davi/ZG|0|C714102|49,1,63
 +David Spinelli|0|A225460|50,4,55
++Dell|0|C718778|54,11,55
++Diego Dutra|0|C698861|58,0,53
 +Diego León|0|A175429|50,0,59
++Diego Matos|0|C711231|50,0,73
++Diego Silva|0|C753381|50,16,82
++Diego Sousa|0|C727334|48,6,63
++Dieguinho|0|C708004|49,0,74
++Djhordney|0|C688877|50,4,46
++Dodô|0|C665968|51,0,72
 +Douglas Telles|0|A219806|49,5,61
++Dudu|0|C656480|48,0,55
++Edson|0|C745124|48,2,54
++Eduardo Clasen|0|C723834|55,0,73
++Eduardo|0|C692771|50,2,57
++Emanoel|0|C713679|47,1,63
++Emanuel|0|C745991|52,7,50
++Emerson Buiú|0|C722926|49,7,39
++Emmanuel|0|C717135|51,11,42
++Enzo Barnabé|0|C723835|50,0,72
++Enzo Richard|0|C670336|47,1,73
 +Erick Belé|0|A199521|53,3,64
++Eric|0|C735516|50,7,100
++Estevan|0|C711441|45,16,56
++Ezequiel|0|C719395|49,0,56
++Fabiano Monroe|0|C764940|51,8,61
++Fabiano|0|C750727|48,16,46
++Felipe Januário|0|C797433|54,3,56
 +Felipe Teresa|0|A154959|48,0,62
++Felipe|0|C555146|42,7,62
++Fellipe Magalhães|0|C829668|51,4,51
++Fellype|0|C710202|48,2,52
++Fernandinho|0|C723600|51,9,55
++Fernando Gabriel|0|C915842|53,2,62
++Fernando Pradella|0|C711368|50,3,65
++Filipe Sírio|0|C710916|49,1,67
 +Francisco Barroso|0|A178354|47,2,53
++Fábio Lucas|0|C717619|51,0,66
++Fábio|0|C706520|50,0,69
 +Gabriel Abdias|0|A231477|52,7,62
++Gabriel Amancio|0|C725905|48,0,88
 +Gabriel Amaral|0|A240141|50,1,60
++Gabriel Felipe|0|C695015|52,8,63
++Gabriel Follmer|0|C768418|51,4,65
++Gabriel Heinriky|0|C778197|50,2,58
++Gabriel Lopes|0|C675468|51,2,58
++Gabriel Paes|0|C755273|52,4,62
++Gabriel Renan|0|C653772|52,0,63
++Gabriel Ryan|0|C752398|48,0,54
++Gabryelo|0|C717681|49,2,51
 +Gaël Lafont|0|A158219|53,2,55
++Gean|0|C739002|49,21,43
++Genilson|0|C736485|49,4,61
++Gerald|0|C749307|52,2,54
 +Godwill Kukonki|0|A193101|51,8,50
 +Gonçalo Silva|0|A225822|50,2,58
++Gorgulho|0|C710542|51,0,64
++Gui Abreu|0|C708814|50,1,100
++Guilherme Back|0|C631347|49,10,53
 +Guilherme Bahia|0|A191823|44,0,58
++Guilherme Cruz|0|C695045|48,5,61
++Guilherme Gama|0|C710257|50,1,72
++Guilherme Giehl|0|C709939|49,1,51
++Guilherme Gomes|0|C686967|49,38,66
++Guilherme Lemes|0|C717427|51,0,53
++Guilherme Pires/MD|0|C652511|49,0,100
 +Guilherme Reis|0|A196038|51,0,44
++Guilherme|0|C768071|50,3,74
 +Guillem Víctor|0|A144852|50,7,57
++Gustavinho|0|C694742|50,0,54
++Gustavo Assis|0|C733321|55,7,61
++Gustavo Felix|0|C739480|52,2,69
 +Gustavo Henrique|0|A132498|48,8,45
++Gustavo Miranda|0|C756976|49,0,59
++Gustavo Ulguim|0|C764882|50,6,46
++Gustavo Veiga|0|C694019|50,6,57
 +Gustavo Zago|0|A151108|52,0,78
++Gusttavo|0|C697298|61,27,54
++Halerrandrio|0|C745239|52,15,58
 +Hamza Abdelkarim|0|A196091|49,0,59
++Harlley|0|C822941|45,2,46
++Heitor/ZG|0|C737044|49,5,46
++Heittor|0|C691669|56,10,38
 +Henry Camara|0|A172874|48,3,58
++Heverton|0|C751971|43,0,100
++Higor/ZG|0|C782558|50,5,56
++Hugo/AE|0|C630577|52,0,47
++Hugo/ZG|0|C753223|50,4,100
++Iago Valeije|0|C717430|48,1,55
 +Igor Felisberto|0|A151075|47,0,55
++Ihuri|0|C767055|48,5,63
++Isack Gabriel|0|C697659|47,3,67
++Isac|0|C718823|58,4,44
++Italo dos Santos|0|C668172|47,4,65
++Iuri|0|C713419|46,0,60
++Iury|0|C965395|52,0,70
++Ivan Henrique|0|C733344|49,0,52
++Ivan Molina|0|C765765|49,11,44
++Ivanildo|0|C764377|48,0,70
++Ivanilson|0|C712789|50,0,70
++Izaac Lobato|0|C805202|52,0,55
++JP Chermont|0|W13e475b802|54,6,72
 +Jack Moorhouse|0|A197881|48,0,57
++Jaison Gabriel|0|C799228|49,0,71
 +Jake Evans|0|A202565|51,0,62
++Jampa|0|C749630|50,9,54
 +Jaydan Kamason|0|A193671|44,8,65
++Jeferson Forneck|0|C718328|50,12,62
++Jheferson Rufino|0|C718309|54,0,69
++Jhonata|0|C737066|51,5,66
 +Jhuan Nunes|0|A236858|50,0,61
 +Johnny Góes|0|A199887|53,2,81
++Jonathan Domingos|0|C721754|51,0,79
 +Jordan Barrera|0|A129739|52,0,58
++Jorge Miguel|0|C802898|52,5,51
++Jorge Mora|0|C882039|53,22,94
++Josmar|0|C712568|49,0,57
++José Antônio|0|C818711|50,0,70
 +João Andrade|0|A156705|50,4,52
++João Barros|0|C781724|48,0,55
 +João Borne|0|A250811|50,2,66
++João Cervi|0|C703953|50,1,73
++João Costa|0|C902646|50,0,89
 +João Dalla Corte|0|A129820|51,2,65
++João Freitas|0|C711381|49,1,61
++João Gabriel/AD|0|C746600|46,2,50
++João Gabriel/LD|0|C686018|52,0,52
++João Galindo|0|C746204|49,2,62
++João Gomes|0|C684818|50,9,58
++João Guilherme|0|C806862|50,0,60
++João Henrique/VL|0|C769643|49,4,65
++João Leite|0|C796637|50,1,56
++João Nazari|0|C751700|49,4,57
++João Paulo Camargo|0|C622161|51,4,63
++João Paulo|0|C691666|57,11,36
++João Pedro Costa|0|C778769|50,0,83
++João Pedro Da Mata|0|C622355|53,0,60
++João Pedro|0|C710371|50,0,100
++João Ricardo|0|C719146|47,17,41
++João Scatolin|0|C775490|48,6,72
++João Teixeira|0|C720973|46,6,68
++João Victor Souza|0|C675341|55,18,55
++João Vitor/CA|0|C866814|50,0,62
++Juan Fidelis|0|C675353|47,0,72
++Juan Gabriel|0|C791809|56,4,42
 +Juan Potes|0|A155050|53,3,63
++Juan Sayago|0|C946547|48,18,44
++Juliano|0|C751927|50,8,51
++Juninho/AE|0|C673199|49,0,76
++Juninho/CA|0|C703287|54,5,44
++Juninho/MC|0|C747170|51,5,71
 +Júlio César|0|A151381|51,6,60
++Júlio Cézar|0|C722653|52,1,68
 +Júlio Fidélis|0|A202958|50,1,54
++Kadir|0|C925716|50,10,46
++Kaiky|0|C828332|49,4,67
++Kaio Assis|0|C705173|51,4,55
 +Kaio Borges|0|A195402|57,0,54
++Kaio Ganga|0|C738199|53,28,53
 +Kaio Nobrega|0|A219807|51,0,64
++Kaio Vinicius|0|C710125|53,1,54
 +Kaique Kenji|0|A191000|50,0,63
 +Kaiquy Luiz|0|A151106|56,3,51
 +Kauan Lima|0|A199562|52,8,44
++Kauan Pierry|0|C749891|48,0,62
++Kauan Saturnino|0|C744181|52,3,63
++Kauan Stabelini|0|C666495|49,18,57
++Kauan/LE|0|C748704|51,23,52
++Kauã Barbosa|0|C725339|51,0,73
 +Kauã Branco|0|A195418|52,0,70
++Kauã Cruz|0|C752659|49,17,43
 +Kauã Lira|0|A199531|54,4,63
++Kauã Manoel|0|C718517|51,14,48
 +Kauã Pascini|0|A231178|44,0,63
 +Kauã Rocha|0|A232974|48,0,60
++Kauã Velon|0|C689870|47,3,66
++Kauã|0|C660251|47,0,73
++Kayky Gonçalves|0|C698974|50,2,69
++Kaíque Zizero|0|C699037|48,0,59
++Kelvin|0|C798539|49,3,64
++Kelwin|0|C710270|52,6,59
++Kenay|0|C728163|50,3,57
++Kerlon/ZG|0|C718900|50,0,54
++Kevem|0|C736555|49,0,54
 +Keven Samuel|0|A202961|52,5,66
++Leonício|0|C750270|55,3,51
++Levy Dias|0|C725914|49,1,68
++Loiola|0|C653263|52,2,66
++Lorenzo Vaghetti|0|C714082|52,5,56
++Louback|0|C711962|51,0,78
++Luan Paim|0|C764689|49,2,54
 +Lucas Amorim|0|A151918|48,7,34
++Lucas Andrade|0|C778035|53,0,33
 +Lucas Camilo|0|A129809|51,0,72
 +Lucas Emanoel|0|A231209|48,0,63
++Lucas Falcone|0|C777290|54,2,70
++Lucas Fraga|0|C756314|49,6,63
++Lucas Furtado|0|C695221|62,36,47
++Lucas Marezi|0|C620745|50,5,85
++Lucas Melim|0|C715369|44,0,67
++Lucas Rian|0|C745608|50,3,55
 +Lucas Rodrigues|0|A223638|51,1,51
++Lucas Santana|0|C808001|49,0,63
++Lucas Santos|0|C728872|49,3,65
++Lucas Souza|0|C647760|50,5,70
++Lucas Vieira|0|C687260|62,26,52
++Lucas Yan|0|C555145|49,1,52
++Lucca Vaz|0|C710279|50,1,67
++Lucca/AD|0|C772704|50,3,48
++Lucca/MC|0|C751706|52,2,47
++Luccas Ramon|0|C733311|56,7,40
++Lucyán|0|C712059|45,0,63
 +Luis Gustavo/LD|0|A231214|37,3,55
++Luis Henrique/CA|0|C715848|52,5,76
++Luis Henrique/ZG|0|C645022|47,0,65
++Luis Saboia|0|C691658|51,6,40
 +Luiz Felipe|0|A238399|52,0,67
 +Luiz Fernando/AD|0|A196225|49,4,58
++Luiz Fernando/LE|0|C806582|51,2,49
 +Luiz Sá|0|A199532|50,6,51
++Luís Felipe|0|C699179|46,5,37
++Léo Agostinho|0|C686474|51,6,65
 +Léo Nannetti|0|A151364|50,10,62
++Maikel Borja|0|C976848|50,0,64
 +Marcelo Torrez|0|A129850|50,7,57
++Marcelo|0|C650841|49,1,73
++Marquinhos|0|C687318|48,17,46
++Marvin Ávila|0|C978531|50,15,44
++Mateus Bertolo|0|C744528|52,4,56
++Mateus Costa|0|C765991|51,3,62
 +Mateus Mide|0|A226894|51,2,58
 +Mateus Xavier|0|A172591|50,2,56
 +Matheus Corrêa|0|A146118|50,0,63
 +Matheus Ferreira|0|A232093|45,0,52
++Matheus Filipe|0|C543585|50,4,52
++Matheus Garcia|0|C724768|48,3,66
++Matheus Lacort|0|C709911|48,16,62
++Matheus Lima|0|C754430|49,3,54
++Matheus Menezes|0|C806641|60,16,40
++Matheus Navarro|0|C695016|52,10,59
 +Matheus Reis|0|A129818|52,0,57
++Matheus Simões|0|C745613|49,3,52
++Matheus Tiago|0|C742516|56,0,67
++Messias|0|C753049|50,9,52
++Miguel Caldas|0|C777363|46,5,47
++Mikel Amantegui|0|C751581|51,6,57
++Molina|0|C710345|49,0,62
++Montoro|0|C919476|50,7,77
++Murillo Carvalho|0|C731059|46,5,65
++Murillo|0|C747806|55,4,78
 +Murilo Camara|0|A235757|50,1,54
++Murilo Tramontini|0|C793142|50,10,52
++Murilo|0|C752767|51,0,83
++Naarã Lucas|0|C714109|52,0,70
 +Nicola Profeta|0|A129752|48,9,51
 +Nicolas Araújo|0|A196226|51,2,63
++Nicolas Kauan|0|C752899|52,3,67
++Nicolas/LE|0|C622054|51,4,65
++Nicollas Melo|0|C710269|50,1,82
++Nicollas Siqueira|0|C710307|50,2,75
++Nikolas|0|C830838|52,1,72
++Oliver|0|C710852|38,11,34
++Pablo Henrique|0|C714270|54,5,64
++Pablo Lopes|0|C755762|44,2,66
++Pablo/AE|0|C620513|50,6,44
++Pablo/VL|0|C675359|42,14,62
++Palacios|0|C840811|49,0,67
 +Paolo Doneda|0|A196249|49,0,62
++Paulo Souto|0|C647112|46,6,64
++Pedro Assis|0|C646987|49,1,80
++Pedro Augusto|0|C720496|51,1,41
++Pedro Castro|0|C807768|59,1,51
 +Pedro Cobra|0|A146119|50,0,57
++Pedro Costa|0|C691609|49,1,63
++Pedro Fachineti|0|C755824|51,0,58
 +Pedro Gabriel|0|A196204|48,0,67
++Pedro Hian|0|C660397|49,1,67
++Pedro Murça|0|C711371|52,6,58
++Pedro Padula|0|C694870|45,0,77
++Pedro Paulo|0|C745091|49,2,74
++Pedro Saraiva|0|C727860|49,6,62
++Pedro Thomas|0|C710283|50,6,77
++Pedro Traleski|0|C725008|48,0,57
++Pedro|0|C755210|50,3,66
 +Pepê Fermino|0|A231106|50,0,54
++Peu|0|C779008|46,0,40
++Pietro/AD|0|C790468|50,0,72
++Pietro/GL|0|C754599|49,6,73
++Pietro/VL|0|C723157|50,19,51
++Rafael Gomes|0|C799884|50,8,51
++Rafael Henrique|0|C701411|50,19,61
++Rafael Monteiro|0|C708524|50,3,56
++Rafael Vaz|0|C743364|48,16,55
 +Rayan Lelis|0|A225881|48,2,66
++Renan/MC|0|C717469|53,18,100
++Renan/ZG|0|C717066|53,1,57
 +Rhuan Gabriel|0|A129813|53,7,67
++Rhyan Luca|0|C707296|51,18,75
++Ricardo|0|C746069|48,0,88
++Richard/LE|0|C842031|50,2,51
++Richarllyson|0|C815591|51,0,74
++Rickelme|0|C670269|49,0,67
++Ridwan|0|C982871|52,3,44
 +Riquelme Felipe|0|A192805|49,1,56
++Riquelme Fillipi|0|C696681|52,6,45
++Riquelme|0|C750975|50,10,57
++Robson/ZG|0|C787804|53,0,62
++Rodrigo Cezar|0|C711255|49,3,68
++Rodrigo/GL|0|C761686|55,5,76
++Rodrigo/ZG|0|C666122|51,4,63
++Rogerio Júnior|0|C718296|50,1,61
++Roger|0|C688801|49,0,51
++Rogério/MC|0|C714902|54,0,39
++Rogério/ZG|0|C702156|50,14,46
++Ronaldo|0|C781474|49,3,62
++Ronald|0|C753150|46,5,49
++Ruan Cássio|0|C714376|49,5,61
++Ruan Gabriel|0|C755351|45,2,74
++Ruan Victor/ZG|0|C808392|54,3,55
++Ryan Nascimento|0|C668343|50,18,47
++Ryan Riquelme|0|C670339|48,11,57
 +Ryan Roberto|0|A219808|50,8,55
++Ryan/LE|0|C756141|53,3,61
 +Samuel Alves/AD|0|A231792|50,0,57
++Samuel Deus|0|C760232|52,5,61
 +Samuel Lima|0|A151296|47,0,60
 +Samuel Pierri|0|A238283|51,0,60
++Samuel Pires|0|C752966|50,0,68
++Santana|0|C753566|53,11,58
++Santiago|0|C699087|51,7,62
++Saymon|0|C755032|46,0,52
++Sidney|0|C673256|49,2,55
++Smiley|0|C742004|50,4,58
++Sorriso|0|C622910|50,4,95
++Taiwo|0|C984051|51,0,58
++Tallyson Teixeira|0|C731523|50,2,66
++Tedesco|0|C717182|49,0,68
++Tenshiro Takasaki|0|C983167|48,1,70
++Tete|0|C751751|50,4,40
++Thallyson|0|C671548|51,0,62
++Thalyson|0|C753234|51,5,52
++Thiaguinho|0|C827458|51,13,51
 +Tiago Silva|0|A203951|52,6,56
 +Tynan Thompson|0|A223157|49,3,55
++Tácio|0|C709774|44,7,50
++Vagner|0|C798482|46,0,50
++Vagno|0|C710669|54,0,65
++Victor Cardoso|0|C709957|51,15,63
 +Victor Gabriel/AE|0|A205137|52,8,57
++Victor Hugo/AD|0|C713157|51,2,50
++Victor Hugo/CA|0|C718317|51,0,75
++Victor Hugo/MC|0|C752099|44,1,90
++Victor The|0|C748640|49,8,62
++Vini Ferraz|0|C764657|52,1,70
++Vinicius Carvalho|0|C709910|50,3,54
++Vinicius Fabri|0|C694910|53,5,67
 +Vinicius Lira|0|A196636|51,0,55
++Vinicius Oliveira|0|C691350|52,0,66
++Vinicius Onibeni|0|C709958|49,3,57
++Vinicius/ZG|0|C694446|46,11,61
++Vitinho/LD|0|C758598|49,0,100
 +Vitor Figueiredo|0|A183010|51,0,63
++Vitor Fonseca|0|C626797|51,11,53
++Vitor Gabriel|0|C671750|51,0,94
 +Vitor Lamounier|0|A204408|50,4,56
++Vitor Neves|0|C797629|49,3,54
++Vitor Ramon|0|C746007|50,6,54
++Vitão/ZG|0|C699480|53,6,68
 +Wallace Davi|0|A187672|50,0,58
++Walter Madeira|0|C706532|52,0,98
++Wanderson/CA|0|C780888|48,4,65
++Weimar Palacios|0|C894133|52,9,68
++Wellington Breno|0|C798259|53,10,35
++Wendel|0|C730775|51,12,48
 +Wesley Natã|0|A200151|51,0,56
++Wilker|0|C709961|53,0,71
++William Lopes|0|C738626|52,5,69
++William|0|C724749|47,0,59
++Xavier|0|C747282|54,3,73
 +Yago Melo|0|A228278|52,0,66
 +Yuri Leles|0|A155395|53,1,67
++Yuri Soares|0|C746349|51,1,57
++Zortea|0|C653500|50,11,58
++Álvaro|0|C754578|50,6,57
++Índio|0|C775631|52,6,71
++Ítalo|0|C694317|51,0,56
 Aaron Calver|1996|A79030|52,6,51
 Aaron Murillo|1998|A73238|52,2,62
 Aaron Opoku|1999|A65571|48,0,62
@@ -10168,6 +10795,7 @@ Adil Tahif|2001|A101913|50,1,61
 Adis Jasic|2003|A83568|52,4,62
 Adison Promrak|1993|A48089|51,7,57
 Adnane Ghailan|2000|A243170|54,0,59
+Adolfo Machado|1985|W6058e294e4|71,13,24
 Adri Embarba|1992|A8021|50,1,58
 Adrian Beck|1997|A70569|48,4,60
 Adrian Dabasse|1993|A57828|49,2,58
@@ -10296,6 +10924,7 @@ Alessandro Seghetti|2004|A219374|52,1,53
 Alessandro Sorrentino|2002|A91784|51,2,54
 Alessandro Vogliacco|1998|A60727|48,0,57
 Alessio Castellini|2003|A194240|50,0,58
+Alessio Cragno|1994|W65efb70963|48,8,40
 Alessio Romagnoli|1995|A6135|51,3,63
 Alex Bangura|1999|A100629|50,2,46
 Alex Cochrane|2000|A70659|52,1,60
@@ -10303,6 +10932,7 @@ Alex Daho|2003|A219099|50,0,52
 Alex Ferrari|1994|A26960|39,0,62
 Alex Fores|2001|A116645|48,0,62
 Alex Grant|1994|A74803|50,7,50
+Alex Marshall|1998|W239884b02d|49,2,34
 Alex Muyl|1995|A43903|51,0,62
 Alex Nassiep|2006|A224841|50,3,52
 Alex Nunes|2007|A224836|47,5,48
@@ -10377,6 +11007,7 @@ Amir Saipi|2000|A82111|49,0,57
 Amirali Khorrami|2005|A191197|54,13,57
 Amirhossein Hosseinzadeh|2000|A101823|50,6,58
 Amirmohammad Razzaghinia|2006|A200684|50,1,65
+Amirul Adli|1996|W2a076331e7|47,20,19
 Amjad Al Harthi|1994|A96030|49,0,66
 Amjed Nasar Mohamed|2004|A233424|52,0,67
 Amlani Tatu|2008|A197748|46,5,48
@@ -10445,6 +11076,7 @@ Anselmo|1989|A10712|48,4,44
 Ansumana Samura|0|A271320|51,5,56
 Ante Crnac|2003|A110272|42,0,57
 Ante Vukovic|2004|A114960|50,0,55
+Anthony Aromatario|2003|Wb09b072988|43,5,44
 Anthony Belmonte|1995|A42563|50,16,61
 Anthony Briancon|1994|A60099|52,0,63
 Anthony Dennis|2004|A174780|52,1,55
@@ -10453,6 +11085,7 @@ Anthony Landázuri|1997|A41158|52,3,54
 Anthony Mlingo|2007|A227201|50,3,56
 Anthony Okpotu|1994|A116344|50,3,55
 Anthony Patterson|2000|A101224|51,4,52
+Anthony Stewart|1992|W9a5bc2282d|45,5,46
 Anthony Walker|2001|A177622|48,13,58
 Antoine Batisse|1995|A84092|49,3,61
 Antoine Joujou|2003|A125632|49,0,57
@@ -10461,6 +11094,7 @@ Antoine Larose|1993|A136663|51,0,57
 Anton Krivotsyuk|1998|A65831|48,0,56
 Antoni Sarcevic|1992|A101277|51,0,63
 Antonin Cartillier|2004|A144149|47,0,63
+Antonio Briseño|1994|W5befbc5a6c|33,13,42
 Antonio Carrera|2004|A127097|50,4,64
 Antonio Casas|2000|A178781|52,0,60
 Antonio David|2004|A243881|50,2,55
@@ -10482,6 +11116,7 @@ Anxo Rodríguez|2007|A243145|53,0,60
 Anyelo Velásquez|2004|A123703|50,7,66
 Aprocius Petrus|1999|A139194|49,8,53
 Aqtay Abdallah|2003|A206933|50,1,66
+Archie Collins|1999|W9158590ebb|48,13,46
 Aref Aghasi|1997|A55287|50,0,66
 Aref Al-Haj|2001|A140241|52,0,75
 Areya Prasad|0|A204802|55,6,57
@@ -10553,6 +11188,7 @@ Babacar Seck|1995|A116733|50,2,52
 Babatunde Bright Nurudeen Sikiru|0|A272442|50,10,51
 Babé Diarra|2003|A193464|49,7,56
 Badr Benoun|1993|A52812|46,5,63
+Baek Jong-Beom|2000|W8f86d0cc4c|52,3,72
 Baghdad Bounedjah|1991|A46390|48,1,58
 Bai Yang|1998|A99930|50,0,57
 Bailey Cadamarteri|2005|A145072|49,0,61
@@ -10560,6 +11196,7 @@ Bailey Wright|1992|A204|42,1,57
 Bakari Msimu|2007|A235998|52,1,61
 Bakari Mwamnyeto|1997|A131440|48,5,54
 Bakhodir Khalilov|2006|A193067|55,2,60
+Balazs Toth|1997|W8b5415c2b9|39,3,71
 Bali Mumba|2001|A79945|48,3,52
 Ballou Tabla|1999|A47813|51,0,48
 Bancy Hernández|2000|A110182|49,0,70
@@ -10572,6 +11209,7 @@ Bashir Humphreys|2003|A104629|50,0,63
 Bassam Shakir|2000|A87056|46,8,61
 Bayron Mora|2003|A112823|49,1,66
 Bayron Murcia|2003|A123704|47,3,63
+Beckham Putra|2001|Wd57b63d46d|79,3,47
 Begench Akmamedov|1998|A221842|51,3,69
 Ben Amos|1990|A1518|48,1,64
 Ben Bobzien|2003|A100986|50,6,56
@@ -10630,6 +11268,7 @@ Bjorn Meijer|2003|A100993|36,0,58
 Blati Touré|1994|A61477|51,0,52
 Blondy Nna Noukeu|2001|A80568|50,1,58
 Boaz Ngalamulume|2000|A143271|47,0,66
+Bobby Adekanye|1999|W46b1ad14fd|50,1,39
 Bobby Pointon|2004|A143476|51,0,60
 Bobir Abdixolikov|1997|A83789|49,8,54
 Bodin Tomasevic|2006|A173542|48,0,59
@@ -10667,6 +11306,7 @@ Brandon Bokangu|1999|A218561|50,0,56
 Brandon Nsimba Ndezi|2000|A244228|52,0,57
 Braulio Linares|1996|A124055|55,6,60
 Brayan Landaverde|1995|A104746|50,4,64
+Brayan Perea|1993|Wfb3ab79da0|37,19,32
 Brayan Riascos|1994|A40049|52,6,61
 Brendan Hamill|1992|A66025|49,0,42
 Brendan McSorley|2002|A171849|48,0,54
@@ -10679,6 +11319,7 @@ Brian Schwake|2001|A178608|51,0,56
 Brian White|1996|A60775|49,1,60
 Brian Wright|1995|A47811|50,0,66
 Brice Maubleu|1989|A80030|51,0,57
+Bright Osayi-Samuel|1997|Wc33151ac00|41,4,30
 Brodie Spencer|2004|A113192|51,0,65
 Brooklyn Ezeh|2001|A91998|50,0,61
 Brooklyn Poggenpoel|1999|A193315|52,10,51
@@ -10700,6 +11341,7 @@ Bryan González|2003|A72087|55,0,71
 Bryan Henning|1995|A59841|50,3,56
 Bryan Tamacas|1995|A61256|48,4,55
 Buba Jammeh|0|A233278|49,2,58
+Bui Hoang Viet Anh|1999|W108f21b059|61,3,43
 Byron Bonilla|1993|A64503|48,0,73
 Caetano|1999|A68336|50,7,49
 Caio Albado Barone|2006|A129805|54,0,57
@@ -10717,6 +11359,7 @@ Callum Elder|1995|A44323|49,2,54
 Callum Lang|1998|A59915|48,3,60
 Callum Marshall|2004|A133228|50,1,65
 Callum O'Hare|1998|A50609|50,0,64
+Callum Robinson|1995|We1a443e1e4|51,4,53
 Calum Scanlon|2005|A135155|49,8,57
 Calum Ward|2000|A130252|49,0,55
 Cameron Brannagan|1996|A15338|50,0,59
@@ -10759,9 +11402,11 @@ Chadrac Akolo|1995|A26450|49,2,52
 Chafik El Hansar|2005|A218571|49,5,55
 Chahreddine Boukholda|1996|A68878|50,2,68
 Chanathip Songkrasin|1993|A48096|51,9,55
+Charles Nduka|1998|W0c1b59be9d|63,6,10
 Charlie Kelman|2001|A85805|50,0,60
 Charlie Patino|2003|A105729|49,2,51
 Charlie Taylor|1993|A4180|50,3,52
+Chatchai Budprom|1987|Wab1536cbb1|58,2,38
 Che Gardner|2007|A178307|51,2,53
 Che Malone|1999|A122907|49,6,55
 Cheick Mohamed Doumbia|2004|A178840|48,0,52
@@ -10774,6 +11419,7 @@ Cheon Seong-Hoon|2000|A140145|50,6,52
 Chico Banza|1998|A138727|52,0,59
 Chico Lamba|2003|A122150|49,1,46
 Chiedozie Ogbene|1997|A55910|50,1,60
+Chin Lung Cheng|1998|W4c0b22e49f|55,4,62
 Chinaza Marvellous Onouha Okonyia|0|A245085|50,1,54
 Cho Sang-Hyeok|2004|A201006|50,0,59
 Cho Wi-Je|2001|A237358|54,3,54
@@ -10870,6 +11516,7 @@ Daiki Sugioka|1998|A67421|52,5,51
 Daiya Maekawa|1994|A77584|51,5,55
 Dalangunypole Gomis|2004|A160821|53,1,52
 Dame Traoré|1986|A55293|50,0,66
+Damian Vũ Thành|0|Wde5847f2dc|56,5,18
 Damin Ramírez|1993|A125732|50,0,74
 Damion Downs|2004|A129340|49,0,59
 Damián|2003|A238301|50,0,54
@@ -10908,6 +11555,7 @@ Daniel Villahermosa|2001|A78537|47,0,56
 Daniel Wilmering|2000|A66027|48,3,52
 Daniel-Kofi Kyereh|1996|A68558|49,0,58
 Daniel|1994|A48573|48,0,56
+Danijel Loncar|1997|W35a8142b6c|57,0,36
 Danilo Pereira|1991|A10354|51,0,61
 Danilo|1997|A193496|50,0,64
 Danny Imray|2003|A179090|49,0,61
@@ -10917,6 +11565,7 @@ Dany Carvajal|1989|A26726|49,7,62
 Daoud Diakité|0|A203854|49,5,53
 Daouda Camara|1997|A126701|47,11,55
 Darién Hidalgo|2004|A195963|51,3,67
+Darko Velkoski|1995|W5f3bd7c702|40,25,28
 Darril Araya|2000|A77774|51,6,64
 Daryll Benlahlou|0|A244235|49,0,60
 David Aldana|2003|A132184|49,3,60
@@ -10997,12 +11646,14 @@ Dilshod Saitov|1999|A55711|49,3,60
 Dimitri Bisoli|1994|A52227|48,0,59
 Dimitris Sounas|1994|A101149|50,0,63
 Dimitry Bertaud|1998|A15665|50,0,52
+Dinh Trong Tran|1997|Wb88550fd51|57,3,47
 Dinko Horkas|1999|A70299|50,5,54
 Diogo Calila|1998|A65035|50,10,55
 Diogo Costa|2003|A181869|42,4,59
 Diogo Fonseca Amaro|0|A207004|56,8,62
 Diogo|1996|A80639|48,1,56
 Dion De Neve|2001|A98980|48,3,60
+Dion Lopy|2002|W1a28d5c74a|56,10,54
 Dion Moise Sahi|2001|A104565|49,5,51
 Divin Mubama|2004|A117148|50,1,60
 Diyor Ermanov|0|A244555|50,4,59
@@ -11026,15 +11677,18 @@ Dostonbek Khamdamov|1996|A57302|50,3,55
 Douglas Forvis|1992|A73144|51,2,57
 Douglas López|1998|A64254|48,0,68
 Doyen Bello Zabo|0|A271428|51,8,61
+Doãn Ngoc Tân|1994|W1d2b9db150|52,4,57
 Dramane Kamagate|2005|A227323|50,1,60
 Duccio Degli Innocenti|2003|A116534|49,1,60
 Duke Abuya|1994|A146656|46,4,65
+Dušan Perniš|1984|W328e048e00|57,13,30
 Dwann|1992|A91836|48,5,67
 Dylan Fox|1994|A79022|54,1,63
 Dylan Lawlor|2006|A158449|50,4,52
 Dylan Manickum|0|A125827|51,0,55
 Dylan Pierias|2000|A74921|43,0,52
 Dylan Tavares|1996|A105779|49,0,57
+Dào Van Nam|1996|Wb49b1cdfeb|49,14,17
 Dániel Gazdag|1996|A61936|52,0,62
 Dániel Pintér|2007|A222610|49,0,54
 Dénio Paulo Munhave|0|A274266|46,3,66
@@ -11074,6 +11728,7 @@ Elian Mateo Irala|2004|A115033|48,0,57
 Eliano Reijnders|2000|A74571|49,0,75
 Elias Saad|1999|A130742|48,2,57
 Elie Mpanzu|2002|A126820|54,4,63
+Elijah Adebayo|1998|Wb49b8c1b44|21,1,48
 Elijah Gift|2006|A232264|50,1,54
 Elijah Just|2000|A66691|52,4,54
 Eliya Mandanji|2007|A228537|52,1,58
@@ -11148,6 +11803,7 @@ Estuardo Sican|1995|A116262|50,0,58
 Ethan Alagich|2003|A121399|46,0,48
 Ethan Brierley|2003|A84121|48,0,56
 Ethan Cox|2004|A104968|41,2,55
+Ethan Debono|2005|W306aa8f6a4|48,5,21
 Ethan Duncan Brooks|2001|A223446|54,1,56
 Ethan Ennis|2004|A174355|49,2,59
 Ethan Erhahon|2001|A61918|50,0,57
@@ -11160,6 +11816,7 @@ Ettore Gliozzi|1995|A6362|48,0,63
 Everardo López|2005|A187201|49,2,74
 Everardo Rose|1999|A109496|50,0,65
 Evert Martínez|2002|A115176|51,1,66
+Everton Camargo|1991|W97f37e6ed7|55,5,46
 Everton Maceió|2003|A150850|51,0,55
 Evidence Makgopa|2000|A97456|48,3,51
 Exaucia Moanda|1999|A190345|50,2,60
@@ -11203,6 +11860,7 @@ Faride Alidou|2001|A104301|51,6,52
 Faride Tchadenou|1994|A271917|46,3,60
 Faris Al Ghamdi|2003|A219836|51,0,70
 Faris Hammouti|1997|A145897|48,0,58
+Faris Ramli|1992|W12f952ceeb|35,34,23
 Farouq Limouri|2003|A145437|51,0,57
 Farrukh Sayfiev|1991|A12971|51,0,55
 Farshad Faraji|1994|A73900|54,1,64
@@ -11239,8 +11897,10 @@ Feyzo Kasumovic|2008|A187700|47,0,50
 Fezile Gcaba|1999|A67103|50,5,57
 Fidel Escobar|1995|A42233|50,4,62
 Fidel|1989|A6058|50,2,59
+Filemon Anyie|1997|Wac9fad2473|50,9,23
 Filip Lissah|2004|A136254|49,9,58
 Filip Marschall|2003|A105517|47,5,57
+Filip Nguyen|1992|W41bd5df117|50,11,30
 Filippo Alessio|2004|A137505|49,5,51
 Filippo Costa|1995|A26893|53,0,55
 Filippo Missori|2004|A104375|52,1,57
@@ -11250,6 +11910,7 @@ Filippo Sgarbi|1997|A60800|51,0,52
 Filippo Vesentini|0|A243894|51,0,63
 Finn Becker|2000|A67257|50,2,60
 Fiston Mayele|1994|A129494|50,5,53
+Flamarion Jovino Filho|1996|Wfe868302fc|76,7,25
 Flavio Paoletti|2003|A124441|49,4,54
 Florian Escales|1996|A40787|51,0,61
 Florian Flick|2000|A88770|49,1,60
@@ -11279,6 +11940,7 @@ Francois Lajugie|1996|A115790|51,2,53
 Frank Assinki|2002|A226680|47,9,52
 Frank Fielding|1988|A26894|51,2,62
 Frank Magri|1999|A106603|50,0,65
+Fraser Aird|1995|W6ddfc1f9c1|46,2,25
 Fraser Hornby|1999|A70559|50,2,54
 Fred Ngoma|1997|A220938|44,0,60
 Freddie Draper|2004|A133787|50,5,54
@@ -11291,6 +11953,7 @@ Fábio Lima|1993|A48299|51,3,57
 Fédé Dumy|1994|A128959|49,11,52
 Gabriel Antinoro|2004|A137341|48,3,52
 Gabriel Arditi|2006|A202563|50,0,55
+Gabriel Mutombo Kupa|1996|W062a18cdb3|46,13,24
 Gabriel Osho|1998|A62152|49,4,56
 Gabriel Pereira|2001|A79628|57,3,63
 Gabriel Strefezza|1997|A49523|48,0,58
@@ -11368,7 +12031,9 @@ Giulio Scuderi|0|A243890|50,0,53
 Giuseppe Cuomo|1998|A45314|48,0,60
 Giuseppe Sibilli|1996|A81389|51,0,56
 Glen Kamara|1995|A12674|50,1,54
+Glenn Kweh|2000|W37647239c3|50,22,69
 Glody Likonza|1998|A143269|50,5,61
+Go Young-Joon|2001|We678b3939e|71,2,44
 Godfrey Ngwenya|1996|A272338|49,6,58
 Godson Kyeremeh|2000|A84534|52,5,60
 Golib Gaybullaev|1996|A55684|64,0,63
@@ -11491,6 +12156,7 @@ Hiroyuki Mae|1995|A90610|49,0,48
 Hisashi Appiah Tawiah|1998|A83414|49,6,52
 Hoce Massunda|2005|A197050|50,1,62
 Hocine Dehiri|2000|A139649|49,4,53
+Hoi Pak Paco Chan|0|Wcc1a497f06|48,16,64
 Hokuto Shimoda|1991|A66186|50,1,54
 Homare Tokuda|2007|A177947|50,6,47
 Hong Chul|1990|A75772|61,1,56
@@ -11505,6 +12171,7 @@ Housseine Zakouani|1998|A227678|47,3,58
 Houssem Aouar|1998|A45475|51,0,66
 Houssem Ben Ali|1996|A146069|52,0,71
 Houssem Tka|2000|A135673|50,7,55
+Hoàng Van Toan|2001|W5399e86411|65,5,91
 Hrvoje Babec|1999|A90588|48,2,57
 Huan Fu|1993|A55786|50,1,57
 Hugo Camberos|2007|A150257|55,5,74
@@ -11518,10 +12185,13 @@ Hugo Vargas Ríos|1994|A244240|50,0,65
 Hugo|2001|A87980|48,1,64
 Humoud Al Sanousi|2003|A187232|47,5,63
 Husain Abdulkarim|2002|A146555|50,0,70
+Hussein Ali Al-Saedi|1996|Wee568cfb60|44,9,33
 Hussein Rashid Bakari|0|A141960|50,1,60
 Hussein Thomas|1999|A141959|50,7,54
+Hwang Do-Yun|2003|Wbe45e0da88|56,0,78
 Hwang In-Jae|1994|A75824|48,3,60
 Hwang Seo-Woong|2005|A182210|51,0,65
+Hyeon-Woo Jeong|0|W6b45614558|40,2,50
 Héctor Aranda|1997|A125438|48,0,64
 Héctor Prillwitz|2006|A136853|52,2,66
 Hélder Costa|1994|A13942|49,0,62
@@ -11550,11 +12220,13 @@ Ichem Ferrah|2005|A142727|49,3,60
 Ignacio Tomas Artola|0|A135482|40,6,64
 Ignasi Vilarrasa|1999|A84506|48,0,57
 Igor Gomes|2001|A98692|49,11,57
+Igor Sartori|1993|W197833649e|49,33,34
 Iker Calderon|2006|A223510|48,2,55
 Iker Álvarez|2001|A72020|46,0,53
 Ikromjon Alibaev|1994|A62393|52,1,51
 Ikuma Sekigawa|2000|A77580|52,6,50
 Ilay Feingold|2004|A113325|50,0,51
+Ilhan Fandi|2002|Wf8c3bef652|45,1,46
 Ilias Bronkhorst|1997|A100852|48,1,55
 Ilias Chair|1997|A50504|50,0,62
 Ilias Kostis|2003|A130617|47,0,58
@@ -11575,6 +12247,7 @@ Isa Prins|2005|A240158|53,15,58
 Isaac Alfaro|2003|A175848|51,1,68
 Isaac Boehmer|2001|A108896|49,5,54
 Isaac Castillo|2003|A131953|51,0,83
+Isaac Olaofe|1999|Wa21dccfc98|51,0,44
 Isaak Davies|2001|A105036|50,3,66
 Isaiah Jones|1999|A74071|49,0,62
 Isaiah Young|1998|A237234|51,2,62
@@ -11624,9 +12297,11 @@ Iñigo Córdoba|1997|A50908|52,0,63
 JD Gunn|2000|A158785|50,3,54
 Jacinto Yosepth Fuentes Córdoba|0|A124725|50,0,80
 Jack Bonham|1993|A3967|48,9,62
+Jack Currie|2002|W5fc15fe3bf|57,6,93
 Jack Diamond|2000|A84106|50,0,57
 Jack Harrison|1996|A43901|50,2,56
 Jack Jean-Baptiste|1999|A66871|48,18,91
+Jack Maher|1999|W23279db6e1|57,5,83
 Jack Moylan|2001|A133695|51,1,66
 Jack Robinson|2001|A8750|49,1,59
 Jack Warshawsky|2004|A144429|52,0,50
@@ -11635,6 +12310,7 @@ Jackson Tchatchoua|2001|A98933|51,0,63
 Jackson Yueill|1997|A47896|50,4,58
 Jacob Brazete|2006|A191504|46,3,57
 Jacob Bruun Larsen|1998|A44007|51,3,57
+Jacob Mahler|2000|Wd4961e0064|51,52,14
 Jacob Widell Zetterström|1998|A91528|48,6,55
 Jacobo González|1997|A44734|50,0,60
 Jacopo Martini|2004|A178249|49,0,63
@@ -11644,6 +12320,7 @@ Jacques Kapanga|2004|A227092|48,7,50
 Jacques Mbé|1999|A108401|49,17,48
 Jadsom|2001|A70406|50,1,70
 Jahnoah Markelo|2003|A114901|50,7,63
+Jahshaun Anglin|2001|W1a5510ca06|47,1,55
 Jair Amador Silos|1989|A44732|50,4,51
 Jairo Riedewald|1996|A7158|50,1,52
 Jairo|1992|A97040|50,0,66
@@ -11654,6 +12331,7 @@ Jake Clark-Salter|1997|A27696|48,3,58
 Jake Cooper|1995|A3897|48,1,59
 Jake Garrett|2003|A99482|50,2,60
 Jake Richards|2007|A142863|47,0,62
+Jakkraphan Kaewprom|1988|W551b06f013|58,3,49
 Jakob Lemmer|2000|A177993|48,0,65
 Jakob Tranziska|2001|A153738|50,1,54
 Jalal Hassan|1991|A12860|50,4,60
@@ -11668,6 +12346,7 @@ Jameel Al-Yahmadi|1996|A54297|50,8,59
 James Beadle|2004|A132104|50,0,65
 James Delianov|1999|A86699|46,2,52
 James Mwashinga|0|A273464|48,7,56
+James Okwuosa|1990|Wd1421e9c47|54,10,30
 James Pardington|2000|A134035|49,6,40
 James Shea|1991|A68630|49,0,59
 Jamie Cumming|1999|A79470|49,1,55
@@ -11710,6 +12389,7 @@ Javier Toledo|2002|A178757|49,0,70
 Jay Barnett|2001|A79254|49,0,51
 Jay Fulton|1994|A1642|50,0,56
 Jay Gupta|2001|A155961|49,6,54
+Jay Haddow|2004|W65c1c6e92e|47,11,23
 Jay Stansfield|2002|A73438|51,2,51
 Jay-Dee Geusens|2002|A90925|50,1,63
 Jayden Fevrier|2003|A143606|49,0,59
@@ -11753,17 +12433,22 @@ Jessy Benet|1995|A42569|52,0,56
 Jesus Araya|1996|A91831|49,2,66
 Jesus Clemente|2000|A136941|50,0,61
 Jesús Angulo|1997|A40830|51,4,70
+Jesús De Miguel|1996|W87307e756f|43,16,28
 Jesús Gallardo|1994|A13950|51,7,72
 Jesús Garza|2000|A69790|49,3,65
+Jesús Owono|2001|Wab2725b2dd|62,7,48
 Jesús Vallejo|1997|A27796|56,4,54
 Jesús Álvarez|1999|A219083|48,0,61
+Jherson Vergara|1994|W0c853fe867|42,2,28
 Jhohan Romaña|1998|A73853|53,0,61
 Jhon Solis|1999|A108944|51,3,63
 Ji-Su Park|1994|A65466|53,0,60
+Jiang Guangtai|1994|W592fd47ce0|61,7,48
 Jiang Shenglong|2000|A77573|50,0,61
 Jiaqi Han|1999|A79242|52,0,61
 Jimar Sánchez|2003|A135783|44,3,66
 Jimmy Dunne|1997|A60865|50,3,52
+Jimmy Raymond|1996|W5ebfffcfcc|50,6,31
 Jin Shunkai|2001|A156728|52,0,59
 Jin-Su Seo|0|A161676|49,0,56
 Jo Sung-Wook|1995|A203438|53,0,58
@@ -11774,6 +12459,7 @@ Joao Gamboa|1996|A47433|48,0,57
 Joaquim|1998|A95248|52,0,72
 Joaquín Felipe González Rodríguez|2000|A219535|49,0,55
 Joaquín Valiente|2001|A105099|49,4,53
+Joe Felix|1999|W83df69a785|51,12,78
 Joe Gauci|2000|A80228|49,1,57
 Joe Lolley|1992|A4240|52,1,57
 Joe Low|2002|A138282|50,1,54
@@ -11823,6 +12509,7 @@ Jonathan Franco|2003|A116264|52,4,66
 Jonathan Gomez|2003|A105630|50,3,54
 Jonathan Jiménez|1992|A66055|50,5,68
 Jonathan Kapenga|2004|A234645|51,0,55
+Jonathan Khemdee|2002|W1f80f1fcaf|31,8,38
 Jonathan Klinsmann|1997|A53028|51,0,53
 Jonathan Mexique|1995|A38484|51,0,57
 Jonathan Moya|1992|A39478|51,0,65
@@ -11844,8 +12531,10 @@ Jordan Clark|1993|A80633|48,3,56
 Jordan James|2004|A105196|50,0,60
 Jordan Kendry Domingo|0|A271430|57,2,63
 Jordan Knight|2002|A177317|49,0,60
+Jordan Lam Lok Kan|1999|Wf420739085|59,13,38
 Jordan Marié|1991|A42565|52,0,56
 Jordan Mendes|2004|A218569|50,0,55
+Jordan Pefok|1996|Wf723f06994|59,4,91
 Jordan Storey|1997|A59925|50,3,65
 Jordan Thompson|1997|A61977|51,2,63
 Jordi Cano|1995|A243158|50,0,53
@@ -11955,6 +12644,7 @@ Jude Saint-Louis|1993|A128961|54,0,100
 Jude Soonsup-Bell|2004|A104631|48,7,61
 Jules Gaudin|2000|A115307|51,0,59
 Jules Mouton|2005|A122119|52,1,56
+Julian Gaines|2002|Wfad89f6a2e|47,14,56
 Julian González|2005|A120560|45,0,71
 Julian Guttau|1999|A177383|50,4,56
 Julian Rijkhoff|2005|A135172|47,3,52
@@ -11974,6 +12664,7 @@ Julián Quiñones|1997|A44031|50,1,60
 Jun Choi|1999|A67180|50,3,55
 Jun Ichimori|1991|A83156|49,5,58
 Jung Han-Min|2001|A79292|52,1,55
+Juninho Piauiense|1999|W77ce09f064|62,6,38
 Juninho|1996|A124587|48,2,67
 Junior Arteaga|1999|A67507|50,3,74
 Junior Lombangi|2000|A227096|49,5,56
@@ -11984,6 +12675,7 @@ Justin Smith|2003|A101342|50,0,59
 Jérémy Gelin|1997|A52773|47,1,62
 Jérémy Hatchi|2005|A177973|49,0,61
 Júlio Tavares|1988|A42575|48,0,52
+Ka-Wing Tse|1999|W4b17dd0f8e|54,7,83
 Kaan Inanoglu|2005|A243617|50,0,62
 Kabelo Mofokeng|0|A275849|47,1,56
 Kadan Young|2006|A124256|51,0,57
@@ -11997,11 +12689,13 @@ Kaká|1993|A201357|54,3,62
 Kal Naismith|1992|A59913|48,0,61
 Kamaradini Mamudu|2002|A144949|48,13,56
 Kamogelo Sebelebele|2002|A220271|48,2,60
+Kampol Pathom-Attakul|1992|W586405cd08|33,1,50
 Kamron Habibullah|2003|A117082|49,9,58
 Kang Hyeon-Mu|1995|A75825|48,0,54
 Kang Joon-Hyuck|1999|A199952|60,0,69
 Kang Min-Jun|2003|A197434|52,1,54
 Kang Sang-Yun|2004|A139748|48,0,57
+Kang Yoon-Sung|1997|W6b739f1357|41,7,78
 Kang Yun-Gu|2002|A87874|61,5,58
 Kapitbafan Djoco|1995|A124701|51,0,54
 Karamoko Dembele|2003|A78894|51,5,57
@@ -12066,6 +12760,7 @@ Kevin Walder|2006|A128686|50,1,60
 Kevin Zeroli|2005|A136285|60,0,54
 Kevin Álvarez|1999|A55345|51,2,70
 Keylor Navas|1986|A368|50,0,66
+Keyner Brown|1991|Wabf4644ac1|51,8,58
 Keysher Fuller|1994|A58101|44,6,68
 Keyshwen Kermey Arboine Peterkin|0|A109157|50,0,73
 Khadim Kane|2005|A133145|48,1,52
@@ -12075,9 +12770,11 @@ Khalid Ait Ouarkhane|2000|A86764|50,7,63
 Khalid Al Senaani|1989|A54033|50,0,64
 Khalid Baba|2000|A90905|51,6,64
 Khalid Kbiri Alaoui|0|A86865|48,12,50
+Khalifa Al-Hammadi|1998|Wc80eebd67d|58,3,48
 Khalil Guenichi|2002|A141953|49,4,55
 Khojiakbar Alijonov|1997|A66042|53,11,51
 Khomeiny Abubakar|1999|A193427|49,7,55
+Khuat Van Khang|2003|Wa54226b23d|60,9,36
 Khurshid Giyosov|1995|A72042|52,3,58
 Ki Sung-Yueng|1989|A788|51,5,54
 Kialy Kone|1997|A187589|50,0,57
@@ -12098,6 +12795,7 @@ Kim Jun-beom|1998|A65994|49,0,58
 Kim Min-Tae|1993|A82044|50,6,45
 Kim Moon-Hwan|1995|A62199|49,1,54
 Kim Seung-Ho|1998|A237399|51,5,57
+Kim Tae-Hwan|2000|Wa65ddb2e78|47,0,35
 Kim Tae-Hyeon|2000|A154071|49,0,57
 Kim Ye-Sung|1996|A233545|51,0,67
 Kim Yu-Sung|2005|A161359|61,0,61
@@ -12121,6 +12819,7 @@ Konrad Faber|1997|A98841|50,2,64
 Konstantin Heide|2006|A147506|50,2,51
 Kosei Tani|2000|A83621|49,2,55
 Kossi Adzogu|0|A271925|49,14,52
+Kosta Barbarouses|0|W6cb6a3ee5e|64,9,27
 Kouceila Boualia|2001|A96381|51,6,63
 Kouroufia Kebe|2005|A244209|50,1,52
 Kouta Watanabe|1998|A67426|49,0,55
@@ -12130,6 +12829,7 @@ Kristian Mandic|2007|A160051|50,8,50
 Kristjan Asllani|2002|A87295|52,0,66
 Kristoffer Lund|2002|A88754|51,0,55
 Krisztián Keresztes|2000|A176401|49,3,55
+Kritsada Kaman|1999|W1d10fe20c4|51,24,60
 Krystian Bielik|1998|A12150|50,3,47
 Kuai Jiwen|2006|A202273|50,2,52
 Kuki Zalazar|1998|A81550|50,0,60
@@ -12139,6 +12839,7 @@ Kwame Peprah|2000|A136119|46,8,58
 Kwame Poku|2001|A100768|50,0,64
 Kwon Hyeok-Kyu|2001|A77717|50,4,62
 Kyle Bekker|1990|A15851|49,1,53
+Kyle Colonna|1999|Wc41668a676|51,17,16
 Kyle Jurgens|2003|A192121|51,2,59
 Kyle Ming|1999|A124300|54,5,78
 Kyle Walker-Peters|1997|A46911|50,7,56
@@ -12147,6 +12848,7 @@ Kylian Gasnier|2002|A180801|50,0,59
 Kyliane Dong|2004|A115983|50,7,58
 Kyliann Fofana|0|A244196|52,1,56
 Kyo Sato|2000|A121738|51,2,55
+Kyoga Nakamura|1996|Wf2a92cd1fc|56,13,80
 Kyrell Lisbie|2003|A206499|50,2,64
 Kyron Gordon|2002|A88059|50,4,51
 Kyu-hyun Park|2001|A97143|49,0,55
@@ -12178,6 +12880,7 @@ Lee Buchanan|2001|A69200|48,0,62
 Lee Chang-Geun|1993|A75869|50,0,62
 Lee Chang-Woo|2006|A201005|51,2,63
 Lee Dong-Jun|1997|A73343|51,0,66
+Lee Ka Ho|1993|W804568bdcf|34,17,23
 Lee Myung-Jae|1993|A96803|48,0,58
 Lee Nicholls|1992|A3918|50,4,63
 Lee Seung-Woo|1998|A51277|47,4,60
@@ -12191,6 +12894,7 @@ Leo Leroy|2000|A80180|50,3,58
 Leo Oppermann|2001|A97150|50,2,59
 Leo Snowden|0|A218875|49,2,56
 Leon Flach|2001|A81041|49,0,56
+Leon Guwara|1996|Wabbaf2df2e|51,0,72
 Leon James|2001|A140184|51,3,54
 Leon Jensen|1997|A61414|49,1,56
 Leon Opitz|2005|A137304|50,7,48
@@ -12221,6 +12925,8 @@ Lewis O'Brien|1998|A68942|50,3,55
 Lewis Orford|2006|A122810|41,3,65
 Lewis Thomas|1997|A142758|50,0,53
 Lewis Travis|1997|A46776|48,6,62
+Leygley Adou|1997|W7100cfe3ad|63,0,52
+Li Ke|1993|Wa85a1ca376|50,10,22
 Li Lei|1992|A65933|49,0,60
 Li Shuai|1995|A75892|50,3,55
 Li Songyi|1993|A79245|50,2,58
@@ -12234,6 +12940,7 @@ Liam Walsh|1997|A51299|47,0,55
 Libasse Gueye|2003|A232030|54,0,60
 Lifa Sylvester Makua|0|A272012|49,6,57
 Lilian Egloff|2002|A72492|50,0,58
+Lim Jun-Sub|2003|W293d1b2a3e|43,0,62
 Lin Liangming|1997|A57747|48,7,60
 Lino Tempelmann|1999|A71560|47,0,57
 Lionel Tan|1997|A139837|46,1,61
@@ -12244,6 +12951,7 @@ Liu Zhurun|2001|A105737|48,5,51
 Lizandro Claros|1998|A101488|49,0,73
 Lloyd Jones|1995|A69807|51,0,66
 Lluis López|1997|A42104|52,1,59
+Lo Siu Kei|2001|Wfefddb7b76|59,29,30
 Logan Farrington|2001|A151030|50,0,56
 Logan Ndenbe|2000|A53833|49,0,60
 Logan Rogerson|1998|A110204|53,0,47
@@ -12350,6 +13058,9 @@ Lyndon Dykes|1995|A68731|51,0,55
 Lynner García|2000|A101838|51,6,60
 Léo Baptistão|1992|A5752|50,0,53
 Léo Bolgado|1998|A117561|50,0,61
+Lê Pham Thành Long|1996|W5dbcdc61b2|48,37,21
+Lê Van Dô|2001|W0a13923e27|50,3,43
+M'Baye Niang|1994|Wcd7b26c8b3|36,6,40
 M'Bemba Soumah|0|A273513|50,5,56
 Ma Zhen|1998|A79236|51,0,59
 Maat Caprini|2006|A158512|48,5,58
@@ -12403,6 +13114,7 @@ Manu Morlanes|1999|A56797|47,1,57
 Manu Rodríguez|2005|A225745|48,0,56
 Manuel Alagna|2002|A194272|50,2,58
 Manuel Aparicio|1995|A16291|49,0,54
+Manuel Bihr|1993|W614d5c8d1f|55,10,45
 Manuel De Luca|1998|A45394|50,3,57
 Manuel Esposito|0|A242910|49,1,54
 Manuel Gasparini|2002|A57480|50,0,62
@@ -12416,14 +13128,17 @@ Marc Bola|1997|A46350|49,5,60
 Marc Bombardó|2005|A116612|51,5,50
 Marc Domenech|2006|A219271|48,0,55
 Marc Essono|0|A271431|47,0,57
+Marc Klok|1993|W2fbef6aa1c|60,12,58
 Marc Leonard|2001|A102567|51,3,56
 Marc Mateu|1990|A43561|48,0,60
 Marc Vidal|2000|A116611|49,0,63
 Marcel Engelhardt|1993|A43270|52,1,62
 Marcel Ratnik|2003|A134010|52,2,63
+Marcel Scalese|1996|W7483c42c4e|50,5,61
 Marcelo Brozovic|1992|A68|52,3,62
 Marcelo Expósito|2003|A180562|51,0,59
 Marco Bellich|1999|A178622|52,0,57
+Marco Carducci|1996|W4664849a44|50,0,92
 Marco Carraro|1998|A52527|50,0,63
 Marco D'Alessandro|1991|A6393|51,0,58
 Marco Essimi|1999|A178642|50,0,58
@@ -12447,6 +13162,7 @@ Marcus Meloni|2000|A70680|51,0,68
 Marcus Myers-Harness|1996|A43942|50,0,57
 Marian Huja|1999|A130447|48,3,60
 Mariano Carmona|2001|A243168|51,0,57
+Mariano Peralta Bauer|1998|W6a44fbea04|44,30,62
 Mariano Tchinonvi|0|A184979|50,1,57
 Mariano Torres|1987|A41093|50,1,63
 Marin Jurina|1993|A76670|48,2,54
@@ -12521,6 +13237,7 @@ Mathis Saka|2006|A176826|48,0,57
 Mathis Touho|2004|A132481|50,4,52
 Mathys Angély|2007|A157898|49,6,52
 Mathys Tourraine|2001|A128610|53,5,58
+Mathías Laborda|1999|W7a7bbf89ca|52,14,34
 Matlala Keletso Makgalwa|1997|A141461|50,0,65
 Matos|1995|A44674|48,0,60
 Matt Polster|1993|A16298|49,2,60
@@ -12581,6 +13298,7 @@ Max Johnston|2003|A82653|51,0,65
 Max Marie|2004|A175865|49,3,39
 Max O'Leary|1996|A37940|50,2,60
 Max Vartuli|2005|A187692|48,0,51
+Maxime Filion|2003|We914239516|41,10,38
 Maxime Leverbe|1997|A60222|52,0,58
 Maximilian Bauer|2000|A60673|49,0,64
 Maximilian Breunig|2000|A81214|48,0,65
@@ -12670,6 +13388,7 @@ Moayad Allafi|1996|A55069|49,0,66
 Mobin Dehghan|2005|A206735|50,0,67
 Mody Abdoulaye Diakité|0|A272673|49,5,54
 Mohamad Al-Attas|1997|A54034|50,0,64
+Mohamed Abdel Rahman|1993|Wa9eba60a7d|54,8,49
 Mohamed Abssi|2004|A190943|50,6,54
 Mohamed Al Makahasi|1995|A80261|44,4,61
 Mohamed Al-Hardan|1997|A59136|52,3,60
@@ -12725,6 +13444,7 @@ Mohamed Saïd|2000|A144311|46,11,57
 Mohamed Sedki Debchi|1999|A72428|50,0,69
 Mohamed Shehata|2001|A72937|51,0,64
 Mohamed Sobhy|1999|A60491|49,2,56
+Mohamed Soumah|2003|We96d21a573|49,3,44
 Mohamed Sylla|2009|A148260|46,3,51
 Mohamed Toure|2004|A75160|50,1,60
 Mohamed Trabelsi|0|A246213|45,2,58
@@ -12789,6 +13509,7 @@ Morlaye Sylla|0|A273508|50,2,63
 Morteza Fazeli|0|A248066|52,4,63
 Morteza Pouraliganji|1992|A12814|50,2,60
 Moró Sidibe|2001|A243161|49,3,49
+Moses Dyer|1997|W0092669b8b|41,9,19
 Moses Orkuma|1994|A205163|50,2,59
 Mostafa El Zenary|1999|A71089|50,3,62
 Mostafa Yasser Shakshak|0|A90988|48,9,52
@@ -12868,6 +13589,7 @@ Nassim Benaïssa|2002|A137012|52,0,67
 Nassor Saadun|2001|A185214|52,0,74
 Nathan Bishop|1999|A88516|50,0,53
 Nathan Broadhead|1998|A88755|49,2,57
+Nathan Cardoso|1995|W41aa0a8b93|41,18,28
 Nathan Idumba Fasika|0|A104918|51,1,69
 Nathan Mbala|2008|A232560|49,4,54
 Nathan Silva|1997|A47768|52,6,70
@@ -12881,11 +13603,15 @@ Nedim Bajrami|1999|A47452|51,0,69
 Nehemiah Fernandez|2004|A97271|50,0,52
 Neil Etheridge|1990|A50367|49,7,60
 Nelson Bonilla|1990|A26806|52,4,62
+Nelson Sissoko|1997|W8e87f7ced2|53,6,24
 Nemanja Maksimovic|1995|A38427|50,4,59
 Neo Maema|1995|A108914|54,1,60
 Neo Rapoo|2005|A147072|48,2,54
 Nermin Karic|1999|A116537|51,0,62
 Newton Williams|2001|A91730|45,1,66
+Nguyen Dình Bac|2004|W407d8b49ad|46,0,65
+Nguyen Huu Thang|2000|Wf2567ab7dd|42,1,33
+Nhật Nam Lê Quốc|0|W6692ce2e7b|38,25,32
 Niccolò Belloni|1994|A52213|50,0,58
 Niccolò Brighenti|1989|A52670|49,0,57
 Niccolò Pierozzi|2001|A116782|48,0,62
@@ -12931,6 +13657,7 @@ Nkosikhona Ndaba|2002|A271330|49,6,46
 Nkosinathi Sibisi|1995|A91126|49,4,47
 Noah Abatneh|2004|A136713|49,3,58
 Noah Eile|2002|A97106|47,4,56
+Noah Engelbreth|2005|Wac604c1642|36,3,55
 Noah Fatar|2002|A90864|50,0,62
 Noah Jensen|1999|A108585|49,1,53
 Noah Katterbach|2001|A71001|47,5,57
@@ -13048,6 +13775,7 @@ Park Chan-Yong|1996|A139956|49,2,60
 Park Cheong-Hyo|1990|A161352|63,1,49
 Park Jang Han-Gyeol|2004|A217884|49,2,57
 Park Sang-Hyeok|2002|A91055|50,1,72
+Park Seong-Hoon|2003|Wfbe4a4dfab|49,4,74
 Park Soo-Il|1996|A75850|47,3,55
 Parsa Jafari|1999|A204347|51,1,58
 Pascal Gaudence Msindo|2003|A161543|53,0,76
@@ -13079,6 +13807,7 @@ Paul Venot|2001|A218605|50,0,59
 Paulinho|1994|A49452|50,0,54
 Paulo De Sousa Lopes Costa|0|A273483|44,12,51
 Paulo Otávio|1994|A50888|50,0,59
+Paulo Retre|0|W4a939fc5c4|51,30,13
 Pedram Ghazipour|1997|A248252|52,0,67
 Pedro Altán|1997|A123820|48,2,69
 Pedro Aparício|1995|A136258|48,0,55
@@ -13099,8 +13828,11 @@ Peter Kalota|1999|A272322|46,14,54
 Peter Kioso|1999|A80772|49,7,54
 Peter Shalulile|1993|A67751|49,0,62
 Petrus Boumal|1993|A48706|51,10,58
+Petrus Shitembi|1992|W953398c5a1|52,10,23
 Peyton Miller|2007|A146354|50,0,60
+Phan Tuan Tài|2001|W85d9efe5fb|56,13,41
 Pharell Hensel|2007|A226322|50,0,55
+Phi Minh Long|1995|Waefa949803|70,15,73
 Phil Neumann|1997|A46668|50,0,62
 Philipp Ziereis|1993|A43185|49,0,63
 Phitiwat Sukjitthammakul|1995|A182211|52,2,62
@@ -13122,6 +13854,7 @@ Prince Obeng Ampem|1998|A97367|50,0,57
 Prince Sousou|2003|A232117|53,0,60
 Pável Pérez|1998|A81119|51,6,69
 Quadri Liameed|2002|A243003|50,1,60
+Quang Hai Nguyen|1997|Wfc88aeca07|43,4,75
 Quentin Bernard|1989|A42554|51,0,54
 Quentin Braat|1997|A39816|50,0,55
 Rachid Kouda|2002|A136945|50,0,53
@@ -13135,10 +13868,12 @@ Rafael Águila|1997|A108568|50,0,72
 Raffaele Romano|0|A242912|48,2,51
 Raffaele Russo|1999|A219379|50,1,61
 Raghid Al-Najjar|1996|A83134|51,0,70
+Ragnar Oratmangoen|1998|W3c110464f2|43,8,77
 Rakan Altulayhi|2002|A110348|50,0,61
 Ralph Priso-Mbongue|2002|A83328|50,7,58
 Ramiro|1993|A3224|49,2,57
 Ramon Vila|2002|A178776|50,1,63
+Ramón Juarez|2001|W2f8a8f6611|56,6,81
 Ramón Martínez|2002|A177792|50,0,57
 Ran Binyamin|2004|A115299|49,0,57
 Randal Cordero|1996|A59024|48,0,67
@@ -13147,6 +13882,7 @@ Randy Ntuwe Kwalar|0|A271438|49,0,74
 Randy Schneider|2001|A114524|50,0,56
 Raniel|1996|A40242|50,3,54
 Ranko Veselinovic|1999|A78853|48,2,57
+Raouf Benguit|1996|W8bc6de6ade|33,12,50
 Raphael Lipinski|2002|A131773|48,4,58
 Rares Burnete|2004|A101360|56,0,58
 Rares Ilie|2003|A113287|49,0,59
@@ -13201,12 +13937,14 @@ Richard O'Donnell|1988|A40596|50,2,57
 Richard Ríos|2000|A73584|50,0,60
 Richie Enning|1998|A101471|49,3,66
 Richmond Tachie|1999|A80186|48,4,54
+Rick Ketting|1996|W8d2d5f9409|59,9,75
 Ricky Banda|2001|A124227|49,4,67
 Ricky-Jade Jones|2002|A88503|50,0,60
 Rijad Kobiljar|1996|A248018|54,5,55
 Rikelme|2003|A112902|50,2,61
 Riki Harakawa|1993|A83202|50,2,50
 Rikuto Hirose|1995|A77582|49,4,53
+Rimario Allando Gordon|0|Wcfe3cff47b|49,6,100
 Rin Mito|2002|A159450|49,3,54
 Rio Cardines|2006|A205140|51,7,60
 Riyad Mahrez|1991|A764|48,3,62
@@ -13239,6 +13977,7 @@ Rodrigo Marroquín Santos|0|A127828|52,0,70
 Rodrigo Rêgo|2005|A197868|50,3,53
 Rodrigo Saravia|1993|A61227|51,0,73
 Rodrigue Fassinou|1995|A67882|51,7,54
+Roger Riera|1995|W2858d0bca0|45,13,16
 Rohit Danu|2002|A84633|51,0,57
 Rohit Kumar|1997|A84698|49,3,59
 Rok Brzan|2003|A242904|50,0,63
@@ -13259,6 +13998,7 @@ Ronan Kpakio|2007|A160015|48,7,52
 Ronan Wynne|2001|A240155|54,9,51
 Ronnie Edwards|2003|A90312|50,1,58
 Rony Jansson|2004|A131765|49,0,59
+Rony Mbomio|2005|W9eaa301d4c|49,19,41
 Rony Mimb Baheng|2005|A191535|52,6,58
 Roozbeh Cheshmi|1993|A55392|49,0,62
 Roque Mesa|1989|A27071|49,9,52
@@ -13270,6 +14010,7 @@ Ruben Dario Silva|1992|A127766|46,0,79
 Ruben Pulido Peñas|2000|A80988|47,0,56
 Ruben Rodrigues|1996|A138246|50,2,58
 Rubin Colwill|2002|A89045|50,2,55
+Rubén Duarte|1995|Wec8f692b14|44,9,28
 Rubén Ramírez|1995|A59939|44,4,63
 Rudy Barrientos|1999|A96759|53,0,63
 Rudy Clavel Mendoza|1996|A74193|50,2,37
@@ -13277,6 +14018,7 @@ Rudy Muñoz|2005|A130792|50,1,60
 Rudy Yearwood|1995|A91844|51,0,70
 Rui Costa|1996|A50410|49,1,54
 Rui Modesto|1999|A130015|48,5,53
+Rui Pires|1998|W08736a773c|61,0,82
 Rumarn Burrell|2000|A179946|47,0,65
 Rushine De Reuck|1996|A108916|52,0,63
 Ruslan Hanoon|1996|A87265|50,2,60
@@ -13297,6 +14039,7 @@ Ryan Longman|2000|A84920|50,7,52
 Ryan Malone|1992|A98904|51,2,54
 Ryan Mendes|1990|A2825|50,3,64
 Ryan Ponti|1998|A181265|51,8,51
+Ryhan Stewart|2000|Wb981a03968|51,7,35
 Ryley Towler|2002|A80552|50,3,59
 Ryo Hatsuse|1997|A79793|50,8,53
 Ryohei Shirasaki|1993|A66444|50,4,48
@@ -13312,6 +14055,7 @@ Róger Guedes|1996|A40302|59,3,60
 Rónald Matarrita|1994|A38630|50,4,67
 Rômulo|2000|A74594|51,4,69
 Rúben|2003|A148267|50,2,55
+Saad Abdul-Amir|1992|W9cdca9a5dd|34,7,66
 Saad Agouzoul|1997|A79465|51,0,58
 Saad Al Mosa|2002|A101479|51,1,64
 Saad Al-Sheeb|1990|A12820|52,0,63
@@ -13324,6 +14068,7 @@ Saeed Al Alawi|2006|A226378|53,0,64
 Saeid Ezatolahi|1996|A57408|47,1,58
 Saeid Karimazar|2002|A102221|50,4,64
 Saeid Saharkhizan|2003|A174645|49,2,63
+Safawi Rasid|1997|W5dfb2cab54|52,0,46
 Sai Van Wermeskerken|1994|A68674|53,1,61
 Said Hemed|0|A273474|49,3,58
 Saifeldeen Fadlalla|2003|A110355|51,0,66
@@ -13345,6 +14090,7 @@ Salvatore Elia|1999|A58022|50,0,54
 Salvatore Esposito|2000|A57633|36,0,57
 Salvatore Molina|1992|A6388|56,0,57
 Sam Adekugbe|1995|A15818|50,3,53
+Sam Bell|2002|W26859270d6|44,11,43
 Sam Byram|1993|A4176|49,5,51
 Sam Cosgrove|1996|A56529|51,1,42
 Sam Dalby|1999|A142398|49,7,54
@@ -13399,6 +14145,7 @@ Sardorbek Bakhromov|2005|A192330|54,3,60
 Sasa Ivkovic|1993|A45293|50,0,61
 Sasalak Haiprakhon|1996|A62274|50,7,56
 Saud Al Hoshan|2000|A135440|49,2,63
+Sayed Dhiya Saeed|1992|W0c97fff39a|55,8,30
 Saziso Magawana|1998|A272017|50,2,62
 Saâdi Redouani|1995|A131573|50,0,70
 Saïdou Simporé|1992|A72833|51,0,69
@@ -13408,12 +14155,14 @@ Sbangani Zulu|0|A271329|47,6,52
 Scott Allardice|1998|A132918|51,0,48
 Scott Banks|2001|A138450|51,0,70
 Scott Twine|1999|A87247|49,6,51
+Se-Jin Jeon|1999|W1fc74eb044|36,4,68
 Sean McLoughlin|1996|A74639|50,0,64
 Sean Neave|2007|A144565|49,4,58
 Sean Roughan|2003|A84131|51,1,60
 Sebas Moyano|1997|A51919|50,0,48
 Sebastian Acuna Murillo|2002|A77963|50,3,59
 Sebastian Jung|1990|A2676|50,0,57
+Sebastian Pasquali|0|W0814630152|31,5,12
 Sebastiano Di Paolo|2006|A244624|49,2,54
 Sebastien Ibeagha|1992|A57108|50,0,61
 Sebastián Córdova|1997|A55141|51,6,68
@@ -13516,6 +14265,7 @@ Sirlord Conteh|1996|A114495|50,0,57
 Siyabonga Dladla|2001|A174851|50,1,53
 Sofiane Bouchar|1994|A92100|51,9,60
 Soheil Sahraei|2003|A181800|52,0,62
+Somporn Yos|1993|Wc91883dae9|46,10,100
 Son Jeong-Beom|2007|A233007|50,0,54
 Sondre Langas|2001|A137481|49,2,54
 Song Bum-Keun|1997|A65524|51,1,59
@@ -13544,12 +14294,14 @@ Stanley Mills|2003|A115781|50,0,60
 Steeven Saba|1993|A67436|49,9,66
 Stefan Bajcetic|2004|A114256|51,6,59
 Stefan Golubović|2005|A145025|52,0,51
+Stefan Mauk|1995|W631d010e93|65,4,55
 Stefan Schimmer|1994|A69733|50,0,64
 Stefano Cella|2001|A70564|49,0,58
 Stefano Di Mario|2004|A135950|48,3,52
 Stefano Russo|2000|A178297|51,0,58
 Stefano Scognamillo|1994|A70271|50,0,55
 Stefán Teitur Thórdarson|1998|A90540|50,6,61
+Stenio Zanetti Toledo|2003|W5d4c240c6d|35,2,57
 Stephane Aziz Ki|1996|A131448|48,7,48
 Stephen Chinedu|2000|A198207|44,3,62
 Stephen Eustáquio|1996|A55883|51,2,60
@@ -13568,6 +14320,7 @@ Styven Vásquez|2002|A110138|50,0,75
 Suhander Zuñiga|1997|A59140|48,0,72
 Sunday Adetunji|1997|A75947|51,9,57
 Supachai Chaided|1998|A62285|52,6,57
+Suphanan Bureerat|1993|Wc88e86d356|53,3,60
 Svante Ingelsson|1998|A50923|50,0,60
 Sydney Osazuwa|2007|A150936|53,0,55
 Syihan Hazmi|1996|A133090|47,5,52
@@ -13581,6 +14334,7 @@ Taiyo Koga|1998|A78762|51,4,55
 Takaaki Shichi|1993|A82083|51,6,50
 Takahiro Akimoto|1998|A90689|49,7,50
 Takahiro Yanagi|1997|A83417|46,4,48
+Takashi Odawara|1992|W332eb0d50e|55,4,34
 Takashi Usami|1992|A44608|51,1,50
 Takeru Kishimoto|1997|A90633|48,7,50
 Takuma Nishimura|1996|A61703|49,0,58
@@ -13604,7 +14358,9 @@ Tawfik Mohamed|0|A187887|50,0,66
 Taylor Gardner-Hickman|2001|A92123|53,8,53
 Tayo Edun|1998|A45465|48,6,50
 Taïryk Arconte|2003|A99319|50,0,55
+Teaonui Tehau|0|W2618105b48|52,3,52
 Teden Mengi|2002|A72456|49,4,55
+Teerasak Poeiphimai|2002|W104cc5a16e|61,22,56
 Teixeira|2002|A190499|50,4,55
 Temma Matsuda|1995|A83519|49,5,54
 Tendayi Darikwa|1991|A37826|50,2,48
@@ -13615,10 +14371,12 @@ Tetsushi Yamakawa|1997|A84775|50,6,49
 Thalente Mbatha|2000|A95367|49,7,49
 Thalys|2005|A125398|49,0,58
 Thanakrit Chotmuangpak|2006|A140192|52,4,61
+Thanh Binh Dinh|1998|Wbf6818f363|21,5,39
 Thani Al Rushaidi|1995|A189126|50,1,60
 Theerathon Bunmathan|1990|A48084|51,13,55
 Theo Brusco|1999|A172928|53,0,55
 Theo Folgado|2005|A219220|48,2,50
+Theo Janotta|0|W87c1d6cf76|49,6,42
 Theo Zidane|2002|A102527|50,2,53
 Thiago Scarpino|2005|A225043|47,3,73
 Thibault Delphis|2002|A138159|51,0,56
@@ -13698,9 +14456,11 @@ Tomás Suslov|2002|A74059|50,3,53
 Ton Ripoll|1998|A243006|49,0,60
 Toni Datkovic|1993|A70501|33,4,59
 Toni Lato|1997|A41450|55,1,59
+Tony Lesueur|2000|W15a7e628d6|49,6,45
 Tony Reitz|0|A200249|50,4,62
 Toti Gomes|1999|A99043|49,0,54
 Travis Mutyaba|2005|A146771|47,10,52
+Trieu Viet Hung|1997|Wa29b947b2b|39,7,66
 Tristan Blackmon|1996|A56889|48,1,53
 Tristan Borges|1998|A104188|48,1,54
 Tristan Crama|2001|A122247|50,0,62
@@ -13731,8 +14491,10 @@ Unax Del Cura|2005|A232642|50,0,58
 Uriel Antuna|1997|A44838|51,1,62
 Uros Radakovic|1994|A26957|51,4,55
 Uros Spajic|1993|A2299|48,2,55
+Valentín Castellanos|1998|W1cb8f9d71f|48,7,56
 Valon Ahmedi|1994|A50560|52,1,62
 Van Fitzharris|2008|A237257|50,1,60
+Van Hau Doan|1999|W4994b92ed1|48,21,37
 Vanja Vlahovic|2004|A116830|51,0,59
 Varo|1999|A232678|47,0,61
 Vasco Lopes|1999|A157479|57,0,57
@@ -13758,6 +14520,7 @@ Vladimir Loroña|1998|A59718|50,7,68
 Vladimir Nazarov|2002|A113383|53,6,48
 Vladmir Jovovic|1994|A9244|51,2,54
 Vladyslav Kopotun|2003|A243165|48,0,57
+Víctor Camarasa|1994|Wc7657ede58|48,6,48
 Víctor García Mingo|0|A243178|49,0,58
 Víctor Guzmán|1995|A38545|50,2,63
 Víctor Sánchez|2004|A243172|48,0,55
@@ -13798,6 +14561,7 @@ Wilson Nangu|2001|A205112|53,10,57
 Wisdom Acquah|2007|A230888|50,1,60
 Wisdom Mpinganjira|2002|A146723|51,8,51
 Woodensky Pierre|2004|A130128|51,0,72
+Woodrow West|1985|W3e83193a74|44,7,36
 Wout Faes|1998|A45494|51,6,54
 Wu Lei|1991|A12886|49,3,53
 Wu Qipeng|2007|A217289|50,0,64
@@ -13851,6 +14615,7 @@ Yassine Benhattab|2002|A80100|49,5,58
 Yassine Bouabid|0|A238582|48,4,63
 Yassine Gourari Tebaa|0|A248713|51,4,75
 Yassine Lebhiri|1994|A90361|46,8,50
+Yassine Meriah|1993|W51a59e483d|36,1,59
 Yazan Al-Arab|1996|A62185|50,0,60
 Yazgylych Gurbanov|1997|A221837|50,0,69
 Ybrayym Mammedow|1996|A221827|50,0,68
@@ -13917,6 +14682,7 @@ Yuki Kobayashi|1992|A44893|51,3,74
 Yuki Ohashi|1996|A83630|51,9,54
 Yuki Soma|1997|A83844|50,6,53
 Yuma Suzuki|1996|A46525|51,1,60
+Yumemi Kanda|0|W28a104607e|52,10,53
 Yunior Pérez|2001|A96684|47,4,67
 Yunus Konak|2006|A136337|49,0,56
 Yurguin Román|1997|A114760|51,0,64
@@ -13959,6 +14725,7 @@ Zepiqueno Redmond|2006|A144617|50,0,54
 Zhang Linpeng|1989|A116968|50,2,57
 Zhang Xizhe|1991|A15758|51,0,63
 Zhang Yuning|1997|A41188|48,0,60
+Zharfan Rohaizad|1997|W1b1e377a90|38,31,24
 Zhen'ao Wang|1999|A80298|49,2,54
 Zhou Tong|0|A79962|55,5,56
 Zhu Chenjie|2000|A79237|50,3,61
@@ -13990,6 +14757,7 @@ Zé Leite|1999|A156760|48,0,58
 Ángel Sepúlveda|1991|A9098|50,0,74
 Ángel Valencia|1999|A117208|51,0,78
 Ángel Zaldívar|1994|A8827|52,0,79
+Ângelo Gabriel|2004|Wbe8de77f2e|61,1,33
 Édier Ocampo|2003|A113067|50,10,55
 Élber|1992|A3601|50,3,52
 Élie N'Gatta|2006|A244205|50,4,50
@@ -13997,6 +14765,7 @@ Zé Leite|1999|A156760|48,0,58
 Érick Aguirre|1997|A14718|50,0,71
 Érick Gutiérrez|1995|A8732|50,10,55
 Érick Sánchez|1999|A44171|51,4,64
+Êli Niê Y|0|W5a59e00607|52,4,28
 Óscar Castellanos|2000|A97211|48,7,54
 Óscar Céren|1991|A61261|52,6,32
 Óscar Leonardo Becerra|1994|A41652|50,0,78
@@ -14007,303 +14776,6 @@ Zé Leite|1999|A156760|48,0,58
 Óscar Whalley|1994|A43468|55,6,65
 Đorđe Skoko|0|A141436|49,2,64
 Łukasz Piotr Zwoliński|0|A76575|49,0,58
-Bright Osayi-Samuel|1997|Wc33151ac00|41,4,30
-Valentín Castellanos|1998|W1cb8f9d71f|48,7,56
-Callum Robinson|1995|We1a443e1e4|51,4,53
-Isaac Olaofe|1999|Wa21dccfc98|51,0,44
-Sam Bell|2002|W26859270d6|44,11,43
-Se-Jin Jeon|1999|W1fc74eb044|36,4,68
-Jesús De Miguel|1996|W87307e756f|43,16,28
-Stenio Zanetti Toledo|2003|W5d4c240c6d|35,2,57
-Alessio Cragno|1994|W65efb70963|48,8,40
-Joe Felix|1999|W83df69a785|51,12,78
-Leon Guwara|1996|Wabbaf2df2e|51,0,72
-Theo Janotta|0|W87c1d6cf76|49,6,42
-Tony Lesueur|2000|W15a7e628d6|49,6,45
-Nelson Sissoko|1997|W8e87f7ced2|53,6,24
-*Lexi Potter|2006|Wbe95502264|48,23,56
-*Sandy Baltimore|2000|W86678efbad|41,14,80
-*Daniela Arques|2006|W9d760fc1a6|51,11,77
-*Matilda Nildén|2004|Wffd903e67e|48,5,32
-*Selma Panengstuen|2003|Wc269a90901|48,28,21
-*Julia Zigiotti Olme|1997|Wd966be4200|44,8,38
-*Jess Park|2001|W541893aa83|28,14,42
-*Samantha Kerr|1999|W934c281f07|54,8,67
-*Alice Bergström|2003|W6f24ec8210|48,13,26
-*Niamh Peacock|2008|W6fa363d3d5|53,18,79
-*Emily Murphy|2003|W517088cb04|49,0,48
-*Sophie Peskett|2002|Wd55b8e1ca8|46,2,59
-*Mia Mcaulay|2006|W5b3888438f|51,24,58
-*Rebecca McKenna|2001|We07b944159|52,8,15
-*Lee Geum-Min|1994|W60b696409c|28,1,35
-*Chelsea Cornet|1998|Wa6f5a51ac1|59,13,56
-*Martha Harris|1994|W840139bddf|61,13,25
-*Annabel Blanchard|2001|W3bf7ea3f99|66,17,42
-*Lexi Lloyd-Smith|2003|Wc95eed56fd|53,3,47
-*Hayley Nolan|1997|We5e9e70113|57,5,44
-*Josie Green|1993|W1b8fd61446|50,38,59
-*Cassandra Korhonen|1998|W15288fdba3|49,26,37
-*Lucy Fitzgerald|2000|Waf49983a62|53,10,37
-*Ellie Mason|1996|W7cb3c8c32e|80,5,31
-*Emma Jansson|0|W7d980e2cd2|41,5,33
-*Araya Dennis|0|Wc36e2edbe6|72,5,19
-*Tyler Mccamey|2001|Wd9a7432734|44,13,64
-*Gabi Nunes|1997|W9553d356cb|46,4,49
-*Ángela Sosa|1993|W73ce7021f9|44,17,46
-*Olufolasade Adamolekun|2001|Wf84709f014|51,1,39
-*Daniela Caracas|1997|W3d58300694|49,15,44
-*Sofía Domínguez|2005|W7abcfaa162|43,12,78
-*Nayadet López|1994|W945517f36f|48,15,80
-*Danielle Marcano|1997|W4b2c0ee6d3|78,35,27
-*Yasmin Mrabet|1999|W1b1d1868fb|53,0,56
-*Tabitha Chawinga|1996|W59fa446dc6|55,26,52
-*Emilie Østerås|0|W304fbbe460|46,6,20
-*Moira Kelley|2002|W223be5405b|49,3,100
-*Sonia Ouchéne|2000|W04f0f79a08|47,3,68
-*Emmi Siren|2001|W693a0d7663|31,9,33
-*Léa Declercq|1995|Wb3ba87bd64|55,0,59
-*Solène Durand|1994|Weaeaeed12f|47,9,43
-*Airine Fontaine|2004|Wcbfa5faa0a|48,27,21
-*Julie Machart-Rabanne|1989|W7dbdbb48d4|42,9,37
-*Göknur Güleryüz|2003|Wb39fb8e7d1|78,14,37
-*Thelma Eninger|2001|W5eff40daf0|53,23,70
-*Sofie Hornemann|0|W76d0d57ccd|37,13,31
-*Moira Kelley|0|W223be5405b|49,3,100
-*Emmi Siren|0|W693a0d7663|31,9,33
-*Léa Declercq|0|Wb3ba87bd64|55,0,59
-*Meriame Terchoun|0|W0fb7f1263b|42,2,34
-*Jana Kappes|1996|W51f2e6ad62|50,3,16
-*Giovanna Hoffmann|1998|W504e1cbbe8|51,3,28
-*Luna Vanzeir|0|W22323ca383|51,20,42
-*Inga Schuldt|0|Wa7490e074d|48,10,58
-*Nigar Mirzaliyeva|0|W557117fb5c|55,18,37
-*Kiara Beck|0|W663abd4ea8|48,11,36
-*Gentiana Fetaj|0|Wb923b24fe6|46,0,50
-*Nadine Anstatt|0|W289441582c|45,16,20
-*Laura Kiontke|0|Wb6f293adba|51,9,45
-*Gina Ebels|0|W31dc67b8e6|34,2,86
-*Anja Heuschkel|0|W8bd04f0150|51,5,43
-*Elisabetta Oliviero|1997|W06917d44b0|40,14,64
-*Maya Doms|2001|W403b307938|61,11,83
-*Agnese Bonfantini|0|W92d6b54898|60,4,60
-*Elisabetta Oliviero|0|W06917d44b0|40,14,64
-*Martina Piemonte|0|W436c736c4c|44,10,33
-*Francesca Durante|0|W6d0d8265c3|64,9,65
-*Federica Veritti|0|W77ad7fc013|48,5,46
-*Sofie Svava|0|Wb6b1dd3ba2|32,12,77
-*Emilie Haavi|0|W67ae7a534a|54,6,32
-*Freja Olofsson|0|W8053e2b4ed|49,4,35
-*Eli del Estal|0|W4d3358ce28|50,7,43
-*Riola Xhemaili|0|Wff8af5e438|66,9,86
-*Carmen Menayo|0|Wf7e745cf6a|51,11,53
-*Eseosa Aigbogun|0|W9a4c020be2|66,8,74
-*Sofia Colombo|0|Wda327f2f65|64,0,36
-*Martyna Wiankowska|0|W8f5167e50d|53,12,23
-*Tessa Wullaert|0|W65057ae58a|23,5,63
-*Verónica Boquete|0|W58e55560b5|51,4,78
-*Gina Chmielinski|0|W69cece97c9|44,5,27
-*Maya Doms|0|W403b307938|61,11,83
-*Valentina Cernoia|0|W470e520957|50,1,59
-*Shao Ziqin|2003|W3e9375d3ef|43,12,64
-*Sarah Thygesen|2003|Wddd29fa491|48,3,50
-*Rikke Marie Madsen|1997|W4509ab2a19|58,4,100
-*Catherine Paulson|2001|W40078753f7|40,7,77
-*Jacintha Weimar|1998|Wddea69dd22|53,4,60
-*Paula Serrano|1991|Wbd297f4220|50,12,40
-*Élodie Nakkach|1995|Wf4af62a3f3|44,6,58
-*Laia Ballesté|1999|W899d4b8b10|63,1,55
-*Enith Salón|2001|Wff92e29391|46,0,47
-*Jennifer Falk|1993|W2ea4b3bd4a|51,15,24
-*Tabby Tindell|1995|Wf7958d2498|56,12,31
-*Helena Sampaio|2002|We0b6a0693d|44,31,44
-*Virginia Kirchberger|1993|We50edafa6c|42,14,26
-*Verena Hanshaw|1994|W3a6a0f2e5b|52,16,55
-*Elisa Pfattner|2004|Wa14635c2dc|70,5,25
-*Katharina Schiechtl|1993|W9f036930f0|62,15,41
-*Almedina Sisic|2006|Wd8ff363d70|60,25,38
-Kim Tae-Hwan|2000|Wa65ddb2e78|47,0,35
-Chatchai Budprom|1987|Wab1536cbb1|58,2,38
-Jiang Guangtai|1994|W592fd47ce0|61,7,48
-Suphanan Bureerat|1993|Wc88e86d356|53,3,60
-Marcel Scalese|1996|W7483c42c4e|50,5,61
-Teerasak Poeiphimai|2002|W104cc5a16e|61,22,56
-Manuel Bihr|1993|W614d5c8d1f|55,10,45
-Jakkraphan Kaewprom|1988|W551b06f013|58,3,49
-Somporn Yos|1993|Wc91883dae9|46,10,100
-Jonathan Khemdee|2002|W1f80f1fcaf|31,8,38
-Van Hau Doan|1999|W4994b92ed1|48,21,37
-Brayan Perea|1993|Wfb3ab79da0|37,19,32
-Leygley Adou|1997|W7100cfe3ad|63,0,52
-Filip Nguyen|1992|W41bd5df117|50,11,30
-Stefan Mauk|1995|W631d010e93|65,4,55
-Quang Hai Nguyen|1997|Wfc88aeca07|43,4,75
-Bui Hoang Viet Anh|1999|W108f21b059|61,3,43
-Nguyen Dình Bac|2004|W407d8b49ad|46,0,65
-Thanh Binh Dinh|1998|Wbf6818f363|21,5,39
-Êli Niê Y|0|W5a59e00607|52,4,28
-Dinh Trong Tran|1997|Wb88550fd51|57,3,47
-Kang Yoon-Sung|1997|W6b739f1357|41,7,78
-Dion Lopy|2002|W1a28d5c74a|56,10,54
-Flamarion Jovino Filho|1996|Wfe868302fc|76,7,25
-Saad Abdul-Amir|1992|W9cdca9a5dd|34,7,66
-Darko Velkoski|1995|W5f3bd7c702|40,25,28
-Sayed Dhiya Saeed|1992|W0c97fff39a|55,8,30
-Hussein Ali Al-Saedi|1996|Wee568cfb60|44,9,33
-Charles Nduka|1998|W0c1b59be9d|63,6,10
-Hyeon-Woo Jeong|0|W6b45614558|40,2,50
-Baek Jong-Beom|2000|W8f86d0cc4c|52,3,72
-Hwang Do-Yun|2003|Wbe45e0da88|56,0,78
-Park Seong-Hoon|2003|Wfbe4a4dfab|49,4,74
-Lim Jun-Sub|2003|W293d1b2a3e|43,0,62
-Mariano Peralta Bauer|1998|W6a44fbea04|44,30,62
-Danijel Loncar|1997|W35a8142b6c|57,0,36
-Ragnar Oratmangoen|1998|W3c110464f2|43,8,77
-Marc Klok|1993|W2fbef6aa1c|60,12,58
-Gabriel Mutombo Kupa|1996|W062a18cdb3|46,13,24
-Beckham Putra|2001|Wd57b63d46d|79,3,47
-Kyle Colonna|1999|Wc41668a676|51,17,16
-Trieu Viet Hung|1997|Wa29b947b2b|39,7,66
-Damian Vũ Thành|0|Wde5847f2dc|56,5,18
-Nguyen Huu Thang|2000|Wf2567ab7dd|42,1,33
-Nhật Nam Lê Quốc|0|W6692ce2e7b|38,25,32
-Dào Van Nam|1996|Wb49b1cdfeb|49,14,17
-Doãn Ngoc Tân|1994|W1d2b9db150|52,4,57
-Phi Minh Long|1995|Waefa949803|70,15,73
-Kyoga Nakamura|1996|Wf2a92cd1fc|56,13,80
-Ilhan Fandi|2002|Wf8c3bef652|45,1,46
-Ryhan Stewart|2000|Wb981a03968|51,7,35
-Bobby Adekanye|1999|W46b1ad14fd|50,1,39
-Glenn Kweh|2000|W37647239c3|50,22,69
-Lee Ka Ho|1993|W804568bdcf|34,17,23
-Ka-Wing Tse|1999|W4b17dd0f8e|54,7,83
-Hoi Pak Paco Chan|0|Wcc1a497f06|48,16,64
-Lo Siu Kei|2001|Wfefddb7b76|59,29,30
-Igor Sartori|1993|W197833649e|49,33,34
-Jacob Mahler|2000|Wd4961e0064|51,52,14
-Faris Ramli|1992|W12f952ceeb|35,34,23
-Zharfan Rohaizad|1997|W1b1e377a90|38,31,24
-Amirul Adli|1996|W2a076331e7|47,20,19
-Takashi Odawara|1992|W332eb0d50e|55,4,34
-Rui Pires|1998|W08736a773c|61,0,82
-Roger Riera|1995|W2858d0bca0|45,13,16
-Everton Camargo|1991|W97f37e6ed7|55,5,46
-Jay Haddow|2004|W65c1c6e92e|47,11,23
-Jordan Lam Lok Kan|1999|Wf420739085|59,13,38
-Yumemi Kanda|0|W28a104607e|52,10,53
-Chin Lung Cheng|1998|W4c0b22e49f|55,4,62
-Rick Ketting|1996|W8d2d5f9409|59,9,75
-Petrus Shitembi|1992|W953398c5a1|52,10,23
-Safawi Rasid|1997|W5dfb2cab54|52,0,46
-James Okwuosa|1990|Wd1421e9c47|54,10,30
-Filemon Anyie|1997|Wac9fad2473|50,9,23
-Go Young-Joon|2001|We678b3939e|71,2,44
-Yassine Meriah|1993|W51a59e483d|36,1,59
-Mohamed Abdel Rahman|1993|Wa9eba60a7d|54,8,49
-Raouf Benguit|1996|W8bc6de6ade|33,12,50
-Jack Maher|1999|W23279db6e1|57,5,83
-Julian Gaines|2002|Wfad89f6a2e|47,14,56
-Mathías Laborda|1999|W7a7bbf89ca|52,14,34
-Ramón Juarez|2001|W2f8a8f6611|56,6,81
-Antonio Briseño|1994|W5befbc5a6c|33,13,42
-Anthony Aromatario|2003|Wb09b072988|43,5,44
-Maxime Filion|2003|We914239516|41,10,38
-Rony Mbomio|2005|W9eaa301d4c|49,19,41
-Marco Carducci|1996|W4664849a44|50,0,92
-Adolfo Machado|1985|W6058e294e4|71,13,24
-Anthony Stewart|1992|W9a5bc2282d|45,5,46
-Paulo Retre|0|W4a939fc5c4|51,30,13
-Kosta Barbarouses|0|W6cb6a3ee5e|64,9,27
-Sebastian Pasquali|0|W0814630152|31,5,12
-*Letícia|0|W74e863fe0b|50,2,42
-*Andressa Pereira|0|W07a108f185|63,10,83
-*Letícia Ferreira|0|Wda5c075ebb|61,13,59
-*Millene Fernandes|0|W4f432141e4|67,13,86
-*Daniela Montoya|0|Wf1ff46bf51|48,13,27
-*Yamila Rodríguez|0|Wb12b59fc63|51,0,52
-+JP Chermont|0|W13e475b802|54,6,72
-Balazs Toth|1997|W8b5415c2b9|39,3,71
-Elijah Adebayo|1998|Wb49b8c1b44|21,1,48
-Archie Collins|1999|W9158590ebb|48,13,46
-Jack Currie|2002|W5fc15fe3bf|57,6,93
-Jesús Owono|2001|Wab2725b2dd|62,7,48
-Dušan Perniš|1984|W328e048e00|57,13,30
-Noah Engelbreth|2005|Wac604c1642|36,3,55
-Jordan Pefok|1996|Wf723f06994|59,4,91
-M'Baye Niang|1994|Wcd7b26c8b3|36,6,40
-Mohamed Soumah|2003|We96d21a573|49,3,44
-*Rebecca Spencer|1991|W1c1afe437f|49,4,37
-*Chiamaka Nnadozie|2000|W74858c5e95|37,1,38
-*Akane Okuma|2004|W47686427c1|54,10,69
-*Holly Mcnamara|2003|W74f488253f|43,13,58
-*Rylee Foster|1998|W4c2d4114ee|59,3,60
-*Lucy Thomas|2000|W8427b4be05|45,7,25
-*Lizzie Waldie|2000|Wb4070439e6|45,0,32
-*Sam Tierney|0|We334ef15e9|39,4,35
-*Jessie Stapleton|0|W89217ace7e|55,2,15
-*Génesis Pérez|2005|W39a8e1af93|62,6,63
-*Claudia Iglesias|2003|Wef405e34b4|50,20,34
-*Naima García|1998|W16b1eaa038|52,19,16
-*Adriana Ranera|2005|W43fdea4a57|51,4,39
-*Millene Cabral|1997|Wfe57a7d515|51,13,19
-*Merle Barth|1994|Wd454e8c01d|65,15,31
-*Inês Pereira|1999|We76fd55963|64,5,25
-*Katriina Talaslahti|2000|We6ed855209|44,11,22
-*Batcheba Louis|1997|W9110edf7cf|47,6,26
-*Amber Barrett|1996|W87ce2bac40|51,4,29
-*Viktoria Pinther|1998|W83aa168217|48,19,57
-*Selen Gul Altunkulak|1997|W68cc1a25de|53,17,28
-*Tatiana Solanet|0|W275cc4e899|51,0,33
-*Inès Arouaissa|2001|Wdeb7af59ba|51,13,41
-*Katriina Talaslahti|0|We6ed855209|44,11,22
-*Noémie Carage|0|W7161a16def|56,8,38
-*Lumbardha Misini|0|W0aa8d3420a|50,1,44
-*Sabah Seghir|0|Wcd05cec2a5|43,0,64
-*Jana Vojteková|0|W15a85d1e01|58,19,67
-*Lisa Lichtfus|0|We9f5de5b4b|45,13,25
-*Anna-Lena Stolze|0|Wcbe6992152|54,23,61
-*Therese Simonsson|0|W345b43ffb2|48,12,26
-*Chiara Bouziane|0|Wd2cf421559|55,3,30
-*Clarisse Le Bihan|1994|We23b04b7ed|33,9,51
-*Martina Toniolo|0|W333b3676cd|35,8,25
-*Clarisse Le Bihan|0|We23b04b7ed|33,9,51
-*Nicole Vernis|0|W03122993b9|47,5,60
-*Federica Cafferata|0|Wcc2f6d610e|47,1,28
-*Aurora De Rita|0|Wa63258a7ca|43,1,24
-*Margot Shore|0|Wfc8089d19f|47,13,37
-*Valentina Giacinti|0|W1c69483031|47,1,45
-*Flourish Sabastine|2004|W3468ec4a89|51,5,49
-*Joana Marchão|1996|Wc876d5238c|57,18,50
-*Noémie Carage|1996|W7161a16def|56,8,38
-*Stine Sandbech|1996|Wc66aa700b3|52,2,51
-*Tatjana Weiss|2004|W9ecc9aeefe|48,15,44
-*Valentina Pötzl|0|W13bc8d3966|40,10,30
-*Louise Schöffel|2001|Wc180a1e789|49,12,19
-Ethan Debono|2005|W306aa8f6a4|48,5,21
-Nathan Cardoso|1995|W41aa0a8b93|41,18,28
-Kampol Pathom-Attakul|1992|W586405cd08|33,1,50
-Lê Van Dô|2001|W0a13923e27|50,3,43
-Hoàng Van Toan|2001|W5399e86411|65,5,91
-Lê Pham Thành Long|1996|W5dbcdc61b2|48,37,21
-Ângelo Gabriel|2004|Wbe8de77f2e|61,1,33
-Khalifa Al-Hammadi|1998|Wc80eebd67d|58,3,48
-Juninho Piauiense|1999|W77ce09f064|62,6,38
-Rimario Allando Gordon|0|Wcfe3cff47b|49,6,100
-Phan Tuan Tài|2001|W85d9efe5fb|56,13,41
-Khuat Van Khang|2003|Wa54226b23d|60,9,36
-Kritsada Kaman|1999|W1d10fe20c4|51,24,60
-Li Ke|1993|Wa85a1ca376|50,10,22
-Víctor Camarasa|1994|Wc7657ede58|48,6,48
-Moses Dyer|1997|W0092669b8b|41,9,19
-Jimmy Raymond|1996|W5ebfffcfcc|50,6,31
-Rubén Duarte|1995|Wec8f692b14|44,9,28
-Alex Marshall|1998|W239884b02d|49,2,34
-Jahshaun Anglin|2001|W1a5510ca06|47,1,55
-Fraser Aird|1995|W6ddfc1f9c1|46,2,25
-Keyner Brown|1991|Wabf4644ac1|51,8,58
-Woodrow West|1985|W3e83193a74|44,7,36
-Jherson Vergara|1994|W0c853fe867|42,2,28
-Teaonui Tehau|0|W2618105b48|52,3,52
-*Raquel Fernandes|0|W4eb0bc842c|33,19,67
 `;
 // Times Clássicos (classicos-dados.js), por nome e ano de nascimento; quem também está na carreira usa a foto da FTD.
 const FTCD = `
