@@ -1,10 +1,10 @@
 /* Gestão FC: copas de clubes da base que faltavam no calendário: Copa do Brasil Sub-17 ('copa17') e Sub-15 ('copa15'), Supercopas do Brasil Sub-20 ('sup20') e Sub-17 ('sup17'),
-   Libertadores Sub-20 ('lib20') e Copa Intercontinental Sub-20 ('int20'). As chaves ficam em BS_K e, como as outras da base, em YOUTH (index.html).
+   Libertadores Sub-20 ('lib20'), Copa Intercontinental Sub-20 ('int20') e Recopa Sul-Americana Sub-20 ('rec20', criada para o jogo: a Conmebol não tem uma). As chaves ficam em BS_K e, como as outras da base, em YOUTH (index.html).
    O motor é o das outras copas (mkC2, playV2, koRun2) e os jogos são os da base (simYouth). Cada copa usa o elenco de base da categoria (YKM, no index.html).
-   - Copas do Brasil e Libertadores nascem no começo do ano (bsBuild). Supercopas e Intercontinental, quando os dois campeões do ano ficam conhecidos (bsTick).
+   - Copas do Brasil e Libertadores nascem no começo do ano (bsBuild). Supercopas, Recopa e Intercontinental, quando os dois campeões do ano ficam conhecidos (bsTick).
    - Formatos de 2026: calendário da CBF, Copa do Brasil Sub-15 (documentos técnicos da CBF) e regulamento da Conmebol. Fora da sala online (bsOk). */
 'use strict';
-const BS_N = { copa17: 'Copa do Brasil Sub-17', copa15: 'Copa do Brasil Sub-15', sup20: 'Supercopa do Brasil Sub-20', sup17: 'Supercopa do Brasil Sub-17', lib20: 'Libertadores Sub-20', int20: 'Copa Intercontinental Sub-20' };
+const BS_N = { copa17: 'Copa do Brasil Sub-17', copa15: 'Copa do Brasil Sub-15', sup20: 'Supercopa do Brasil Sub-20', sup17: 'Supercopa do Brasil Sub-17', lib20: 'Libertadores Sub-20', int20: 'Copa Intercontinental Sub-20', rec20: 'Recopa Sul-Americana Sub-20' };
 const bsOk = () => !!G && !G.on && !flOn() && (!G.mode || G.mode === 'av');
 
 // ===================== quem joga =====================
@@ -43,8 +43,8 @@ function bsGrupos(C, Rk) {   // passam os 3 primeiros e o melhor segundo; 1º do
 }
 
 // ===================== montagem =====================
-Object.assign(KOW, { copa17: ['Primeira Fase', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], copa15: ['Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], sup20: ['Final'], sup17: ['Final'], lib20: ['Semifinal', 'Final'], int20: ['Final'] });
-Object.assign(CP, { copa17: [0, 0, 0, .03, .06, .1, .2, .6], copa15: [.005, .002, .02, .03, .05, .1, .3], sup20: [0, 0, 0, .5], sup17: [0, 0, 0, .3], lib20: [.03, .01, .1, .2, 1], int20: [0, 0, 0, 1.2] });
+Object.assign(KOW, { copa17: ['Primeira Fase', 'Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], copa15: ['Oitavas de Final', 'Quartas de Final', 'Semifinal', 'Final'], sup20: ['Final'], sup17: ['Final'], lib20: ['Semifinal', 'Final'], int20: ['Final'], rec20: ['Final'] });
+Object.assign(CP, { copa17: [0, 0, 0, .03, .06, .1, .2, .6], copa15: [.005, .002, .02, .03, .05, .1, .3], sup20: [0, 0, 0, .5], sup17: [0, 0, 0, .3], lib20: [.03, .01, .1, .2, 1], int20: [0, 0, 0, 1.2], rec20: [0, 0, 0, .8] });
 function bsMake(k) {
   if (k === 'copa17') { const l = bsIds17(), t = l.slice(0, 16), b = R.shuffle(l.slice(16)); if (l.length === 32) G.cx.copa17 = mkC2(k, { teams: l, ko: KOW[k].slice(), legs: [1, 2, 2, 2, 1], ties: R.shuffle(t.map((id, i) => newTie(b[i], id))) }); }
   if (k === 'copa15') { const l = bsIds15(), g = [0, 1, 2, 3, 4, 5, 6, 7].map(i => l.slice(i * 4, i * 4 + 4)); if (l.length === 32) G.cx.copa15 = mkC2(k, { groups: g, fix: grpFix(g, 3), ko: KOW[k].slice(), legs: [1, 1, 1, 1], x: { adv: 'c15', neuFrom: 1, venue: 'Granja Comary (Teresópolis)', b3: 1 } }); }
@@ -52,8 +52,8 @@ function bsMake(k) {
   if (getC(k)) enter(k, G.cx[k].groups ? 'Fase de grupos' : KOW[k][0]);
 }
 function bsBuild() { if (bsOk()) ['copa17', 'copa15', 'lib20'].forEach(bsMake); }   // chamada por buildExtra2
-function bsFinal(k, a, b, x, tx) {   // decisão em jogo único entre os dois campeões
-  G.cx[k] = mkC2(k, { teams: [a, b], ko: ['Final'], legs: [1], ties: [newTie(a, b)], x }); pushNews(BS_N[k] + ' ' + G.year + ': ' + tn(a) + tx[0] + ' x ' + tn(b) + tx[1] + '.', [a, b].includes(G.me) ? 'club' : 'result'); enter(k, 'Final');
+function bsFinal(k, a, b, x, tx) {   // decisão entre os dois campeões: a Recopa em ida e volta, as demais em jogo único
+  G.cx[k] = mkC2(k, { teams: [a, b], ko: ['Final'], legs: [k === 'rec20' ? 2 : 1], ties: [newTie(a, b)], x }); pushNews(BS_N[k] + ' ' + G.year + ': ' + tn(a) + tx[0] + ' x ' + tn(b) + tx[1] + '.', [a, b].includes(G.me) ? 'club' : 'result'); enter(k, 'Final');
 }
 function bsSup(k, l, c) {   // campeão do Brasileiro (manda o jogo) x campeão da Copa do Brasil; se for o mesmo, joga o vice do Brasileiro
   const L = getC(l), C = getC(c); if (G.cx[k] || !L || !C || !L.champ || !C.champ || !bsVem(k)) return;
@@ -63,6 +63,10 @@ function bsInt() {   // campeão da Libertadores Sub-20 x campeão da Youth Leag
   const L = getC('lib20'), U = bsHist('uyl', G.year); if (G.cx.int20 || !L || !L.champ || !U || !T(U.champ) || !bsVem('int20')) return;
   const h = G.year % 2 ? [L.champ, U.champ] : [U.champ, L.champ], tx = id => id === L.champ ? ' (campeão da Libertadores Sub-20)' : ' (campeão da Youth League)'; bsFinal('int20', h[0], h[1], null, h.map(tx));
 }
+function bsRec() {   // campeão da Libertadores Sub-20 (decide em casa) x campeão do ano anterior; se for o mesmo clube, ou na primeira edição, entra o vice
+  const L = getC('lib20'), a = bsHist('lib20', G.year - 1); if (G.cx.rec20 || !L || !L.champ || !bsVem('rec20')) return;
+  const o = a && T(a.champ) && a.champ !== L.champ ? a.champ : L.vice; bsFinal('rec20', o, L.champ, null, [o === L.vice ? ' (vice da Libertadores Sub-20)' : ' (campeão de ' + (G.year - 1) + ')', ' (campeão da Libertadores Sub-20)']);
+}
 function bs3(k) {   // disputa do 3º lugar entre os eliminados na semifinal, simulada antes da final
   const C = getC(k), n = C && C.ko.length - 1; if (!C || !C.b3 || C.x3 || C.stage !== n || C.champ) return;
   const S = C.hist[C.hist.length - 1].ties.map(t => t.w === t.h ? t.a : t.h), res = simC(k, T(S[0]), T(S[1]), { cup: true, nl: true, neu: true }), t = Object.assign(newTie(S[0], S[1]), { hg: res.hg, ag: res.ag, pen: res.pen, w: res.w }); C.x3 = t;
@@ -70,7 +74,7 @@ function bs3(k) {   // disputa do 3º lugar entre os eliminados na semifinal, si
 }
 function bsTick() {   // chamada por calTick, depois de cada evento
   if (!bsOk() || !G.cx) return; const m = NWQ.k; try { bs3('copa15'); bs3('lib20'); } finally { NWQ.k = m; }
-  bsSup('sup20', 'sub20', 'copa20'); bsSup('sup17', 'sub17', 'copa17'); bsInt();
+  bsSup('sup20', 'sub20', 'copa20'); bsSup('sup17', 'sub17', 'copa17'); bsRec(); bsInt();
 }
 
 // ===================== datas (cdt mantém o dia da semana de 2027) =====================
@@ -78,9 +82,9 @@ const BS_D = {
   lib20: { g: ['03-08', '03-11', '03-14'], k: ['03-18', '03-21'] },
   copa17: { k: ['02-23', ['03-16', '03-23'], ['04-20', '04-27'], ['05-11', '05-18'], '05-25'] },
   copa15: { g: ['04-26', '05-10', '05-24'], k: ['06-14', '07-26', '07-29', '08-01'] },
-  int20: { k: ['09-02'] }, sup20: { k: ['12-09'] }, sup17: { k: ['12-16'] }
+  rec20: { k: [['04-07', '04-14']] }, int20: { k: ['09-02'] }, sup20: { k: ['12-09'] }, sup17: { k: ['12-16'] }
 };
-const bsD0 = k => cdt(G.year, (BS_D[k].g || BS_D[k].k)[0]);
+const bsD0 = k => cdt(G.year, [].concat((BS_D[k].g || BS_D[k].k)[0])[0]);
 const bsVem = k => G.cal.some((e, i) => i >= G.ci && e.type === 'x' && e.k === k);   // a data ainda está no calendário
 function bsEventos(k) {
   const y = G.year, d = BS_D[k], e = (phase, i, md, leg) => Object.assign({ type: 'x', aux: true, k, phase, date: cdt(y, md) }, phase === 'g' ? { md: i } : { stage: i }, leg == null ? {} : { leg });
@@ -91,23 +95,24 @@ function bsMigrate() {   // save em andamento: entra o que ainda não começou n
   if (!bsOk() || G.mode || !G.f2 || !G.nc || !G.cx || !G.cal || G.ci >= G.cal.length) return; let n = 0;
   BS_K.forEach(k => {
     if (getC(k) || G.cal.some(e => e.type === 'x' && e.k === k) || daysTo(G.date, bsD0(k)) < 4) return;
-    if (k === 'int20' ? !getC('lib20') : k === 'sup17' && !getC('copa17')) return;   // sem um dos torneios que classificam, não há edição neste ano
+    if (k === 'int20' || k === 'rec20' ? !getC('lib20') : k === 'sup17' && !getC('copa17')) return;   // sem um dos torneios que classificam, não há edição neste ano
     if (BS_D[k].g || BS_D[k].k.length > 1) { bsMake(k); if (!getC(k)) return; } bsEventos(k).forEach(calIns); n++;
   });
   if (n) bsTick();
 }
 
 // ===================== textos =====================
-const BS_ES = { sup20: 'Sai do Brasileiro Sub-20 e da Copa do Brasil Sub-20 deste ano. Jogo em 9 de dezembro.', sup17: 'Sai do Brasileiro Sub-17 e da Copa do Brasil Sub-17 deste ano. Jogo em 16 de dezembro.', int20: 'Campeão da Libertadores Sub-20 contra campeão da Youth League deste ano. Jogo em setembro.' };
+const BS_ES = { sup20: 'Sai do Brasileiro Sub-20 e da Copa do Brasil Sub-20 deste ano. Jogo em 9 de dezembro.', sup17: 'Sai do Brasileiro Sub-17 e da Copa do Brasil Sub-17 deste ano. Jogo em 16 de dezembro.', int20: 'Campeão da Libertadores Sub-20 contra campeão da Youth League deste ano. Jogo em setembro.', rec20: 'Campeão da Libertadores Sub-20 deste ano contra o campeão do ano anterior. Jogos em abril.' };
 const bsSit = k => G.cal && bsVem(k) && BS_ES[k] ? BS_ES[k] : 'A primeira edição neste save começa em ' + (G.year + 1) + '.';
-const bsCurto = k => G.cal && bsVem(k) ? (k === 'int20' ? 'Em setembro' : 'Em dezembro') : 'Estreia em ' + (G.year + 1);
+const bsCurto = k => G.cal && bsVem(k) ? (k === 'rec20' ? 'Em abril' : k === 'int20' ? 'Em setembro' : 'Em dezembro') : 'Estreia em ' + (G.year + 1);
 Object.assign(QTXT, {
   copa17: '32 clubes (os melhores do país por reputação, mais o seu), de fevereiro a maio. Primeira fase e final em jogo único; oitavas, quartas e semifinal em ida e volta. Joga o seu elenco Sub-17. O campeão vai à Supercopa Sub-17.',
   copa15: '32 clubes, com representantes de todos os estados, em 8 grupos regionais de turno único, a partir de abril. Os 2 primeiros vão às oitavas. Tudo em jogo único, com pênaltis; das quartas em diante, em sede única, na Granja Comary. O 3º lugar é simulado. Joga o seu elenco Sub-15, com nomes criados pelo jogo.',
   sup20: 'Jogo único em dezembro entre o campeão do Brasileiro Sub-20, que joga em casa, e o campeão da Copa do Brasil Sub-20. Se for o mesmo clube, entra o vice do Brasileiro. O vencedor vai à Libertadores Sub-20 do ano seguinte.',
   sup17: 'Jogo único em dezembro entre o campeão do Brasileiro Sub-17, que joga em casa, e o campeão da Copa do Brasil Sub-17. Se for o mesmo clube, entra o vice do Brasileiro.',
   lib20: '12 clubes em março, em sede única: um de cada país da Conmebol, o campeão do ano anterior e mais um do país-sede. O Brasil manda o campeão da Supercopa Sub-20. São 3 grupos de 4 em turno único; passam os 3 primeiros e o melhor segundo. Semifinal e final em jogo único, com pênaltis. O 3º lugar é simulado. Em 2027 a sede é o Paraguai e valem os classificados reais que existem no jogo.',
-  int20: 'Jogo único em setembro entre o campeão da Libertadores Sub-20 e o campeão da UEFA Youth League do ano. Em ano ímpar, na casa do sul-americano; em ano par, na do europeu.'
+  int20: 'Jogo único em setembro entre o campeão da Libertadores Sub-20 e o campeão da UEFA Youth League do ano. Em ano ímpar, na casa do sul-americano; em ano par, na do europeu.',
+  rec20: 'Ida e volta em abril entre o campeão da Libertadores Sub-20, que decide em casa, e o campeão do ano anterior. Se for o mesmo clube, ou na primeira edição do save, entra o vice. Criada para o jogo: na vida real a Conmebol não tem uma Recopa de base.'
 });
 
 // ===================== cadastro e visual =====================
@@ -119,21 +124,23 @@ Object.assign(LGO, {
   copa17: bsSvg('copa17', bsLarga('#1D5B2A', '#8BD63F', '17')), copa15: bsSvg('copa15', bsLarga('#7A2E0E', '#FF9F2E', '15')),
   sup20: bsSvg('sup20', bsSupS('#0B4F8A', '#19B5A0', '20')), sup17: bsSvg('sup17', bsSupS('#1F6B34', '#F2C230', '17')),
   lib20: bsSvg('lib20', `<circle cx="20" cy="20" r="18" fill="#111" stroke="#E2BC4A" stroke-width="2.200"/><circle cx="20" cy="7" r="2" fill="#E2BC4A"/><path d="M17 9.500h6l-1 2.500h-4zM13.500 12.500h13c0 5.500-2.800 8.200-4.700 9.200v2.600h-3.600v-2.600c-1.900-1-4.700-3.700-4.700-9.200z" fill="#E2BC4A"/><path d="M13.500 14c-3 0-3.500 3.600 0 5M26.500 14c3 0 3.500 3.600 0 5" fill="none" stroke="#E2BC4A" stroke-width="1.500"/><path d="M14.500 24.300h11l1 2.700h-13z" fill="#D12F2F"/>${bsNum(20, 34.500, 7, '#fff', 'SUB-20').replace('font-size="7"', 'font-size="6"')}`),
-  int20: bsSvg('int20', `<circle cx="20" cy="20" r="18" fill="#101B4D" stroke="#5FD0FF" stroke-width="2"/><g fill="none" stroke="#5B6BA8" stroke-width="1.200"><circle cx="20" cy="17" r="10.500"/><ellipse cx="20" cy="17" rx="4.800" ry="10.500"/><path d="M9.500 17h21"/></g><path d="M20 8l2.600 5.300 5.900.9-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.9z" fill="#F2C230"/>${bsNum(20, 34, 6, '#fff', 'SUB-20')}`)
+  int20: bsSvg('int20', `<circle cx="20" cy="20" r="18" fill="#101B4D" stroke="#5FD0FF" stroke-width="2"/><g fill="none" stroke="#5B6BA8" stroke-width="1.200"><circle cx="20" cy="17" r="10.500"/><ellipse cx="20" cy="17" rx="4.800" ry="10.500"/><path d="M9.500 17h21"/></g><path d="M20 8l2.600 5.300 5.900.9-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.9z" fill="#F2C230"/>${bsNum(20, 34, 6, '#fff', 'SUB-20')}`),
+  rec20: bsSvg('rec20', `<path d="M20 2l15.500 5v12c0 9.500-6.500 16-15.500 19C11 35 4.500 28.500 4.500 19V7z" fill="#0B2F7A" stroke="#9FD0FF" stroke-width="2.400"/><path d="M20 6c3 3.500 4.500 6.500 4.500 9.500a4.500 4.500 0 0 1-9 0C15.500 12.500 17 9.500 20 6z" fill="#F4F6FA"/><path d="M11 13c0 7 3.500 10 7.500 10.500V25H15l-1.200 3h12.400L25 25h-3.500v-1.500C25.500 23 29 20 29 13" fill="none" stroke="#F2C230" stroke-width="2"/>${bsNum(20, 34, 6, '#fff', '20')}`)
 });
 if (OF_LIB) ['copa17', 'copa15'].forEach(k => { LGO[k] = LGO[k].replace('<svg ', `<svg data-of="c:${k}" `); });   // com os logos oficiais ligados: a taça da Copa do Brasil com a categoria (OFA, no index.html)
 BS_K.forEach((k, i) => {
-  COMPS[k] = { n: BS_N[k], r: ['BR', 'BR', 'BR', 'BR', 'SA', 'WD'][i], t: k === 'copa15' || k === 'lib20' ? 'G' : 'K', ic: LGO[k] }; CONTN[k] = CN[k] = BS_N[k]; CKN[BS_N[k]] = k; ICON[k] = LGO[k];
-  AT_NM[k] = ['Copa Sub-17', 'Copa Sub-15', 'Supercopa Sub-20', 'Supercopa Sub-17', 'Libertadores Sub-20', 'Intercontinental Sub-20'][i];
-  CP_TI[k] = ['da Copa do Brasil Sub-17', 'da Copa do Brasil Sub-15', 'da Supercopa Sub-20', 'da Supercopa Sub-17', 'da América Sub-20', 'Intercontinental Sub-20'][i];
-  TR_V[k] = ['copa', 'base', 'taca', 'taca', 'lib', 'taca'][i]; NWW[k] = [.4, .3, .5, .4, .6, .6][i]; if (i < 2) AR_CK[k] = BJ_FAM[k] = 'copa'; if (k === 'lib20') AR_CK[k] = BJ_FAM[k] = 'lib';
+  COMPS[k] = { n: BS_N[k], r: ['BR', 'BR', 'BR', 'BR', 'SA', 'WD', 'SA'][i], t: k === 'copa15' || k === 'lib20' ? 'G' : 'K', ic: LGO[k] }; CONTN[k] = CN[k] = BS_N[k]; CKN[BS_N[k]] = k; ICON[k] = LGO[k];
+  AT_NM[k] = ['Copa Sub-17', 'Copa Sub-15', 'Supercopa Sub-20', 'Supercopa Sub-17', 'Libertadores Sub-20', 'Intercontinental Sub-20', 'Recopa Sub-20'][i];
+  CP_TI[k] = ['da Copa do Brasil Sub-17', 'da Copa do Brasil Sub-15', 'da Supercopa Sub-20', 'da Supercopa Sub-17', 'da América Sub-20', 'Intercontinental Sub-20', 'da Recopa Sub-20'][i];
+  TR_V[k] = ['copa', 'base', 'taca', 'taca', 'lib', 'taca', 'taca'][i]; NWW[k] = [.4, .3, .5, .4, .6, .6, .5][i]; if (i < 2) AR_CK[k] = BJ_FAM[k] = 'copa'; if (k === 'lib20') AR_CK[k] = BJ_FAM[k] = 'lib';
 });
 Object.assign(BC, {
   copa17: { base: ['SporTV'], pool: ['CazéTV', 'GE TV', 'Nosso Futebol'], n: 1 }, copa15: { base: [], pool: ['CBF TV', 'CazéTV', 'GE TV'], n: 1 }, sup20: { base: ['SporTV'], pool: ['CazéTV', 'GE TV'], n: 1 },
-  sup17: { base: ['SporTV'], pool: ['CazéTV', 'GE TV'], n: 1 }, lib20: { base: [], pool: ['ESPN', 'Disney+', 'SporTV'], n: 1 }, int20: { base: [], pool: ['ESPN', 'Disney+', 'SporTV'], n: 1 }
+  sup17: { base: ['SporTV'], pool: ['CazéTV', 'GE TV'], n: 1 }, lib20: { base: [], pool: ['ESPN', 'Disney+', 'SporTV'], n: 1 }, int20: { base: [], pool: ['ESPN', 'Disney+', 'SporTV'], n: 1 }, rec20: { base: [], pool: ['ESPN', 'Disney+', 'SporTV'], n: 1 }
 });
 Object.assign(TH, {
   copa17: { c: ['#8BD63F', '#1D5B2A', '#F2C230', '#FFFFFF'], a: 0, b: 1, g: [0, 2], s: 2 }, copa15: { c: ['#FF9F2E', '#7A2E0E', '#F2C230', '#FFFFFF'], a: 0, b: 1, g: [0, 2], s: 2 },
   sup20: { c: ['#19B5A0', '#0B4F8A', '#FFFFFF', '#F2C230'], a: 0, b: 1, g: [0, 2], s: 0 }, sup17: { c: ['#F2C230', '#1F6B34', '#FFFFFF', '#8BD63F'], a: 0, b: 1, g: [0, 2], s: 0 },
-  lib20: { c: ['#E2BC4A', '#0A0A0A', '#FFFFFF', '#D12F2F'], a: 0, b: 0, g: [3, 0], s: 3, sat: .42 }, int20: { c: ['#5FD0FF', '#101B4D', '#F2C230', '#FFFFFF'], a: 0, b: 1, g: [0, 2], s: 0 }
+  lib20: { c: ['#E2BC4A', '#0A0A0A', '#FFFFFF', '#D12F2F'], a: 0, b: 0, g: [3, 0], s: 3, sat: .42 }, int20: { c: ['#5FD0FF', '#101B4D', '#F2C230', '#FFFFFF'], a: 0, b: 1, g: [0, 2], s: 0 },
+  rec20: { c: ['#9FD0FF', '#0B2F7A', '#F2C230', '#FFFFFF'], a: 0, b: 1, g: [0, 2], s: 0 }
 });
