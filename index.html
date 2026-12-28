@@ -2543,7 +2543,7 @@ function drawCup() {
 }
 function genYouth() {
   const me = T(G.me), rl = ybYoung(me, G.youth); G.youth = []; if (!G.on) G.yrl = 1;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0, n = cotNY(); i < n; i++) {
     const y = rl[i], pos = y ? y.pos : R.pick(POS), ovr = R.rnd(26, 40) + me.youthLvl * 2;
     const p = { id: 'y' + G.nid++, name: y ? y.n : R.pick(FN) + ' ' + R.pick(LN), pos, age: y ? y.age : R.rnd(15, 18), ovr, pot: R.clamp(ovr + R.rnd(15, 28) + me.youthLvl * 3 + (Math.random() < .12 ? 12 : 0), 45, 97) };
     if (y) p.rl = 1; G.youth.push(p);
@@ -2760,7 +2760,7 @@ function simMatch(h, a, opt) {
     const ny = R.pois(1.7 + amb.y + (t.style === 'pre' ? .6 : t.style === 'ret' ? .2 : 0)); for (let i = 0; i < ny; i++) { const p = P(R.pick(lu)), e = { m: R.rnd(5, 90), t: 'y', team: t.id, pid: p.id, name: p.name }; if (isV && Math.random() < .015) varMk(e, 'rc'); ev.push(e); }
     if (opt.fr) return;   // amistoso: sem expulsões nem lesões
     if (Math.random() < .07) { const p = P(R.pick(lu)), e = { m: R.rnd(20, 90), t: 'r', team: t.id, pid: p.id, name: p.name }; if (isV && Math.random() < .35) varMk(e, 'rd'); ev.push(e); }
-    lu.forEach(id => { if (Math.random() < .0075 * amb.inj * (t.style === 'pre' ? 1.5 : 1)) { const p = P(id); ev.push({ m: R.rnd(3, 88), t: 'i', team: t.id, pid: id, name: p.name, w: R.rnd(2, 9) }); } });
+    const ci = cotInj(t); lu.forEach(id => { if (Math.random() < .0075 * amb.inj * (t.style === 'pre' ? 1.5 : 1) * ci) { const p = P(id); ev.push({ m: R.rnd(3, 88), t: 'i', team: t.id, pid: id, name: p.name, w: cotDur(t, R.rnd(2, 9)) }); } });
   };
   if (!lv) { cards(h, hl); cards(a, al); }
   ev.sort((x, y) => x.m - y.m);
@@ -4425,7 +4425,7 @@ function ligaRun(ev, out) {
   });
   if (ev.adj) return;
   if (l === 1) {
-    fin('sal', -payroll(me) / 38); fin('spon', me.spon.val / 38); fin('tv', tvRights(me) / 38); rvCost(); rvRound(); evRound(ev.round);
+    fin('sal', -payroll(me) / 38); fin('spon', me.spon.val / 38); fin('tv', tvRights(me) / 38); rvCost(); cotPay(ev.round); rvRound(); evRound(ev.round);
     if (ev.round === 29) { const ex = me.squad.map(P).filter(p => p.contract <= 1 && !p.loan); if (ex.length) pushNews('Contratos terminando: ' + ex.slice(0, 4).map(p => p.name).join(', ') + (ex.length > 4 ? ' e outros' : '') + '. Renove antes do fim da temporada!', 'market'); }
   } else if (l === 2 && ev.round === G.fix[2].length - 1) bpoBuild();
   else if (l === 3 && ev.round === G.lowf.cL - 1) endC2();
@@ -4597,7 +4597,7 @@ function runEv0(ev, out) {
     lowLeagues(ev, out);
     try { fkRound(ev); } catch (e) { NWERR.push('feminino/kings: ' + e.message); }
     try { fxRound(ev); } catch (e) { NWERR.push('copas femininas: ' + e.message + ' @' + (e.stack || '').split('\n')[1]); }
-    fin('sal', -payroll(me) / 38); fin('spon', me.spon.val / 38); fin('tv', tvRights(me) / 38); rvCost(); rvRound(); evRound(ev.round);
+    fin('sal', -payroll(me) / 38); fin('spon', me.spon.val / 38); fin('tv', tvRights(me) / 38); rvCost(); cotPay(ev.round); rvRound(); evRound(ev.round);
     if (ev.round === 29) { const ex = me.squad.map(P).filter(p => p.contract <= 1 && !p.loan); if (ex.length) pushNews('Contratos terminando: ' + ex.slice(0, 4).map(p => p.name).join(', ') + (ex.length > 4 ? ' e outros' : '') + '. Renove antes do fim da temporada!', 'market'); }
   } else if (ev.type === 'cont') { GK.forEach(k => { if (G.cont[k]) playGK(k, ev, out); });
   } else if (ev.type === 'oly') { olyPlay(ev);
@@ -6213,7 +6213,7 @@ function advance() {
   }
   marketTick();
   try { if (mainL(ev)) scTick(); if (out.user && !out.user.m.fr && !out.user.m.yth) pressCheck(ev, out.user.m); } catch (e) { NWERR.push('novidades: ' + e.message); }
-  G.date = addDays(ev.date, 1); jobExpire();
+  G.date = addDays(ev.date, 1); jobExpire(); try { cotTick(); } catch (e) { NWERR.push('centro de treinamento: ' + e.message); }
   try { sackCheck(out); } catch (e) { NWERR.push('demissão: ' + e.message); }
   G.ci++; calTick(ev);
   skipLead();   // competições de apoio que não envolvem o seu clube são simuladas sozinhas
@@ -7800,7 +7800,7 @@ function endSeason() {
   G.summary = sum;
   { const ch = euU ? (G.euRec && T(G.euRec.r[me.lg])) || myTab[0] : me.lg ? standings(me.lg)[0] : s1[0]; pushNews('Fim da temporada ' + y + '! ' + ch.name + (me.lg ? ' é o campeão da ' + EUN[me.lg] + '.' : ' é o campeão brasileiro.'), ch.id === G.me ? 'title' : 'club'); }
   try { if (!G.eu) euroPyr(sum); } catch (e) { NWERR.push('acesso/rebaixamento europeu: ' + e.message); }
-  G.year++;
+  G.year++; try { cotSeason(y); } catch (e) { NWERR.push('comissão técnica: ' + e.message); }
   // promove base automático? não: mantém lista
   startSeason(false);
   humT().forEach(t => { t.lineup = autoLineup(t, t.form); });
@@ -9880,21 +9880,21 @@ function pCal() {
 }
 
 // ---------- GESTÃO: gastos e logística ----------
-const EXPC = [['sal', 'Salários', '#4DA3FF'], ['viag', 'Viagens e hospedagem', '#F0BE4B'], ['stad', 'Estádio (operação de jogos)', '#2DD36F'], ['cust', 'Custeio (comissão, CT, impostos)', '#FF8A3D'], ['base', 'Base e obras', '#B07CFF'], ['comp', 'Contratações e multas', '#EF5B5B']];
+const EXPC = [['sal', 'Salários', '#4DA3FF'], ['viag', 'Viagens e hospedagem', '#F0BE4B'], ['stad', 'Estádio (operação de jogos)', '#2DD36F'], ['cust', 'Custeio (CT, manutenção, impostos)', '#FF8A3D'], ['cot', 'Comissão técnica', '#3CC8C8'], ['base', 'Base e obras', '#B07CFF'], ['comp', 'Contratações e multas', '#EF5B5B']];
 function gesProj() {   // despesas previstas até o fim da temporada
   const t = me(); let lr = 0, hm = 0;
   for (let i = G.ci; i < G.cal.length; i++) { const ev = G.cal[i]; if (mainL(ev)) lr++; const um = userMatchOf(ev); if (um && um.h === G.me && !um.arena && !YOUTH.includes(um.k)) hm++; }
   const tr = seasonTrips().filter(x => !x.done).reduce((s, x) => s + x.tp.cost, 0);
-  return { cust: rvLeft(lr, hm, tr), sal: payroll(t) / 38 * lr, viag: tr, stad: t.cap * 20 / 1e6 * hm, lr, hm };
+  return { cot: cotPayY() / 38 * lr, cust: rvLeft(lr, hm, tr), sal: payroll(t) / 38 * lr, viag: tr, stad: t.cap * 20 / 1e6 * hm, lr, hm };
 }
 function pGastos() {
   const t = me(), L = G.ledger, pj = gesProj(), spent = EXPC.reduce((s, [k]) => s + Math.min(0, L[k] || 0), 0) + Object.keys(L).filter(k => !EXPC.some(c => c[0] === k) && L[k] < 0).reduce((s, k) => s + L[k], 0);
-  const prev = pj.sal + pj.viag + pj.stad + pj.cust, trips = (G.mlog || []).filter(m => m.trip), avgT = trips.length ? trips.reduce((s, m) => s + m.trip.cost, 0) / trips.length : 0;
+  const prev = pj.sal + pj.viag + pj.stad + pj.cust + pj.cot, trips = (G.mlog || []).filter(m => m.trip), avgT = trips.length ? trips.reduce((s, m) => s + m.trip.cost, 0) / trips.length : 0;
   const tot = Math.max(1e-6, -spent);
   const bars = EXPC.map(([k, n, c]) => { const v = -Math.min(0, L[k] || 0); return `<div class="att"><div><div style="display:flex;justify-content:space-between;gap:8px"><span><i class="sw" style="background:${c}"></i>${n}</span><b>${money(v)}</b></div><div class="bar"><i style="width:${v / tot * 100}%;background:${c}"></i></div></div><b style="font-size:12px;text-align:right">${Math.round(v / tot * 100)}%</b></div>`; }).join('');
   const LM = G.ledM || {}, mx = Math.max(1e-6, ...MES3.map((_, i) => EXPC.reduce((s, [k]) => s - Math.min(0, (LM[i + 1] || {})[k] || 0), 0))), cm = +String(G.date).slice(5, 7);
   const chart = `<div class="mbar">${MES3.map((n, i) => { const r = LM[i + 1] || {}, v = EXPC.reduce((s, [k]) => s - Math.min(0, r[k] || 0), 0); return `<div class="${i + 1 === cm ? 'on' : ''}" title="${MESES[i]}: ${money(v)}"><div class="st">${EXPC.map(([k, , c]) => { const x = -Math.min(0, r[k] || 0); return x ? `<i style="height:${x / mx * 100}%;background:${c}"></i>` : ''; }).join('')}</div><span>${n[0]}</span></div>`; }).join('')}</div><div class="mu" style="font-size:11.5px;margin-top:6px">Maior mês: ${money(mx)}. A folha é paga a cada rodada do campeonato.</div>`;
-  const nxt = pj.lr ? `Faltam ${pj.lr} rodadas de folha (${money(pj.sal)}), ${pj.hm} jogos em casa (${money(pj.stad)})${pj.cust > 0 ? ',' : ' e'} ${seasonTrips().filter(x => !x.done).length} viagens (${money(pj.viag)})${pj.cust > 0 ? ' e custeio (' + money(pj.cust) + ')' : ''}.` : 'Temporada encerrada.';
+  const nxt = pj.lr ? `Faltam ${pj.lr} rodadas de folha (${money(pj.sal)}), ${pj.hm} jogos em casa (${money(pj.stad)})${pj.cust > 0 ? ',' : ' e'} ${seasonTrips().filter(x => !x.done).length} viagens (${money(pj.viag)})${pj.cust > 0 ? ' e custeio (' + money(pj.cust) + ')' : ''}.${pj.cot > 0 ? ' Comissão técnica: ' + money(pj.cot) + '.' : ''}` : 'Temporada encerrada.';
   return panel('Gastos do Clube', '💸', `<div class="grid2"><div class="tile"><b class="red">${money(-spent)}</b><span>Gasto na temporada</span></div><div class="tile"><b class="gold">${money(prev)}</b><span>Previsto até o fim</span></div><div class="tile"><b>${money(payroll(t) / 12)}</b><span>Folha por mês</span></div><div class="tile"><b>${trips.length ? money(avgT) : '—'}</b><span>Custo médio por viagem</span></div></div><div class="mu" style="font-size:12px;margin-top:8px">${nxt}</div>`)
     + panel('Para onde vai o dinheiro', '📊', bars || '<span class="mu">Sem despesas ainda.</span>')
     + panel('Gastos por mês', '🗓️', chart)
@@ -10445,7 +10445,7 @@ function yTeamPanel() {
 }
 function pYouth() {
   const t = me(); const cost = 15 * t.youthLvl;
-  return yTeamPanel() + panel('Categorias de Base', '🌱', `<div class="grid2"><div class="tile"><b>Nível ${t.youthLvl}/5</b><span>Centro de formação</span></div><div class="tile"><button class="btn sm gold" data-a="youthup" ${t.youthLvl >= 5 ? 'disabled' : ''}>Melhorar (${money(cost)})</button></div></div><div class="mu" style="margin-top:8px;font-size:12px">Níveis maiores geram promessas melhores a cada temporada.</div>`)
+  return yTeamPanel() + (cotOn() ? cotBase() : panel('Categorias de Base', '🌱', `<div class="grid2"><div class="tile"><b>Nível ${t.youthLvl}/5</b><span>Centro de formação</span></div><div class="tile"><button class="btn sm gold" data-a="youthup" ${t.youthLvl >= 5 ? 'disabled' : ''}>Melhorar (${money(cost)})</button></div></div><div class="mu" style="margin-top:8px;font-size:12px">Níveis maiores geram promessas melhores a cada temporada.</div>`))
     + panelNP('Promessas da temporada', '⭐', G.youth.map(y => `<div class="rowb" style="cursor:default">${ftYb(y, 38)}<div class="g"><b>${y.name}</b><div><small>${y.pos} • ${y.age} anos • Overall ${y.ovr} • Potencial <b class="gold">${y.pot}</b></small></div></div><button class="btn sm" data-a="promote" data-id="${y.id}">Promover</button></div>`).join('') || '<div class="pb mu">Sem promessas.</div>') + baseHist();
 }
 // histórico de campeões das competições de base (Brasileiro Sub-20, Copa do Brasil Sub-20 e Brasileiro Sub-17)
@@ -10464,10 +10464,11 @@ function baseHist() {
 // ---------- FINANÇAS ----------
 function pFin() {
   const u = ui(), sb = u.sub.fin, t = me(); let b = '';
-  const L = G.ledger; const names = { ing: 'Ingressos', spon: 'Patrocínio', tv: 'Direitos de TV', prem: 'Premiações', vend: 'Vendas/Empréstimos', comp: 'Compras/Multas', sal: 'Salários', viag: 'Viagens/Hospedagem', stad: 'Estádio', cust: 'Custeio do clube', base: 'Base/Obras', jus: 'Tribunais/Multas (STJD)' };
+  const L = G.ledger; const names = { ing: 'Ingressos', spon: 'Patrocínio', tv: 'Direitos de TV', prem: 'Premiações', vend: 'Vendas/Empréstimos', comp: 'Compras/Multas', sal: 'Salários', viag: 'Viagens/Hospedagem', stad: 'Estádio', cust: 'Custeio do clube', cot: 'Comissão técnica', base: 'Base/Obras', jus: 'Tribunais/Multas (STJD)' };
   if (sb === 'gas') b = pGastos();
   else if (sb === 'log') b = pLog();
   else if (sb === 'jur') b = pJur();
+  else if (sb === 'cot' && cotOn()) b = pCot();
   else if (sb === 'res') {
     const inc = Object.entries(L).filter(([k, v]) => v > 0).reduce((s, [, v]) => s + v, 0), exp = Object.entries(L).filter(([k, v]) => v < 0).reduce((s, [, v]) => s + v, 0);
     const mx = Math.max(1, ...Object.values(L).map(Math.abs));
@@ -10484,7 +10485,7 @@ function pFin() {
     b = panel('Patrocinador atual', '🤝', `<div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:18px">${nwe(t.spon.name)}</b><div class="mu">Bônus por título: ${money(t.spon.bonus)}</div></div><div class="num gold" style="font-size:26px">${money(t.spon.val)}/ano</div></div>`)
       + panelNP(OF_LIB ? 'Propostas de patrocínio <span style="margin-left:6px">' + mwFl(t, 12) + '</span>' : 'Propostas de patrocínio', '📝', G.sponOffers.map((o, i) => `<div class="rowb" style="cursor:default"><div class="g"><b>${nwe(o.name)}</b><div><small>Fixo ${money(o.val)}/ano • Bônus de título ${money(o.bonus)}</small></div></div><button class="btn sm" data-a="spon" data-i="${i}">Assinar</button></div>`).join(''));
   }
-  return subs([['gas', '💸 Gastos'], ['log', '🗺️ Logística'], ['res', 'Balanço'], ['est', 'Estádio'], ['spon', 'Patrocínio'], ['jur', '⚖️ Jurídico' + (tbOn(G.me) || jd().cs.some(c => c.c === G.me && c.st === 'den' && !c.def) ? ' (!)' : '')]], sb, 'fin') + b;
+  return subs([['gas', '💸 Gastos'], ['log', '🗺️ Logística']].concat(cotOn() ? [['cot', '👔 Comissão e CT']] : [], [['res', 'Balanço'], ['est', 'Estádio'], ['spon', 'Patrocínio'], ['jur', '⚖️ Jurídico' + (tbOn(G.me) || jd().cs.some(c => c.c === G.me && c.st === 'den' && !c.def) ? ' (!)' : '')]]), sb, 'fin') + b;
 }
 
 // ---------- JOGADOR CRIADO ----------
@@ -11339,10 +11340,10 @@ function liveCoach(it) {
         if (ids.length && roll((1.7 + y0 + (sty === 'pre' ? .6 : sty === 'ret' ? .2 : 0)) / 90)) { let id = R.pick(ids); if (yel[id]) id = R.pick(ids); if (!yel[id]) { const e = E('y', id); if (c.isV && roll(.015)) varMk(e, 'rc'); Q.push(e); } }
         if (mine && mk && !yel[mk.by] && ids.includes(mk.by) && roll(.4 / 90) && !Q.some(e => e.pid === mk.by)) Q.push(E('y', mk.by));
         if (!fr) { if (ids.length > 8 && roll(.07 / 90)) { const e = E('r', R.pick(ids)); if (c.isV && roll(.35)) varMk(e, 'rd'); Q.push(e); }
-          ids.forEach(id => { if (roll(.0075 / 90 * (amb.inj || 1) * (sty === 'pre' ? 1.5 : 1) * (en[id] < 55 ? 1.5 : 1)) && !Q.some(e => e.pid === id)) Q.push(E('i', id, { w: R.rnd(2, 9) })); }); } }
+          const ci = cotInj(teams[s]); ids.forEach(id => { if (roll(.0075 / 90 * ci * (amb.inj || 1) * (sty === 'pre' ? 1.5 : 1) * (en[id] < 55 ? 1.5 : 1)) && !Q.some(e => e.pid === id)) Q.push(E('i', id, { w: cotDur(teams[s], R.rnd(2, 9)) })); }); } }
       else if (c.yth && roll(1.1 / 90)) Q.push({ m: min, t: 'y', team: tms[s].id, s, name: pick(s).name });
     }
-    if (club) { const dr = [0, 1].map(s => { const mine = s === my, q = mine ? style : teams[s].style, m = mine ? ment : aiM; return .42 * (q === 'pre' ? 1.22 : q === 'ret' ? .88 : 1) * (m > 0 ? 1.15 : m < 0 ? .88 : 1) * (mine && call ? LV_CALL[call.i][3] : 1) * (amb.hot ? 1.2 : 1); });
+    if (club) { const dr = [0, 1].map(s => { const mine = s === my, q = mine ? style : teams[s].style, m = mine ? ment : aiM; return .42 * (q === 'pre' ? 1.22 : q === 'ret' ? .88 : 1) * (m > 0 ? 1.15 : m < 0 ? .88 : 1) * (mine && call ? LV_CALL[call.i][3] : 1) * (amb.hot ? 1.2 : 1) * cotTir(teams[s]); });
       lu.forEach((l, s) => l.forEach((id, i) => { if (id == null) return; const p = P(id); en[id] = Math.max(5, en[id] - dr[s] * (mk && mk.by === id ? 1.35 : 1) * (slots[s][i] === 'GL' ? .2 : 1) * (p.age >= 32 ? 1.15 : p.age <= 23 ? .93 : 1)); }));
       if (min === 60 || min === 68 || min === 76) { aiSub(opF); if (skipping) aiSub(my); } }
     const d = sc[opF] - sc[my]; if (min >= 72 && !aiM && d < 0 && d >= -2) { aiM = 1; log(min, '📢 O ' + tn(opF) + ' se lança ao ataque'); } else if (min >= 80 && !aiM && d === 1) { aiM = -1; log(min, '📢 O ' + tn(opF) + ' recua para segurar o placar'); } else if (aiM && d === 0) aiM = 0;
@@ -11700,6 +11701,7 @@ function playDay(out, ev0, quick, show) {   // depois do dia: monta a fila de ja
   if (G.achQ && G.achQ.length) queue.push(achModal);
   if (G.sackMsg && !G.fired) queue.push(sackModal);
   if (G.jobNew) queue.push(jobsModal);
+  if (G.cotd) queue.push(cotDone);   // obra do centro de treinamento entregue
   let nx = 0; try { nx = xQueue(quick); } catch (e) { NWERR.push('times extras: ' + e.message); }   // jogos ao vivo do time feminino, da Kings League e da Seleção
   try { arCheck(); } catch (e) { NWERR.push('confrontos: ' + e.message); }
   try { finAfter(out, ev0); } catch (e) { NWERR.push('final: ' + e.message); }
@@ -11755,7 +11757,7 @@ const A = {
   release(d) { const p = P(+d.id); openModal(`${X()}<h3>Dispensar ${p.name}?</h3><div class="mu">Multa rescisória: <b class="red">${money(p.wage * Math.max(1, p.contract) * .5)}</b></div><div class="sp"></div><button class="btn red" style="width:100%" data-a="releasego" data-id="${p.id}">Confirmar dispensa</button>`); },
   releasego(d) { const r = release(+d.id); if (r) alert2(r); else closeModal(); },
   acc(d) { const r = acceptOffer(+d.id); if (r) alert2(r); else render(); }, rej(d) { const o0 = G.offers.find(o => o.id === +d.id), p0 = o0 && P(o0.pid); if (o0 && p0 && T(o0.club)) { try { nwNow('uoffer_rej', { A: tmv(me()), B: tmv(T(o0.club)), P: p0.name, pos: NPOS[p0.pos], fee: money(o0.fee), $x: { pl: p0.id } }, 'mercado', [G.me, o0.club], 1); } catch (e) { } } G.offers = G.offers.filter(o => o.id !== +d.id); render(); },
-  youthup() { const t = me(), c = 15 * t.youthLvl; if (t.money < c) return alert2('Orçamento insuficiente.'); fin('base', -c); t.youthLvl++; render(); },
+  youthup() { if (cotOn()) return cotSecModal('bs'); const t = me(), c = 15 * t.youthLvl; if (t.money < c) return alert2('Orçamento insuficiente.'); fin('base', -c); t.youthLvl++; render(); },
   promote(d) { const r = promoteYouth(d.id); if (r) alert2(r); else render(); },
   expand() { const t = me(), c = 2 * 3.2 * (1 + t.cap / 60000); if (t.money < c) return alert2('Orçamento insuficiente.'); fin('base', -c); t.cap += 2000; pushNews('Estádio ampliado para ' + t.cap.toLocaleString('pt-BR') + ' lugares.', 'club'); nwNow('ustad', { A: tmv(t), cap: t.cap.toLocaleString('pt-BR') }, 'clube', [G.me], 1); render(); },
   spon(d) { const o = G.sponOffers[+d.i], t = me(); t.spon = { name: o.name, val: o.val, bonus: o.bonus, base: sponBase(t) }; pushNews('Novo patrocinador: ' + o.name + ' (' + money(o.val) + '/ano).', 'club'); nwNow('uspon', { A: tmv(t), sp: o.name, val: money(o.val) }, 'clube', [G.me], 1); render(); },
@@ -12697,7 +12699,7 @@ function abSolve(av, slots, val) {
   }
   return res.map(a => av[a].id);
 }
-const abRest = (p, d) => Math.max(0, Math.round((p.fg || 0) - d * (flOn() ? 15 : 6) * (p.age >= 32 ? .8 : p.age <= 23 ? 1.15 : 1)));   // desgaste depois de d dias de descanso
+const abRest = (p, d) => Math.max(0, Math.round((p.fg || 0) - d * cotRec(p) * (flOn() ? 15 : 6) * (p.age >= 32 ? .8 : p.age <= 23 ? 1.15 : 1)));   // desgaste depois de d dias de descanso
 const abGap = ev => G.abD ? Math.max(0, abDays(G.abD, ev.date)) : 0;
 function abPick(ev, m) {   // escolhe o time já contando o descanso até o dia do jogo
   const d = abGap(ev), keep = d ? me().squad.map(P).filter(p => p && p.fg).map(p => [p, p.fg]) : [];
@@ -13475,6 +13477,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="rivais.js"></script>
 <script src="base-real.js"></script>
 <script src="evolucao.js"></script>
+<script src="comissao.js"></script>
 <script src="mercado.js"></script>
 <script src="patrocinios.js"></script>
 <script src="reforcos.js"></script>
