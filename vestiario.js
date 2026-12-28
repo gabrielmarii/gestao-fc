@@ -57,6 +57,7 @@ function vtEnd(x, ok) {   // promessa cumprida ou quebrada
 function vtChk() {   // promessas que dependem de mercado e de prazo
   vtS().pr.slice().forEach(x => {
     const p = P(x.p), here = p && p.club === G.me;
+    const mu = !here && G.mrs && G.mrs.ev; if (mu && mu.k === 'gone' && mu.p === x.p) { vtS().pr = vtS().pr.filter(y => y !== x); vtLog(`${x.nm} saiu porque um rival pagou a multa. O grupo sabe que não foi culpa sua.`, 1); return; }
     if (x.k === 'fic') { if (!here) vtEnd(x, false); else if (G.date > x.by) vtEnd(x, true); return; }
     if (x.k === 'ven') {
       if (!here) return vtEnd(x, true); const o = G.offers.find(z => z.pid === x.p); if (o) { if (o.fee >= x.min) { x.o = o.id; x.oc = o.club; x.fee = o.fee; } return; }
@@ -203,3 +204,5 @@ Object.assign(A, {
   vtcap(d) { const r = vtSetCap(+d.id); if (!r) return; save(); openModal(`${X()}<h3>👑 Novo capitão</h3>${r.map(x => `<div class="msg">${nwe(x)}</div>`).join('')}<div class="sp"></div><button class="btn" style="width:100%" data-a="close">Continuar</button>`); },
   vtav() { const V = vtS(); V.av = V.av ? 0 : 1; save(); render(); }
 });
+// multa rescisória (contratos.js): jogador satisfeito resiste mais à investida de um rival, insatisfeito quer ir
+if (typeof mrWill === 'function') { const w0 = mrWill; mrWill = (p, b) => R.clamp(w0(p, b) - (vtOn() ? (vtH(p) - 60) * .007 : 0), .08, .95); }
