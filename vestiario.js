@@ -44,7 +44,7 @@ const vtLog = (tx, ok) => { const V = vtS(); V.log.unshift({ d: G.date, tx, ok: 
 const VTG = { G: 'gol', D: 'defesa', M: 'meio-campo', A: 'ataque' };
 const vtPr = (id, k) => vtS().pr.find(x => x.p === id && (!k || x.k === k));
 function vtProm(k, p, o) {
-  const V = vtS(); V.pr = V.pr.filter(x => !(x.p === p.id && (x.k === k || k === 'fic' && x.k === 'ven' || k === 'ven' && x.k === 'fic'))); V.pr.push(Object.assign({ k, p: p.id, nm: p.name, d: G.date }, o));
+  const V = vtS(); V.pr = V.pr.filter(x => !(x.p === p.id && (x.k === k || k === 'fic' && x.k === 'ven' || k === 'ven' && x.k === 'fic'))); V.pr.push(Object.assign({ k, p: p.id, nm: p.name, d: G.date, y: G.year }, o));
 }
 const vtPrTx = x => x.k === 'jog' ? `${x.need} jogos como titular nos próximos ${x.of}` : x.k === 'ref' ? `Contratar um reforço para ${x.g === 'G' ? 'o ' : x.g === 'M' ? 'o ' : x.g === 'A' ? 'o ' : 'a '}${VTG[x.g]}, com overall ${x.min} ou mais` : x.k === 'fic' ? 'Não vender nem emprestar' : 'Liberar se chegar uma proposta de ' + money(x.min) + ' ou mais';
 const vtPrSt = x => x.k === 'jog' ? `${x.n} de ${x.need} cumpridos • prazo: mais ${vtPl(x.of - x.m, 'jogo')}` : 'até ' + fd(x.by);
@@ -58,6 +58,7 @@ function vtChk() {   // promessas que dependem de mercado e de prazo
   vtS().pr.slice().forEach(x => {
     const p = P(x.p), here = p && p.club === G.me;
     const mu = !here && G.mrs && G.mrs.ev; if (mu && mu.k === 'gone' && mu.p === x.p) { vtS().pr = vtS().pr.filter(y => y !== x); vtLog(`${x.nm} saiu porque um rival pagou a multa. O grupo sabe que não foi culpa sua.`, 1); return; }
+    if (x.k === 'fic' && !here && x.y !== G.year && !(p && p.club)) { vtS().pr = vtS().pr.filter(y => y !== x); return; }   // aposentou ou acabou o contrato na virada do ano
     if (x.k === 'fic') { if (!here) vtEnd(x, false); else if (G.date > x.by) vtEnd(x, true); return; }
     if (x.k === 'ven') {
       if (!here) return vtEnd(x, true); const o = G.offers.find(z => z.pid === x.p); if (o) { if (o.fee >= x.min) { x.o = o.id; x.oc = o.club; x.fee = o.fee; } return; }
@@ -205,4 +206,5 @@ Object.assign(A, {
   vtav() { const V = vtS(); V.av = V.av ? 0 : 1; save(); render(); }
 });
 // multa rescisória (contratos.js): jogador satisfeito resiste mais à investida de um rival, insatisfeito quer ir
+{ const r0 = renew; renew = function (id, y) { r0(id, y); if (vtOn()) vtAdd(P(id), 6); }; }   // contrato novo agrada
 if (typeof mrWill === 'function') { const w0 = mrWill; mrWill = (p, b) => R.clamp(w0(p, b) - (vtOn() ? (vtH(p) - 60) * .007 : 0), .08, .95); }
