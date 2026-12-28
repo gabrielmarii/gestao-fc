@@ -10870,9 +10870,9 @@ function pchMake(o) {
   window.__cam = () => { cmN = esCam(); cam.z = 1; camTo(1); if (cmB) cmB(); };
   const draw = () => {
     if (!TR) return field(); if (!TR.t && !scn()) { trEnd(); return field(); }
-    TR.t += TR.l ? Math.min(.05, (last - TR.l) / 1000) : .001; TR.l = last; if (TR.go && TR.t > 2.6 || K > 1) TR.k += K > 1 ? .08 : .026; if (TR.k >= 1) { trEnd(); return field(); }
+    TR.t += TR.l ? Math.min(.05, (last - TR.l) / 1000) : .001; TR.l = last; if (TR.go && TR.t > 2.6 || K > 1) TR.k += K > 1 ? .08 : .026; else TR.u = TR.t; if (TR.k >= 1) { trEnd(); return field(); }
     if (TR.k > .7) field(); else if (fr++ % 20 === 0) size(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); const al = TR.k > .7 ? (1 - TR.k) / .3 : 1; cx.save(); cx.globalAlpha = al;
-    if (!SC.tour(cx, W, HH, dpr, TR.t, TR.k)) { cx.restore(); trEnd(); return field(); } if (WT) WT.sky(cx, W, HH, TR.t); cx.restore(); SC.card(cx, W, HH, NM.join(' x ') + (PB && PB.n && !PB.cl ? ' • ' + Number(PB.n).toLocaleString('pt-BR') + ' torcedores' : ''), al * Math.min(1, TR.t * 2), kit[0][0]);
+    if (!SC.tour(cx, W, HH, dpr, TR.u || TR.t, TR.k)) { cx.restore(); trEnd(); return field(); } if (WT) WT.sky(cx, W, HH, TR.t); cx.restore(); SC.card(cx, W, HH, NM.join(' x ') + (PB && PB.n && !PB.cl ? ' • ' + Number(PB.n).toLocaleString('pt-BR') + ' torcedores' : ''), al * Math.min(1, TR.t * 2), kit[0][0]);
   };
   const field = () => {
     if (fr++ % 20 === 0) { size(); if (cmB) cmB(); } cx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -10882,7 +10882,7 @@ function pchMake(o) {
     if (S3) { if (FAN) FAN.draw(cx, { E: VW, W, H: HH, d: dpr, t: clock, hot: HOT, s: pos, st: sb, nob: 1 }); }
     else if (ST) { stands(mx, my, fw, fh); if (FAN) FAN.draw(cx, { E: VW, W, H: HH, d: dpr, t: clock, hot: !!big && net > 0, s: pos, y1: my * (SK ? .5 : .62), x1: mx * .55, dir: D((SMO && SMO.my) || 0) }); } else { cx.fillStyle = '#1b7339'; cx.fillRect(0, 0, W, HH); }
     if (SK) { const bh = HH * .056, bx0 = ST ? mx * .55 : 0, by0 = ST ? my * .5 : HH * .008; SK.boards(cx, bx0, W - bx0 * 2, by0, HH - by0 - bh, bh, dpr, clock, big && !vr, pos); SK.grass(cx, X(0), Y(0), fw, fh, dpr); }
-    else { const ns = KL ? 8 : 12; cx.fillStyle = '#20813f'; for (let i = 0; i < ns; i += 2) cx.fillRect(X(i / ns), Y(0), fw / ns, fh); } wxField(X, Y, fw, fh);
+    else { const ns = KL ? 8 : 12; cx.fillStyle = '#20813f'; for (let i = 0; i < ns; i += 2) cx.fillRect(X(i / ns), Y(0), fw / ns, fh); } const LG = { x: X(0), y: Y(0), fw, fh, W, H: HH, d: dpr }; if (S3) S3.sombra(cx, LG); wxField(X, Y, fw, fh);
     cx.strokeStyle = 'rgba(255,255,255,.78)'; cx.lineWidth = Math.max(1, W / 360); cx.strokeRect(X(0), Y(0), fw, fh);
     cx.beginPath(); cx.moveTo(X(.5), Y(0)); cx.lineTo(X(.5), Y(1)); cx.stroke();
     cx.beginPath(); cx.arc(X(.5), Y(.5), (KL ? 3 : 9.15) * sy * fh, 0, 7); cx.stroke(); cx.fillStyle = 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(X(.5), Y(.5), 1.6, 0, 7); cx.fill();
@@ -10894,7 +10894,7 @@ function pchMake(o) {
       const hot = net > 0 && D(pos) * (side ? 1 : -1) > 0, gx = X(f(0)), gd = W * .0315, dir = side ? 1 : -1; if (J.d3()) { J.goal(side, { x: gx, y: Y(.5), w: gw * fh / 2, d: gd * 1.35, m: dir, k: hot ? net : 0, by: (nety - .5) / gw + .5 }); return; } J.net(cx, gx, Y(.5 - gw / 2), gd, gw * fh, dir, hot ? net : 0, (nety - .5) / gw + .5);
       cx.save(); cx.strokeStyle = '#fff'; cx.lineWidth = Math.max(1.8, W / 230); cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(gx + dir * gd * .25, Y(.5 - gw / 2)); cx.lineTo(gx, Y(.5 - gw / 2)); cx.lineTo(gx, Y(.5 + gw / 2)); cx.lineTo(gx + dir * gd * .25, Y(.5 + gw / 2)); cx.stroke(); cx.restore(); });
     const pr = Math.max(5.5, Math.min(W, HH * RAT) * (KL ? .027 : .0205)), nf = SK && !SK.S.up ? f => SK.font(f, Math.max(600, SK.S.fw)) : f => `700 ${f}px Rajdhani,'Arial Narrow',system-ui,sans-serif`, V = { X, Y, r: pr, z: dpr * (CZ > 1.05 || J.hd ? 1.32 : 1), d: dpr, vw: VW, fh, W, H: HH, hold: hold || (mode === 'wait' ? fsh : null), ring: !rp && (mode === 'play' || mode === 'wait' || mode === 'still'), hop: big && net > 0 ? pos : -1, font: nf }; J.gap = pr * (J.d3() ? 2 : J.hd ? 2.35 : 2.06) / fw;
-    const bk = J.d3(); J.floor(cx, V); if (!rp && !o.film) J.refs(cx, V, refs); if (bk) J.ball(cx, V, ball, WK === 'nev'); if (WT) J.mud = WT.mud; J.players(cx, V); if (WT) WT.over(cx, V, ALL, { x: ball.x, y: ball.y, z: ball.z, v: J.bv || 0 }, clock); J.spark(cx, V);
+    const bk = J.d3(); J.floor(cx, V); if (!rp && !o.film) J.refs(cx, V, refs); if (bk) J.ball(cx, V, ball, WK === 'nev'); if (WT) J.mud = WT.mud; if (S3 && !KL) S3.cantos(cx, LG, VW, clock); J.players(cx, V); if (WT) WT.over(cx, V, ALL, { x: ball.x, y: ball.y, z: ball.z, v: J.bv || 0 }, clock); J.spark(cx, V);
     cx.save(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); const pr0 = pr; marks.forEach(m => { const pr = pr0 * VW.k, [x, y0] = VW.at(X(m.p.x + m.p.ox), Y(m.p.y + m.p.oy)), y = y0 - pr0 * VW.up * (J.d3() ? 4.5 : 2.3), age = clock - (m.c0 == null ? (m.c0 = clock) : m.c0), e = Math.min(1, age * 5), k = e < 1 ? e * (2.2 - 1.2 * e) : 1;
       if (m.k === 'y' || m.k === 'r') { cx.save(); cx.translate(x, y); cx.rotate(-.12); cx.scale(k * 1.15, k * 1.15); cx.fillStyle = m.k === 'r' ? '#e53935' : '#ffd23f'; cx.fillRect(-pr * .5, -pr * .75, pr, pr * 1.5); cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(-pr * .5, -pr * .75, pr * .32, pr * 1.5); cx.strokeStyle = '#111'; cx.lineWidth = 1; cx.strokeRect(-pr * .5, -pr * .75, pr, pr * 1.5); cx.restore(); }
       else if (m.k === 'i') { const q = pr * .82 * k; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, q, 0, 7); cx.fill(); cx.strokeStyle = '#e53935'; cx.lineWidth = q * .42; cx.beginPath(); cx.moveTo(x - q * .55, y); cx.lineTo(x + q * .55, y); cx.moveTo(x, y - q * .55); cx.lineTo(x, y + q * .55); cx.stroke(); }
@@ -13479,7 +13479,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="bonecos.js"></script>
 <script src="campinho.js"></script>
 <script src="lances.js"></script>
-<script src="estadio.js"></script><script src="arenas-dados.js"></script><script src="arenas.js"></script>
+<script src="estadio.js"></script><script src="arenas-dados.js"></script><script src="arenas.js"></script><script src="arenas-cena.js"></script>
 <script src="momentos.js"></script>
 <script src="preparo.js"></script>
 <script src="arte.js"></script>

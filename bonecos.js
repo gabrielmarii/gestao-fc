@@ -57,8 +57,8 @@ function bnMesh() {
 const bnGol = (w, d, h, m) => [[0, 0, -w], [0, 0, w], [0, h, -w], [0, h, w], [m * d, 0, -w], [m * d, 0, w], [m * d * .5, h * .94, -w], [m * d * .5, h * .94, w]];   // cantos do gol; w: meia largura, m: lado do fundo
 function bnRede(C, m, k, by, tm) {   // fios da rede; k: quanto ela estufa (1 a 0) em by (0 a 1 da largura)
   const L = [], P_ = (a, b, c, d, u, v, f) => { const q = [0, 1, 2].map(i => (C[a][i] * (1 - u) + C[b][i] * u) * (1 - v) + (C[c][i] * (1 - u) + C[d][i] * u) * v); if (f && k > 0) q[0] += m * .75 * k * Math.sin(v * 3.1416) * Math.exp(-Math.pow((u - by) * 3.4, 2)) * (1 + .3 * Math.sin(tm * 30)); return q; };
-  const pan = (a, b, c, d, nu, nv, f) => { const e = (p, q) => { [p, q].forEach(x => L.push(x[0], x[1], x[2], 0, 1, 0, 0, 0, 0, .5, .5)); }; for (let i = 0; i <= nu; i++) for (let j = 0; j < nv; j++) e(P_(a, b, c, d, i / nu, j / nv, f), P_(a, b, c, d, i / nu, (j + 1) / nv, f)); for (let j = 0; j <= nv; j++) for (let i = 0; i < nu; i++) e(P_(a, b, c, d, i / nu, j / nv, f), P_(a, b, c, d, (i + 1) / nu, j / nv, f)); };
-  pan(6, 7, 4, 5, 12, 7, 1); pan(2, 3, 6, 7, 12, 3); pan(2, 6, 0, 4, 3, 7); pan(3, 7, 1, 5, 3, 7); return new Float32Array(L);
+  const lim = v => Math.max(0, Math.min(1, v)), pan = (a, b, c, d, nu, nv, f) => { const e = (u, v, x, y) => { [P_(a, b, c, d, lim(u), lim(v), f), P_(a, b, c, d, lim(x), lim(y), f)].forEach(x => L.push(x[0], x[1], x[2], 0, 1, 0, 0, 0, 0, .5, .5)); }; for (let j = 0; j < nv; j++) for (let i = 0; i <= nu; i++) { const x = (i + (j % 2 ? .5 : 0)) / nu, y = j / nv, h = 1 / nv; if (x > 1.01) continue; e(x, y + h * .36, x, y + h); [-1, 1].forEach(s => e(x, y + h * .36, x + s * .5 / nu, y)); } e(0, 0, 0, 1); e(1, 0, 1, 1); e(0, 1, 1, 1); };   // malha de seis lados
+  pan(6, 7, 4, 5, 13, 8, 1); pan(2, 3, 6, 7, 13, 4); pan(2, 6, 0, 4, 4, 8); pan(3, 7, 1, 5, 4, 8); return new Float32Array(L);
 }
 
 // ===================== textura =====================
