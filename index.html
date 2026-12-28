@@ -11972,7 +11972,7 @@ function jurMkBanner() {
   if (w) return jurBox('ok', `📜 <b>Janela aberta</b> (${w[2]}) até ${fd(janEnd(w))}: faltam ${daysTo(G.date, janEnd(w))} dia(s). Reforços jogam depois de publicados no ${bidName(t)}.`);
   const nx = janNext(G.date, t); return jurBox('err', `📜 <b>Janela fechada.</b> A ${nx.w[2]} abre em ${fd(nx.d)}. Até lá, só atletas livres (até ${fd(livLim(t))}).`);
 }
-{ const _pm = pMarket; pMarket = function () { return `<div style="padding:0 2px">${jurMkBanner()}</div>` + _pm(); }; }
+{ const _pm = pMarket; pMarket = function () { return `<div class="mkb" style="padding:0 2px">${jurMkBanner()}</div>` + _pm(); }; }
 const BIDC = { def: '#4DA3FF', emp: '#F0BE4B', liv: '#2DD36F', ren: '#9AA4B2', pro: '#B07CFF', res: '#EF5B5B', vol: '#9AA4B2' };
 function jurBidView() {
   const J = jd(), t = me(), u = ui(), w = janNow(G.date, t), mine = u.jbf !== 'all';
