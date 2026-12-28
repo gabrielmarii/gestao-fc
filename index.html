@@ -2366,7 +2366,7 @@ function addDays(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(
 function money(v) {
   const s = v < 0 ? '-' : ''; v = Math.abs(v);
   if (v >= 1) return s + 'R$' + (v >= 100 ? Math.round(v) : (Math.round(v * 10) / 10).toString().replace('.', ',')) + 'M';
-  return s + 'R$' + Math.round(v * 1000) + 'K';
+  const k = Math.round(v * 1000); return k ? s + 'R$' + k + 'K' : 'R$0';
 }
 
 // ---------- criação ----------
@@ -7450,12 +7450,12 @@ function nwsModal(id) {
   ${rl ? `<div class="lab">Veja também</div>${rl}` : ''}<div class="nwfic">Notícia fictícia gerada pela simulação do jogo. ${o[0]} é um portal inventado.</div><button class="btn" style="width:100%" data-a="close">Fechar</button></div>`);
 }
 // ---- notificações dentro do jogo (só depois que a partida ao vivo e os avisos fecham, para não revelar o resultado) ----
-function nwFlash(msg) { let b = document.getElementById('ntf'); if (!b) { b = document.createElement('div'); b.id = 'ntf'; document.body.appendChild(b); } b.innerHTML = `<div class="nti" style="--cc:#2dff5a"><span>${nwe(msg)}</span></div>`; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 2200); }
+function nwFlash(msg) { let b = document.getElementById('ntf'); if (!b) { b = document.createElement('div'); b.id = 'ntf'; document.body.appendChild(b); } b.innerHTML = `<div class="nti" style="--cc:#2dff5a"><span>${nwe(msg)}</span></div>`; b.classList.add('on'); b.fl = 1; clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 2200); }
 function nwToast() {
-  const ids = NTQ.splice(0); if (!G || !nwCfg().nt) return; const its = ids.map(i => (G.nw || []).find(x => x.i === i)).filter(Boolean).slice(0, 3); if (!its.length) return;
+  const ids = NTQ.splice(0); if (!G || !nwCfg().nt) return; const its = ids.map(i => (G.nw || []).find(x => x.i === i)).filter(Boolean), ph = pcPhone(), ph1 = ph || gfcLand(); if (!its.length || (ph && $('#modal .sheet'))) return;
   let b = document.getElementById('ntf'); if (!b) { b = document.createElement('div'); b.id = 'ntf'; document.body.appendChild(b); }
-  b.innerHTML = EI(its.map(n => `<div class="nti" data-a="nws" data-id="${n.i}" style="--cc:${NWC[nwCat(n)][1]}"><b>🔔 Zona Mista • ${NWCS[nwCat(n)]}</b><span>${nwe(n.h)}</span></div>`).join(''));
-  b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 8000);
+  b.innerHTML = EI(its.slice(0, ph1 ? 1 : 3).map(n => `<div class="nti" data-a="nws" data-id="${n.i}" style="--cc:${NWC[nwCat(n)][1]}"><b>🔔 Zona Mista • ${NWCS[nwCat(n)]}${ph1 && its.length > 1 ? ' • mais ' + (its.length - 1) : ''}</b><span>${nwe(n.h)}</span></div>`).join(''));
+  b.classList.add('on'); clearTimeout(b._t); b.fl = 0; b._t = setTimeout(() => b.classList.remove('on'), ph ? 5000 : 8000);
 }
 
 // ===================== PRÊMIOS OFICIAIS POR CAMPEONATO =====================
@@ -8248,6 +8248,27 @@ const APP = () => $('#app');
 
 // ---------- ícones de linha (trocam os emojis na hora de desenhar a tela) ----------
 const _IP = {
+  brain: '<path d="M12 5a3 3 0 0 0-5.7-1.2A3.5 3.5 0 0 0 4 9a3.6 3.6 0 0 0 .3 5.6A3.6 3.6 0 0 0 8 20a3 3 0 0 0 4-1zM12 5a3 3 0 0 1 5.7-1.2A3.5 3.5 0 0 1 20 9a3.6 3.6 0 0 1-.3 5.6A3.6 3.6 0 0 1 16 20a3 3 0 0 1-4-1M8 9.5c1.6 0 2.5-.8 2.5-2M16 14c-1.6 0-2.5.8-2.5 2"/>',
+  bot: '<path d="M6 8h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM12 8V4M9 13h0M15 13h0M9.5 16h5M1.5 12v3M22.5 12v3"/>',
+  gem: '<path d="M7 4h10l4 5-9 11L3 9zM3 9h18M9.5 9 12 20l2.5-11L12 4z"/>',
+  film: '<path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 9l-.7-3.2L19 3l.7 3zM8.5 5l2 3.5M13.5 4l2 3.5"/>',
+  lock: '<path d="M6 11h12v9H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/>',
+  batt: '<path d="M4 8h13a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2zM22 11v2M6 11v2"/>',
+  map: '<path d="m3 6 6-2.5 6 2.5 6-2.5V18l-6 2.5L9 18l-6 2.5zM9 3.5V18M15 6v14.5"/>',
+  bag: '<path d="M5 8h14v12H5zM9 8V4h6v4M9 8v12M15 8v12"/>',
+  bus: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11H4zM4 12h16M7 17v2.5M17 17v2.5M7.5 14.5h0M16.5 14.5h0"/>',
+  plane: '<path d="M21 4c-1.200-1.200-3-.8-4.200.4L13.5 7.700 5 5.5 3.5 7l7 3.700-3.5 3.5-2.700-.4L3 15.100l3.800 2.100L8.900 21l1.300-1.300-.4-2.700 3.5-3.5 3.700 7 1.5-1.5-2.200-8.5 3.300-3.300C20.800 6 21.200 5 21 4z"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="m5.800 5.800 12.400 12.400"/>',
+  scale: '<path d="M12 3v17M8 20h8M5 6h14M5 6l-3 7a3 3 0 0 0 6 0zM19 6l-3 7a3 3 0 0 0 6 0z"/>',
+  sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.200 4.200 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
+  mic: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/>',
+  book: '<path d="M12 6c-2.5-1.700-5.5-2-9-1.5V18c3.5-.5 6.5-.2 9 1.5 2.5-1.700 5.5-2 9-1.5V4.5C17.5 4 14.5 4.300 12 6zM12 6v13.5"/>',
+  pad: '<path d="M7 7h10a5 5 0 0 1 5 5l-.6 4.200a2.300 2.300 0 0 1-4.100 1L15.5 15h-7l-1.800 2.200a2.300 2.300 0 0 1-4.100-1L2 12a5 5 0 0 1 5-5zM7.5 9.800v3.400M5.800 11.5h3.400M15.5 10.5h0M17.5 12.5h0"/>',
+  dice: '<path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h0M15.5 8.5h0M12 12h0M8.5 15.5h0M15.5 15.5h0"/>',
+  bolt: '<path d="M13 2.5 4.5 13.5H11L10 21.5l9-11.5h-6.5z"/>',
+  brush: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.600-2.200-.6-1.700.3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10zM7.5 12h0M9.5 8h0M14.5 8h0"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.800 2.100c-.9.5-1.300 1-1.300 1.900M12 16.800h0"/>',
+  horn: '<path d="M4 10v4h3l9 4V6l-9 4zM7 14v5h3v-3.800M19 10a3 3 0 0 1 0 4"/>',
   ball: '<circle cx="12" cy="12" r="9"/><path d="m12 8 3.5 2.5-1.3 4h-4.4l-1.3-4zM12 3v5M20.5 9.5l-5 1M17 19l-2.8-4.5M7 19l2.8-4.5M3.5 9.5l5 1"/>',
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   medal: '<circle cx="12" cy="14.5" r="5.5"/><path d="M8.2 3h3.2L12 8M15.8 3h-3.2L12 8"/>',
@@ -8306,7 +8327,9 @@ const EMO = {
   '📈': _svg('trend'), '📋': _svg('clipboard'), '📰': _svg('news'), '🔔': _svg('bell'), '🆓': _svg('tag'), '🗞': _svg('news'), '📜': _svg('scroll'), '✅': _svg('check', 'ok'), '🌵': _svg('sun'), '🌿': _svg('leaf'), '🌱': _svg('leaf'),
   '💼': _svg('briefcase'), '📡': _svg('signal'), '📱': _svg('phone'), '▶': _svg('play'), '✕': _svg('x'), '⚙': _svg('sliders'), '🧭': _svg('compass'), '🏷': _svg('tag'), '🔍': _svg('search'),
   '🛡': _svg('shield'), '🏠': _svg('home'), '⏩': _svg('skip'), '⏭': _svg('skip'), '⏸': _svg('pause'), '🥅': _svg('target'), '🏁': _svg('flag'), '🪑': _svg('seat'), '📨': _svg('mail'),
-  '🎟': _svg('ticket'), '📝': _svg('edit'), '✍': _svg('edit'), '💾': _svg('save'), '⚠': _svg('alert'), '▾': _svg('chevronD'), 'ℹ': _svg('info'), '🎓': _svg('cap', 'go'), '💧': _svg('drop')
+  '🎟': _svg('ticket'), '📝': _svg('edit'), '✍': _svg('edit'), '💾': _svg('save'), '⚠': _svg('alert'), '▾': _svg('chevronD'), 'ℹ': _svg('info'), '🎓': _svg('cap', 'go'), '💧': _svg('drop'),
+  '🧠': _svg('brain', 'go'), '🤖': _svg('bot', 'go'), '💎': _svg('gem', 'go'), '✉': _svg('mail', 'go'), '🎬': _svg('film'), '🔎': _svg('search'), '🔒': _svg('lock'), '🔋': _svg('batt'), '💸': _svg('coins', 'go'), '🗺': _svg('map'), '🧳': _svg('bag', 'go'), '🚌': _svg('bus'), '✈': _svg('plane'),
+  '⛔': _svg('ban'), '⚖': _svg('scale'), '❔': _svg('help'), '❓': _svg('help'), '🎯': _svg('target'), '🔊': _svg('sound', 'go'), '🎙': _svg('mic', 'go'), '📖': _svg('book', 'go'), '🎮': _svg('pad', 'go'), '🎲': _svg('dice'), '💪': _svg('bolt'), '🎨': _svg('brush', 'go'), '📣': _svg('horn')
 };
 const _EMO_RE = new RegExp('(<[^>]*>)|(' + Object.keys(EMO).join('|') + ')[\\uFE0F\\uFE0E]?', 'gu');
 const EI = h => String(h).replace(_EMO_RE, (m, tag, e) => tag ? tag : (EMO[e] || m));
@@ -9165,6 +9188,7 @@ function applyTheme(k) {
 // ---------- computador: telas largas e dicas de atalho (as teclas ficam no fim do arquivo) ----------
 const PC_MQ = window.matchMedia('(min-width:1100px)'), PC_FINE = window.matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)');
 const PC_WIDE_LIVE = window.matchMedia('(min-width:900px),(orientation:landscape) and (max-height:500px)');   // partida ao vivo com campo e lances lado a lado
+const pcPhone = () => !gfcLand() && innerWidth < 900;   // celular (ou janela estreita) em pé
 const pcWide = () => PC_MQ.matches, pcDrag = () => PC_FINE.matches ? ' draggable="true"' : '';
 const pcK = n => `<kbd>${n + 1}</kbd>`;
 // legenda de atalhos do rodapé (só em tela larga)
@@ -9178,7 +9202,7 @@ function sqCmp(k, d, S) {   // d = 1 inverte a ordem natural da coluna; empate d
 }
 const sortTh = (act, k, l, cur, d, S, c) => `<th class="${c || ''}${cur === k ? ' so' : ''}" data-a="${act}" data-k="${k}" title="Ordenar por ${S[k][0].toLowerCase()}">${l}${cur === k ? (S[k][2] ? 1 : 0) ^ (d ? 1 : 0) ? ' ▴' : ' ▾' : ''}</th>`;
 // ---------- modal ----------
-function openModal(html, k) { const o = k && thOf(k); $('#modal').innerHTML = EI(`<div class="ov" data-a="ovclose"><div class="sheet${html.includes('id="mn"') ? ' live' : o ? '' : ' pap'}" id="sheet"${o ? ` style="${o.css}"` : ''}>${html}</div></div>`); }
+function openModal(html, k) { const nt = document.getElementById('ntf'); if (nt && !nt.fl) nt.classList.remove('on');   /* o aviso de notícia não cobre janela nem placar */ const o = k && thOf(k); $('#modal').innerHTML = EI(`<div class="ov" data-a="ovclose"><div class="sheet${html.includes('id="mn"') ? ' live' : o ? '' : ' pap'}" id="sheet"${o ? ` style="${o.css}"` : ''}>${html}</div></div>`); }
 function closeModal() { clearInterval(liveTimer); liveTimer = null; cpD = null; $('#modal').innerHTML = ''; render(); const f = queue.shift(); if (f) setTimeout(() => nextModal(f), 60); }
 function nextModal(f) {   // próxima janela da fila; se ela falhar ou não tiver o que mostrar, a fila segue em vez de travar a tela
   try { f(); } catch (e) { NWERR.push('janela: ' + e.message); $('#modal').innerHTML = ''; }
@@ -9221,13 +9245,16 @@ function render() {
   const P_ = { home: pHome, cal: pCal, comp: pComp, squad: pSquad, fin: pFin, set: pSet }[u.page];
   body = P_();
   const y = window.scrollY;
-  APP().className = 'game' + (u.page === 'home' && u.tab === 'next' ? ' fit' : '');
+  APP().className = 'game' + (u.page === 'home' ? u.tab === 'next' ? ' fit' : '' : ' hdc');   // hdc: topo baixo no celular, fora do Início
   APP().innerHTML = EI(header() + `<main class="pg pg-${u.page}">${body}</main>` + actBar() + navBar());
   applyTheme(ctxKey());
   document.querySelectorAll('.tl').forEach(e => { e.scrollLeft = 1e5; });
-  document.querySelectorAll('.tabs').forEach(tb => { const on = tb.querySelector('.tab.on'); if (on) tb.scrollLeft = Math.max(0, on.getBoundingClientRect().left - tb.getBoundingClientRect().left + tb.scrollLeft - (tb.clientWidth - on.offsetWidth) / 2); });
+  tabsUp();
   if (lastPage !== u.page) { window.scrollTo(0, 0); lastPage = u.page; } else window.scrollTo(0, y);
   if (u.page === 'home' && u.tab === 'next') dlUp();
+}
+function tabsUp() {   // leva a aba ou o filtro escolhido para a parte visível da fila: primeiro mede todas, depois rola
+  [...document.querySelectorAll('#app .tabs,#app .subs')].map(tb => { const on = tb.scrollWidth > tb.clientWidth + 1 && tb.querySelector('.tab.on,.chip.on'); return on && [tb, on.getBoundingClientRect().left - tb.getBoundingClientRect().left + tb.scrollLeft - (tb.clientWidth - on.offsetWidth) / 2]; }).forEach(x => { if (x) x[0].scrollLeft = Math.max(0, x[1]); });
 }
 const panel = (title, icon, body, right) => `<div class="panel"><div class="ph"><span style="font-size:20px">${icon}</span><h2>${title}</h2>${right ? `<span class="r">${right}</span>` : ''}</div><div class="pb">${body}</div></div>`;
 const panelNP = (title, icon, body, right) => `<div class="panel"><div class="ph"><span style="font-size:20px">${icon}</span><h2>${title}</h2>${right ? `<span class="r">${right}</span>` : ''}</div>${body}</div>`;
@@ -9543,7 +9570,7 @@ function tH2H() {
   const rec = h.rec.filter(r => filt === 'all' || (filt === 'home' ? r.h === G.me : r.a === G.me)).slice(0, 8);
   const opts = G.teams.filter(x => { const gg = t.h2h[x.id] ? t.h2h[x.id].w + t.h2h[x.id].d + t.h2h[x.id].l : 0; return x.id !== G.me && (x.id === oid || gg > 0 || (!x.ext && !(x.div >= 3 && x.div !== t.div))); }).sort((a, b) => b.rep - a.rep).map(x => `<option value="${x.id}" ${x.id === oid ? 'selected' : ''}>${x.name}</option>`).join('');
   return panel('Histórico de Confrontos', '📊', `<select class="sel" style="max-width:100%;width:100%;margin-bottom:10px" data-c="h2h">${opts}</select>
-  <div class="h2h"><div style="grid-column:span 1">${crest(t, 54)}<div class="tn"><b>${t.name}</b></div></div><div><div class="num neon">${h.w}</div><div class="mu">Vitórias</div></div><div><div class="num">${h.d}</div><div class="mu">Empates</div></div><div><div class="num" style="color:#ccc">${h.l}</div><div class="mu">Vitórias</div></div><div>${crest(opp, 54)}<div><b>${opp.name}</b></div></div></div><div class="mu" style="text-align:center;margin-top:6px">Total de jogos: ${tot}</div>`)
+  <div class="h2h"><div>${crest(t, 54)}<div class="tn"><b>${t.name}</b></div></div><div><div class="num neon">${h.w}</div><div class="mu">Vitórias</div></div><div><div class="num">${h.d}</div><div class="mu">Empates</div></div><div><div class="num" style="color:#ccc">${h.l}</div><div class="mu">Vitórias</div></div><div>${crest(opp, 54)}<div><b>${opp.name}</b></div></div></div><div class="mu" style="text-align:center;margin-top:6px">Total de jogos: ${tot}</div>`)
     + panelNP('Últimos Confrontos', '🕑', `<div style="padding:8px 10px"><select class="sel" data-c="h2hf"><option value="all">Todos os Jogos</option><option value="home" ${filt === 'home' ? 'selected' : ''}>Em casa</option><option value="away" ${filt === 'away' ? 'selected' : ''}>Fora</option></select></div>
   <table class="tbl"><tr><th>Data</th><th class="l">Competição</th><th>${t.short}</th><th>Placar</th><th>${opp.short}</th></tr>${rec.map(r => { const mh = r.h === G.me; return `<tr><td style="font-size:12px">${fd(r.date)}</td><td class="l" style="font-size:12px">${r.comp.replace('Brasileirão ', 'Brasileirão ')}</td><td>${crest(t, 22)}</td><td class="num" style="font-size:18px">${mh ? r.hg + ' - ' + r.ag : r.ag + ' - ' + r.hg}</td><td>${crest(opp, 22)}</td></tr>`; }).join('') || '<tr><td colspan=5 class="mu">Sem jogos.</td></tr>'}</table>`);
 }
@@ -9811,7 +9838,7 @@ function calRow(x) {
   const trv = x.tp ? ` • ${tripIc(x.tp)} ${kmS(x.tp.km)}` : '';
   const bc = !x.done && !x.yth ? ' • 📺 ' + bcOf(x.um.k, x.ev, x.um.h, x.um.a).join(', ') : '';
   const lg = compLogo(x.done ? '' : x.um.k, x.comp);
-  return `<div class="rowb" data-a="club" data-id="${x.opp}"><div style="width:44px;font-weight:700;font-size:13px">${fd(x.done ? x.m.date : x.ev.date).slice(0, 5)}</div><div class="g" style="min-width:0"><div>${lg ? lg + ' ' : ''}${x.yth ? 'Base • ' : ''}${x.comp}${x.nxt ? ' <span class="badge b-c">próximo</span>' : ''}${x.dbl ? ' <span class="badge b-s">rodada dupla</span>' : ''}${aj ? ' <span class="badge b-i">' + (aj.to < aj.from ? 'antecipado' : 'remarcado') + '</span>' : ''}</div><small>${aj ? 'Era em ' + fd(aj.from).slice(0, 5) + ' (' + aj.why + ') • ' : ''}${where}${trv}${x.done && x.m.att ? ' • público ' + x.m.att.toLocaleString('pt-BR') : ''}${bc}</small></div><div class="cl"><b>${o.short}</b>${crest(o, 24)}</div>${x.done ? `<span class="num" style="font-size:18px;width:46px;text-align:right">${sc}</span><i class="cr ${x.m.r}">${x.m.r}</i>` : ''}</div>`;
+  return `<div class="rowb" data-a="club" data-id="${x.opp}"><div style="width:44px;font-weight:700;font-size:13px">${fd(x.done ? x.m.date : x.ev.date).slice(0, 5)}</div><div class="g" style="min-width:0"><div>${lg ? lg + ' ' : ''}${x.yth ? 'Base • ' : ''}${x.comp}${x.nxt ? ' <span class="badge b-c">próximo</span>' : ''}${x.dbl ? ' <span class="badge b-s bdd">rodada dupla</span>' : ''}${aj ? ' <span class="badge b-i">' + (aj.to < aj.from ? 'antecipado' : 'remarcado') + '</span>' : ''}</div><small>${aj ? 'Era em ' + fd(aj.from).slice(0, 5) + ' (' + aj.why + ') • ' : ''}${where}${trv}${x.done && x.m.att ? ' • público ' + x.m.att.toLocaleString('pt-BR') : ''}${bc}</small></div><div class="cl"><b>${o.short}</b>${crest(o, 24)}</div>${x.done ? `<span class="num" style="font-size:18px;width:46px;text-align:right">${sc}</span><i class="cr ${x.m.r}">${x.m.r}</i>` : ''}</div>`;
 }
 // ---------- todos os campeonatos: datas e fases ----------
 const CALG = [['Brasil', ['liga', 'b', 'bpo', 'c', 'd', 'copa', 'sup', 'est', 'ne', 'verde', 'ss']], ['Estaduais', UFK], ['América do Sul e mundo', ['libp', 'lib', 'sulap', 'sula', 'rec', 'mund', 'inter', 'wc', 'ca', 'euro', 'fz', 'oly', 'wwc', 'fifa']], ['Europa', ['ucl', 'uel', 'uecl', 'usup'].concat(LGS, ['facup', 'eflc', 'csh', 'cdr', 'sesp', 'cit', 'sita', 'dfb', 'dfls', 'cdf', 'tdc'])], ['Feminino e Kings League', ['fem', 'fcb', 'flib', 'fmund', 'kl']], ['Base', ['cop', 'copa20', 'sub20', 'sub17', 'uyl', ...BS_K]]];
@@ -10237,7 +10264,7 @@ function viewRounds(k) {
 }
 function viewHist(k) {
   const h = histOf(k).slice(0, 25);
-  return panelNP('Histórico de campeões', '📜', `<table class="tbl"><tr><th>Ano</th><th class="l">Campeão</th><th class="l">Vice</th><th class="l">Artilheiro</th><th class="l">Garçom</th></tr>${h.map(x => `<tr><td>${x.y}</td><td class="l">${crestName(x.champ)}${x.venue ? `<div class="mu" style="font-size:10px">🏟️ ${x.venue}</div>` : ''}</td><td class="l">${x.vice ? crestName(x.vice) : '<span class="mu">—</span>'}</td><td class="l n" style="font-size:12px">${x.art ? x.art.name + ' (' + x.art.g + ')' : '—'}</td><td class="l n" style="font-size:12px">${x.ast ? x.ast.name + ' (' + x.ast.g + ')' : '—'}</td></tr>`).join('') || '<tr><td colspan=5 class="mu">Nenhuma edição concluída ainda.</td></tr>'}</table>`);
+  return panelNP('Histórico de campeões', '📜', `<table class="tbl tbw"><tr><th>Ano</th><th class="l">Campeão</th><th class="l">Vice</th><th class="l">Artilheiro</th><th class="l">Garçom</th></tr>${h.map(x => `<tr><td>${x.y}</td><td class="l">${crestName(x.champ)}${x.venue ? `<div class="mu" style="font-size:10px">🏟️ ${x.venue}</div>` : ''}</td><td class="l">${x.vice ? crestName(x.vice) : '<span class="mu">—</span>'}</td><td class="l n" style="font-size:12px">${x.art ? x.art.name + ' (' + x.art.g + ')' : '—'}</td><td class="l n" style="font-size:12px">${x.ast ? x.ast.name + ' (' + x.ast.g + ')' : '—'}</td></tr>`).join('') || '<tr><td colspan=5 class="mu">Nenhuma edição concluída ainda.</td></tr>'}</table>`);
 }
 function viewGroups(k) {
   if ((EX_K.includes(k) || BS_K.includes(k)) && (!getC(k) || getC(k).wait)) return panel('Ainda sem jogos', '⏳', `<span class="mu">${nwe(BS_K.includes(k) ? bsSit(k) : exSit(k))}</span>`);
@@ -10312,7 +10339,7 @@ function viewArchive() {   // arquivo: o que aconteceu em cada temporada conclu�
   const sel = `<div class="panel"><div class="pb"><select class="sel" data-c="ary" style="max-width:100%;width:100%">${ys.map(v => `<option value="${v}" ${v === y ? 'selected' : ''}>Temporada ${v}</option>`).join('')}</select></div></div>`;
   const mine = mc ? panel('Sua campanha em ' + y, '🧭', `<div class="cl">${cr(mc.club, 36)}<div><b>${tn(mc.club)}</b><div class="mu" style="font-size:12px">${DN[mc.div] || 'Série B'}${mc.grp ? ' • ' + grpN(mc.grp) : ''} • ${mc.pos}º lugar</div></div></div>${(mc.tl || []).map(t => `<div class="msg ok">🏆 ${t}</div>`).join('')}<div class="mu" style="font-size:12px;margin-top:6px">${typeof mc.div === 'string' ? '' : 'Copa do Brasil: ' + (mc.cup || '—') + ' • '}Overall do elenco ${mc.ovr}</div>`) : '';
   const hs = k => (G.hist[k] || []).find(x => x.y === y), RI = { BR: '🏆', SA: '🌎', EU: '🌍', WD: '🌐' };
-  const camp = REGS.filter(r => r[0] !== 'PR').map(([rg, nm]) => { const rows = compList(rg).filter(k => COMPS[k] && rec[k] && typeof rec[k] !== 'object').map(k => { const h = hs(k); return `<div class="rowb" style="cursor:default"><div class="cl">${cr(rec[k], 30)}</div><div class="g"><small class="mu">${COMPS[k].ic} ${COMPS[k].n}</small><div><b class="${rec[k] === G.me ? 'neon' : ''}">${tn(rec[k])}</b></div>${h && (h.vice || h.art) ? `<small>${h.vice ? 'Vice: ' + tn(h.vice) : ''}${h.vice && h.art ? ' • ' : ''}${h.art ? 'Artilheiro: ' + h.art.name + ' (' + h.art.g + ')' : ''}</small>` : ''}</div></div>`; }).join(''); return rows ? panelNP('Campeões • ' + nm, RI[rg], rows) : ''; }).join('');
+  const camp = REGS.filter(r => r[0] !== 'PR').map(([rg, nm]) => { const rows = compList(rg).filter(k => COMPS[k] && rec[k] && typeof rec[k] !== 'object').map(k => { const h = hs(k); return `<div class="rowb" style="cursor:default"><div class="cl">${cr(rec[k], 30)}</div><div class="g"><small class="mu">${COMPS[k].ic} ${COMPS[k].n}</small><div><b class="${rec[k] === G.me ? 'neon' : ''}">${tn(rec[k])}</b></div>${h && (h.vice || h.art) ? `<small>${h.vice ? 'Vice: ' + tn(h.vice) : ''}${h.vice && h.art ? ' • ' : ''}${h.art ? 'Artilheiro: ' + h.art.name + ' (' + h.art.g + ')' : ''}</small>` : ''}</div></div>`; }).join(''); return rows ? panelNP('Campeões • ' + nm, RI[rg] || "🏆", rows) : ''; }).join('');
   const prem = aw && aw.w && (aw.w.ball || aw.w.young) ? panelNP('Prêmios mundiais ' + y, '🌍', ['ball', 'young', 'shoe', 'wgk'].map(t => pmRow(t, 'liga', aw.w[t], pmLab(t, ''))).join('') + (aw.w.fball ? pmRow('fball', 'fem', aw.w.fball, pmLab('fball', '')) : '')) : '';
   return sel + mine + camp + prem;
 }
@@ -12102,7 +12129,7 @@ function fkHist(k) {
   const rk = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const ci = n => k === 'fem' ? FEMC.findIndex(c => c[0] === n) : KLC.findIndex(c => c[0] === n), cc = n => { const i = ci(n); return i < 0 ? '' : k === 'fem' ? femCr(i, 20) : klCr(i, 20); };
   return (rk.length ? panelNP('Maiores campeões', '🏆', `<table class="tbl">${rk.map(([n, c], i) => `<tr><td>${i + 1}</td><td class="l"><div class="cl">${cc(n)}<span class="n">${nwe(n)}</span></div></td><td><b>${c}</b> título${c > 1 ? 's' : ''}</td></tr>`).join('')}</table>`) : '') +
-    panelNP('Histórico de campeões', '📜', `<table class="tbl"><tr><th>${k === 'fem' ? 'Ano' : 'Edição'}</th><th class="l">Campeão</th><th class="l">Vice</th><th class="l">Artilharia</th></tr>${h.map(x => `<tr><td>${x.y}${x.sp ? '<div class="mu" style="font-size:10px">' + klNm(x.sp - 1) + '</div>' : ''}</td><td class="l"><div class="cl">${cc(x.champ)}<span class="n">${nwe(x.champ)}</span></div></td><td class="l n" style="font-size:12px">${nwe(x.vice || '—')}</td><td class="l n" style="font-size:12px">${x.art ? nwe(x.art.name) + ' (' + x.art.g + ')' : '—'}</td></tr>`).join('') || '<tr><td colspan=4 class="mu">Nenhuma edição concluída ainda.</td></tr>'}</table>`);
+    panelNP('Histórico de campeões', '📜', `<table class="tbl tbw"><tr><th>${k === 'fem' ? 'Ano' : 'Edição'}</th><th class="l">Campeão</th><th class="l">Vice</th><th class="l">Artilharia</th></tr>${h.map(x => `<tr><td>${x.y}${x.sp ? '<div class="mu" style="font-size:10px">' + klNm(x.sp - 1) + '</div>' : ''}</td><td class="l"><div class="cl">${cc(x.champ)}<span class="n">${nwe(x.champ)}</span></div></td><td class="l n" style="font-size:12px">${nwe(x.vice || '—')}</td><td class="l n" style="font-size:12px">${x.art ? nwe(x.art.name) + ' (' + x.art.g + ')' : '—'}</td></tr>`).join('') || '<tr><td colspan=4 class="mu">Nenhuma edição concluída ainda.</td></tr>'}</table>`);
 }
 function klTable() {   // na Kings Cup, uma tabela por grupo
   const K = G.kl, S = i => klS(K, i), row = (i, k, col) => { const s = S(i); return fkRow(klCr(i, 24), KLC[i][8], klCmd() === i, [k + 1, klW(s) + '-' + klL(s), s.vs, s.gp, s.gp - s.gc], col); };
@@ -12230,7 +12257,7 @@ function tJobs() {
 function tAch() {
   G.ach = G.ach || {}; const n = Object.keys(G.ach).length;
   return panel('Conquistas da carreira', '🏅', `<div class="mu" style="font-size:13px;margin-bottom:8px"><b class="gold">${n}</b> de ${ACH.length} desbloqueadas</div><div class="bar"><i style="width:${n / ACH.length * 100}%"></i></div>`)
-    + `<div class="panel"><div class="pb">${ACH.map(a => { const y = G.ach[a[0]]; return `<div class="rowb" style="cursor:default;opacity:${y ? 1 : .5}"><div style="font-size:22px;width:34px;text-align:center">${y ? a[1] : '🔒'}</div><div class="g"><b>${a[2]}</b><div><small>${a[3]}</small></div></div><span class="${y ? 'gold' : 'mu'}" style="font-size:12px">${y || ''}</span></div>`; }).join('')}</div></div>`;
+    + `<div class="panel"><div class="pb">${ACH.map(a => { const y = G.ach[a[0]]; return `<div class="rowb" style="cursor:default;opacity:${y ? 1 : .78}"><div style="font-size:22px;width:34px;text-align:center${y ? '' : ';opacity:.6'}">${y ? a[1] : '🔒'}</div><div class="g"><b>${a[2]}</b><div><small>${a[3]}</small></div></div><span class="${y ? 'gold' : 'mu'}" style="font-size:12px">${y || ''}</span></div>`; }).join('')}</div></div>`;
 }
 function pressModal() {
   const p = G.press; if (!p) return; const o = T(p.opp); TR.ui('cameras');
@@ -12247,7 +12274,7 @@ function jobsModal() {
 }
 function scoutPanel() {
   const s = scState(), t = me();
-  const regs = Object.keys(SCR).map(r => { const l = s.list[r] || 0, R0 = SCR[r]; return `<div class="rowb" style="cursor:default"><div class="g"><b>${R0.n}</b> <small>${l ? 'nível ' + l : 'sem olheiro'}</small><div><small>${R0.d}</small></div></div><div style="display:flex;gap:4px;align-items:center">${l ? `<button class="btn sm ghost" data-a="scfire" data-r="${r}">✕</button>` : ''}${l < 3 ? `<button class="btn sm" data-a="schire" data-r="${r}" data-l="${l + 1}">${l ? 'Subir (' : 'Contratar ('}${money(scCost(r, l + 1) - (l ? scCost(r, l) : 0))})</button>` : '<span class="gold" style="font-size:12px">máx.</span>'}</div></div>`; }).join('');
+  const regs = Object.keys(SCR).map(r => { const l = s.list[r] || 0, R0 = SCR[r]; return `<div class="rowb rbq" style="cursor:default"><div class="g"><b>${R0.n}</b> <small>${l ? 'nível ' + l : 'sem olheiro'}</small><div><small>${R0.d}</small></div></div><div style="display:flex;gap:4px;align-items:center">${l ? `<button class="btn sm ghost" data-a="scfire" data-r="${r}">✕</button>` : ''}${l < 3 ? `<button class="btn sm" data-a="schire" data-r="${r}" data-l="${l + 1}">${l ? 'Subir (' : 'Contratar ('}${money(scCost(r, l + 1) - (l ? scCost(r, l) : 0))})</button>` : '<span class="gold" style="font-size:12px">máx.</span>'}</div></div>`; }).join('');
   const tot = Object.keys(s.list).reduce((a, r) => a + scCost(r, s.list[r]), 0);
   const fnd = s.found.map(x => `<div class="rowb" style="cursor:default"><div class="g"><b>${x.name}</b> <small>${x.pos} • ${x.age} anos • ${SCR[x.r].n}</small><div><small>Overall ${x.ovr} • potencial <b class="gold">${x.lo}–${x.hi}</b> • até ${fd(x.exp)}</small></div></div><button class="btn sm" data-a="scsign" data-id="${x.id}">Contratar ${money(x.fee)}</button></div>`).join('');
   return panel('Rede de olheiros', '🔍', `<div class="mu" style="font-size:13px">Cada olheiro observa uma região e manda relatórios de jovens promessas durante a temporada. Níveis maiores acham mais, melhores e com estimativa de potencial mais precisa. Custo anual: <b class="gold">${money(tot)}</b>${tot ? ' (cobrado na renovação de cada temporada)' : ''}.</div>${regs}`)
