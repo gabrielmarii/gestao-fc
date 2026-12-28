@@ -8,7 +8,7 @@
 // Saves: um por competição, no IndexedDB 'gestaofc-avulso'; os resumos da lista ficam no localStorage (AVX).
 const AVX = 'gestaofc5_avx', AVLS = 'gestaofc5_av_', AVDBN = 'gestaofc-avulso';
 const AVG = [['BR', 'Brasil', ['liga', 'b', 'c', 'd', 'copa', 'ne', 'verde', 'ss', 'sup']], ['UF', 'Estaduais', UFK], ['SA', 'América do Sul', ['lib', 'sula', 'rec']], ['EU', 'Europa', LGS.concat(['ucl', 'uel', 'uecl', 'usup', 'facup', 'eflc', 'csh', 'cdr', 'sesp', 'cit', 'sita', 'dfb', 'dfls', 'cdf', 'tdc'])], ['E2', 'Europa: 2ª divisão', ['zENG', 'zESP', 'zITA', 'zGER', 'zFRA']], ['WD', 'Mundo', ['mund', 'inter']], ['AS', 'Ásia', ['acle', 'acl2']], ['AF', 'África', ['cafcl', 'cafcc']], ['CN', 'Concacaf', ['ccc', 'cac']], ['OC', 'Oceania', ['ofcp', 'ofcl']],
-  ['SE', 'Seleções', ['wc', 'fz', 'ca', 'euro', 'elim', 'oly', 'wwc']], ['FE', 'Feminino', ['fem', 'wbr', 'fcb', 'flib', 'fmund', 'wwc', 'wucl', 'wENG', 'wESP', 'wGER', 'wFRA', 'wITA']], ['BS', 'Base', ['cop', 'sub20', 'sub17', 'copa20', 'uyl']], ['KL', 'Kings League', ['kl']]];
+  ['SE', 'Seleções', ['wc', 'fz', 'ca', 'euro', 'elim', 'oly', 'wwc']], ['FE', 'Feminino', ['fem', 'wbr', 'fcb', 'flib', 'fmund', 'wwc', 'wucl', 'wENG', 'wESP', 'wGER', 'wFRA', 'wITA']], ['BS', 'Base', ['cop', 'sub20', 'sub17', 'copa20', 'copa17', 'copa15', 'sup20', 'sup17', 'lib20', 'int20', 'uyl']], ['KL', 'Kings League', ['kl']]];
 const AVY = { sup: 2028, rec: 2028, mund: 2029, wc: 2030, ca: 2028, euro: 2028, fz: 2030, oly: 2028, fmund: 2028 };   // primeira edição, quando não é 2027
 const AVPR = { lib: ['libp'], sula: ['sulap'], b: ['bpo'] };   // fases que o motor guarda como competição à parte
 const AVLG = Object.assign({ liga: 1, b: 2, c: 3, d: 4 }, Object.fromEntries(LGS.map(l => [l, l])));
