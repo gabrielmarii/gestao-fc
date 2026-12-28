@@ -2558,9 +2558,11 @@ function autoLineup(t, form) {
   // sempre o melhor par jogador e vaga ainda livre (no empate, o primeiro): igual a ordenar todos os pares, sem montar a lista
   const n = avail.length, V = new Float64Array(n * 11), up = new Uint8Array(n), us = new Uint8Array(11), res = new Array(11).fill(null);
   avail.forEach((p, i) => slots.forEach((s, j) => { V[i * 11 + j] = p.ovr * fit(p.pos, s); }));
+  const mv = new Float64Array(n), mj = new Int8Array(n), row = i => { let v = -1, b = -1; for (let j = 0, o = i * 11; j < 11; j++) if (!us[j] && V[o + j] > v) { v = V[o + j]; b = j; } mv[i] = v; mj[i] = b; };   // a melhor vaga livre de cada jogador; só é refeita quando essa vaga é ocupada
+  for (let i = 0; i < n; i++) row(i);
   for (let k = Math.min(11, n); k > 0; k--) {
-    let bv = -1, bi = -1, bj = 0; for (let i = 0; i < n; i++) if (!up[i]) for (let j = 0; j < 11; j++) if (!us[j] && V[i * 11 + j] > bv) { bv = V[i * 11 + j]; bi = i; bj = j; }
-    if (bi < 0) break; up[bi] = 1; us[bj] = 1; res[bj] = avail[bi].id;
+    let bv = -1, bi = -1; for (let i = 0; i < n; i++) if (!up[i] && mv[i] > bv) { bv = mv[i]; bi = i; }
+    if (bi < 0) break; const bj = mj[bi]; up[bi] = 1; us[bj] = 1; res[bj] = avail[bi].id; for (let i = 0; i < n; i++) if (!up[i] && mj[i] === bj) row(i);
   }
   return res;
 }
@@ -3220,17 +3222,19 @@ function addNew(old) {
 
 // ---------- sorteio no estilo "fase de liga" (modelo suíço) ----------
 // pots: potes; per: adversários de cada pote; nmd: rodadas. Ninguém enfrenta clube do mesmo país (relaxado se o sorteio travar).
-function pmatch(ids, ok) {
-  let budget = 3000; const free = new Set(ids), out = [], M = new Map(ids.map(a => [a, new Set(ids.filter(b => ok(a, b)))]));   // M: quem pode enfrentar quem (não muda durante a rodada)
+function pmatch(ids, ok) {   // trabalha com a posição do clube na lista: a mesma busca, sem montar listas à toa (era metade do tempo de "Nova carreira")
+  let budget = 3000; const n = ids.length, M = new Uint8Array(n * n), free = new Set(ids.keys()), out = [];   // M: quem pode enfrentar quem (não muda durante a rodada)
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (ok(ids[i], ids[j])) M[i * n + j] = 1;
   const go = () => {
     if (!free.size) return true; if (--budget < 0) return false;
-    let best = null, bc = null;
-    for (const a of free) { const c = [], m = M.get(a); for (const b of free) if (m.has(b)) { c.push(b); if (best && c.length >= bc.length) break; } if (!best || c.length < bc.length) { best = a; bc = c; if (!c.length) return false; } }
+    let best = -1, bn = 1e9;
+    for (const a of free) { const o = a * n; let c = 0; for (const b of free) if (M[o + b] && ++c >= bn) break; if (c < bn) { best = a; bn = c; if (!c) return false; } }
+    const bc = [], o = best * n; for (const b of free) if (M[o + b]) bc.push(b);
     free.delete(best);
     for (const b of R.shuffle(bc)) { free.delete(b); out.push([best, b]); if (go()) return true; out.pop(); free.add(b); }
     free.add(best); return false;
   };
-  return go() ? out : null;
+  return go() ? out.map(([a, b]) => [ids[a], ids[b]]) : null;
 }
 function eulerOrient(E) {   // orienta as arestas de um grafo de grau par: cada clube fica com metade dos jogos em casa
   const adj = {}; E.forEach((e, i) => { (adj[e.a] = adj[e.a] || []).push(i); (adj[e.b] = adj[e.b] || []).push(i); });
@@ -3240,11 +3244,11 @@ function eulerOrient(E) {   // orienta as arestas de um grafo de grau par: cada 
 }
 function swissDraw(pots, per, nmd) {
   const ids = pots.flat(), pot = {}; pots.forEach((p, i) => p.forEach(id => { pot[id] = i; }));
-  const key = (a, b) => a < b ? a + '-' + b : b + '-' + a;
+  const key = (a, b) => a < b ? a * 1e5 + b : b * 1e5 + a, cty = {}; ids.forEach(id => { cty[id] = ctryOf(id); });
   for (let tries = 0; tries < 260; tries++) {
     const mode = tries < 160 ? 2 : tries < 240 ? 1 : 0, cnt = {}, used = new Set(), fix = []; let fail = false;
     ids.forEach(id => { cnt[id] = pots.map(() => 0); });
-    const ok = (a, b) => a !== b && !used.has(key(a, b)) && (mode === 0 || (cnt[a][pot[b]] < per && cnt[b][pot[a]] < per)) && (mode < 2 || ctryOf(a) !== ctryOf(b));
+    const ok = (a, b) => a !== b && !used.has(key(a, b)) && (mode === 0 || (cnt[a][pot[b]] < per && cnt[b][pot[a]] < per)) && (mode < 2 || cty[a] !== cty[b]);
     for (let md = 0; md < nmd; md++) {
       const m = pmatch(ids, ok); if (!m) { fail = true; break; }
       m.forEach(([a, b]) => { used.add(key(a, b)); cnt[a][pot[b]]++; cnt[b][pot[a]]++; }); fix.push(m);
@@ -4521,10 +4525,12 @@ function adjNews(o) {
   const mine = o.h === G.me || o.a === G.me; if (!mine && o.l !== 1) return;
   pushNews((o.to < o.from ? 'Jogo antecipado: ' : 'Jogo adiado: ') + T(o.h).name + ' x ' + T(o.a).name + ' (' + DNF[o.l] + ', ' + (o.r + 1) + 'ª rodada) sai de ' + fd(o.from).slice(0, 5) + ' para ' + fd(o.to).slice(0, 5) + '. Motivo: ' + o.why + '.', mine ? 'club' : 'result');
 }
+let RSQ = new Int8Array(0);   // reaproveitada entre as remarcações
 function reschedule(roll) {   // roll: evento da liga em que se sorteiam adiamentos por outros motivos
   if (!G.nc || !G.cal || G.ci >= G.cal.length || flOn()) return 0;   // modo livre: já é um jogo por dia
-  const day = d => Date.parse(d + 'T12:00:00Z') / 864e5, today = day(G.date), C = {}, S = {}, last = {}, jobs = [];
-  const put = (M, id, x) => { (M[id] = M[id] || []).push(x); };
+  const dC = {}, day = d => dC[d] || (dC[d] = Date.parse(d + 'T12:00:00Z') / 864e5), iC = {}, iso = d => iC[d] || (iC[d] = new Date(d * 864e5).toISOString().slice(0, 10)), today = day(G.date), C = {}, S = {}, last = {}, jobs = [];
+  const put = (M, id, x) => { (M[id] = M[id] || []).push(x); if (M === C) cont(id, x.d, 1); };
+  const QW = 900, qn = (G.teams.length + 1) * QW, Q = RSQ.length >= qn ? RSQ.fill(0) : (RSQ = new Int8Array(qn)), q0 = Math.floor(today) - 200, cont = (id, d, v) => { if (id > 0) Q[id * QW + Math.floor(d) - q0] += v; };   // quantos jogos cada clube tem em cada dia: responde na hora quando o dia está livre
   for (let i = G.ci; i < G.cal.length; i++) {
     const ev = G.cal[i]; if (ev.type !== 'liga' && ev.type !== 'copa' && ev.type !== 'x') continue; const d = day(ev.date);
     if (ev.type === 'liga' && !ev.adj) last[ev.l] = d;
@@ -4533,21 +4539,21 @@ function reschedule(roll) {   // roll: evento da liga em que se sorteiam adiamen
   }
   LGS.forEach(l => { if (last[l] && G.date.slice(5) > EU_TURN) last[l] = day(G.year + '-12-31') + 1; });   // 1º turno europeu: dá para usar as datas livres até o fim do ano
   if (G.on) G.on.ids.forEach(id => (G.on.last[id] || []).forEach(d => put(C, id, { d: day(d), ev: {} }))); else (G.mlog || []).slice(0, 3).forEach(m => { if (!m.yth) put(C, G.me, { d: day(m.date), ev: {} }); });
-  const near = (id, d, me0, n) => (C[id] || []).find(x => x !== me0 && Math.abs(x.d - d) < n), soft = (id, d) => (S[id] || []).some(x => Math.abs(x - d) < 2); let n = 0;
+  const near = (id, d, me0, n) => { const l = C[id], k = id * QW + Math.floor(d) - q0; if (!l) return; let c = Math.abs(me0.d - d) < n ? -1 : 0; for (let i = 1 - n; i < n; i++) c += Q[k + i]; if (c > 0) for (let i = 0; i < l.length; i++) { const x = l[i], z = x.d - d; if (z < n && z > -n && x !== me0) return x; } }, soft = (id, d) => { const l = S[id]; if (l) for (let i = 0; i < l.length; i++) if (l[i] - d < 2 && l[i] - d > -2) return true; return false; }; let n = 0;
   jobs.forEach(x => {
     let rnd = 0; const [h, a] = x.m, ev = x.ev; if (x.d <= today) return;
     let w = [near(h, x.d, x, 2), near(a, x.d, x, 2)].filter(Boolean).find(z => z.ev.type !== 'liga' || z.ev.adj), why = w ? w.ev.type === 'copa' ? 'jogo da Copa do Brasil' : w.ev.type === 'x' ? 'jogo da ' + CONTN[w.ev.k] : 'acúmulo de jogos' : null;
     if (w && w.ev.adj && !ev.adj) return;   // quem sai é o jogo já remarcado
     if (!w && roll && ev === roll && !ev.adj && ev.round < (G.fix[lgKeys(ev.l)[0]] || []).length - 5 && Math.random() < .011) why = R.pick(ADJW), rnd = 1;
     if (!why) return;
-    const Z = CLOSED[LGS.includes(ev.l) ? 'EU' : 'BR'], iso = d => new Date(d * 864e5).toISOString().slice(0, 10), y1 = day(G.year + '-12-31');
+    const Z = CLOSED[LGS.includes(ev.l) ? 'EU' : 'BR'], y1 = day(G.year + '-12-31');
     const open = (d, any) => { const s = iso(d), md = s.slice(5), wd = new Date(s + 'T12:00:00Z').getUTCDay(); return (any || (wd !== 1 && wd !== 5)) && d <= y1 && !(ev.l !== 3 && ev.l !== 4 && (frPrep(s) || Z.some(z => md >= z[0] && md <= z[1]))); };
     const base = x.d, cand = []; for (let d = base + (rnd ? 4 : 1); d < last[ev.l] && d < base + 150; d++) cand.push(d); if (!rnd) for (let d = base - 1; d > today + 1; d--) cand.push(d);
     let to = null; for (const [g, sf, any] of [[3, 1], [2, 1], [3, 0], [2, 0], [2, 0, 1]]) { to = cand.find(d => open(d, any) && !near(h, d, x, g) && !near(a, d, x, g) && (!sf || (!soft(h, d) && !soft(a, d)))); if (to != null) break; }
     if (to == null) return;
     const date = iso(to), from = ev.date, m = (G.fix[lgKeys(ev.l).find(k => (G.fix[k][ev.round] || []).some(z => z[0] === h && z[1] === a))][ev.round]).find(z => z[0] === h && z[1] === a);
     if (ev.adj) { const i = G.cal.indexOf(ev); if (i > G.ci) G.cal.splice(i, 1); else return; }
-    m[2] = date; const e = { type: 'liga', l: ev.l, round: ev.round, adj: 1, h, a, date }; calIns(e); x.ev = e; x.d = to; n++;
+    m[2] = date; const e = { type: 'liga', l: ev.l, round: ev.round, adj: 1, h, a, date }; calIns(e); x.ev = e; [h, a].forEach(id => { cont(id, x.d, -1); cont(id, to, 1); }); x.d = to; n++;
     adjNews({ l: ev.l, r: ev.round, h, a, from, to: date, why });
   });
   return n;
@@ -7003,6 +7009,7 @@ const nwImp = n => n.imp || (n.imp = TI[n.ty] || 2);
 const nwCfg = () => (G.nwc = G.nwc || { nt: 1 });
 const nwHr = n => n.hr || '';
 const NWBASEH = { pre: 560, mer: 640, tra: 665, bas: 770, ent: 840, dec: 905, tor: 1060, pos: 1300, hum: 1110, des: 1180, est: 980, prem: 720, cri: 940, pol: 1140, nac: 1000, intl: 1020, his: 690 };
+const NWDN = { o: null, n: 0 };
 function nwPush(it, d) {
   const st = (G.nst = G.nst || nwNst()), c = (G.nwc = G.nwc || { nt: 1 });
   it.d = d || G.nwd || G.date;
@@ -7016,7 +7023,8 @@ function nwPush(it, d) {
   it.hr = String(Math.floor(Math.min(mm, 1435) / 60)).padStart(2, '0') + ':' + String(Math.min(mm, 1435) % 60).padStart(2, '0');
   it.i = ++G.nwId; G.nw.unshift(it);
   if (G.nw.length > 600) { for (let i = G.nw.length - 1; i >= 0 && G.nw.length > 600; i--) if (!G.nw[i].f) G.nw.splice(i, 1); }
-  if (Object.keys(dd).length > 900) { const lim = addDays(G.date, -50); [dd, fc, tcn].forEach(o => Object.keys(o).forEach(x => { if ((typeof o[x] === 'string' ? o[x] : x.slice(0, 10)) < lim) delete o[x]; })); }
+  if (NWDN.o !== dd) { NWDN.o = dd; NWDN.n = Object.keys(dd).length; } else NWDN.n++;   // conta as chaves uma vez só, não a cada notícia
+  if (NWDN.n > 900) { NWDN.o = null; const lim = addDays(G.date, -50); [dd, fc, tcn].forEach(o => Object.keys(o).forEach(x => { if ((typeof o[x] === 'string' ? o[x] : x.slice(0, 10)) < lim) delete o[x]; })); }
   if (c.nt && NTQ.length < 4 && nwLoc(it) && ((imp >= 4 && NWNOT.has(it.ty) && (it.u || imp >= 5)) || (it.ty === 'lider' && it.cp === 'liga'))) NTQ.push(it.i);
   return it;
 }
