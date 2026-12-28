@@ -60,7 +60,7 @@ function clFace(d, n, px) {   // rosto desenhado com a camisa daquele time
   const k = d.n + '|' + n + '|' + px; let u = _clI.get(k); if (u) return u; const p = clSq(d).find(x => x.n === n) || { age: 26 }, t = clTm(d);
   u = rsDisc(px / 3.5, 2, t.c1, t.c2, jgPat(t), '', rsOf(n, p.age))[0].toDataURL(); _clI.set(k, u); return u;
 }
-const CLNF = new Set(['Portugal 2016|Danilo', 'Internacional 2006|Michel', 'São Caetano 2002|Aílton', 'Brasil 2019|Fernandinho', 'Grêmio 2017|Fernandinho', 'Palmeiras 2021|Luan', 'Grêmio 2017|Luan', 'Fluminense 2008|Maurício']);   // xarás do mesmo ano de outro jogador: ficam com o rosto desenhado
+const CLNF = new Set(['Portugal 2016|Danilo', 'Internacional 2006|Michel', 'São Caetano 2002|Aílton', 'Brasil 2019|Fernandinho', 'Grêmio 2017|Fernandinho', 'Palmeiras 2021|Luan', 'Grêmio 2017|Luan', 'Fluminense 2008|Maurício', 'Santo André 2004|Alex']);   // xarás do mesmo ano de outro jogador: ficam com o rosto desenhado
 const clBy = (d, p) => CLNF.has(d.n + '|' + p.n) ? 1 : d.y - p.age;   // ano de nascimento, que acha a foto (1 = sem foto)
 const clPl = (d, p) => ({ name: p.n, pos: p.pos, age: p.age, by: clBy(d, p) });   // jogador do elenco clássico no formato de ftFace
 const clFt = (d, n) => { const q = clSq(d).find(x => x.n === n), p = q && clPl(d, q), f = p && ftOf(p); return f && !_ftX.has(f[0]) && (!ftApk(f[0]) || (window.GFC_FOT || {})[f[0]]) ? p : null; };
