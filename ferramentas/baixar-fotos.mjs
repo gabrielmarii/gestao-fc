@@ -59,8 +59,8 @@ async function get(j, tent) {
         await run('convert', [tmp, '-background', 'none', '+repage', '-crop', `${s}x${s}${sg(Math.round(c / 100 * w - s / 2))}${sg(Math.round(y / 100 * w))}!`, '-flatten', '-resize', `${PX}x${PX}`, '-strip', '-quality', '76', join(dir, j.f)]);
         have.add(j.f); rmSync(tmp, { force: true }); return;
       }
-      espera = Math.min(30, Number(r.headers.get('retry-after')) || 0) * 1000;
-      j.err = 'HTTP ' + r.status; if (r.status !== 429 && r.status < 500) return;
+      espera = Math.min(90, Number(r.headers.get('retry-after')) || 0) * 1000;
+      j.err = 'HTTP ' + r.status; j.espera = espera; if (r.status !== 429 && r.status < 500) return;
     } catch (e) { j.err = e.cause?.code || e.message; }
     if (t < tent) await new Promise(z => setTimeout(z, Math.max((wiki(j) ? 8000 : 2000) * t, espera)));
   }
@@ -72,9 +72,14 @@ const fila = (q, n, f) => Promise.all(Array.from({ length: n }, async () => { wh
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), real = html.slice(html.indexOf('const REAL = {')), nome = new Map(tab('FTD').map(l => [l[2], l[0].split('/')[0]]));
 const pos = m => { const i = real.indexOf(`['${nome.get(m)}'`); return i < 0 ? 1e9 : i; }, cbfs = todo.filter(j => j.m[0] === 'C').map(j => [pos(j.m), j]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 let falhas = 0;
-// a Wikimedia limita os pedidos por segundo: fila própria, duas fotos por vez e com pausa
-const wiki = j => url(j.m).includes('upload.wikimedia.org');
-await Promise.all([fila(todo.filter(j => j.m[0] !== 'C' && !wiki(j)), 6, j => get(j, 4)), fila(todo.filter(j => j.m[0] !== 'C' && wiki(j)), 2, async j => { await get(j, 4); await new Promise(z => setTimeout(z, 400)); }), fila(cbfs, 3, async j => {
+// A Wikimedia responde 429 quando recebe pedidos demais: uma foto por vez, os craques dos Times Clássicos primeiro, e a cada recusa espera mais e deixa a foto para o fim da fila.
+const wiki = j => url(j.m).includes('upload.wikimedia.org'), dorme = ms => new Promise(z => setTimeout(z, Math.max(0, Math.min(ms, limit - Date.now()))));
+const ordem = new Map(tab('FTCD').map((l, i) => [l[2], i])), wikis = todo.filter(wiki).sort((a, b) => (ordem.get(a.m) ?? 1e6) - (ordem.get(b.m) ?? 1e6));
+let pausa = 1000, recusas = 0;
+await Promise.all([fila(todo.filter(j => j.m[0] !== 'C' && !wiki(j)), 6, j => get(j, 4)), fila(wikis, 1, async j => {
+  await get(j, 1); if (have.has(j.f) || j.err !== 'HTTP 429') { pausa = Math.max(1000, pausa * .97); return dorme(pausa); }
+  recusas++; wikis.push(j); pausa = Math.min(8000, pausa * 1.5); await dorme(Math.max(15000, j.espera || 0));
+}), fila(cbfs, 3, async j => {
   if (falhas >= 6) { j.err = 'fonte parou de responder'; return; }
   await get(j, 1); falhas = have.has(j.f) ? 0 : falhas + 1; await new Promise(z => setTimeout(z, 700));
 })]);
@@ -82,5 +87,5 @@ await Promise.all([fila(todo.filter(j => j.m[0] !== 'C' && !wiki(j)), 6, j => ge
 const used = new Set(jobs.map(j => j.f)), ok = jobs.filter(j => have.has(j.f)), miss = jobs.filter(j => !have.has(j.f));
 for (const f of have) if (!used.has(f)) rmSync(join(dir, f));   // sobras de fotos antigas
 writeFileSync(join(dir, 'lista.js'), 'window.GFC_FOT=' + JSON.stringify(Object.fromEntries(ok.map(j => [j.m, j.f]))) + ';\n');
-console.log(`${ok.length} de ${jobs.length} fotos na pasta (${n} a buscar nesta vez).`);
+console.log(`${ok.length} de ${jobs.length} fotos na pasta (${n} a buscar nesta vez${recusas ? `, ${recusas} recusas da Wikimedia` : ''}).`);
 if (miss.length) console.log(`::warning::Faltaram ${miss.length} fotos: ` + miss.filter(j => j.err !== 'fonte parou de responder').slice(0, 20).map(j => `${j.m} (${j.err || 'sem tempo'})`).join(', '));
