@@ -59,7 +59,7 @@ const ybAll = nm => ybC[nm] || (ybC[nm] = (BASE_REAL[nm] || '').split(',').filte
 // Quem já está no elenco profissional do clube, ou já foi promovido por você, não volta para a base.
 function ybPool(k, t) {
   const all = t ? ybAll(t.name) : []; if (!all.length) return [];
-  const j = k === 'sub17', lim = G.year - (j ? 17 : 20), up = new Set((t.squad || []).map(P).filter(Boolean).map(p => ybN(p.name)));
+  if (k === 'sub15') return []; const j = k === 'sub17', lim = G.year - (j ? 17 : 20), up = new Set((t.squad || []).map(P).filter(Boolean).map(p => ybN(p.name)));
   if (!G.on) ((G.yup || {})[t.id] || []).forEach(n => up.add(ybN(n)));
   const L = all.filter(p => (p.by >= lim || (G.year === Y0 && p.by === lim - 1)) && !up.has(ybN(p.n)));
   const v = p => (p.by >= lim ? 0 : 2000) + (p.j === j ? 0 : 1000) + p.i; return L.sort((a, b) => v(a) - v(b));
@@ -79,7 +79,7 @@ function ybRoster(k, t, out) {   // completa o time de base de um clube (nome e 
   return out;
 }
 function ybSquad(k, t, slots, ex) {   // elenco do seu time de base: cada vaga com o real que melhor serve; os reais que sobram completam o grupo
-  const L = ybCat(k, t).filter(p => !ex.has(ybN(p.n))), us = new Set(ex), out = slots.map(() => null), ag = k === 'sub17' ? [15, 17] : [16, 20];
+  const L = ybCat(k, t).filter(p => !ex.has(ybN(p.n))), us = new Set(ex), out = slots.map(() => null), ag = k === 'sub17' ? [15, 17] : k === 'sub15' ? [14, 15] : [16, 20];
   L.forEach(p => us.add(ybN(p.n)));
   [1, .85].forEach(mn => slots.forEach((s, i) => { if (out[i]) return; const x = L.findIndex(p => fit(p.pos, s) >= mn); if (x >= 0) out[i] = L.splice(x, 1)[0]; }));
   const f = p => ({ n: p.n, pos: p.pos, age: ybAge(k, p), rl: 1 });
@@ -91,6 +91,7 @@ function ybYoung(t, old) {   // promessas da temporada: até 5 garotos reais do 
 }
 function ybLine(kk) {   // aba Base: quanto do elenco é real
   const sq = (G.yt && G.yt[kk]) || [], n = sq.filter(p => p.rl).length, nm = nwe(me().name), c = kk === 'sub17' ? 'Sub-17' : 'Sub-20';
+  if (kk === 'sub15') return '<div class="mu" style="font-size:12px;margin:0 0 6px">No Sub-15 todos os nomes são criados pelo jogo.</div>';
   return `<div class="mu" style="font-size:12px;margin:0 0 6px">${n === sq.length && n ? `Todos os ${n} jogadores são da base real do ${nm}.` : n ? `${n} dos ${sq.length} jogadores são da base real do ${nm}; os outros foram criados pelo jogo.` : BASE_REAL[me().name] ? `Os garotos reais do ${nm} já passaram da idade do ${c}; este elenco foi criado pelo jogo.` : `Sem lista pública da base do ${nm}: este elenco foi criado pelo jogo.`}</div>`;
 }
 // Saves de antes desta versão: troca os nomes inventados pelos reais sem mexer em notas, escalação, gols ou resultados.

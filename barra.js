@@ -89,7 +89,7 @@ function bjOf(k) {
 const bjTem = k => !!k && !!(TH[k] || BJ_COR[k] || BJ_FAM[k] || isUF(bjKey(k)));   // amistoso e afins: barra comum
 function bjA(k) { if (!bjTem(k)) return 'class="act"'; const o = bjOf(k); return `class="act bj bj-${o.f}" style="${o.s}"`; }
 function bjCup(k) {
-  if (!bjTem(k)) return ''; const f = bjFam(k), l = k === 'liga' ? 'bra' : ['fcb', 'flib', 'fmund', 'copa20'].includes(k) ? '' : BJ_CUP[f];
+  if (!bjTem(k)) return ''; const f = bjFam(k), l = k === 'liga' ? 'bra' : ['fcb', 'flib', 'fmund', 'copa20', ...BS_K].includes(k) ? '' : BJ_CUP[f];
   const h = f === 'kl' ? '<img class="arcup" src="taca-kings.svg" alt="">' : l ? arCupSvg(l, 58) : ''; return h ? `<span class="bjc" aria-hidden="true">${h}</span>` : '';
 }
 const bjD = d => fd(d).slice(0, 5);   // dia e mês: o ano já está no topo da tela e a linha cabe inteira

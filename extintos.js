@@ -16,7 +16,7 @@ const EX_WC = y => y % 4 === 2;   // Copa do Mundo no meio do ano
 const exOk = () => !!G && !G.on && !flOn() && (!G.mode || G.mode === 'av');
 const exOn = k => exOk() && !!(G.ext && G.ext[k]);
 const exNoAno = (k, y) => !((k === 'slib' || k === 'ouro') && EX_WC(y));   // há edição nesse ano?
-const exHid = k => EX_K.includes(k) && !(G.ext && G.ext[k]) && !getC(k) && !(G.hist[k] || []).length;   // desligado e sem história no save: não aparece nas listas
+const exHid = k => BS_K.includes(k) ? !bsOk() && !getC(k) && !(G.hist[k] || []).length : EX_K.includes(k) && !(G.ext && G.ext[k]) && !getC(k) && !(G.hist[k] || []).length;   // desligado e sem história no save: não aparece nas listas
 const exAv = k => Object.fromEntries((k === 'ouro' ? EX_K : [k]).filter(x => EX_K.includes(x)).map(x => [x, 1]));   // "Jogar um campeonato": a Copa Ouro precisa dos campeões das outras três
 
 // ===================== quem joga =====================
