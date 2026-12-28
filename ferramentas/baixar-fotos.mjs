@@ -21,7 +21,11 @@ const jobs = [...new Map([...tab('FTD'), ...tab('FTLD'), ...tab('FTCD')].map(([,
 const IT = '0ae9210dce6f4f9b9d50aeeb19b0d371 25aecd0eda3e4453aabd9a9d5e7fba0d 3294993c79b14d918ccdc78da0fb90c5 367e70bf50b346209f8a0f16429850cb 4af71b35aab34ad5a7d06148abe66ad6 5bce12d5bd864c2297695d970f92576d 630b1e3631db42498d1b7bc94595c5e0 8c7aa94d22f44738951748e2ccdf319a 8ddc09c1aa73448da2dff953edd95d82 9ba470f39580450fac7654956ba574fa a28236708d214df3a2e2e04ceb7e5c54 a55dcc2058e94976b572262fc564a74c b283fcc0aeda401bb081fcd764e290db b5846a2413804c2e8cab8b773b18370a b70390ba4e3c4bc2947a37617d53e8a3 b7421caff23448c49134fa4f9095ee09 ced7bf0df3a140dfa48138311122133b d0867ddf777c41789ca282b8276002b0 f791dab8f0e4449e9884dd8dbd42dbcc fe6490f2b16e45be9956a1cd04aaf3a2'.split(' ');
 // e os da liga saudita (Sa..., Sb..., Sc...)
 const SA = '94263b19841944c38cb20892b176c862 ae14a651fb584440979f8c4d02b89428 efdd3327b51d4fbd95b83d784301d411'.split(' ');
-const CLUBES = Object.assign({}, ...['fotos-clubes.json', 'fotos-classicos.json'].map(f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'))));   // sites oficiais dos clubes e Wikimedia Commons (W...)
+const CLUBES = JSON.parse(readFileSync(new URL('fotos-clubes.json', import.meta.url), 'utf8'));   // sites oficiais dos clubes (W...)
+const WIKI = new Map(tab('FTW')), wikiUrl = p => {   // Wikimedia Commons (W...): os mesmos endereços do fotos.js, no maior tamanho pronto
+  const o = p[0] === '!', [d, ...r] = p.slice(o).split('/'), n = encodeURIComponent(r.join('/')), c = `${d[0]}/${d}/${n}`;
+  return o ? `https://upload.wikimedia.org/wikipedia/commons/${c}` : `https://thumb.wikimedia.org/wikipedia/commons/thumb/${c}/960px-${n}${/\.tiff?$/i.test(n) ? '.jpg' : /\.svg$/i.test(n) ? '.png' : ''}`;
+};
 // mesmos códigos do fotos.js
 const url = m => {
   const [i, c = 1, y = 2027] = m.slice(1).split('-');
@@ -33,7 +37,7 @@ const url = m => {
     : m[0] === 'L' ? `https://assets.laliga.com/squad/${y}/t${c}/p${i}/1024x1024/p${i}_t${c}_${y}_1_003_000.png`
     : m[0] === 'M' ? `https://images.mlssoccer.com/image/private/w_400,h_400,c_pad,q_auto,f_png/mls/${m.slice(1)}`
     : m[0] === 'A' ? `https://imagecache.365scores.com/image/upload/w_400,q_auto,f_webp/Athletes/${i}`
-    : m[0] === 'W' ? CLUBES[m]
+    : m[0] === 'W' ? CLUBES[m] || wikiUrl(WIKI.get(m))
     : m[0] === 'C' ? `https://www.cbf.com.br/futebol-brasileiro/atletas/campeonato-brasileiro/serie-a/2026/${i}`
     : `https://r2.thesportsdb.com/images/media/player/cutout/${m}.png`;
 };
@@ -72,13 +76,14 @@ const fila = (q, n, f) => Promise.all(Array.from({ length: n }, async () => { wh
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), real = html.slice(html.indexOf('const REAL = {')), nome = new Map(tab('FTD').map(l => [l[2], l[0].split('/')[0]]));
 const pos = m => { const i = real.indexOf(`['${nome.get(m)}'`); return i < 0 ? 1e9 : i; }, cbfs = todo.filter(j => j.m[0] === 'C').map(j => [pos(j.m), j]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 let falhas = 0;
-// A Wikimedia responde 429 quando recebe pedidos demais: uma foto por vez, os craques dos Times Clássicos primeiro, e a cada recusa espera mais e deixa a foto para o fim da fila.
-const wiki = j => url(j.m).includes('upload.wikimedia.org'), dorme = ms => new Promise(z => setTimeout(z, Math.max(0, Math.min(ms, limit - Date.now()))));
+// A Wikimedia responde 429 quando recebe pedidos demais: uma foto por vez, os craques dos Times Clássicos primeiro, espera a cada recusa e para depois de 5: o jogo busca o resto no aparelho.
+const wiki = j => url(j.m).includes('.wikimedia.org/'), dorme = ms => new Promise(z => setTimeout(z, Math.max(0, Math.min(ms, limit - Date.now()))));
 const ordem = new Map(tab('FTCD').map((l, i) => [l[2], i])), wikis = todo.filter(wiki).sort((a, b) => (ordem.get(a.m) ?? 1e6) - (ordem.get(b.m) ?? 1e6));
-let pausa = 1000, recusas = 0;
+let pausa = 200, recusas = 0;
 await Promise.all([fila(todo.filter(j => j.m[0] !== 'C' && !wiki(j)), 6, j => get(j, 4)), fila(wikis, 1, async j => {
-  await get(j, 1); if (have.has(j.f) || j.err !== 'HTTP 429') { pausa = Math.max(1000, pausa * .97); return dorme(pausa); }
-  recusas++; wikis.push(j); pausa = Math.min(8000, pausa * 1.5); await dorme(Math.max(15000, j.espera || 0));
+  if (recusas >= 5) { j.err = 'fonte parou de responder'; return; }
+  await get(j, 1); if (have.has(j.f) || j.err !== 'HTTP 429') { pausa = Math.max(200, pausa * .97); return dorme(pausa); }
+  recusas++; wikis.push(j); pausa = Math.min(8000, pausa * 3); await dorme(Math.max(15000, j.espera || 0));
 }), fila(cbfs, 3, async j => {
   if (falhas >= 6) { j.err = 'fonte parou de responder'; return; }
   await get(j, 1); falhas = have.has(j.f) ? 0 : falhas + 1; await new Promise(z => setTimeout(z, 700));
