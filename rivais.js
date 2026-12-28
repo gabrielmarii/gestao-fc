@@ -33,7 +33,8 @@ function rvRound() {   // a cada rodada da Série A, junto com as contas do seu 
 // G.opx = {y, c: clube, i: resultado dos jogos já contado, v: viagens já contadas, s: viagens pagas a mais, que abatem o próximo custeio}
 const rvCut2 = () => RVOP * [.6, 1, 1.15][G.diff == null || G.on ? 1 : G.diff] * (me().money < 0 ? .6 : 1);
 function rvCost() {
-  if (!rvOn() || EUBT) return; const t = me(), L = G.ledger, inc = (L.ing || 0) + (L.stad || 0), vg = -(L.viag || 0); let x = G.opx;
+  if (!rvOn() || EUBT) return; try { blRound(); } catch (e) { NWERR.push('sócio-torcedor: ' + e.message); }
+  const t = me(), L = G.ledger, inc = (L.ing || 0) + (L.soc || 0) + (L.stad || 0), vg = -(L.viag || 0); let x = G.opx;
   if (!x || x.c !== t.id || x.y !== G.year) {   // temporada nova começa do zero; save antigo ou clube novo não paga o que já passou
     const nw = !x && (inc || vg || L.tv > (tvRights(t) / 38) * 1.5), same = x ? x.c === t.id : !nw; if (nw) pushNews('Conselho aprova novo orçamento: o clube passa a pagar custeio a cada rodada (comissão técnica, centro de treinamento e impostos), como os rivais.', 'club');
     x = G.opx = { y: G.year, c: t.id, i: same ? 0 : inc, v: same ? 0 : vg, s: 0 };
@@ -42,8 +43,8 @@ function rvCost() {
   if (c > 0) fin('cust', -c);
 }
 function rvLeft(lr, hm, tr) {   // custeio previsto até o fim da temporada
-  if (!rvOn()) return 0; const t = me(), g = t.attN ? t.attSum / t.attN * (t.price || 50) / 1e6 - t.cap * 20 / 1e6 : 0;
-  return Math.max(0, rvCut2() * ((t.spon.val + tvRights(t)) / 38 * lr + Math.max(0, g) * hm) - tr);
+  if (!rvOn()) return 0; const t = me(), a = blAvg(t), g = a == null ? 0 : a - t.cap * 20 / 1e6;
+  return Math.max(0, rvCut2() * ((t.spon.val + tvRights(t)) / 38 * lr + blLeft(lr) + Math.max(0, g) * hm) - tr);
 }
 // ---------- quanto cada clube pede pelo jogador ----------
 const RVC = new WeakMap();
