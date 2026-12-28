@@ -2383,7 +2383,7 @@ function money(v) {
 // ---------- criação ----------
 function fillTeam(t) {
   const base = bov(t); t.squad = []; const cnt = {};
-  (REAL[t.name] || []).forEach(([n, pos, by, ovr, pot]) => { const p = mkPlayer(pos, ovr, G.year - by, t.id, pot ? { name: n, real: true, pot } : { name: n, real: true }); t.squad.push(p.id); cnt[pos] = (cnt[pos] || 0) + 1; });
+  (REAL[t.name] || []).forEach(([n, pos, by, ovr, pot]) => { const p = mkPlayer(pos, ovr, G.year - by, t.id, pot ? { name: n, real: true, pot } : { name: n, real: true }); if (FT.has(n + '@' + t.name + '|' + by)) p.fo = t.name; t.squad.push(p.id); cnt[pos] = (cnt[pos] || 0) + 1; });
   // fictícios só completam o que falta para o tamanho do elenco: clube com elenco real inteiro não recebe nenhum
   const cm = cmpOf(t), full = Object.values(cm).reduce((a, b) => a + b, 0);
   for (const pos in cm) for (let i = (cnt[pos] || 0); i < cm[pos] && (t.squad.length < full || (pos === 'GL' && i < 2)); i++) t.squad.push(mkPlayer(pos, base + R.rnd(-10, 6), ageRand(), t.id, { name: nameFor(t) }).id);
@@ -7887,7 +7887,7 @@ function loanOut(pid) {
 }
 function promoteYouth(yid) {
   const y = G.youth.find(x => x.id === yid), me = T(G.me); if (!y) return 'Indisponível.'; if (me.squad.length >= 32) return 'Elenco cheio.';
-  const p = mkPlayer(y.pos, y.ovr, y.age, G.me, { pot: y.pot, name: y.name, contract: 3 }); p.wage = Math.max(.04, wageOf(p)); me.squad.push(p.id);
+  const p = mkPlayer(y.pos, y.ovr, y.age, G.me, { pot: y.pot, name: y.name, contract: 3 }); if (y.rl) p.fy = 1; p.wage = Math.max(.04, wageOf(p)); me.squad.push(p.id);
   if (y.rl && !G.on) { const u = (G.yup = G.yup || {}); (u[G.me] = u[G.me] || []).push(y.name); }   // o promovido não volta para a base
   G.youth = G.youth.filter(x => x.id !== yid); Object.keys(G.yt || {}).forEach(q => { G.yt[q] = G.yt[q].filter(x => x.pr !== yid); }); G.ylu = {}; pushNews('Base: ' + p.name + ' (' + p.age + ') é promovido ao profissional.', 'club'); nwNow('upromo', { A: tmv(T(G.me)), P: p.name, age: p.age }, 'base', [G.me], 1); return null;
 }
@@ -10375,25 +10375,25 @@ function pOffers() {
 function ySlotModal(i) {
   const kk = ui().sub.ysq === 'sub17' ? 'sub17' : 'sub20', sq = G.yt[kk], slots = FORMS['4-4-2'], lu = yLu(kk);
   const l = sq.slice().sort((a, b) => b.ovr * fit(b.pos, slots[i]) - a.ovr * fit(a.pos, slots[i]));
-  openModal(`${X()}<h3>Posição: <span class="gold">${slots[i]}</span></h3><div class="mu" style="margin-bottom:6px">Escolha o jogador da base:</div>${l.map(p => `<div class="rowb" data-a="ysetslot" data-i="${i}" data-id="${p.id}"><div style="width:34px">${p.pos}</div><div class="g">${p.n}<div><small>${p.age} anos${p.pr ? ' • promessa' : ''}</small>${lu.includes(p.id) ? ' <span class="badge b-c">titular</span>' : ''}</div></div>${ov(p.ovr * fit(p.pos, slots[i]))}</div>`).join('')}`);
+  openModal(`${X()}<h3>Posição: <span class="gold">${slots[i]}</span></h3><div class="mu" style="margin-bottom:6px">Escolha o jogador da base:</div>${l.map(p => `<div class="rowb" data-a="ysetslot" data-i="${i}" data-id="${p.id}"><div style="width:34px">${p.pos}</div>${ftYb(p, 34)}<div class="g">${p.n}<div><small>${p.age} anos${p.pr ? ' • promessa' : ''}</small>${lu.includes(p.id) ? ' <span class="badge b-c">titular</span>' : ''}</div></div>${ov(p.ovr * fit(p.pos, slots[i]))}</div>`).join('')}`);
 }
 function yTeamPanel() {
   const kk = ui().sub.ysq === 'sub17' ? 'sub17' : 'sub20'; if (!G.yt || !G.yt[kk]) yBuild();
   const sq = G.yt[kk], slots = FORMS['4-4-2'], lu = yLu(kk), by = id => sq.find(p => p.id === id);
-  const rows = lu.map((id, i) => { const p = by(id); return `<div class="rowb" data-a="yslot" data-i="${i}"><div style="width:34px;font-weight:700" class="gold">${slots[i]}</div><div class="g"><b>${p.n}</b> <small>${p.pos} • ${p.age} anos${p.pr ? ' • promessa' : ''}</small></div>${ov(p.ovr * fit(p.pos, slots[i]))}</div>`; }).join('');
+  const rows = lu.map((id, i) => { const p = by(id); return `<div class="rowb" data-a="yslot" data-i="${i}"><div style="width:34px;font-weight:700" class="gold">${slots[i]}</div>${ftYb(p, 34)}<div class="g"><b>${p.n}</b> <small>${p.pos} • ${p.age} anos${p.pr ? ' • promessa' : ''}</small></div>${ov(p.ovr * fit(p.pos, slots[i]))}</div>`; }).join('');
   const bench = sq.filter(p => !lu.includes(p.id)).sort((a, b) => b.ovr - a.ovr);
   const log = (G.ylog || []).slice(0, 6).map(x => `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;font-size:13px"><span>${T(x.h).short} <b>${x.hg} x ${x.ag}</b> ${T(x.a).short}${x.pen ? ' (' + x.pen[0] + '-' + x.pen[1] + ')' : ''}</span><span class="mu" style="font-size:11px">${x.y} • ${x.comp.replace('Brasileiro ', '').replace('Copa do Brasil ', 'Copa ')}</span></div>`).join('');
   return panel('Time da base', '🎓', `<div class="mu" style="font-size:13px">Você joga as partidas do Brasileiro Sub-20, da Copa do Brasil Sub-20 e do Brasileiro Sub-17 com este elenco, junto com a carreira do time principal. Na barra de baixo, escolha <b>Jogar</b> (ao vivo) ou <b>Simular</b> (resultado na hora).</div><div class="sp"></div>
   ${subs([['sub20', 'Sub-20 e Copa Sub-20'], ['sub17', 'Sub-17']], kk, 'ysq')}<div class="grid3" style="margin:6px 0"><div class="tile"><b>${Math.round(yMyStr(kk))}</b><span>Força</span></div><div class="tile"><b>${sq.length}</b><span>Jogadores</span></div><div class="tile"><b>4-4-2</b><span>Formação</span></div></div>${ybLine(kk)}
   <div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn sm" data-a="ylauto" style="flex:1">Escalação automática</button><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto" style="flex:1">${yAuto() ? '⏩ Base automática' : '▶ Jogo a jogo'}</button></div>
   <div class="mu" style="font-size:12px">Toque numa posição para trocar o jogador.${yAuto() ? ' A base está no automático: os jogos são simulados sem parar o calendário.' : ''}</div>${rows}`)
-    + panelNP('Reservas da base', '🪑', `<table class="tbl">${bench.map(p => `<tr><td class="l">${pp(p.pos)}</td><td class="l n">${p.n}${p.pr ? ' ⭐' : ''}</td><td>${p.age}</td><td>${ov(p.ovr)}</td></tr>`).join('')}</table>`)
+    + panelNP('Reservas da base', '🪑', `<table class="tbl">${bench.map(p => `<tr><td class="l">${pp(p.pos)}</td><td class="l n"><div class="ftr">${ftYb(p)}<div>${p.n}${p.pr ? ' ⭐' : ''}</div></div></td><td>${p.age}</td><td>${ov(p.ovr)}</td></tr>`).join('')}</table>`)
     + (log ? panel('Últimos jogos da base', '📋', log) : '');
 }
 function pYouth() {
   const t = me(); const cost = 15 * t.youthLvl;
   return yTeamPanel() + panel('Categorias de Base', '🌱', `<div class="grid2"><div class="tile"><b>Nível ${t.youthLvl}/5</b><span>Centro de formação</span></div><div class="tile"><button class="btn sm gold" data-a="youthup" ${t.youthLvl >= 5 ? 'disabled' : ''}>Melhorar (${money(cost)})</button></div></div><div class="mu" style="margin-top:8px;font-size:12px">Níveis maiores geram promessas melhores a cada temporada.</div>`)
-    + panelNP('Promessas da temporada', '⭐', G.youth.map(y => `<div class="rowb" style="cursor:default"><div class="g"><b>${y.name}</b><div><small>${y.pos} • ${y.age} anos • Overall ${y.ovr} • Potencial <b class="gold">${y.pot}</b></small></div></div><button class="btn sm" data-a="promote" data-id="${y.id}">Promover</button></div>`).join('') || '<div class="pb mu">Sem promessas.</div>') + baseHist();
+    + panelNP('Promessas da temporada', '⭐', G.youth.map(y => `<div class="rowb" style="cursor:default">${ftYb(y, 38)}<div class="g"><b>${y.name}</b><div><small>${y.pos} • ${y.age} anos • Overall ${y.ovr} • Potencial <b class="gold">${y.pot}</b></small></div></div><button class="btn sm" data-a="promote" data-id="${y.id}">Promover</button></div>`).join('') || '<div class="pb mu">Sem promessas.</div>') + baseHist();
 }
 // histórico de campeões das competições de base (Brasileiro Sub-20, Copa do Brasil Sub-20 e Brasileiro Sub-17)
 function baseHist() {
@@ -12028,14 +12028,14 @@ function femKOView() {
 function fkScorers(k) {
   const S = k === 'fem' ? G.fem : G.kl, l = S.pl.filter(p => p.g > 0).sort((a, b) => b.g - a.g || a.n.localeCompare(b.n)).slice(0, 20);
   const nm = i => k === 'fem' ? FEMC[i][0] : KLC[i][0], c = (i, s) => k === 'fem' ? femCr(i, s) : klCr(i, s);
-  return panelNP(k === 'fem' ? 'Artilharia' : 'Artilharia ' + klDo(G.kl.sp), '⚽', `<table class="tbl"><tr><th>#</th><th class="l">${k === 'fem' ? 'Jogadora' : 'Jogador'}</th><th>Clube</th><th>Gols</th><th>Assist.</th></tr>${l.map((p, i) => `<tr class="${k === 'fem' ? (femMine(p.c) ? 'me' : '') : klCmd() === p.c ? 'me' : ''}"><td>${i + 1}</td><td class="l n">${nwe(p.n)}<div class="mu" style="font-size:11px">${nwe(nm(p.c))}</div></td><td>${c(p.c, 20)}</td><td><b>${p.g}</b></td><td>${p.as}</td></tr>`).join('') || '<tr><td colspan=5 class="mu">Sem gols ainda.</td></tr>'}</table>`);
+  return panelNP(k === 'fem' ? 'Artilharia' : 'Artilharia ' + klDo(G.kl.sp), '⚽', `<table class="tbl"><tr><th>#</th><th class="l">${k === 'fem' ? 'Jogadora' : 'Jogador'}</th><th>Clube</th><th>Gols</th><th>Assist.</th></tr>${l.map((p, i) => `<tr class="${k === 'fem' ? (femMine(p.c) ? 'me' : '') : klCmd() === p.c ? 'me' : ''}"><td>${i + 1}</td><td class="l n">${k === 'fem' ? `<div class="ftr">${ftFw(p)}<div>` : ''}${nwe(p.n)}<div class="mu" style="font-size:11px">${nwe(nm(p.c))}</div>${k === 'fem' ? '</div></div>' : ''}</td><td>${c(p.c, 20)}</td><td><b>${p.g}</b></td><td>${p.as}</td></tr>`).join('') || '<tr><td colspan=5 class="mu">Sem gols ainda.</td></tr>'}</table>`);
 }
 function femSquads() {
   const F = G.fem, list = F.a1.slice().sort((a, b) => FEMC[a][0].localeCompare(FEMC[b][0])), mi = F.a1.find(i => femMine(i));
   const c = ui().fkcl != null && list.includes(ui().fkcl) ? ui().fkcl : (mi != null ? mi : list[0]);
   const PN = { G: 'GL', D: 'DEF', M: 'MEI', A: 'ATA' }, PS = { G: 'gk', D: 'df', M: 'md', A: 'at' }, ord = { G: 0, D: 1, M: 2, A: 3 };
   const pl = F.pl.filter(p => p.c === c).sort((a, b) => ord[a.p] - ord[b.p] || b.o - a.o);
-  return panelNP('Elencos', '👥', `<div style="padding:8px 10px"><select class="sel" data-c="fkcl">${list.map(i => `<option value="${i}" ${i === c ? 'selected' : ''}>${nwe(FEMC[i][0])}</option>`).join('')}</select></div><div class="cl" style="padding:0 10px 6px">${femCr(c, 34)}<div><b>${nwe(FEMC[c][0])}</b><div class="mu" style="font-size:12px">Força do time: ${Math.round(femStr(F, c))} • ${pl.length} jogadoras</div></div></div><table class="tbl"><tr><th>Pos</th><th class="l">Jogadora</th><th>Idade</th><th>Gols</th><th>OVR</th></tr>${pl.map(p => `<tr><td><span class="pos ${PS[p.p]}">${PN[p.p]}</span></td><td class="l n">${nwe(p.n)}${p.gen ? ' <span class="mu" style="font-size:10px">(base)</span>' : ''}</td><td>${p.a}</td><td>${p.g}</td><td>${ov(p.o)}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:11px">Elencos reais da temporada 2026. Jogadoras que se aposentam dão lugar a jovens da base (nomes gerados).</div>`);
+  return panelNP('Elencos', '👥', `<div style="padding:8px 10px"><select class="sel" data-c="fkcl">${list.map(i => `<option value="${i}" ${i === c ? 'selected' : ''}>${nwe(FEMC[i][0])}</option>`).join('')}</select></div><div class="cl" style="padding:0 10px 6px">${femCr(c, 34)}<div><b>${nwe(FEMC[c][0])}</b><div class="mu" style="font-size:12px">Força do time: ${Math.round(femStr(F, c))} • ${pl.length} jogadoras</div></div></div><table class="tbl"><tr><th>Pos</th><th class="l">Jogadora</th><th>Idade</th><th>Gols</th><th>OVR</th></tr>${pl.map(p => `<tr><td><span class="pos ${PS[p.p]}">${PN[p.p]}</span></td><td class="l n"><div class="ftr">${ftFw(p)}<div>${nwe(p.n)}${p.gen ? ' <span class="mu" style="font-size:10px">(base)</span>' : ''}</div></div></td><td>${p.a}</td><td>${p.g}</td><td>${ov(p.o)}</td></tr>`).join('')}</table><div class="pb mu" style="font-size:11px">Elencos reais da temporada 2026. Jogadoras que se aposentam dão lugar a jovens da base (nomes gerados).</div>`);
 }
 function fkHist(k) {
   const S = k === 'fem' ? G.fem : G.kl, h = S.hist.slice().reverse(), cnt = {};
