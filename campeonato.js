@@ -5,7 +5,7 @@
      G.cc.fx  rodadas de grupos ou pontos corridos: [[mandante, visitante, grupo]...]      G.cc.tb  tabela por clube
      G.cc.ks  fases do mata-mata: { n: nome, lg: jogos por confronto, ties }               G.cc.ki / lg  fase e jogo atuais */
 'use strict';
-const CCMAX = 6, CCIX = 'gestaofc5_ccx', CCGAL = 'gestaofc_trofeus', ccKey = id => 'gestaofc5_cc' + id;
+const CCMAX = 6, CCIX = 'gestaofc5_ccx', CCGAL = 'gestaofc_trofeus', ccKey = id => 'gestaofc5_cc' + id, ccIx = cl => cl ? CLIX : CCIX, ccId = v => /^c/.test(v) ? v : +v;   // os Times Clássicos (classicos.js) têm lista própria, com ids 'c1', 'c2'...
 let CCB = false, CCW = {};   // CCU (no index.html): tela aberta, lista ou criação; CCB: veio da carreira; CCW: elencos já carregados, por origem
 
 const CCS = ['Taça clássica', 'Copa do mundo', 'Orelhuda', 'Escudo', 'Estrela', 'Bola'];
@@ -67,8 +67,8 @@ const ccRead = k => { try { const l = JSON.parse(localStorage.getItem(k) || '[]'
 const ccWrite = (k, l) => { try { localStorage.setItem(k, JSON.stringify(l)); return true; } catch (e) { svFail(e); return false; } };
 const ccMini = t => t ? { name: t.name, short: t.short, uf: t.uf, c1: t.c1, c2: t.c2, pat: t.pat, rep: t.rep, div: t.div } : null;   // o bastante para o escudo
 function ccPut() {   // grava o campeonato aberto e o resumo dele na lista
-  const c = G.cc, ok = save(true), l = ccRead(CCIX).filter(x => x.id !== c.id);
-  l.unshift({ id: c.id, name: c.name, tro: c.tro, col: c.col, ed: c.ed, st: ccStage(), my: ccMini(T(G.me)), champ: ccMini(T(c.champ)) }); ccWrite(CCIX, l); return ok;
+  const c = G.cc, ok = save(true), l = ccRead(ccIx(c.cl)).filter(x => x.id !== c.id);
+  l.unshift({ id: c.id, name: c.name, tro: c.tro, col: c.col, ed: c.ed, st: ccStage(), my: ccMini(T(G.me)), champ: ccMini(T(c.champ)), n: G.teams.length }); ccWrite(ccIx(c.cl), l); return ok;
 }
 function ccOpen(id) {
   try { const s = localStorage.getItem(ccKey(id)); if (!s) return false; const g = unpackSave(s); if (!g || g.mode !== 'cc') return false; G = g; G.ui = {}; CCU = null; queue = []; lastPage = null; return true; } catch (e) { return false; }
@@ -76,7 +76,7 @@ function ccOpen(id) {
 
 // ---------- elencos disponíveis ----------
 function ccWorld(src) {   // src: 0 = elencos do início do jogo; 1 ou 2 = elencos atuais daquele save
-  if (CCW[src]) return CCW[src]; const g0 = G; let g = null;
+  if (src === 'cl') return clWorld(); if (CCW[src]) return CCW[src]; const g0 = G; let g = null;
   if (src) { try { g = unpackSave(saveRaw(src)); } catch (e) { } }
   else {
     try { G = { v: 16, year: Y0, nid: 1, players: {}, teams: [], hist: {}, sc: {}, cx: {}, news: [], nw: [], offers: [], free: [], ledger: {}, ui: {}, coach: { name: '', rep: 40, hist: [] } }; mkClubs(); g = G; } finally { G = g0; }
@@ -96,16 +96,16 @@ function ccSrcs() { const l = [[0, 'Início do jogo (temporada ' + Y0 + ')']]; f
 // ---------- criação e sorteio ----------
 const ccDraft = o => Object.assign({ name: '', tro: { s: 0, m: 0 }, col: 0, fmt: 'grupos', n: 16, turn: 1, lg2: 1, third: 1, neu: 0, ven: 0, seed: 1, cards: 1, src: 0, ids: [], my: null, diff: 1 }, o);
 function ccNew(d) {
-  const ix = ccRead(CCIX); let id = 1; while (ix.some(x => x.id === id)) id++;
+  const ix = ccRead(ccIx(d.cl)), nid = n => d.cl ? 'c' + n : n; let n0 = 1; while (ix.some(x => x.id === nid(n0))) n0++; const id = nid(n0);
   const W = ccWorld(d.src), g = { mode: 'cc', v: 1, year: W.g.year, date: W.g.year + '-07-03', diff: d.diff, me: 0, teams: [], players: {}, news: [], nw: [], nwId: 0, ledger: {}, morale: 60, coach: { name: ccClean(typeof pick !== 'undefined' && pick.coach) || 'Treinador' }, ui: {}, amb: { w: 1, c: 1, v: 1 } };
   d.ids.forEach((wid, i) => {
     const t0 = W.by[wid].t, t = Object.assign(ccMini(t0), { id: i + 1, cap: t0.cap, arena: t0.arena, form: t0.form || '4-4-2', style: t0.style || 'eq', lineup: null, squad: [] });
-    ['foreign', 'ext', 'lg', 'l2', 'conf', 'nm'].forEach(k => { if (t0[k] != null) t[k] = t0[k]; }); if (wid === d.my) { g.me = t.id; if (t0.lineup) t.lineup = t0.lineup.slice(); }
+    ['foreign', 'ext', 'lg', 'l2', 'conf', 'nm', 'cl'].forEach(k => { if (t0[k] != null) t[k] = t0[k]; }); if (wid === d.my) { g.me = t.id; if (t0.lineup) t.lineup = t0.lineup.slice(); }
     t0.squad.forEach(pid => { const p = W.g.players[pid]; if (!p) return; t.squad.push(pid);
       g.players[pid] = { id: pid, name: p.name, pos: p.pos, age: p.age, ovr: p.ovr, pot: p.pot, at: p.at, club: t.id, contract: 3, g: 0, gl: 0, a: 0, as: 0, al: 0, cs: 0, cl: 0, y: 0, susp: 0, inj: 0, cg: 0, cas: 0, ca: 0 }; });
     t.f = Math.round(W.by[wid].ovr * 10) / 10; g.teams.push(t);
   });
-  g.cc = { id, name: ccClean(d.name) || 'Meu Campeonato', tro: d.tro, col: d.col, fmt: d.fmt, turn: d.turn, lg2: d.lg2, third: d.third, neu: d.neu, ven: d.ven, seed: d.seed, cards: d.cards, ed: 1, hist: [] };
+  g.cc = { id, name: ccClean(d.name) || 'Meu Campeonato', tro: d.tro, col: d.col, fmt: d.fmt, turn: d.turn, lg2: d.lg2, third: d.third, neu: d.neu, ven: d.ven, seed: d.seed, cards: d.cards, ed: 1, hist: [] }; if (d.cl) g.cc.cl = 1;
   G = g; ccDraw(); return ccPut();
 }
 function ccDraw() {   // monta uma edição (a primeira ou uma nova)
@@ -221,7 +221,7 @@ function ccJk(d, m) {   // final, clássico, mata-mata ou jogo importante: usa o
   const c = G.cc, rv = rivNm(T(m.h).name, T(m.a).name), l = m.t && d.leg ? m.t.l1 : null;
   if (d.s) {
     const s = l ? jkDif(m.a === G.me ? l[0] - l[1] : l[1] - l[0]) : d.s.lg === 2 ? 'Jogo de ida. A decisão fica para a volta.' : 'Jogo único: quem vencer passa.';
-    if (d.s.n === 'Final') return { k: 'fin', t: 'Final: ' + c.name, s: 'Jogo único: quem vencer leva a taça.' + (rv ? ` É dia de ${rv}.` : '') };
+    if (d.s.n === 'Final') return { k: 'fin', t: 'Final: ' + c.name, s: 'Jogo único: quem vencer leva a taça.' + (rv ? ` É dia de ${rv.replace(/^(Duelo|Clássico|Final)/, x => x.toLowerCase())}.` : '') };
     if (/3º/.test(d.s.n)) return { k: 'big', t: 'Decisão do 3º lugar', s: 'Jogo único: quem vencer fica em 3º.' };
     return rv ? { k: 'riv', t: rv, s: d.s.n + '. ' + s } : { k: 'ko', t: d.s.n, s };
   }
@@ -233,7 +233,7 @@ function ccJk(d, m) {   // final, clássico, mata-mata ou jogo importante: usa o
 }
 function ccHome() {
   const c = G.cc, d = ccToday(), m = ccNextMine(); let a;
-  if (c.champ) a = panel('Campeonato encerrado', '🏆', `<div style="text-align:center">${ccTro(c.tro, 110)}<div style="margin:8px 0 4px">${ccCr(c.champ, 54)}</div><b style="font:700 22px var(--disp)" class="gold">${ccNm(c.champ)}</b><div class="mu">Campeão da ${c.ed}ª edição • vice: ${ccNm(c.vice)}${c.trd ? ' • 3º lugar: ' + ccNm(c.trd) : ''}</div></div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="ccagain">🔁 Jogar outra edição</button>`);
+  if (c.champ) a = panel('Campeonato encerrado', '🏆', `<div style="text-align:center">${ccTro(c.tro, 110)}<div style="margin:8px 0 4px">${ccCr(c.champ, 54)}</div><b style="font:700 22px var(--disp)" class="gold">${ccNm(c.champ)}</b><div class="mu">Campeão da ${c.ed}ª edição • vice: ${ccNm(c.vice)}${c.trd ? ' • 3º lugar: ' + ccNm(c.trd) : ''}</div></div><div class="sp"></div><button class="btn gold" style="width:100%" data-a="ccagain">🔁 ${G.teams.length === 2 ? 'Jogar a revanche' : 'Jogar outra edição'}</button>`);
   else if (m) { const ng = ccNeu(d.s), ko = m.t && d.leg ? m.t.l1 : null, tm = id => `<div data-a="ccclub" data-id="${id}" style="cursor:pointer">${ccCr(id, 64)}<div class="tn">${ccNm(id).toUpperCase()}</div><div class="mu" style="font-size:12px">Força ${Math.round(T(id).f)}</div></div>`;
     const v = ng ? vLoc(venueStr(CCV[c.ven])) : locOf(T(m.h)), wx = wxAt(v, G.date);
     const J = ccJk(d, m), body = `<div class="match">${tm(m.h)}<div>${ccTro(c.tro, 46)}<div class="gold" style="font-weight:700;font-size:12px;margin-top:4px">${d.lb.toUpperCase()}</div></div>${tm(m.a)}</div><!--jkt--><div class="info">${ko ? `<div>🔁 Na ida: ${ccNm(m.a)} ${ko[0]} x ${ko[1]} ${ccNm(m.h)}</div>` : ''}<div>🏟️ ${ng ? venueStr(CCV[c.ven]) + ' • campo neutro' : nwe(T(m.h).arena || 'Casa do mandante')}</div>${wx ? `<div>${ambWxTx(wx)}</div>` : ''}<div>💪 <span>${moInfo(T(m.h), T(m.a))}</span></div></div>`;
@@ -253,7 +253,7 @@ function ccTeam() {
   if (!G.me) return panel('Você está assistindo', '📺', '<span class="mu">Neste campeonato você não comanda nenhum time. Toque em um clube na tabela para ver o elenco.</span>');
   const t = me(), slots = FORMS[t.form], lu = getLineup(t), st = strengthOf(t, lu), bench = t.squad.map(P).filter(p => !lu.includes(p.id)).sort((a, b) => b.ovr - a.ovr);
   const rows = lu.map((id, i) => { const p = P(id); return `<div class="rowb" data-a="slot" data-i="${i}" data-dp="${id}"${pcDrag()}><div style="width:34px;font-weight:700" class="gold">${slots[i]}</div><div class="g"><b>${nwe(p.name)}</b> <small>${p.pos} • ${p.age} anos</small><div>${stBadge(p)}</div></div>${ov(p.ovr * fit(p.pos, slots[i]))}</div>`; }).join('');
-  return `<div class="g2"><div class="gc">` + panel('Escalação', '📋', `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><select class="sel" data-c="form" style="flex:1" aria-label="Formação">${Object.keys(FORMS).map(f => `<option ${f === t.form ? 'selected' : ''}>${f}</option>`).join('')}</select><button class="btn sm" data-a="ccauto">Automático</button></div><div class="grid3" style="margin-bottom:6px"><div class="tile"><b>${Math.round(st.ovr)}</b><span>Overall</span></div><div class="tile"><b>${Math.round(st.atk)}</b><span>Ataque</span></div><div class="tile"><b>${Math.round(st.def)}</b><span>Defesa</span></div></div>${cnTabs()}${cnOn() ? cnField() : `<div class="mu" style="font-size:12px">Toque numa posição para trocar o jogador.</div>${rows}`}`)
+  return `<div class="g2"><div class="gc">` + panel('Escalação', '📋', `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><select class="sel" data-c="form" style="flex:1" aria-label="Formação">${Object.keys(FORMS).concat(G.cc.cl ? '4-2-4' : []).map(f => `<option ${f === t.form ? 'selected' : ''}>${f}</option>`).join('')}</select><button class="btn sm" data-a="ccauto">Automático</button></div><div class="grid3" style="margin-bottom:6px"><div class="tile"><b>${Math.round(st.ovr)}</b><span>Overall</span></div><div class="tile"><b>${Math.round(st.atk)}</b><span>Ataque</span></div><div class="tile"><b>${Math.round(st.def)}</b><span>Defesa</span></div></div>${cnTabs()}${cnOn() ? cnField() : `<div class="mu" style="font-size:12px">Toque numa posição para trocar o jogador.</div>${rows}`}`)
     + '</div><div class="gc">' + tacPanel() + ccPanN('Banco de reservas', '🪑', `<table class="tbl">${bench.map(p => `<tr data-dp="${p.id}"${pcDrag()}><td class="l">${pp(p.pos)}</td><td class="l n">${nwe(p.name)}</td><td>${p.age}</td><td>${ov(p.ovr)}</td><td>${stBadge(p)}</td></tr>`).join('')}</table>`) + '</div></div>';
 }
 function ccStats() {
@@ -261,7 +261,7 @@ function ccStats() {
   return `<div class="g2">${ccPanN('Artilharia', '⚽', ccTopT('g', 15, 'Gols'))}${ccPanN('Assistências', '🤝', ccTopT('as', 15, 'Assist.'))}${ccPanN('Goleiros sem sofrer gol', '🧤', ccTopT('cs', 10, 'Jogos'))}${ccPanN('Campeões', '📜', h ? `<table class="tbl"><tr><th>Edição</th><th class="l">Campeão</th><th class="l">Vice</th><th class="l pcx">Artilheiro</th></tr>${h}</table>` : '<div class="pb mu">A primeira edição ainda está em andamento.</div>')}</div>`;
 }
 function ccRules(c, n) {
-  return [CCF[c.fmt][1] + ' com ' + n + ' clubes', c.fmt !== 'mata' ? (c.turn === 2 ? 'Turno e returno' : 'Turno único') : '', c.fmt !== 'liga' && n > 2 ? (c.lg2 === 2 ? 'Mata-mata em ida e volta, final em jogo único' : 'Mata-mata em jogo único') : '', c.fmt !== 'liga' && c.third && n > 2 ? 'Com disputa de 3º lugar' : '', c.neu ? 'Sede única: ' + venueStr(CCV[c.ven]) : c.fmt === 'liga' ? 'Jogos na casa do mandante' : 'Final: ' + venueStr(CCV[c.ven]), c.fmt === 'mata' ? (c.seed ? 'Sorteio com cabeças de chave' : 'Sorteio livre') : c.fmt === 'grupos' ? (c.seed ? 'Sorteio com potes por força' : 'Sorteio livre') : '', c.cards ? 'Com suspensões e lesões' : 'Sem suspensões nem lesões entre os jogos'].filter(Boolean);
+  return [CCF[c.fmt][1] + ' com ' + n + (c.cl ? ' times' : ' clubes'), c.fmt !== 'mata' ? (c.turn === 2 ? 'Turno e returno' : 'Turno único') : '', c.fmt !== 'liga' && n > 2 ? (c.lg2 === 2 ? 'Mata-mata em ida e volta, final em jogo único' : 'Mata-mata em jogo único') : '', c.fmt !== 'liga' && c.third && n > 2 ? 'Com disputa de 3º lugar' : '', c.neu ? 'Sede única: ' + venueStr(CCV[c.ven]) : c.fmt === 'liga' ? 'Jogos na casa do mandante' : 'Final: ' + venueStr(CCV[c.ven]), c.fmt === 'mata' ? (c.seed ? 'Sorteio com cabeças de chave' : 'Sorteio livre') : c.fmt === 'grupos' ? (c.seed ? 'Sorteio com potes por força' : 'Sorteio livre') : '', c.cards ? 'Com suspensões e lesões' : 'Sem suspensões nem lesões entre os jogos'].filter(Boolean);
 }
 function ccSet() {
   const c = G.cc;
@@ -270,7 +270,7 @@ function ccSet() {
 }
 function ccAct() {
   const c = G.cc, d = ccToday(), m = ccNextMine();
-  if (!d) return `<div class="act"><div class="t"><b>${ccNm(c.champ)} é o campeão</b><span class="mu">Sorteie tudo de novo com os mesmos clubes</span></div><button class="btn gold" data-a="ccagain">🔁 Nova edição</button>${PCKH}</div>`;
+  if (!d) return `<div class="act"><div class="t"><b>${ccNm(c.champ)} é o campeão</b><span class="mu">${G.teams.length === 2 ? 'Os dois times de novo em campo' : 'Sorteie tudo de novo com os mesmos ' + (c.cl ? 'times' : 'clubes')}</span></div><button class="btn gold" data-a="ccagain">🔁 ${G.teams.length === 2 ? 'Revanche' : 'Nova edição'}</button>${PCKH}</div>`;
   if (m) { const o = m.h === G.me ? m.a : m.h; return `<div ${bjA('cc')}>${ccCr(o, 30)}<div class="t"><b>${bjV(1)}${ccNm(o)}</b><span class="mu">${d.lb}</span></div><button class="btn ghost" data-a="ccsim" title="Simular sem assistir" aria-label="Simular sem assistir" style="margin-right:6px">⏩</button><button class="btn gold" data-a="ccplay">▶ Jogar</button>${PCKH}</div>`; }
   return `<div ${bjA('cc')}><div class="t"><b>${d.lb}</b><span class="mu">${G.me && ccIn() ? 'Seu time folga nesta rodada' : 'Sem jogo do seu time'}</span></div>${ccIn() ? '' : '<button class="btn ghost" data-a="ccall" style="margin-right:6px">⏭ Até o fim</button>'}<button class="btn gold" data-a="ccsim">⏩ Simular</button>${PCKH}</div>`;
 }
@@ -278,7 +278,7 @@ function ccRender() {   // chamada por render() quando G.mode = 'cc'
   const c = G.cc, u = ui(), p = u.ccp || 'home', y = window.scrollY; ccTheme(c.col);
   const nv = [['home', '🏠', 'Início'], ['tab', '🏆', 'Tabela'], ['team', '👥', 'Meu time'], ['stat', '📈', 'Números'], ['set', '⚙️', 'Config.']];
   APP().className = 'game';
-  APP().innerHTML = EI(`<div class="hd"><div class="top">${ccTro(c.tro, 76)}<div class="idt"><h1>${nwe(c.name)}</h1><div class="coach">${c.ed}ª edição <i>•</i> <span>${ccStage()}</span></div><div class="cmp" data-a="ccexit">🏠 Meus campeonatos</div></div></div></div><main class="pg pg-md">${{ home: ccHome, tab: ccTab, team: ccTeam, stat: ccStats, set: ccSet }[p]()}</main>` + ccAct()
+  APP().innerHTML = EI(`<div class="hd"><div class="top">${ccTro(c.tro, 76)}<div class="idt"><h1>${nwe(c.name)}</h1><div class="coach">${c.ed}ª edição <i>•</i> <span>${ccStage()}</span></div><div class="cmp" data-a="ccexit">🏠 ${c.cl ? 'Times Clássicos' : 'Meus campeonatos'}</div></div></div></div><main class="pg pg-md">${{ home: ccHome, tab: ccTab, team: ccTeam, stat: ccStats, set: ccSet }[p]()}</main>` + ccAct()
     + `<div class="nav n5">${nv.map(([v, i, l]) => `<div class="${p === v ? 'on' : ''}" data-a="ccnav" data-p="${v}"><b>${i}</b>${l}</div>`).join('')}</div>`);
   applyTheme('cc'); if (lastPage !== 'cc' + p) { window.scrollTo(0, 0); lastPage = 'cc' + p; } else window.scrollTo(0, y);
 }
@@ -300,6 +300,7 @@ function ccClubModal(id) {
 
 // ---------- telas de lista e criação ----------
 function ccScreen() {   // chamada por render() enquanto CCU existir
+  if (CCU.v[0] === 'c') { clScreen(); return; }   // Times Clássicos (classicos.js)
   const y = window.scrollY, k = 'ccu' + CCU.v + (CCU.st || 0); APP().className = 'ccw';
   APP().innerHTML = EI(CCU.v === 'new' ? ccNewScr() : ccHub()); if (CCU.v === 'new') { ccTheme(CCU.d.col); applyTheme('cc'); } else applyTheme(null);
   if (lastPage !== k) { window.scrollTo(0, 0); lastPage = k; } else window.scrollTo(0, y);
@@ -346,7 +347,7 @@ function ccNewScr() {
   <div class="dock"><div>${ccTro(d.tro, 34)}<div class="g" style="min-width:0;flex:1"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nwe(ccClean(d.name) || 'Meu Campeonato')}</b><small class="mu" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${CCF[d.fmt][1]} • ${d.n} clubes</small></div><button class="btn gold" style="white-space:nowrap" data-a="ccnext" ${no ? 'disabled' : ''}>${no || nx}</button></div></div>`;
 }
 const ccCard = c => `<div class="cont" data-a="cchub" style="margin-bottom:8px">${ccTro({ s: 0, m: 0 }, 40)}<div class="g"><b>Criar campeonato</b><div class="mu" style="font-size:12px">${(n => { const s = n + (n === 1 ? ' campeonato seu' : ' campeonatos seus'); return c ? n ? s : 'Clubes e formato' : (n ? s + ' • escolha' : 'Escolha') + ' clubes, formato e troféu e jogue quando quiser'; })(ccRead(CCIX).length)}</div></div><span class="gold" style="font-size:22px">›</span></div>`;
-const ccEntry = () => G && (G.on || G.mode) ? '' : `<div style="padding:0 16px">${hyCard()}${avCard()}${ccCard()}</div>`;   // atalho na aba Competições da carreira
+const ccEntry = () => G && (G.on || G.mode) ? '' : `<div style="padding:0 16px">${hyCard()}${clCard()}${avCard()}${ccCard()}</div>`;   // atalho na aba Competições da carreira
 
 function ccGo(quick) {
   if (!ccToday()) return;
@@ -360,7 +361,7 @@ Object.assign(A, {
   ccback() { const b = CCB; CCB = false; CCU = null; CCW = {}; lastPage = null; if (b && !load()) G = null; render(); },
   ccnew() { ccStart(ccDraft(), 0); },
   ccpre(d) { const p = CCPRE[+d.i], x = ccDraft(p[2]), l = p[3](ccWorld(0).L); x.tro = Object.assign({}, x.tro); x.ids = l.map(t => t.id); ccStart(x, 3); },
-  ccgo(d, e) { if (e && e.target.closest('button')) return; if (ccOpen(+d.id)) render(); else alert2('Este campeonato não pôde ser aberto.'); },
+  ccgo(d, e) { if (e && e.target.closest('button')) return; if (ccOpen(ccId(d.id))) render(); else alert2('Este campeonato não pôde ser aberto.'); },
   ccprev() { if (CCU.st) CCU.st--; else CCU = { v: 'hub' }; render(); }, ccstep(d) { CCU.st = +d.v; render(); },
   ccnext() { const d = CCU.d; if (CCU.st < 3) { CCU.st++; if (CCU.st === 3 && !d.ids.includes(d.my)) d.my = d.my === 0 ? 0 : d.ids.includes(ccWorld(d.src).me) ? ccWorld(d.src).me : null; render(); return; } if (d.ids.length !== d.n || d.my == null) return; ccNew(d); CCU = null; CCW = {}; lastPage = null; render(); ccDrawModal(); },
   cctro(d) { CCU.d.tro[d.k] = +d.v; render(); }, ccset(d) { CCU.d[d.k] = +d.v; render(); },
@@ -372,10 +373,10 @@ Object.assign(A, {
   ccnav(d) { ui().ccp = d.p; render(); }, ccclub(d) { ccClubModal(+d.id); }, ccauto() { const t = me(); t.lineup = autoLineup(t, t.form); render(); },
   ccplay() { ccGo(false); }, ccsim() { ccGo(true); },
   ccall() { let o = null, n = 0; while (ccToday() && n++ < 200) o = ccDay(); if (!o) return; ccAfter(); render(); nextModal(queue.shift()); },
-  ccagain() { const c = G.cc; if (!c.champ) return; c.ed++; G.date = addDays(G.date, 28); ccDraw(); ccPut(); ui().ccp = 'home'; ui().ccr = null; lastPage = null; render(); ccDrawModal(); },
-  ccexit() { ccPut(); ccHubGo(); },
-  ccdel(d) { const x = ccRead(CCIX).find(z => z.id === +d.id); openModal(`${X()}<h3>Apagar ${nwe(x ? x.name : 'campeonato')}?</h3><div class="mu">Os jogos e a tabela serão apagados. As taças já conquistadas continuam na sala de troféus.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="ccdelgo" data-id="${+d.id}">Sim, apagar</button>`); },
-  ccdelgo(d) { clearTimeout(saveT); saveT = null; try { localStorage.removeItem(ccKey(+d.id)); } catch (e) { } ccWrite(CCIX, ccRead(CCIX).filter(z => z.id !== +d.id)); ccHubGo(); }
+  ccagain() { const c = G.cc; if (!c.champ) return; c.ed++; G.date = addDays(G.date, 28); ccDraw(); ccPut(); ui().ccp = 'home'; ui().ccr = null; lastPage = null; render(); if (G.teams.length > 2) ccDrawModal(); },
+  ccexit() { const l = G.cc.cl; ccPut(); if (l) clHubGo(); else ccHubGo(); },
+  ccdel(d) { const x = ccRead(ccIx(d.id[0] === 'c')).find(z => z.id === ccId(d.id)); openModal(`${X()}<h3>Apagar ${nwe(x ? x.name : 'campeonato')}?</h3><div class="mu">Os jogos e a tabela serão apagados. As taças já conquistadas continuam na sala de troféus.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="ccdelgo" data-id="${ccId(d.id)}">Sim, apagar</button>`); },
+  ccdelgo(d) { clearTimeout(saveT); saveT = null; try { localStorage.removeItem(ccKey(ccId(d.id))); } catch (e) { } const l = d.id[0] === 'c'; ccWrite(ccIx(l), ccRead(ccIx(l)).filter(z => z.id !== ccId(d.id))); if (l) clHubGo(); else ccHubGo(); }
 });
 Object.assign(C, {
   ccname(v) { CCU.d.name = ccClean(v); const b = document.querySelector('.dock b'); if (b) b.textContent = CCU.d.name || 'Meu Campeonato'; }, ccven(v) { CCU.d.ven = +v; },
