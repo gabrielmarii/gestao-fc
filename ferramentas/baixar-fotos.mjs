@@ -1,4 +1,4 @@
-// Baixa as fotos da tabela FTD do fotos.js, recorta no rosto e guarda em WebP numa pasta, para irem dentro do APK.
+// Baixa as fotos das tabelas FTD e FTLD do fotos.js, recorta no rosto e guarda em WebP numa pasta, para irem dentro do APK.
 // Uso: node ferramentas/baixar-fotos.mjs <pasta> [minutos]   (precisa do convert, do ImageMagick)
 // As fotos não entram no repositório: o workflow do APK roda isto antes de compilar. Pode rodar de novo na mesma pasta: só busca o que falta.
 import { execFile } from 'node:child_process';
@@ -12,8 +12,8 @@ if (!dir) { console.error('Informe a pasta de destino.'); process.exit(1); }
 mkdirSync(dir, { recursive: true });
 
 const PX = 192;   // lado da imagem final: nítida na ficha do jogador sem pesar no APK
-const src = readFileSync(new URL('../fotos.js', import.meta.url), 'utf8'), a = src.indexOf('const FTD = `') + 13;
-const jobs = [...new Map(src.slice(a, src.indexOf('`;', a)).trim().split('\n').map(l => l.split('|')).map(([, , m, b]) => {
+const src = readFileSync(new URL('../fotos.js', import.meta.url), 'utf8'), tab = t => { const a = src.indexOf(`const ${t} = \``) + t.length + 10; return src.slice(a, src.indexOf('`;', a)).trim().split('\n').map(l => l.split('|')); };
+const jobs = [...new Map([...tab('FTD'), ...tab('FTLD')].map(([, , m, b]) => {
   if (!/^[a-z0-9]+(-\d+-\d+)?$/i.test(m) || !/^-?\d+,-?\d+,\d+$/.test(b)) throw new Error('Linha fora do padrão no fotos.js: ' + m);
   return [m, { m, b: b.split(',').map(Number), f: `${m}-${b.replace(/,/g, '_')}-${PX}.webp` }];   // o recorte faz parte do nome: se mudar, baixa de novo
 })).values()];
@@ -69,7 +69,7 @@ const todo = jobs.filter(j => !have.has(j.f)), n = todo.length;
 const fila = (q, n, f) => Promise.all(Array.from({ length: n }, async () => { while (q.length && Date.now() < limit) await f(q.shift()); }));
 // A CBF deixa de responder ao GitHub Actions depois de umas cem páginas: vai devagar, dos clubes maiores para os menores, e desiste após 6 falhas seguidas.
 // O que faltar entra nas próximas compilações, porque o workflow guarda a pasta em cache.
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), real = html.slice(html.indexOf('const REAL = {')), nome = new Map(src.slice(a, src.indexOf('`;', a)).trim().split('\n').map(l => l.split('|')).map(l => [l[2], l[0].split('/')[0]]));
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), real = html.slice(html.indexOf('const REAL = {')), nome = new Map(tab('FTD').map(l => [l[2], l[0].split('/')[0]]));
 const pos = m => { const i = real.indexOf(`['${nome.get(m)}'`); return i < 0 ? 1e9 : i; }, cbfs = todo.filter(j => j.m[0] === 'C').map(j => [pos(j.m), j]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 let falhas = 0;
 // a Wikimedia limita os pedidos por segundo: fila própria, uma foto por vez e com pausa
