@@ -14006,8 +14006,2883 @@ Zé Leite|1999|A156760|48,0,58
 Đorđe Skoko|0|A141436|49,2,64
 Łukasz Piotr Zwoliński|0|A76575|49,0,58
 `;
-const FT = new Map(), FTL = new Map(), ftLe = (d, T) => d.trim().split('\n').forEach(l => { const [n, y, m, b] = l.split('|'); if (b) T.set(n + '|' + y, [m, ...b.split(',').map(Number)]); });
-if (OF_LIB) { ftLe(FTD, FT); ftLe(FTLD, FTL); }
+// Times Clássicos (classicos-dados.js), por nome e ano de nascimento; quem também está na carreira usa a foto da FTD.
+const FTCD = `
+Ronaldo|1976|Wa9c22f3682|51,13,70
+Romário|1966|A54558|51,0,60
+Falcão|1953|Wffcb064faa|49,14,63
+Pelé|1940|W645306c04c|37,6,62
+Bebeto|1964|W41fa33b6c9|46,6,74
+Deco|1977|W95f9dfe6b7|58,9,50
+Franz Beckenbauer|1945|A58634|55,23,69
+Gerd Müller|1945|W7468223b9d|46,5,69
+Ronaldinho|1980|A12398|49,3,62
+Xavi|1980|Wc1b103d034|48,5,84
+Juninho Pernambucano|1975|A75659|46,10,69
+Müller|1966|W7c71fbce4e|48,11,49
+Edmundo|1971|W6f2f5b3c31|43,8,100
+Kaká|1982|A3116|50,0,61
+Jairzinho|1944|Wb1894c910a|53,9,59
+Rivaldo|1972|Wd5264cbd8a|46,14,25
+Thierry Henry|1977|A58583|49,0,61
+Zico|1953|A194098|50,6,57
+Careca|1960|Wd5b04b97ff|46,15,62
+Diego Maradona|1960|W8669c015a5|70,6,39
+Garrincha|1933|W64c6c71ef2|60,0,31
+Miroslav Klose|1978|Wb72c46f806|49,9,84
+Cafu|1970|A58451|43,12,82
+Roberto Carlos|1973|W728b2c62ef|59,2,77
+Andrés Iniesta|1984|A119|51,4,52
+David Beckham|1975|W959cc40e8f|48,7,46
+Didi|1928|W38dc2b3762|56,1,83
+Júnior|1954|A160239|50,9,58
+Luís Figo|1972|W43b833278d|57,1,100
+Raúl|1977|W69c914c122|48,0,100
+Sócrates|1954|W85dfbf2622|52,10,96
+Alain Giresse|1952|Wd8059b670f|72,0,59
+Andrea Pirlo|1979|A355|48,3,63
+Arjen Robben|1984|A179|50,2,51
+Bobby Charlton|1937|W8f64cf8cac|51,1,67
+Dennis Bergkamp|1969|A239435|47,3,50
+Edgar Davids|1973|W0e7bb5be3a|60,0,75
+Figo|1972|W43b833278d|57,1,100
+Jean Tigana|1955|Wf13aa94f0f|52,11,62
+Johan Neeskens|1951|W9f2fef30ca|49,10,72
+Michel Platini|1955|W5b9159f320|58,4,100
+Patrick Kluivert|1976|A78897|52,1,85
+Tostão|1947|W6bea60f86c|57,7,79
+Wesley Sneijder|1984|A178|49,5,63
+Dida|1973|A2946|54,3,74
+Sergio Ramos|1986|A114|47,0,40
+Zinho|1967|A194103|54,1,63
+Leonardo|1969|W7caf3159c6|48,1,91
+Luizão|1975|A77275|50,6,84
+Paolo Maldini|1968|Wcfcdce4dbc|55,6,71
+Rogério Ceni|1973|A3092|51,0,57
+Benzema|1987|A543|51,0,58
+David Villa|1981|A131|50,11,80
+Djalminha|1970|A160230|52,0,60
+Dunga|1963|W218b5ec7d3|44,14,79
+Franco Baresi|1960|A58344|54,22,74
+Fred|1983|Wad3267cd28|42,5,43
+Marcos Senna|1976|Wee5b7c0182|52,1,36
+Paul Breitner|1951|Wcd743a62a8|56,10,90
+Paulo César Caju|1949|W872a82c80e|53,0,100
+Paulo Nunes|1971|A77303|60,10,67
+Rivellino|1946|W6983056a08|31,15,81
+Robinho|1984|A8786|38,5,72
+Rui Costa|1972|W17a508263a|48,6,59
+Adriano|1982|W8f97d04972|45,1,100
+Ariel Ortega|1974|W7a74322a14|52,12,66
+Buffon|1978|W0ad976a11a|47,0,90
+Diego Lugano|1980|W8549c99134|55,22,72
+Elano|1981|A13327|50,5,44
+Evair|1965|A77305|50,14,61
+Frank Rijkaard|1962|A239438|53,16,47
+Guardiola|1971|W44e3e32cb8|43,8,91
+Hernán Crespo|1975|A65482|46,12,64
+Marcelinho Carioca|1971|We12ec6be1f|55,2,90
+Mário Sérgio|1950|W9b49945eea|50,25,100
+Raí|1965|A75633|48,9,94
+Renato Gaúcho|1962|A44796|48,5,54
+Ronald Koeman|1963|A46111|49,5,43
+Ruud Krol|1949|W12257d2249|46,4,99
+Tevez|1984|A6109|48,0,60
+Verón|1975|A46770|53,0,93
+Yaya Touré|1983|Wbc19a55dfd|52,4,70
+Alexis Sánchez|1988|A105|49,1,55
+Amancio|1939|W7cdb9325ca|57,11,55
+Amarildo|1939|W19d7a203ac|49,13,75
+Antoine Griezmann|1991|A540|49,0,59
+Batistuta|1969|Wf1cd901110|53,2,100
+Beckenbauer|1945|A58634|55,23,69
+Bobby Moore|1941|We26bcf1830|48,5,40
+Bochini|1954|Wd21a751427|53,0,88
+Bruno Conti|1955|W6abd3dc72a|49,3,59
+Claudio Caniggia|1967|W82369565e5|48,19,58
+Dalglish|1951|Wbe46551259|40,20,40
+Desailly|1968|W96b5e812c2|50,18,52
+Diego Forlán|1979|A442|50,17,52
+Drogba|1978|W5b08216c7d|45,4,42
+Enzo Francescoli|1961|W4e8a05292e|37,15,77
+Eusébio|1942|Wd2aa59b90f|52,0,76
+Falcao García|1986|W1f129b5d8d|48,11,60
+Ferenc Puskás|1927|W8c77ddbe9c|44,16,43
+Figueroa|1946|Wa88a814c52|50,4,83
+Franck Ribéry|1983|A535|43,5,61
+Gabriel Batistuta|1969|Wf1cd901110|53,2,100
+Gareth Bale|1989|A3428|50,0,68
+Gary Lineker|1960|W8a04d2c57a|38,7,96
+Gento|1933|Wbf7bcc1063|72,1,60
+Giacinto Facchetti|1942|Wbe85fd78ca|45,2,42
+Gianluigi Buffon|1978|A334|46,1,70
+Gigi Riva|1944|W7a852d662e|53,4,55
+Ginola|1967|W01c4cf8d81|51,11,75
+Giuseppe Meazza|1910|W8ac5f29501|61,0,94
+Grzegorz Lato|1950|W0477e4de5d|50,11,52
+Hakan Şükür|1971|Wdc8018ef45|51,0,37
+Hristo Stoichkov|1966|A75649|42,5,63
+Hugo Sánchez|1958|W7e559361af|63,15,82
+Hugo de León|1958|A77736|37,5,59
+Ihor Belanov|1960|Wb6e136bb0b|45,8,33
+Jay-Jay Okocha|1973|Wefa9ce14e5|38,5,23
+Johan Cruyff|1947|W59b3424d2a|54,5,40
+Juan Alberto Schiaffino|1925|W8e0787b335|53,0,59
+Juan Román Riquelme|1978|W7e872ea53c|51,0,100
+Jürgen Klinsmann|1964|A909|52,7,93
+Kanté|1991|U250097248|50,3,74
+Karl-Heinz Rummenigge|1955|W31675a6cb4|67,31,58
+Kopa|1931|W871f35a2b9|55,1,78
+Lampard|1978|Wa10490ce50|50,4,100
+Lev Yashin|1929|W146143e624|50,5,71
+Luis Suárez|1935|W811d3d5473|27,12,62
+Luís Fabiano|1980|Wbdc42339cb|46,3,68
+Maldini|1968|Wcfcdce4dbc|55,6,71
+Marcelo Delgado|1973|W40225f56fc|39,0,61
+Marco van Basten|1964|Wd142621872|53,7,100
+Messi|1987|Mdgf16teb7frztpmtasdh|50,7,44
+Mesut Özil|1988|A666|48,4,52
+Michael Ballack|1976|W39235df4ca|64,10,94
+Michael Laudrup|1964|A75645|49,11,43
+Modrić|1985|ieemtj1795643143|58,3,51
+Mário Coluna|1935|W0051ef452a|29,4,46
+Míchel|1963|A48524|50,7,64
+Nedvěd|1972|We23410d2bb|50,14,21
+Obdulio Varela|1917|Wa13be6dcd9|57,0,47
+Oleksandr Zavarov|1961|W62e58da83c|46,0,63
+Paolo Rossi|1956|W7babc583ae|51,2,59
+Paul Gascoigne|1967|W247515484f|45,7,77
+Pavel Nedvěd|1972|We23410d2bb|50,14,21
+Pedro Rocha|1942|W5beb4e5934|58,10,45
+Riquelme|1978|W7e872ea53c|51,0,100
+Rob Rensenbrink|1947|W35fa99bc0f|49,11,80
+Roberto Baggio|1967|W9bc89d3f4b|60,6,87
+Robin van Persie|1983|A187|49,3,64
+Ruud Gullit|1962|W69ee18d83e|57,0,83
+Samuel Eto’o|1981|W87b8922635|49,12,62
+Sandro Mazzola|1942|Wef3f5ea02a|54,0,98
+Savićević|1966|Wae49619247|47,6,100
+Shevchenko|1976|Wde25a4ed7a|48,2,48
+Souness|1953|Wac9b0f4ff9|41,6,62
+Steven Gerrard|1980|A405|52,7,87
+Teófilo Cubillas|1949|A75588|45,0,67
+Thiago Neves|1985|A235638|49,4,49
+Uwe Seeler|1936|Wd3db4c01b3|50,0,100
+Wayne Rooney|1985|A414|47,10,58
+Zenon|1954|W5a8c06c9d1|62,31,62
+Zinedine Zidane|1972|A46215|50,4,42
+Zinédine Zidane|1972|A46215|50,4,42
+Dani Alves|1983|Wb3c539805d|55,5,39
+Zé Roberto|1974|W44f6a47743|37,7,76
+Lúcio|1978|A3277|57,2,100
+Manga|1937|Wc661c7270d|61,17,25
+Toninho Cerezo|1955|A75631|41,5,79
+Xabi Alonso|1981|A124|52,2,57
+Ricardo Carvalho|1978|W30a6a35e38|33,9,35
+Sepp Maier|1944|W45dda16b35|60,14,44
+Taffarel|1966|Wa61d8d3a3e|43,3,84
+Carlos Alberto|1984|W505a91fe53|58,1,41
+Cris|1977|A77870|41,8,57
+Dadá Maravilha|1946|A75522|44,4,57
+Dirceu|1952|Wa8db720080|34,29,42
+Fernando Torres|1984|A133|48,6,46
+Giovanni|1972|A77311|42,10,74
+Kolo Touré|1981|W6092d6462e|51,22,56
+Marcos|1973|Wfbcf193fba|47,0,71
+Mazinho|1966|W8cafa79050|54,9,45
+Morientes|1976|W8844d2016b|41,10,100
+Patrick Vieira|1976|W78e8c9ba85|56,7,34
+Piazza|1943|W602b26c832|50,11,74
+Valdomiro|1946|Wdbb6edc691|55,17,60
+Zé Maria|1949|A75515|38,7,75
+Alessandro Del Piero|1974|Wefd3afe47a|59,15,91
+Alessandro Nesta|1976|A57996|49,1,60
+Alisson|1992|A10896|49,0,53
+Casagrande|1963|W82c20024fa|42,12,71
+Claudio Bravo|1983|A79|51,3,60
+Edílson|1970|A160303|43,3,66
+Enzo Pérez|1986|A869|51,3,64
+Gérson|1941|W4f654d26ca|53,14,79
+José Santamaría|1929|W8122fbbace|44,5,67
+Juninho Paulista|1973|W084f078c6f|50,10,58
+Jô|1987|Wd8b957a7c7|39,18,61
+Lothar Matthäus|1961|A58678|50,41,99
+Lukas Podolski|1985|A679|51,0,58
+Mauro Silva|1968|Wc9f837e400|49,5,39
+Miranda|1984|A5741|52,0,27
+Nwankwo Kanu|1976|W069ca62b5d|33,5,32
+Oliver Kahn|1969|W8f54061b09|52,10,70
+Paul Scholes|1974|Wb2f58096f5|55,12,32
+Pepe|1935|Wb7ed1c47e7|36,3,41
+Pepe|1983|A799|50,1,55
+Sergio Batista|1962|W66ebe7a952|52,26,51
+Silas|1965|W1a04131438|44,4,41
+Simeone|1970|W6c699a7574|39,10,68
+Teddy Sheringham|1966|Wb2327bf888|54,7,77
+Wolfgang Overath|1943|W0e001ea91d|54,43,46
+Ademir da Guia|1942|W10e6555515|51,8,75
+Agustín Delgado|1974|A77263|41,8,62
+Aimar|1979|W7be660d97d|52,5,80
+Alex Mineiro|1975|A77479|65,10,85
+Anatoliy Tymoshchuk|1979|Wa070092768|46,1,88
+Andoni Zubizarreta|1961|A75637|40,14,89
+Andrzej Szarmach|1950|W3eb2708e71|34,15,42
+António Simões|1943|W9b1fcdcda6|44,15,70
+Arce|1971|A56366|50,1,72
+Armani|1986|yoasye1750270727|50,-2,48
+Arthur|1996|Wda7933c4cf|66,3,30
+Asprilla|1969|Wc5c02c607d|49,0,65
+Aílton|1973|W2f1a6bfd9c|56,5,29
+Belodedici|1964|Wd337383147|51,8,85
+Boselli|1985|A8878|50,0,65
+Busquets|1988|A125|49,0,71
+Carlos Tevez|1984|A6109|48,0,60
+Chris Waddle|1960|Wf5b48e4edc|50,0,89
+Cliff Jones|1935|W123ad15c92|51,0,41
+Courtois|1992|w5p8eo1788111831|50,-2,48
+Coutinho|1943|We85c4a13f5|47,3,100
+Daniel Amokachi|1972|W3853821df2|62,5,50
+Daniel Passarella|1953|W768a3f7f5d|46,8,67
+Davor Šuker|1968|W72a447e6c0|49,5,81
+Denis Law|1940|W2050191d2d|48,8,39
+Di María|1988|W089c91c286|36,0,76
+Diego Costa|1988|A135|48,2,58
+Diego Tardelli|1985|A3266|50,1,75
+Diego|1985|We38ba0ae94|40,0,73
+Durval|1980|W0adfb0aa38|18,2,30
+Džeko|1986|Wfd76d6e96f|50,2,86
+Edinson Cavani|1987|A439|49,4,63
+Fabio Cannavaro|1973|A54076|49,2,76
+Faustino Asprilla|1969|Wc5c02c607d|49,0,65
+Francesco Toldo|1971|W44d25e8f50|54,17,82
+Francesco Totti|1976|W7b80bae65e|46,5,34
+Geoff Hurst|1941|W9b47e2f406|56,0,43
+Gianluca Vialli|1964|Wd9c39e7b02|36,0,100
+Giovanni Ferrari|1907|W409355d447|52,2,29
+Gordon Banks|1937|W977d6c9738|46,13,100
+Grafite|1979|Wdae994905d|46,20,36
+Günter Netzer|1944|W0eaa19a395|47,9,89
+Hansi Müller|1957|W862a998a40|39,8,98
+Harry Kewell|1978|A153128|49,0,56
+Hasan Şaş|1976|Wec59e254e3|71,2,26
+Hernanes|1985|A42|51,2,70
+Higuaín|1987|A876|50,0,70
+Héctor Chumpitaz|1944|A75582|52,4,82
+Ivan Rakitić|1988|A60|49,1,56
+Jimmy Johnstone|1944|W679e58fb8b|60,5,100
+Jorge Burruchaga|1962|W47c46270d2|35,32,52
+Juary|1959|W96aa9dea15|47,10,53
+Kaladze|1978|W8d512e916e|54,5,100
+Karel Poborský|1972|Wb9605308b7|52,10,94
+Kvaratskhelia|2001|W1b4af8699e|57,10,37
+Leivinha|1949|W26ef79d49c|34,0,60
+Leonardo Bonucci|1987|A345|50,0,55
+Leonel Álvarez|1965|A49997|50,10,65
+Les Ferdinand|1966|We2a4222ddb|54,19,28
+Lucas Barrios|1984|A2339|51,0,71
+Luís Pereira|1949|W3a22669785|58,17,94
+Léo Moura|1978|A2907|47,4,60
+Malouda|1980|Wc332068c07|50,3,92
+Marcel Desailly|1968|W96b5e812c2|50,18,52
+Marcelinho Paraíba|1975|A14510|49,4,49
+Mario Balotelli|1990|W237c9030f4|52,3,53
+Michael Owen|1979|W837fd977b5|47,11,82
+Milan Baroš|1981|A45085|47,8,48
+Nani|1986|A813|50,8,63
+Nesta|1976|W86399067ea|32,9,63
+Nilmar|1984|Wda272a8c03|50,1,24
+Ole Gunnar Solskjær|1973|A62135|50,2,51
+Oleh Protasov|1964|W16090f05a6|53,3,52
+Park Ji-sung|1981|W4b94b13cd7|48,9,80
+Peter Beardsley|1961|W2ebc441ef9|46,9,58
+Peter Schmeichel|1963|W169996c15e|50,13,38
+Pierre Littbarski|1960|W7da766fc9e|47,6,44
+Rafael Sóbis|1985|A1730|50,6,30
+Redondo|1969|W5a2e1d41a8|42,10,66
+Reinaldo|1957|Wb103443f39|24,30,63
+Rinat Dasayev|1957|We45fcd14f0|42,17,74
+Robert Pirès|1973|A239434|49,2,64
+Robert Prosinečki|1969|A52125|45,11,52
+Roberto Dinamite|1954|W77f45a94e8|51,10,47
+Roberto Mancini|1964|A50431|51,2,57
+Ryan Giggs|1973|A1525|50,5,45
+Schiavi|1973|W62ab3a3a55|65,5,70
+Sergio Goycochea|1963|Wec2542cb38|56,11,45
+Stoichkov|1966|Wd8e0002e57|61,6,65
+Sturridge|1989|A413|49,2,49
+Sulley Muntari|1984|Weef5d7a6a2|52,14,74
+Terry|1980|Wb5852d879f|54,6,89
+Thomas Häßler|1966|A58693|49,34,94
+Thuram|1972|W45cbc4250d|50,0,94
+Tinga|1978|W67d9703385|56,8,71
+Vierchowod|1959|W69c182df3a|60,6,30
+Youri Djorkaeff|1968|Wee94965601|50,7,98
+Éder|1957|Wd422853cee|42,7,84
+Óscar Cardozo|1983|A10143|48,0,69
+Čech|1982|Wadf29e67ee|30,8,61
+Aaron Ramsey|1990|We34941f27a|56,6,74
+Abedi Pelé|1964|We6622d9f01|43,2,100
+Ademir|1922|W2ea750141e|50,0,100
+Adãozinho|1968|A77456|40,7,64
+Agüero|1988|A877|48,5,62
+Ahmed Hassan|1975|A133358|52,1,74
+Ahn Jung-hwan|1976|Wb2141c0675|50,4,70
+Alan Shearer|1970|A79728|54,0,51
+Alberto Gallardo|1940|Wf768ba49e5|47,20,68
+Alcides Ghiggia|1926|W346b7a417c|41,0,87
+Alexandre Pato|1989|A3118|54,15,60
+Alexi Lalas|1970|W6d432a4f5e|49,0,73
+Alfredo Di Stéfano|1926|Wcc3d3600b4|45,8,46
+Almada|2001|U250181747-1-2026|50,3,74
+Altafini|1938|W9a7aa38b6d|42,5,72
+Amoroso|1974|A77283|58,6,67
+Andrey Arshavin|1981|A2385|50,10,100
+Andriy Shevchenko|1976|A52150|53,2,61
+Andriy Voronin|1979|Wf187d5ac47|46,9,85
+Andy Gray|1955|W200b6a863a|58,4,97
+Angelos Charisteas|1980|Wd37bbedaa2|48,6,86
+Antonio Valencia|1985|A453|53,5,71
+Antonín Panenka|1948|W278bd73fb7|54,0,100
+Aristizábal|1971|Wad6eaf8ca4|33,0,66
+Aron Gunnarsson|1989|A4004|50,1,62
+Aránguiz|1989|2q55pi1578225848|50,-2,56
+Asamoah Gyan|1985|W646267a1d8|46,11,65
+Asensi|1949|W615ac6850f|47,5,64
+Ashley Williams|1984|W14b83b2634|40,0,92
+Ayala|1973|W1ec490b1f4|49,6,78
+Aziz Bouderbala|1960|Wd2797cf5d0|59,1,73
+Badou Zaki|1959|A116763|49,1,63
+Ballack|1976|W39235df4ca|64,10,94
+Baraja|1975|Wbc57f80154|57,8,37
+Bergkamp|1969|W8d40494a38|55,1,94
+Bernd Schuster|1959|Wc3c4c172e9|46,5,91
+Bertoni|1955|W9ca7607e3c|52,13,71
+Beto Alonso|1953|W9b95b093f9|40,4,52
+Bilardo|1938|Wfb7e8c5b26|56,0,38
+Billy Bremner|1942|Wfc66214f7a|42,9,68
+Blanchflower|1926|Wcae68b4036|56,0,73
+Blokhin|1952|Wbbcd3da5ba|60,9,100
+Bobô|1962|W54b260fc69|41,9,37
+Bonhof|1952|Wb803bca4c5|54,13,26
+Boniek|1956|W69f54f7451|49,7,60
+Borghi|1964|W58c154f063|54,5,40
+Brian Laudrup|1969|W79f6f0b763|48,10,51
+Briegel|1955|W809b2c0485|48,4,97
+Bruno Pezzey|1955|W99186c3b08|44,13,36
+Bryan Ruiz|1985|A389|50,5,52
+Burruchaga|1962|W47c46270d2|35,32,52
+Butragueño|1963|Wf06abf7a88|47,10,56
+Caminero|1967|W52f747d93a|58,8,35
+Cannavaro|1973|W2eb684a58b|57,6,100
+Cantona|1966|W4fb4a05a33|37,6,100
+Carlinhos Bala|1979|Wf310be8aab|58,9,44
+Carlos Gamarra|1971|W5c8ff46721|37,7,55
+Carlos Valderrama|1961|Wd2abed97b5|31,7,59
+Cesare Maldini|1932|W7e9d794326|43,14,53
+Chilavert|1965|W446e3b0f54|45,4,34
+Cruyff|1947|W59b3424d2a|54,5,40
+Cuauhtémoc Blanco|1973|W0034fa71d3|72,5,57
+Cubilla|1940|Wa70b942d85|42,6,67
+César Cueto|1952|We665cb72f8|41,13,28
+Danny Blanchflower|1926|Wcae68b4036|56,0,73
+De Bruyne|1991|U250008901|50,3,74
+Deivid|1979|Wa0c5cf0ff2|48,4,28
+Dejan Savićević|1966|Wae49619247|47,6,100
+Del Piero|1974|Wefd3afe47a|59,15,91
+Deon Burton|1976|Wdfc0093444|53,10,41
+Di Lorenzo|1993|U250064229|50,3,74
+Di Stéfano|1926|Wcc3d3600b4|45,8,46
+Didier Drogba|1978|W5b08216c7d|45,4,42
+Diego Aguirre|1965|A46548|48,3,76
+Diego Milito|1979|W328593aa88|54,4,72
+Diego Souza|1985|Waa02acc428|35,5,54
+Dininho|1975|A77446|61,24,79
+Domingos da Guia|1912|Wa356e8b1d8|49,0,67
+Dragan Stojković|1965|A88737|48,4,88
+Dragoslav Šekularac|1937|W63f5d20c6c|59,0,100
+Duckadam|1959|W685047f8f8|41,17,76
+Dwight Yorke|1971|A113005|42,1,63
+Dybala|1993|U250086333|50,3,74
+Eden Hazard|1991|A836|51,3,43
+El Hadji Diouf|1981|Wf08ed287bc|56,17,24
+Eladio Rojas|1934|W9d0a241996|61,2,57
+Elias|1985|W4b1345fa74|59,3,26
+Elkjær|1957|W16ae7e2072|70,3,56
+Emilio Butragueño|1963|Wf06abf7a88|47,10,56
+Emmanuel Amunike|1970|W2d9ac54262|50,0,89
+Emmanuel Mayuka|1990|W95935c0838|56,3,22
+Enzo Scifo|1966|W9d795c27f9|48,9,53
+Eric Wynalda|1969|W73d26614e8|48,11,27
+Ernst Ocwirk|1926|W3d4e587e4f|56,15,74
+Erwin Sánchez|1969|A61798|50,0,59
+Essam El-Hadary|1973|W3d35cdd4f3|85,1,28
+Eto’o|1981|W87b8922635|49,12,62
+Ever Almeida|1948|A49999|49,0,79
+Fabrizio Ravanelli|1968|W061bfff702|41,0,100
+Facchetti|1942|Wbe85fd78ca|45,2,42
+Federico Chiesa|1997|A44963|49,3,57
+Ferdinand|1978|W112e956cd0|50,0,100
+Fernandão|1978|Wbe45c91d0e|37,7,70
+Flemming Povlsen|1966|W606bb1e1fe|45,11,53
+Florin Răducioiu|1970|W259c6e15b1|24,25,57
+Flowers|1967|W4d4ce98a17|45,0,62
+Flórián Albert|1941|Wef3631b7b5|63,5,71
+Forlán|1979|A442|50,17,52
+Francisco Arce|1971|A56366|50,1,72
+Francisco Gento|1933|Wbf7bcc1063|72,1,60
+Frank Lampard|1978|A408|48,1,60
+Fritz Walter|1920|Wb41b16f7cd|52,9,65
+Gabetto|1916|W1db32041dd|61,1,100
+Gamarra|1971|A194112|52,4,63
+Gareca|1958|W1ce8e7e862|50,5,91
+George Best|1946|W0398d9ac22|42,2,59
+Gerets|1954|W9e7a811528|47,2,100
+Gerhard Hanappi|1929|W8a91ff4eda|48,22,54
+Gerrard|1980|W44d2b94625|50,4,84
+Gheorghe Hagi|1965|A79403|52,0,60
+Gianpiero Combi|1902|W30af30756a|48,22,17
+Giggs|1973|A1525|50,5,45
+Giuliano|1990|A3220|51,1,63
+Giuly|1976|W99e5a80f2d|59,0,89
+Glenn Hoddle|1957|We096e5379f|47,27,60
+Godín|1986|W7bf79aa612|49,0,48
+Gonzalo Higuaín|1987|A876|50,0,70
+Gunnar Gren|1920|Wf5da4484d9|48,0,61
+Gustavo Poyet|1967|A55207|48,0,74
+Gylfi Sigurðsson|1989|Wc15a6a479f|43,4,48
+Gyula Zsengellér|1915|W232d1daeb3|64,7,75
+György Sárosi|1912|W293e6023f4|53,3,100
+Haaland|2000|e8cart1789115621|49,2,34
+Hagi|1965|A79403|52,0,60
+Hakimi|1998|W61c6d7aa78|57,16,48
+Hans Krankl|1953|W6bd94c79ee|62,28,85
+Harry Gregg|1932|Wa5240257d2|49,10,59
+Havertz|1999|P219847|50,1,52
+Helmut Rahn|1929|We9cb14ee47|43,5,42
+Herbert Prohaska|1955|Wbe49cad796|52,6,92
+Heynckes|1945|Wc11c8bc551|40,8,77
+Hidetoshi Nakata|1977|W6879a8f468|42,0,100
+Higuita|1966|Weefa9383ed|23,24,57
+Hong Myung-bo|1969|A908|48,6,56
+Hrubesch|1951|A58603|49,27,96
+Humberto Suazo|1981|A8810|50,0,71
+Igor Chislenko|1939|W3619ab67df|54,0,100
+Igor Netto|1930|W8889031a66|52,4,96
+Ilie Dumitrescu|1969|W20836f13f9|58,0,68
+Islam Slimani|1988|A768|49,0,55
+Ivan Perišić|1989|A59|50,3,53
+Iván Hurtado|1974|Wd006f23327|61,4,61
+Iván Zamorano|1967|W8488128ca7|51,9,100
+Jackson Martínez|1986|A303|49,0,66
+Jair|1921|W9f555bcb2b|37,0,100
+Jamelli|1974|W600641263d|48,19,55
+Jan Ceulemans|1957|W6e5cf264e1|55,20,76
+Jardel|1973|Wc4ba0f5831|30,1,42
+Javier Saviola|1981|Wac2362d5df|46,0,92
+Jean-Marie Pfaff|1953|Wcd777faecd|47,18,58
+Jerzy Dudek|1973|W4544a5dceb|55,0,100
+Joe Jordan|1951|W4126db08ec|45,0,79
+Joel Campbell|1992|A393|50,2,60
+John Aldridge|1958|Wbfa09ef3f2|51,8,53
+John Charles|1931|W2126ed0ca5|42,26,27
+John Robertson|1953|Wcf573f9bec|43,18,67
+Jonquet|1925|W4b388cc130|50,15,50
+Jorge Campos|1966|W01cddbf2a8|45,15,20
+Jorge Toro|1939|W77fd29e1b4|62,7,42
+Jorge Valdano|1955|W7738e7ced4|47,10,37
+Josef Bican|1913|Weacf6bd02e|39,0,100
+Josef Masopust|1931|W15c58bb795|44,29,100
+José Leandro Andrade|1901|Wa54ea49e29|45,0,96
+José Luis Chilavert|1965|W446e3b0f54|45,4,34
+José Luis Sierra|1968|W8bfe041c7a|44,7,38
+José Nasazzi|1901|W7a367262c8|50,0,76
+José Águas|1930|We41f280db9|42,7,47
+José Ángel Iribar|1943|Wff981869e6|54,0,83
+João Pinto|1971|W777e7484ba|45,0,100
+Juan Arango|1980|W3520414a35|39,8,100
+Juan José Muñante|1948|W8028dca660|68,1,36
+Juan Ramón Verón|1944|Wbf9fa98f8f|38,5,51
+Juan Sebastián Verón|1975|A46770|53,0,93
+Julio César Baldivieso|1971|W8dc9088269|42,11,74
+Junichi Inamoto|1979|W406b1a95a1|61,6,37
+Just Fontaine|1933|W6a3950c804|59,2,84
+Ján Popluhár|1935|We8de47d853|41,15,52
+János Farkas|1942|W5bb2c36581|36,13,63
+Kahn|1969|W8f54061b09|52,10,70
+Kaltz|1953|W4a543155cc|52,18,62
+Kane|1993|j4ouvd1756408895|49,-2,52
+Kanouté|1977|W25eb2ccddf|39,6,76
+Karim Benzema|1987|A543|51,0,58
+Kazimierz Deyna|1947|Waed55ccf84|59,8,90
+Kennedy Mweene|1984|A13135|51,0,42
+Kennet Andersson|1967|W6e99a8b6cd|47,10,75
+Kenny Dalglish|1951|Wbe46551259|40,20,40
+Kevin-Prince Boateng|1987|A639|50,0,48
+Kewell|1978|W4d1ebdbab2|55,4,84
+Kjetil Rekdal|1968|A228354|55,5,48
+Klasnić|1980|W5356db8363|58,14,78
+Kluivert|1976|W0322f72ad6|48,0,96
+Kléber Pereira|1975|A77480|35,0,70
+Kolbeinn Sigþórsson|1990|W76cfc95f28|54,4,31
+Krasimir Balakov|1966|W5fe7fade46|56,9,83
+Kurt Hamrin|1934|Wef6af887be|47,16,62
+Ladislao Mazurkiewicz|1945|Wb04da71126|48,28,22
+Lakhdar Belloumi|1958|A133361|56,3,64
+Leonel Sánchez|1936|Wda88153148|38,7,98
+Lewandowski|1988|A1857|49,3,59
+Leônidas|1913|Wb1738e34d3|56,7,41
+Li Chan-myung|1947|W521cf1112c|52,7,39
+Lucas Radebe|1969|W46b8667f0e|51,7,86
+Luis Cubilla|1940|Wa70b942d85|42,6,67
+Luis Hernández|1968|W390e50346f|50,0,55
+Luis Monti|1901|Wb957b59807|58,2,64
+Luiz Henrique|2001|W19fa5f4a2c|45,2,64
+Lăcătuș|1964|W68ee004f65|48,14,54
+Macnelly Torres|1984|A290|49,2,34
+Madjer|1958|W4279609ed9|48,0,54
+Magath|1953|A77726|48,0,100
+Majed Abdullah|1959|Wa25bdde063|61,6,44
+Makaay|1975|Wca73c4feec|64,4,82
+Manuel Negrete|1959|W601905762f|53,0,94
+Maradona|1960|W8669c015a5|70,6,39
+Marangoni|1954|W0ea7271af6|51,16,23
+Marcelo Ramos|1973|A77336|54,3,81
+Marcelo Salas|1974|Waaa43da095|57,8,71
+Marco Etcheverry|1970|W78cbfd1f71|60,0,62
+Marco Reus|1989|A675|50,0,52
+Marco Tardelli|1954|We82a2eab75|51,3,70
+Marinho Chagas|1952|W0b79311f90|55,12,71
+Mario Kempes|1954|W51f14166e3|44,64,42
+Mark Fish|1974|W0bf40c6582|41,6,36
+Mark Viduka|1975|W2293458bab|57,1,35
+Martin Dahlin|1968|Wc79b460e88|56,7,84
+Martín Palermo|1973|A46644|50,0,70
+Matthias Sammer|1967|W53e6059dac|39,2,85
+Matthias Sindelar|1903|Wcb84c26fa8|54,0,77
+Max Morlock|1925|A58614|65,0,90
+Mazzola|1942|Wef3f5ea02a|54,0,98
+Mbappé|1998|W299b87e7e9|48,1,58
+Micoud|1973|W83df8c37a0|36,2,68
+Mijatović|1969|Wf04fdf70c1|54,0,68
+Milan Galić|1938|W07f534ede6|49,9,51
+Misimović|1982|Wdea249a9a9|49,6,50
+Mohamed Al-Deayea|1972|W172bad63e8|54,6,40
+Mohamed Zidan|1981|W607fed9da8|42,9,86
+Mount|1999|P184341|48,1,46
+Möller|1967|Wb19e26a6a1|52,4,70
+Nelson Haedo Valdez|1983|A5593|49,2,59
+Neto|1966|Wa6d3e27aa9|41,2,43
+Neuer|1986|U97923|50,3,74
+Neuville|1973|A222335|49,0,65
+Nikão|1992|A13302|50,2,47
+Nils Liedholm|1922|W1b90a84771|56,3,57
+Oldair|1939|W2d4acaaf01|46,5,76
+Ortigoza|1984|A8088|52,3,60
+Oscar|1991|A36|49,6,53
+Osimhen|1998|U250132987|50,3,74
+Osvaldo Ardiles|1952|Wfe1fa167b9|51,8,45
+Osvaldo Piazza|1947|Wa49694605d|56,23,71
+Pak Doo-ik|1942|Wa24e869ca5|41,20,19
+Palacio|1982|A875|51,7,87
+Palermo|1973|A46644|50,0,70
+Pančev|1965|W2e9861e9ef|51,0,78
+Paolo Guerrero|1984|A3239|49,7,60
+Patrik Berger|1973|W8a0cde424b|41,23,65
+Paul McGrath|1959|Wbe310d6d29|58,8,94
+Paulo César Carpeggiani|1949|Wf81b6c5192|49,28,93
+Pedernera|1918|W43068387fc|32,3,60
+Perfumo|1942|W5aa950c10a|61,0,75
+Peter McParland|1934|Wdc4ddc97e4|42,10,71
+Petković|1972|A194099|58,2,62
+Pirlo|1979|W926550cf04|50,0,94
+Pirri|1945|Wa1d65937c8|48,7,44
+Platini|1955|W5b9159f320|58,4,100
+Preben Elkjær|1957|W16ae7e2072|70,3,56
+Prosinečki|1969|A52125|45,11,52
+Pruzzo|1955|Wf0ea93920c|48,13,52
+Pumpido|1957|Wec3517cb7f|50,11,96
+Pál Titkos|1908|W0cb7743c3c|44,5,100
+Rabah Madjer|1958|W4279609ed9|48,0,54
+Raheem Sterling|1994|A415|50,3,54
+Ramalho|1980|W3a821c8637|49,0,72
+Ray Kennedy|1951|W070e905ba2|56,14,52
+Raymond Kopa|1931|W871f35a2b9|55,1,78
+Rebrov|1974|W744da76e60|46,4,58
+Renato Augusto|1988|A6932|48,4,55
+Rexach|1947|Waa16daba96|52,0,93
+Ricardo Gardner|1978|Wba700d5997|53,5,55
+Ricardo Goulart|1991|A3005|50,1,60
+Riedle|1965|Wdb31d19849|56,15,66
+Rivera|1943|W6fa66da03b|60,5,41
+Robert Lewandowski|1988|A1857|49,3,59
+Rocheteau|1955|W92ef285a8d|41,21,38
+Roger Milla|1952|Wa7c066c304|54,8,90
+Roger Piantoni|1931|W3c2daa3493|49,0,71
+Roman Pavlyuchenko|1981|W66090dbec4|50,3,39
+Romeu|1911|W0b2e011b02|58,1,38
+Roque Santa Cruz|1981|A5868|50,2,62
+Rudi Völler|1960|W60942d3a84|58,5,41
+Rummenigge|1955|W31675a6cb4|67,31,58
+Rüştü Reçber|1973|Wc4049dd7c2|55,30,28
+Saeed Al-Owairan|1967|Wefbaff8278|52,4,20
+Safet Sušić|1955|W5bb7327d3e|56,9,26
+Salah Assad|1958|W343af0df8e|42,7,79
+Salvatore Schillaci|1964|W4af5862327|40,23,71
+Sammer|1967|W53e6059dac|39,2,85
+Sandro Gaúcho|1968|W7eaefabe20|48,0,60
+Schmeichel|1963|W169996c15e|50,13,38
+Shearer|1970|Wde1dc53c70|54,0,79
+Shilton|1949|W3c41091d02|47,5,93
+Shinji Ono|1979|A90766|50,2,68
+Silvio Piola|1913|Wa72683debe|49,12,59
+Simonsen|1952|Wd6610e0c25|45,10,73
+Sofiane Feghouli|1989|A766|50,1,60
+Son Heung-min|1992|W1f3ba302c0|55,4,73
+Sándor Kocsis|1929|Wb8b453512c|48,18,64
+Sérgio Manoel|1972|A77324|49,7,84
+Søren Lerby|1958|Wc3c3442f9c|50,15,75
+Tab Ramos|1966|A172510|49,6,60
+Tarantini|1955|W4e62117100|54,9,46
+Theodore Whitmore|1972|Wdbe86e9de5|53,0,49
+Theodoros Zagorakis|1971|W9d450ed2eb|51,5,100
+Thomas N’Kono|1956|Wc21add1e22|50,1,92
+Tim Cahill|1979|W202ff51266|45,8,41
+Tomas Brolin|1969|W29f870e4c0|35,9,91
+Tomás Rincón|1988|A5589|52,2,60
+Tomáš Rosický|1980|A2987|47,17,100
+Tore André Flo|1973|Wb7a341576b|52,6,38
+Totti|1976|W7b80bae65e|46,5,34
+Trevor Francis|1954|Wca7ee5246d|53,10,41
+Trezeguet|1977|W5cafbdada0|66,2,79
+Túlio|1969|W8f13b88e1f|43,6,50
+Valentin Ivanov|1934|W0bbe85ccc8|43,5,38
+Valentino Mazzola|1919|W678f4f135d|44,1,89
+Valery Voronin|1939|W8160c75760|57,6,71
+Vanenburg|1964|W3f52e48758|50,16,97
+Vialli|1964|Wd9c39e7b02|36,0,100
+Vicente|1981|W3feb39f6ab|31,8,54
+Viduka|1975|W2293458bab|57,1,35
+Vieira|1976|W78e8c9ba85|56,7,34
+Viliam Schrojf|1931|W0cc1d6b103|56,9,97
+Völler|1960|W60942d3a84|58,5,41
+Weah|1966|W0cbcac6138|51,2,92
+Willington Ortiz|1952|Wcb9b86f997|46,5,56
+Wirtz|2003|njg95e1788551216|40,1,29
+Włodzimierz Smolarek|1957|W4ca5089029|57,7,90
+Xhaka|1992|P84450|48,1,52
+Yordan Letchkov|1967|W315137035e|50,7,45
+Yuri Zhirkov|1983|A728|49,1,73
+Zamorano|1967|W8488128ca7|51,9,100
+Zanetti|1973|A75653|47,1,50
+Zbigniew Boniek|1956|W69f54f7451|49,7,60
+Zdeněk Nehoda|1952|Wa04ae167e7|49,16,79
+Zidane|1972|W4405786cc3|34,17,75
+Zizinho|1922|Wea2a219728|46,2,52
+Zoltán Czibor|1929|W6ac2cd6898|56,18,63
+Zvonimir Boban|1968|Wa7dccf0d71|52,2,78
+de Ligt|1999|P209365|48,0,53
+van Hanegem|1944|Wd17d2b9157|42,1,68
+Élber|1972|W1d02619582|47,1,92
+Özil|1988|A666|48,4,52
+Mauro Galvão|1961|A77269|47,11,84
+Aldair|1965|Wf13cee4435|54,12,85
+Gilberto Silva|1976|Wf8abf311b6|33,12,86
+Branco|1964|W6ba7989159|47,5,54
+Carlos Germano|1970|A77267|54,13,75
+Filipe Luís|1985|W04e2165fc3|53,14,61
+Gary Neville|1975|W2b6656479b|48,0,100
+Gerard Piqué|1987|A111|52,2,47
+Iker Casillas|1981|A107|49,4,43
+Luisão|1981|W321dfef658|33,0,53
+Pedro|1987|A134|52,0,52
+Ricardinho|1976|W0ef6702127|8,3,21
+Ronaldão|1965|We23bae4624|59,0,77
+Tiago|1981|A5748|49,2,45
+Alecsandro|1981|A2933|47,3,34
+Ashley Cole|1980|A235641|48,0,61
+Bastian Schweinsteiger|1984|A673|52,7,82
+Carles Puyol|1978|A58708|48,1,60
+Cesc Fàbregas|1987|A122|52,2,61
+Clarence Seedorf|1976|A54532|55,0,65
+Costinha|1974|A60606|51,0,54
+César Sampaio|1968|A202648|49,0,54
+Edu Dracena|1981|W7c07faf2a7|42,11,56
+Edwin van der Sar|1970|W68cc9b0a72|37,5,87
+Emerson|1976|A71751|52,1,96
+Felipe Melo|1983|A7797|49,3,34
+Fernando Couto|1969|W13d4fee1bc|38,8,36
+Frank de Boer|1970|A50619|49,4,63
+Gilberto|1976|A75652|46,1,43
+Gilmar|1930|Wabb4746505|51,11,90
+Giovanni van Bronckhorst|1975|Wec647cc61d|53,0,37
+Javi Martínez|1988|W3e9df1e467|42,12,88
+Javier Mascherano|1984|A859|51,0,64
+Jesús Navas|1985|A128|48,2,59
+Jérôme Boateng|1988|A665|51,1,51
+Júlio César|1979|A40223|50,0,36
+Júnior Baiano|1970|Wf152b0e5cf|57,4,80
+Júnior|1973|A77282|69,5,59
+Jürgen Grabowski|1944|W01e21b32d1|47,1,94
+Manuel Amoros|1962|W71ca438935|59,7,31
+Nuno Gomes|1976|Wec3f694a3e|41,17,61
+Nílton Santos|1925|Wfcdccf4078|23,4,68
+Pauleta|1973|Wb7a0087368|35,5,63
+Paulo Ferreira|1979|A76407|50,8,54
+Philipp Lahm|1983|A663|51,0,75
+Pintado|1965|W912def9595|43,8,77
+Roque Júnior|1976|Wc993c85563|56,5,62
+Sergio Busquets|1988|A125|49,0,71
+Sol Campbell|1974|A239433|50,0,59
+Vampeta|1974|A160232|45,1,88
+Víctor Valdés|1982|A12974|51,2,44
+Zito|1932|W30b458c79a|51,0,82
+Álvaro Arbeloa|1983|A3431|50,2,67
+Abel Balbo|1966|A58259|52,1,64
+Amor|1967|A75641|48,9,66
+Antonio Conte|1969|A46109|48,3,59
+Arie Haan|1948|W48d3008f03|50,5,82
+Bellini|1930|W6231bcf75a|47,3,74
+Bernard Genghini|1958|Wbeb8eaae36|51,0,73
+Berti Vogts|1946|Wf824b6b6de|47,12,84
+Bryan Robson|1957|W6666f2d7f9|55,4,64
+Casillas|1981|W765044dec0|50,0,46
+Castilho|1927|We5f994cd82|47,16,39
+Ciro Ferrara|1967|Wf7da49243b|47,6,85
+Clemente Rodríguez|1981|A38530|50,3,55
+Cléber|1969|A77869|55,14,66
+David Trezeguet|1977|W5cafbdada0|66,2,79
+Denílson|1977|A58468|50,0,67
+Didier Deschamps|1968|A889|49,7,69
+Dinho|1966|A75636|49,0,84
+Dino Zoff|1942|Wbd475058d9|47,4,42
+Djalma Santos|1929|Wd53d161b4e|32,4,40
+Dominique Rocheteau|1955|W92ef285a8d|41,21,38
+Esteban Cambiasso|1980|W8d3ae8c263|44,0,93
+Fabiano Eller|1977|A39987|45,8,69
+Fabien Barthez|1971|W905c1c2d9f|40,6,43
+Filippo Inzaghi|1973|A52352|49,4,48
+Francisco Sá|1945|Wb5e5df7638|48,4,87
+Gilmar Rinaldi|1959|W382c74d701|59,12,44
+Gonçalves|1966|A71750|51,8,45
+Guti|1976|A61105|56,2,55
+Gélson Baresi|1974|A77331|55,8,56
+Ibarra|1974|A114088|51,2,64
+Jean|1986|A1724|52,18,50
+Jens Lehmann|1969|A239431|54,8,60
+Joe Cole|1981|A1701|32,24,92
+Johnny Rep|1951|W2dee2dd685|55,0,89
+Jordi Alba|1989|A116|51,0,74
+Jorginho|1964|A43741|52,7,42
+Josué|1979|W0e2862c96f|28,10,52
+Juan|1979|A2956|48,4,70
+Julián Alvarez|2000|A61973|50,4,60
+Lilian Thuram|1972|W45cbc4250d|50,0,94
+Lucas Hernandez|1996|A12660|50,2,56
+Léo|1975|A77822|48,6,71
+Maicon|1981|W3bef7165c2|61,0,73
+Marcos Adriano|1970|A77315|54,5,84
+Mauro Ramos|1930|W88846f7785|57,3,100
+Maxi Pereira|1984|W69dda548ac|45,1,44
+Maxime Bossis|1955|W87eb820f37|45,0,36
+Michael Reiziger|1973|W6306ccf275|32,9,41
+Nasa|1968|A77273|45,0,75
+Nelinho|1950|Wa89ee9eb83|54,8,72
+Nobby Stiles|1942|W8f3ab7c437|40,0,83
+Odvan|1974|A77268|50,8,71
+Paulo Sousa|1970|A46229|50,1,64
+Paulo Sérgio|1969|A73097|48,4,58
+Pepe Reina|1982|A109|52,0,54
+Rainer Bonhof|1952|Wb803bca4c5|54,13,26
+Ramires|1987|A38|49,4,47
+Raphaël Varane|1993|A523|52,7,51
+Raúl Albiol|1985|A110|49,0,57
+Ricardo Costa|1981|Weca0eeeebe|59,8,25
+Ricardo Gomes|1964|W0b741f7d25|41,31,57
+Richarlyson|1982|A3397|50,1,42
+Rildo|1942|W389e91dab0|49,0,79
+Rio Ferdinand|1978|W112e956cd0|50,0,100
+Roberto Donadoni|1963|Wdbe36eb3f6|58,9,58
+Roberto Sensini|1966|A58253|46,0,100
+Ronald de Boer|1970|Wff2470ecdf|38,0,42
+Rubens Cardoso|1976|A77855|42,10,51
+Sami Khedira|1987|A667|51,0,65
+Sebastian Kehl|1980|W8c08472b27|42,13,85
+Sergi|1971|We7ab047496|62,3,66
+Sylvain Wiltord|1974|W511f339420|55,5,31
+Sylvinho|1974|A68569|52,5,75
+Thiago Motta|1982|A2637|43,4,51
+Toni Kroos|1990|A676|50,2,69
+Uli Hoeneß|1952|W95a79bde18|59,0,100
+Valdo|1964|Wa71df3a9af|51,9,80
+Vladimír Šmicer|1973|W37a12d6041|45,19,57
+Vítor Baía|1969|Wb24c2eb298|43,13,100
+Willy van de Kerkhof|1951|Wf95cc6f2eb|52,15,60
+Wilson Gottardo|1963|A77323|51,3,59
+Wim Suurbier|1945|W7640ce8f3b|52,24,87
+Zagallo|1931|W17847409b3|42,8,100
+Zetti|1965|A75626|48,9,61
+Álvaro Pereira|1985|A424|51,3,48
+Abbondanzieri|1972|W92b6f0b5d4|43,5,95
+Abelardo|1970|Wab14194dcc|49,9,31
+Abidal|1979|A2068|54,0,100
+Adriano Gabiru|1977|W009a026429|44,0,53
+Alaba|1992|W0512021a5a|38,12,86
+Alan Ball|1945|Wa7b098ddb6|53,7,93
+Alan Hansen|1955|W835c60ad51|44,15,55
+Alberigo Evani|1963|W416871bb10|56,12,78
+Alberto Gilardino|1982|W4c4ef9197e|51,14,100
+Alderweireld|1989|W97162a5911|39,3,56
+Alessandro Costacurta|1966|Wdf1a91faac|60,0,96
+Alex Pinho|1972|A77278|47,5,69
+Altair|1938|W67ccaa919f|36,13,54
+Amaral|1973|A160300|55,0,74
+Anatoliy Demyanenko|1959|Wda03c5f20c|51,5,45
+Andrea Barzagli|1981|W99433b9ccb|44,7,71
+Andreas Köpke|1962|W7e53c66262|49,13,83
+Andreas Möller|1967|Wb19e26a6a1|52,4,70
+Andy King|1988|W93c62278f9|42,12,87
+Anelka|1979|W5bd2bfa43d|43,10,36
+Angelo Peruzzi|1970|Wd95ecbe99d|43,1,100
+Arif Erdem|1972|W9f76293028|44,2,73
+Arne Friedrich|1979|W76845d361c|55,15,83
+Arnold Mühren|1951|Wfedd123a10|48,13,78
+Aron Winter|1967|W64c751bbdc|41,1,100
+Arouca|1986|A3074|44,3,51
+Arthur Numan|1969|Wf59c10dd8e|43,9,28
+Barzagli|1981|W99433b9ccb|44,7,71
+Battaglia|1980|A101053|49,1,64
+Benjamin Mendy|1994|A2202|52,0,52
+Bernard Lacombe|1952|Wa764b7abf2|48,2,77
+Bernard Lama|1963|W189680a650|47,7,42
+Bixente Lizarazu|1969|W7b8b0db930|51,22,86
+Bojan|1990|W78cf985659|50,21,63
+Bolívar|1980|A3171|47,0,43
+Boudewijn Zenden|1976|W9141a179c5|44,12,44
+Brito|1939|W11a11d31e8|57,23,93
+Bruno Quadros|1977|Wf9a33b7e43|40,0,66
+Bruno Rodrigo|1985|W228a33e170|74,8,39
+Bülent Korkmaz|1968|A60062|54,5,53
+Carlo Ancelotti|1959|A46189|51,0,66
+Carlos Marchena|1979|Wb4646c79a8|54,3,45
+Carvajal|1992|We835ac5853|47,2,60
+Celso Ayala|1970|A53804|50,3,64
+Christian Ziege|1972|W7b9fd85f14|47,11,71
+Christoph Metzelder|1980|Wf809b8847e|43,0,84
+Christophe Dugarry|1972|W13b395443c|47,8,100
+Clemer|1968|W6c3e779266|49,11,20
+Clodoaldo|1949|Wc87d85d193|44,24,100
+Costacurta|1966|A73098|50,5,76
+Coutinho|1992|W5b53f6b0a3|39,6,46
+Cristian Rodríguez|1985|A431|48,0,66
+César Maluco|1945|W5d4c81a174|47,6,36
+Cícero|1984|A1721|50,0,70
+Dan Petrescu|1967|A70372|48,1,69
+Daniele De Rossi|1983|A352|48,0,58
+Daniele Massaro|1961|W618745c28a|36,11,94
+Danilo|1979|W42ff9bc4ea|40,12,17
+Dante|1983|A31|50,6,52
+David Braz|1987|A3060|47,0,73
+David James|1970|W7b51baf24e|64,5,77
+David Platt|1966|W952cfb62ec|63,4,31
+David Seaman|1963|W0094505129|37,7,91
+Dejan Lovren|1989|A52|49,0,60
+Dele Alli|1996|A26751|53,4,56
+Demetrio Albertini|1971|W9c8395ab57|42,20,100
+Didier Six|1954|Wbf5fdef1b9|49,5,58
+Diego Alves|1985|A3615|48,7,59
+Diego Cavalieri|1982|A1707|53,0,58
+Diego Godín|1986|A429|47,0,63
+Diego Pérez|1980|W26dc63d34a|33,8,27
+Diego Simeone|1970|A46205|50,6,51
+Dietmar Hamann|1973|W8ed417a7e9|46,0,99
+Dino Baggio|1971|Wd036bfe5fb|35,5,49
+Dirk Kuyt|1980|A189|50,4,38
+Edinho|1983|A26588|53,0,63
+Edmílson|1976|W64d1b6119c|73,19,57
+Edu|1949|A75523|47,0,82
+Egídio|1986|A2982|44,0,55
+Emmanuel Petit|1970|W71c9bd5f6d|52,10,93
+Emre Belözoğlu|1980|A9635|48,8,58
+Enrico Albertosi|1939|W9babab7d93|47,4,70
+Eraldo Monzeglio|1906|W06f1495cfb|54,0,100
+Eric Abidal|1979|A2068|54,0,100
+Euller|1971|A77306|61,12,63
+Eusebio Tejera|1922|W3610242ad9|50,5,33
+Faryd Mondragón|1971|Wfc89b393ec|50,5,24
+Fatih Akyel|1977|W641b1cb67f|55,4,61
+Federico Fernández|1989|A861|51,1,57
+Felix Magath|1953|A77726|48,0,100
+Fernando Cruz|1940|Wa632d03ca0|50,30,44
+Fernando Llorente|1985|A136|49,7,45
+Fernando Prass|1978|A3274|52,0,58
+Ferrer|1970|W1585738dd0|51,16,56
+Filippo Galli|1963|W07f78cf1af|42,9,74
+Finidi George|1971|A142722|48,0,60
+Frank Arnesen|1956|Wd40c4acb91|47,22,63
+Fábio Carille|1973|A47578|46,0,81
+Fábio Coentrão|1988|A800|53,10,46
+Fábio Costa|1977|W8ee72bcc1c|80,0,54
+Fábio Santos|1985|A3012|68,0,43
+Gabriel Milito|1980|A46550|52,3,74
+Gallego|1944|W6417886d1c|58,2,67
+Gallo|1967|W98c72dde81|68,4,56
+Gareth Southgate|1970|A46126|46,1,57
+Gary Medel|1987|A99|48,3,60
+Gennaro Gattuso|1978|A52428|50,0,65
+Gerald Asamoah|1978|W7cc3640e77|44,8,70
+Geremi|1978|W4bbe67b971|38,0,72
+Germán Burgos|1969|A88854|41,2,54
+Giancarlo De Sisti|1943|A58321|43,34,100
+Gianluca Pessotto|1970|W0cae059eac|45,3,100
+Gianni Rivera|1943|W6fa66da03b|60,5,41
+Giorgio Chiellini|1984|A339|52,0,66
+Giovanni Galli|1958|Wa5c5301782|45,11,74
+Giovanni Lodetti|1942|W6eb56bdfbd|68,10,47
+Giuseppe Bergomi|1963|W7bce169506|47,1,100
+Giuseppe Giannini|1964|Wf7633e940f|58,8,27
+Glen Johnson|1984|Wf1fad9fa90|47,3,42
+Gonzalo Jara|1985|A81|47,0,60
+Guido Masetti|1907|W60c8efc70a|44,16,39
+Guðjohnsen|1978|W94175ab723|46,0,45
+Hakan Ünsal|1973|W02df6f9f86|78,10,67
+Hans-Peter Briegel|1955|W809b2c0485|48,4,97
+Helmut Haller|1939|W0c5792f994|48,11,41
+Helton|1978|Wdc8d2c0da5|46,4,38
+Henrik Larsson|1971|A239437|54,0,70
+Herbert Wimmer|1944|Wfc7a93f5a8|41,13,51
+Holger Badstuber|1989|A3670|53,2,44
+Horst Hrubesch|1951|A58603|49,27,96
+Hugo Sotil|1949|A75596|43,12,81
+Héctor Baley|1950|Wa20879831e|41,0,100
+Héctor Santos|1944|We6f9daf426|41,3,95
+Ibrahim Afellay|1986|W02b70e8001|48,11,39
+Illgner|1967|W42e13da9eb|43,12,76
+Ivan Nielsen|1956|W1b13d7301c|81,25,21
+Jack Charlton|1935|We97643da33|51,6,38
+Jailson|1981|A11686|46,0,48
+Jamie Carragher|1978|A77287|50,6,66
+Jan Jongbloed|1940|Wb8d490d278|50,7,78
+Javier Zanetti|1973|A75653|47,1,50
+Jean Beausejour|1984|A94|47,0,51
+Jesper Blomqvist|1974|W721579f0f2|62,17,54
+Joan Capdevila|1978|W09e6e49ffc|43,5,99
+Johnny Herrera|1981|A80|50,1,50
+Jorge Valdivia|1983|A96|50,9,64
+Josimar|1961|Wd127b74b34|43,31,67
+José Chamot|1969|A66957|52,6,24
+José Torres|1938|Wdf02fc9fad|44,16,76
+Juan Mata|1988|A123|49,1,44
+Juan Pablo Sorín|1976|W486f3468e0|30,6,32
+Julian Draxler|1993|A672|51,1,60
+Julio César Cortés|1941|A75612|33,22,81
+Julio Olarticoechea|1958|W650fd76127|39,12,100
+Jupp Heynckes|1945|Wc11c8bc551|40,8,77
+Júlio Baptista|1981|A236917|48,0,66
+Júlio César|1984|A6929|52,0,63
+Jürgen Kohler|1965|W2789305b68|52,5,91
+Kannemann|1991|6zzb291767547268|49,-1,52
+Karembeu|1970|W3f8ca4fc73|49,6,89
+Keno|1989|A14683|52,0,55
+Kevin Großkreutz|1988|W8f562bc360|62,9,74
+Khedira|1987|A667|51,0,65
+Klaas-Jan Huntelaar|1983|A190|49,10,53
+Kléber|1980|We567fbb11c|51,0,53
+Kovačić|1994|P91651|51,0,55
+Kroos|1990|A676|50,2,69
+Laurent Blanc|1965|A71301|48,0,55
+Lima|1942|Wf33f15cad8|47,0,60
+Louis Saha|1978|W07c72b059f|58,0,99
+Lucho González|1981|A26744|53,0,62
+Luis Enrique|1970|A46206|50,0,62
+Luis Fernandez|1959|We0575b1701|62,3,22
+Luis Islas|1965|A74262|38,6,52
+Luis del Sol|1935|W14c47dcbed|47,0,50
+Luiz Adriano|1987|A8018|51,6,52
+Lula|1946|Wd01f00e857|36,8,48
+Macedo|1969|A77307|51,11,80
+Manfred Kaltz|1953|W4a543155cc|52,18,62
+Marcell Jansen|1985|W244d83dfb3|41,10,33
+Marcelo Escudero|1972|A177169|46,9,69
+Marcelo Gallardo|1976|A46556|49,5,65
+Marco Materazzi|1973|A58265|48,7,83
+Marco Verratti|1992|A356|49,0,75
+Mariano|1986|A1876|51,0,58
+Marinho Peres|1947|W546f3d57c4|58,0,46
+Mario Gómez|1985|A6195|49,3,43
+Mario Mandžukić|1986|A73|48,14,43
+Mark van Bommel|1977|A58555|49,0,93
+Martin Keown|1966|W1986afc4d0|63,0,100
+Martin Peters|1943|W752b6ac8c7|50,17,100
+Martín Cáceres|1987|A426|49,0,69
+Massimo Ambrosini|1977|Wee59d7d614|34,6,55
+Massimo Oddo|1976|W9d35519d18|34,15,61
+Mats Hummels|1988|A659|49,6,54
+Matías Almeyda|1973|A46615|49,4,53
+Matías Fernández|1986|A6186|49,0,57
+Mauricio Isla|1988|A91|48,1,70
+Mauricio Serna|1968|W0277964b10|55,0,79
+Mauricio Victorino|1982|A3284|50,4,42
+Mauro Tassotti|1960|W8be972c5d5|51,8,41
+Maxi Rodríguez|1981|A870|40,1,58
+Mayke|1992|A2986|51,0,51
+McManaman|1972|Wb6581471d0|52,3,21
+Michael Carrick|1981|A231379|49,6,55
+Michel|1981|W0ab32e9364|50,17,22
+Miguel Pinto|1983|A26594|47,1,69
+Miguel Ramírez|1970|A46639|51,0,64
+Márcio Santos|1969|Wbda3f53557|51,17,82
+Nadal|1966|Wfb66428f11|47,14,57
+Nicky Butt|1975|W39212826f3|51,0,52
+Nicolás Lodeiro|1989|A433|48,5,64
+Nigel de Jong|1984|A185|49,0,85
+Norman Hunter|1943|W25ebc31f97|42,0,100
+Nílton|1987|A3000|48,0,67
+Okan Buruk|1973|A50631|50,6,61
+Oleh Kuznetsov|1963|W6b9f533db2|48,11,100
+Oliver Bierhoff|1968|W8b0c2d3451|52,17,67
+Oliver Neuville|1973|A222335|49,0,65
+Pachín|1938|W926889146b|61,8,90
+Pagliuca|1966|We130242ddd|47,5,54
+Palop|1973|Wa347482cc4|51,5,59
+Panucci|1973|W51d8d0d745|44,4,38
+Papu Gómez|1988|A9652|49,0,61
+Patrik Andersson|1971|W6309caafb6|49,1,64
+Paulo André|1983|W1d4013365a|43,9,34
+Pedro Pasculli|1960|W6fa5a5839c|48,10,93
+Pedro Troglio|1965|A46567|48,5,63
+Peter Bonetti|1941|Wf6669443df|48,13,86
+Peter Shilton|1949|W3c41091d02|47,5,93
+Petit|1976|A46166|51,0,60
+Phil Neville|1977|A67992|51,3,61
+Phil Thompson|1954|W0e2cad95f4|70,7,50
+Philippe Bergeroo|1954|Wda0a064029|50,12,63
+Phillip Cocu|1970|A46319|50,0,68
+Pierino Prati|1946|W996cce1861|49,0,94
+Pierre van Hooijdonk|1969|Wdc4df38786|52,0,81
+Piet Keizer|1943|W78c9ebda7f|58,5,44
+Piet Schrijvers|1946|W22b3254c90|51,14,87
+Popescu|1967|W4a3da13086|51,6,50
+Presnel Kimpembe|1995|A4490|52,1,63
+Pulgar|1994|h840ks1750919260|51,-1,41
+Rafael Márquez|1979|A9|43,0,70
+Rafinha|1985|A1270|52,4,56
+Ralf|1984|A3017|42,1,69
+Ramon|1972|Wf0e211514c|50,26,39
+Renato|1979|W3b1908196a|61,13,74
+René Houseman|1953|Wbe52df1930|41,22,33
+René van de Kerkhof|1951|We8c323c13b|48,30,82
+Ricardo Giusti|1956|W450b3ac580|72,20,46
+Ricardo Oliveira|1980|A13326|49,2,56
+Ricardo Quaresma|1983|A823|50,0,46
+Richard Kingson|1978|W63126dd4c0|50,0,56
+Robbie Fowler|1975|A75095|47,10,100
+Roberto Abbondanzieri|1972|W92b6f0b5d4|43,5,95
+Roberto Ayala|1973|W1ec490b1f4|49,6,78
+Roberto Rosato|1943|We8b06e6626|49,15,43
+Rodrigues Neto|1949|W2ad4c8e9b0|37,7,22
+Roger Machado|1975|A43765|48,0,62
+Roman Weidenfeller|1980|Waaa515f12a|38,6,81
+Ronny Johnsen|1969|Wf0054c6d6a|54,17,85
+Roque Máspoli|1917|W10729c60eb|41,4,30
+Rubén Pagnanini|1949|W05b16297d8|47,0,78
+Réver|1985|W803952f550|54,11,46
+Salgado|1975|W1f3c611500|67,5,46
+Salvatore Sirigu|1987|A335|49,1,55
+Sanchís|1965|Wb518bd80b4|47,21,52
+Santi Cazorla|1984|A126|50,0,57
+Sebastián Abreu|1976|A8193|52,0,72
+Seedorf|1976|A54532|55,0,65
+Sensini|1966|Wb5fdf0e82b|52,7,100
+Sergio Agüero|1988|A877|48,5,62
+Seydou Keita|1980|A3628|54,0,100
+Sigfried Held|1942|W055558956c|48,7,97
+Simon Mignolet|1988|A824|50,5,58
+Slava Metreveli|1936|W3a864d6b4e|56,7,92
+Sonny Anderson|1970|We4672beef6|40,13,92
+Stefan Reuter|1966|W67796770a5|49,7,42
+Stuart Pearce|1962|Wec4ab620b0|43,8,39
+Sérgio Conceição|1974|A46757|50,2,58
+Tarcisio Burgnich|1939|W65b5d066f8|57,8,81
+Terry Butcher|1958|W1f948dd881|55,10,53
+Thomas Vermaelen|1985|A833|51,0,55
+Torsten Frings|1976|W91877df83f|42,11,73
+Uli Stielike|1954|A58606|55,22,100
+Varane|1993|W5f2ab4e749|57,12,80
+Vasyl Rats|1961|W8c2241b045|43,13,79
+Vavá|1934|Wf4ecd3a26e|49,6,92
+Velloso|1968|Wc767e6a95a|35,6,62
+Vincent Candela|1973|W5af0588d92|48,13,92
+Waldir Peres|1951|W12da20c8de|49,2,59
+Walter Gargano|1984|A434|48,0,74
+Wes Brown|1979|W4a1f500673|47,16,33
+Willi Schulz|1938|Wb0f9e96a18|49,4,82
+Wim Jansen|1946|W14dba2063c|50,16,60
+Wim Rijsbergen|1952|W7b293c1b05|47,25,88
+Wolfgang Weber|1944|W0b4a42f0d1|46,7,90
+Władysław Żmuda|1954|W662a7a784f|51,7,83
+Yvon Le Roux|1960|W9ffbc1d88e|54,3,31
+Ziyech|1993|k1xzte1717537373|47,-2,57
+Zózimo|1932|W2868bcbf86|55,0,100
+Ânderson Polga|1979|A76406|47,0,78
+Índio|1975|Wf5d175fbc8|43,1,25
+Óscar Córdoba|1970|Wbae5ac7252|58,27,68
+Ümit Davala|1973|Wd694f9aff7|56,1,37
+Aaron Lennon|1987|A1656|50,0,59
+Abbadie|1930|W075daf35b1|56,18,36
+Abbiati|1977|W277cd84a4e|48,3,41
+Abdelhamid Sabiri|1996|A47439|50,0,64
+Abdelmajid Dolmy|1953|A133360|51,7,58
+Abdelmoumene Djabou|1987|W166326e519|62,8,34
+Abdelwahed El-Sayed|1977|W42c5f3424e|51,3,36
+Abdou Diallo|1996|A4483|53,2,69
+Abdoulaye Méïté|1980|Wc202069373|48,7,56
+Abdul Kader Keïta|1981|Wd34e438e81|60,5,82
+Abel Aguilar|1985|A287|51,4,50
+Abel Braga|1952|A44791|53,6,75
+Abel|1952|W75cc6ebfc1|55,1,86
+Adam Lallana|1988|A411|48,3,47
+Adam Musiał|1948|Wf2de3a487d|52,2,43
+Adams|1966|W87ea970873|47,10,96
+Adil Rami|1985|A3621|52,6,61
+Adli|2000|P489888|50,-2,60
+Adnan Januzaj|1995|A842|50,2,64
+Adolf Scherer|1938|Wd66addff82|48,5,78
+Ado|1946|A75514|56,27,74
+Adri van Tiggelen|1957|W8f0612c062|49,9,44
+Adriano|1987|Wf2f68869c3|53,9,64
+Adrie van Kraay|1953|W53eaec411e|54,6,49
+Adrien Silva|1989|A7775|48,3,59
+Adrián Ramos|1986|A301|46,0,62
+Adrián|1988|A7712|52,1,87
+Adán Godoy|1936|W688557f5a2|61,9,51
+Adílio|1956|W39522f87e5|35,0,56
+Agger|1984|Wd98ba60f81|51,43,47
+Agne Simonsson|1935|Wa52a1e09d6|58,2,56
+Ahmed Eid Abdel Malek|1980|A51639|49,3,46
+Ahmed Elmohamady|1987|A1487|49,10,54
+Ahmed Fathy|1984|A46810|49,0,68
+Akanji|1995|U250085369|50,3,74
+Aké|1995|U250027008|50,3,74
+Alain Merchadier|1952|W14caf0146d|37,3,24
+Alan Kennedy|1954|W75a04ba31c|43,10,47
+Alan Mullery|1941|A75547|58,7,61
+Alan Smith|1980|W80f8f281f9|51,11,70
+Albert Brülls|1937|W0bce37acec|52,6,68
+Albert Ferrer|1970|W1585738dd0|51,16,56
+Albert Jorquera|1979|A239436|45,8,66
+Albert Rust|1953|W73e0bb338c|50,3,55
+Albert Shesternyov|1941|W45b64ac563|52,6,68
+Albertini|1971|W9c8395ab57|42,20,100
+Alberto Fouilloux|1940|W8d9fc93b33|42,6,86
+Alberto Gallo|1920|W307380e108|47,4,29
+Alberto García Aspe|1967|W1f2a6474d9|24,8,65
+Alberto Moreno|1992|A115|53,0,57
+Alberto Tarantini|1955|W4e62117100|54,9,46
+Albrighton|1989|W11da2c7c5e|37,3,32
+Aldo Ballarin|1922|W705912cd27|46,2,92
+Aldo Olivieri|1910|W6e11cc43fa|49,18,33
+Aldo Serena|1960|W2ce5399176|44,4,65
+Alejandro Alfaro|1986|A43603|51,2,66
+Alejandro Guerra|1985|A11505|46,2,48
+Alejandro Moreno|1979|W8bc5e79a5d|46,1,30
+Aleksandar Janković|1972|Wd728e1c2dd|54,9,70
+Aleksandr Anyukov|1982|A714|49,3,54
+Aleksandr Chivadze|1955|W2aa88d443d|65,7,46
+Aleksei Berezutski|1982|W8aeea58d1c|60,15,52
+Aleksey Mikhaylichenko|1963|Wb48f9e90a3|50,8,100
+Alessandro Altobelli|1955|Wd7d0425cdc|46,11,52
+Alessandro Diamanti|1983|A244918|51,0,54
+Alessandro Santos|1977|W6aee3bb899|54,9,65
+Alessandro|1979|A76405|49,0,75
+Alex Dias|1972|A77356|50,7,67
+Alex Stepney|1942|W8535ee96b5|54,2,99
+Alexander Esswein|1990|A1805|49,7,49
+Alexander Vencel|1944|W6acec19165|63,10,28
+Alexis García|1960|A46591|50,1,54
+Alexis Henríquez|1983|Wbecc23d17a|52,1,57
+Alexis Mendoza|1961|Wd103040f12|44,2,49
+Alfred Körner|1926|W7fa478f9ea|41,26,42
+Alfredo Berti|1971|W383bfb93dc|51,3,61
+Alfredo Foni|1911|W749f2b12db|41,4,100
+Alfredo Quesada|1949|W2b86e6ff77|55,0,44
+Alfreð Finnbogason|1989|Wc413c63e73|63,7,63
+Ali Bencheikh|1955|Wacd70c0003|55,14,51
+Ali Fergani|1952|W8f7cf1305a|56,8,42
+Aliou Cissé|1976|A58105|55,0,90
+Aljoša Asanović|1965|W7501c381d8|36,12,20
+Allan Clarke|1946|Waad04fbba6|31,0,69
+Allan Evans|1956|W098f85dc10|50,6,52
+Allan Hansen|1956|A77732|48,6,60
+Allan Simonsen|1952|Wd6610e0c25|45,10,73
+Allan|1997|A148813|51,4,55
+Allen|1990|A1499|49,4,64
+Almamy Touré|1996|A9704|51,5,58
+Almeyda|1973|Wdc9d11bfe8|44,7,27
+Alou Diarra|1981|W77b7309424|50,3,86
+Alpay Özalan|1973|W5cb7570f28|44,2,44
+Alê|1986|W23e944ff30|71,15,74
+Ambrogio Pelagalli|1940|W1390a32a69|40,6,78
+Ambrosini|1977|Wee59d7d614|34,6,55
+Amedeo Biavati|1915|A58299|43,12,55
+Américo Gallego|1955|A58225|47,6,34
+Anaílson|1978|W35cddae7c4|49,8,32
+Ancelotti|1959|W021c4d1028|41,3,78
+Ancheta|1948|W7f79a831ce|45,11,60
+Anders Limpar|1965|W5554a66b59|54,5,64
+Anderson Martins|1987|A3013|47,3,52
+Anderson Polga|1979|A76406|47,0,78
+Anderson|1988|W9d99980954|52,19,57
+Andoni Goikoetxea|1956|W2eff5f19a9|33,8,70
+Andreas Brehme|1960|W6ef0886b47|66,15,91
+Andreas Hinkel|1982|A79831|40,0,51
+Andrej Kvašňák|1936|W2a3a0d3f27|51,0,99
+Andrich|1994|U250055957|50,3,74
+Andriy Bal|1958|W0dfa703177|43,10,45
+Andriy Husin|1972|W41dbab27ab|58,1,100
+Andriy Nesmachniy|1979|W39876dce47|72,4,33
+Andriy Nesmachnyi|1979|W39876dce47|72,4,33
+Andriy Pyatov|1984|A7996|57,8,46
+Andriy Vorobey|1978|W1c45def1f1|46,0,61
+Andrzej Iwan|1959|Wb5f1e994c3|42,0,87
+André Ayew|1989|A650|49,0,60
+André Ooijer|1974|W1e301a114b|47,8,59
+André Schürrle|1990|A678|48,1,43
+André Silva|1974|A77322|40,0,100
+Andújar|1983|A850|47,0,60
+Angelo Di Livio|1966|Wd29fc05346|51,1,33
+Angelo Schiavio|1905|W6f51295224|56,0,74
+Angelos Basinas|1976|W4f51cee624|74,12,20
+Anguissa|1995|bedkjv1762288303|49,0,41
+Antal Szabó|1910|We355d0e395|39,2,100
+Ante Rebić|1993|A72|50,0,62
+Anthony Annan|1986|Wd80c71fa19|39,14,100
+Anthony Šerić|1979|W6538252598|40,7,22
+Antoine Kombouaré|1963|A46247|50,0,66
+Antolín Alcaraz|1982|A1467|48,0,72
+Antonio Benarrivo|1968|W71d516bd31|49,7,79
+Antonio Cassano|1982|Wc40e3ab243|45,6,23
+Antonio Di Natale|1977|A6267|37,10,100
+Antonio Juliano|1942|Wa329f78a02|51,7,30
+Antony de Ávila|1962|We82ef7a52a|38,13,35
+Antônio Carlos Zago|1969|A46740|50,0,78
+Anzor Kavazashvili|1940|W04391968cc|48,11,80
+Aranzubia|1979|W33dc7a9600|56,17,100
+Araquistáin|1937|W2c8f0b653c|47,0,96
+Arbeloa|1983|Wce7864d8f0|39,28,81
+Arda Turan|1987|A5751|47,3,89
+Ari Freyr Skúlason|1987|Wac5ea03996|51,12,28
+Aristide Guarneri|1938|W85beca9da3|45,14,76
+Armand Penverne|1926|W9f89a34e56|53,10,100
+Armando Tobar|1938|W36093b643a|53,7,39
+Arne Selmosson|1931|W3eebab4da2|54,7,75
+Arnór Ingvi Traustason|1993|A39725|55,4,50
+Arouna Koné|1983|A4291|49,0,64
+Artur|1981|W2243bc17ea|47,5,37
+Asamoah|1988|W631a712f39|50,13,30
+Asensio|1996|U250080570-14-2026|50,3,74
+Ashley Young|1985|A1527|50,0,64
+Atilio Ancheta|1948|A75605|42,11,100
+Attilio Bravi|1942|W3afd499c3e|49,0,50
+Attilio Ferraris|1904|W948eac3cbc|47,0,92
+Augustine Eguavoen|1965|Wb1040486c8|30,0,55
+Augusto Recife|1983|A40059|52,6,34
+Augusto|1920|Wff4b2c8efe|63,8,50
+Azzedine Ounahi|2000|A100831|53,0,56
+Aílton|1966|W9fda00019f|52,0,85
+Baidek|1960|A77735|47,2,57
+Bakari Koné|1981|Wd71640cac4|35,15,49
+Bakero|1963|Wbb132394f6|43,9,62
+Balbo|1966|W670bec85c1|51,6,93
+Baldocchi|1946|A75517|49,0,100
+Bale|1989|A3428|50,0,68
+Ballotta|1964|W5b58d0486f|51,3,52
+Balotelli|1990|W237c9030f4|52,3,53
+Baltazar|1926|Wd5d0ca4ac3|58,17,44
+Baltazar|1959|Wa3789a5922|55,11,88
+Banega|1988|W861b064d67|62,7,69
+Barcola|2002|bvm4vi1788550565|50,1,38
+Baresi|1960|A58344|54,22,74
+Barrios|1984|A2339|51,0,71
+Barry Hulshoff|1946|Wb08171f07d|58,7,76
+Barthez|1971|W905c1c2d9f|40,6,43
+Basarab Panduru|1970|Wae8546bfb0|46,8,51
+Bathenay|1954|W04a3a2faa4|44,0,67
+Bauer|1925|Wddf55524e6|44,12,37
+Beardsley|1961|W2ebc441ef9|46,9,58
+Begiristain|1964|W9e5fb614d4|43,6,74
+Belletti|1976|W5935978909|56,3,100
+Benaglio|1983|Wb7dde00e5e|46,6,81
+Benedikt Höwedes|1988|A661|49,2,37
+Bengt Gustavsson|1928|W32659b5d49|46,5,75
+Benni McCarthy|1977|A95399|52,1,52
+Bent Christensen|1967|W6bd75f3af8|53,4,19
+Beraldo|2003|A108995|50,0,63
+Berbatov|1981|W7a627137b1|55,5,67
+Bergomi|1963|W7bce169506|47,1,100
+Berg|1969|A80804|50,4,50
+Bernard Dietz|1948|W824f6daccb|64,9,62
+Bernard Diomède|1974|W3d5e348672|48,15,91
+Bernd Cullmann|1949|W9c06247dcb|52,0,54
+Bernd Hölzenbein|1946|Wecbfa4f310|56,0,73
+Bernd Patzke|1943|W4cce5699e6|58,9,68
+Bernhard Cullmann|1949|W9c06247dcb|52,0,54
+Berry van Aerle|1962|W20d545c58e|44,17,99
+Bert Konterman|1971|A88810|49,12,68
+Betancort|1937|W39dd5dbe0e|46,11,58
+Beto|1976|W7cbd8be8c1|70,17,61
+Beto|1982|A797|53,1,67
+Betão|1983|A15648|48,1,60
+Bigode|1922|W2917fb1e02|59,0,96
+Bill Foulkes|1932|W78c8ce862f|44,6,100
+Birkir Bjarnason|1988|A9409|51,2,54
+Birkir Már Sævarsson|1984|Wb65e493709|48,0,65
+Blaise Matuidi|1987|A537|51,6,61
+Blanc|1965|A71301|48,0,55
+Bliard|1932|W94bae2da6a|30,8,44
+Blind|1990|A176|50,1,57
+Boban|1968|Wa7dccf0d71|52,2,78
+Bodini|1954|W14364c19df|44,10,50
+Bodo Illgner|1967|W42e13da9eb|43,12,76
+Bogarde|1970|W7f220a861b|50,12,69
+Bogdan Stelea|1967|W78d0e61db1|59,9,94
+Boniface|2000|U250141861-1-2025|50,3,74
+Bonucci|1987|Wfdea985623|41,9,76
+Borislav Mihaylov|1963|Wa44f3b447c|34,1,43
+Borja Fernández|1981|A14669|49,2,59
+Borowski|1980|Wd7b6d0a438|41,8,79
+Bosingwa|1982|W431ce6c0f4|49,4,35
+Boskamp|1948|W8703ff0164|45,31,67
+Boubacar Barry|1979|We66568fb84|44,9,19
+Bould|1962|W06b5a28e0a|47,8,43
+Brad Friedel|1971|A4381|49,8,66
+Brad Jones|1982|A4322|51,17,55
+Brandão|1980|A2278|43,7,71
+Braulio Musso|1930|Weee20554f9|46,3,24
+Bravo|1963|W6b4408122b|64,3,43
+Brdarić|1975|W7097188d45|68,18,84
+Brett Emerton|1979|W630c341e88|44,10,18
+Brian Kidd|1949|Wcd30a7b7e0|49,10,100
+Brian Labone|1940|We032b1937c|50,16,63
+Bridge|1980|W3f63d7b346|45,6,22
+Brocchi|1976|A81402|50,0,63
+Bruno Aguiar|1986|A15751|48,0,39
+Bruno Cortez|1987|A3543|51,3,68
+Bruno Martins Indi|1992|A167|50,0,65
+Bruno Recife|1982|A74725|51,9,65
+Bruno|1984|A77292|49,2,87
+Bumbescu|1960|Wa267465263|52,0,71
+Burgnich|1939|W65b5d066f8|57,8,81
+Butt|1974|Wa2013719a1|45,7,85
+Bölöni|1953|Wf0fc735b54|54,11,38
+CJ dos Santos|2000|A67066|51,0,53
+Cacau|1981|W761073cad3|50,1,56
+Caetano|1938|W32e75835cd|53,16,64
+Cahill|1985|A400|48,4,77
+Callaghan|1942|Wc5c04040d9|48,17,56
+Callejón|1987|Wdc192ebce7|29,9,27
+Camacho|1955|Wde4db2e235|69,5,39
+Camanducaia|1975|A77310|52,10,86
+Camavinga|2002|U250128270|50,3,74
+Camoranesi|1976|W404c977399|45,25,69
+Candela|1973|W5af0588d92|48,13,92
+Carboni|1965|Wd2257f5b22|65,5,88
+Carl Medjani|1985|A749|48,1,57
+Carlinhos|1987|A1710|50,2,58
+Carlos Bonet|1977|Wb8468f1e1e|61,4,40
+Carlos Borges|1932|W726fc9b8f0|45,12,64
+Carlos Campos|1937|Wc5eee68c2b|56,2,51
+Carlos Carmona|1987|A90|50,0,50
+Carlos Contreras|1938|Wb0f705ee40|43,4,51
+Carlos Hermosillo|1964|Wb3f80deeb2|42,14,61
+Carlos Jurado|1947|Wcdebdd499d|55,20,40
+Carlos Martins|1982|Wff094b425a|53,13,22
+Carlos Morete|1952|W139d359881|46,4,52
+Carlos Paredes|1976|A126674|46,0,57
+Carlos Roberto|1948|Wef8913a3f8|49,6,29
+Carlos Salguero|1955|Wd0df49fead|47,17,44
+Carlos Squeo|1948|Wf8f34a511b|53,12,51
+Carlos Sánchez|1986|A1041|50,9,69
+Carlos Tapia|1962|W484865f1d8|41,42,29
+Carsten Jancker|1974|W24b36b4762|57,0,94
+Cascini|1971|Wf5857862a4|60,8,47
+Casco|1988|bjimy61721220647|50,-2,50
+Cata Díaz|1979|Wab9ab54453|52,0,86
+Cauteruccio|1987|W7a64843ec6|41,6,12
+Ceballos|1996|U250086709|50,3,74
+Cejas|1945|Wff4c8bd3c6|48,5,34
+Celestine Babayaro|1978|Wfc12b29035|43,1,42
+Charisteas|1980|Wd37bbedaa2|48,6,86
+Chaâbane Merzekane|1959|Wadb063b3a7|36,13,58
+Chiellini|1984|A339|52,0,66
+Chilwell|1996|P172850|49,-2,57
+China|1959|A77738|49,1,64
+Chisamba Lungu|1991|A2509|50,23,50
+Choi Jin-cheul|1971|Wd2bcd5258c|43,9,68
+Chris Gunter|1989|A2702|48,1,55
+Chris Hughton|1958|A46132|49,1,41
+Chris Woods|1959|Weab17d6f27|43,9,56
+Christensen|1996|ynkck21768321682|51,1,34
+Christian Abbiati|1977|W277cd84a4e|48,3,41
+Christian Bolaños|1984|A382|48,3,68
+Christian Giménez|1974|W6bb0097007|46,10,25
+Christian Karembeu|1970|W3f8ca4fc73|49,6,89
+Christian Lantignotti|1970|Wa6aac851b4|44,6,27
+Christian Lopez|1953|Wf81bfdc2fe|60,20,75
+Christian Maggio|1982|A338|49,6,51
+Christoph Kramer|1991|A669|45,6,59
+Ciro Immobile|1990|A359|50,0,58
+Claudio Borghi|1964|W58c154f063|54,5,40
+Claudio Gentile|1953|W6ed4a0bb4a|52,16,75
+Claudio López|1974|W241c5aaa19|47,2,53
+Claudio Marchisio|1986|W708b5129a5|50,16,83
+Claudio Pizarro|1978|A1842|50,2,46
+Claudio Reyna|1973|W2371a6718b|56,0,75
+Clausen|1962|W71d2658130|48,36,28
+Cleiton Xavier|1983|W53c7c60f1d|34,9,48
+Cobi Jones|1970|W21a2bd7302|35,8,39
+Cocu|1970|A46319|50,0,68
+Coentrão|1988|A800|53,10,46
+Colin Bell|1946|A75552|44,0,71
+Coman|1996|U250054949-1-2025|50,3,74
+Comunardo Niccolai|1946|W7616f35a55|56,4,72
+Conigliaro|1942|W3a1b863216|44,16,100
+Constantin Gâlcă|1972|A46483|51,3,64
+Conte|1969|A46109|48,3,59
+Cor Veldhoen|1939|Wc3dec9420a|42,8,52
+Coupet|1972|Wdf685604d3|73,0,78
+Cremaschi|2005|A125317|50,2,53
+Crespo|1975|A65482|46,12,64
+Cristian Brocchi|1976|A81402|50,0,63
+Cristian Chivu|1980|A198043|49,0,66
+Cristian Gamboa|1989|A376|55,3,52
+Cristian Mora|1979|Wb4e718261b|48,13,44
+Cristian Riveros|1982|A3227|49,0,66
+Cristián Zapata|1986|A277|61,0,62
+Cuadrado|1988|U250015966-1-2025|50,3,74
+Cudicini|1973|Wc4e90c712d|53,10,28
+Curro Torres|1976|A50988|49,4,47
+Cyril Domoraud|1971|W958201db2d|50,0,81
+César González|1982|A15372|50,4,54
+César Martín|1977|W17aabad9b3|47,3,26
+César Sánchez|1971|W9339505969|49,7,49
+César|1971|W9339505969|49,7,49
+Dacourt|1974|Wcae3e69f96|46,7,80
+Daley Blind|1990|A176|50,1,57
+Dani Hernández|1985|A16262|48,1,44
+Daniel Bertoni|1955|W9ca7607e3c|52,13,71
+Daniel Bravo|1963|W6b4408122b|64,3,43
+Daniel Güiza|1980|W284aab171d|41,11,100
+Daniel Killer|1949|Wd80db9b532|52,6,37
+Daniel Paulista|1982|W3c08bf7569|46,11,82
+Daniel Schmidt|1992|A62222|49,2,62
+Daniel Sturridge|1989|A413|49,2,49
+Daniel Van Buyten|1978|W50f929a89d|38,14,91
+Daniel Xuereb|1959|Wac23cbdd12|48,5,92
+Daniele Bonera|1981|A6202|48,0,55
+Danijel Subašić|1984|A49|50,1,52
+Danilo Fernandes|1988|A2975|51,0,53
+Danny Blind|1961|Wd147d586fe|60,3,66
+Danny McGrain|1950|Wb6a1106fb7|46,18,66
+Danny Rose|1990|A1649|50,10,57
+Dario Šimić|1975|Wb65c4dd15a|55,0,62
+Darko Pančev|1965|W2e9861e9ef|51,0,78
+Darren Fletcher|1984|W069110d53d|46,8,34
+Daryl Janmaat|1989|A169|50,0,60
+Darío Pereyra|1956|Wbb14565880|41,17,94
+Davala|1973|Wd694f9aff7|56,1,37
+David Edwards|1986|A3870|50,10,31
+David May|1970|W2c00585243|45,1,42
+David Myrie|1988|Wae05e5dd90|53,10,40
+David Odonkor|1984|Wfd1b69462b|56,4,34
+David Ospina|1988|A274|50,3,64
+David Seaman*|1963|W0094505129|37,7,91
+David Vaughan|1983|A3796|48,0,65
+Davide Santon|1991|A1536|48,5,63
+Davids|1973|W0e7bb5be3a|60,0,75
+Dayro Moreno|1985|A8605|50,1,62
+De Sordi|1931|W6eb0106418|43,9,44
+DeAndre Yedlin|1993|A684|50,0,60
+Dedryck Boyata|1990|A1511|53,5,51
+Dejan Stanković|1978|A80798|51,4,63
+Delei|1959|W6d4c821826|59,1,62
+Delvecchio|1973|W81df1fe219|50,3,39
+Demy de Zeeuw|1983|W1b34860979|33,3,34
+Denis Irwin|1965|W9cf8855a6b|58,13,83
+Denis Kolodin|1982|W09feab51a9|58,14,52
+Dennis Aogo|1987|A5453|50,10,57
+Derlei|1975|W61d97c2a75|52,6,100
+Des Walker|1965|We4160790f1|54,7,32
+Deschamps|1968|Wbb90f48a32|49,2,60
+Desábato|1979|W1775025218|41,11,88
+Di Bartolomei|1955|W42c0f8ac21|50,6,56
+Dida|1934|Wf517b5b981|45,15,19
+Didier Zokora|1980|A1022|37,9,100
+Diego Arias|1985|A11500|47,5,68
+Diego Calderón|1986|W03670732f5|36,3,56
+Diego Contento|1990|A1835|50,8,43
+Diego López|1974|A47581|53,2,72
+Diego López|1981|A3429|50,8,52
+Diego Ribas|1985|We38ba0ae94|47,0,75
+Dier|1994|U250050416|50,3,74
+Dieter Herzog|1946|Wfa252533e5|53,7,88
+Dimas|1969|A229415|51,6,68
+Dimitrios Papadopoulos|1981|A332|50,0,100
+Dino Ballarin|1923|W5cd2581bd0|48,9,57
+Divock Origi|1995|A847|51,8,54
+Djamel Belmadi|1976|A55895|60,0,38
+Djamel Mesbah|1984|A753|48,2,47
+Djamel Zidane|1955|W33268b82bc|49,11,100
+Djibril Cissé|1981|A1784|47,7,92
+Djorkaeff|1968|Wee94965601|50,7,98
+Dmitri Alenichev|1972|A46654|41,7,60
+Dmitri Sychev|1983|W3935529b0f|51,7,100
+Dmitri Torbinski|1984|A2574|52,2,51
+Dmytro Chyhrynskyi|1986|W50eebb24a0|58,13,67
+Dodô|1974|A160302|63,0,70
+Dolberg|1997|U250177904-1-2026|50,3,74
+Domagoj Vida|1989|A56|50,2,60
+Domiciano Cavém|1932|Wa858ab64a6|45,14,39
+Donadoni|1963|Wdbe36eb3f6|58,9,58
+Donizete Oliveira|1968|A77334|38,5,81
+Donnarumma|1999|f5rne61789053799|50,1,36
+Dorinel Munteanu|1968|A133378|50,2,54
+Doué|2005|U250162177|50,3,74
+Dragutinović|1975|W4d065912fe|52,9,57
+Dries Mertens|1987|A846|53,10,49
+Duilio Davino|1976|W337bbcbd41|53,3,30
+Dátolo|1984|W43bab89f7e|49,7,55
+Earnie Stewart|1969|Wae40f2acb8|56,6,21
+Eddy Treijtel|1946|W098bf44764|56,11,48
+Edenílson|1989|A6327|52,0,68
+Eder|1987|A819|50,5,64
+Edevaldo|1958|W81fd85992e|49,8,72
+Edgaras Jankauskas|1975|We46da6e7cf|52,13,23
+Ediglê|1978|A77353|50,4,52
+Edison Méndez|1979|A84507|50,0,48
+Eduardo Flores|1944|W1ea8aa174a|73,4,54
+Egidio Arévalo Ríos|1982|W9d3f09d8c0|27,12,30
+Egidio Arévalo|1982|A435|52,0,68
+Egil Østenstad|1972|Wb357124de2|50,10,23
+Eike Immel|1960|W6b734ec14e|44,12,80
+Eiður Guðjohnsen|1978|W94175ab723|46,0,45
+Eladio Reyes|1948|A75597|61,19,86
+Eljero Elia|1987|A5658|48,8,45
+Elmas|1999|U250091841|50,3,74
+Eloy Campos|1942|A75581|45,8,70
+Emad Moteab|1983|W6cc8c63812|51,11,60
+Emerse Faé|1984|A151124|50,6,55
+Emerson Palmieri|1994|A6903|50,7,67
+Emerson Sheik|1978|We1759b39fe|46,5,100
+Emil Hallfreðsson|1984|W40cf60b8dd|46,4,74
+Emil Kostadinov|1967|W25ab71813a|68,18,36
+Emile Heskey|1978|Wdc7ccfd52f|48,21,35
+Emiliano Moretti|1981|W9c0711ae06|49,10,65
+Emmanuel Amunike*|1970|W2d9ac54262|50,0,89
+Emmanuel Eboué|1983|A239432|51,3,53
+Emre Aşık|1973|Wede7aa161b|30,0,55
+Enrique Ballestrero|1905|W16b0f01e5c|46,5,27
+Enrique Guaita|1910|W7bfdad9f05|42,6,55
+Enrique Romero|1971|W7a629600d1|50,4,67
+Enrique Wolff|1949|W7c7b34dd39|49,16,28
+Eric Gerets|1954|W9e7a811528|47,2,100
+Eric Tinkler|1970|A271897|48,5,62
+Erik Durm|1992|A657|47,5,55
+Erik Mykland|1971|Wb817def48b|55,18,85
+Erminio Favalli|1944|W5dde4f16de|51,13,46
+Ernesto Vidal|1921|W43607974b6|53,29,91
+Ernie Brandts|1956|W6018310294|52,10,87
+Ernst Happel|1925|W41fa22bf3b|50,12,81
+Erwin Koeman|1961|A62090|52,10,76
+Erwin Kremers|1949|W273fec08fe|49,14,61
+Erwin Vandenbergh|1959|Wc1d23f7495|48,21,65
+Espárrago|1944|Wc35b61b0e1|55,16,52
+Essaïd Belkalem|1989|W52ed113165|51,15,57
+Esteban Paredes|1980|A14086|52,5,50
+Eusebio Sacristán|1964|W391fef09de|43,2,49
+Eusebio|1964|A75640|50,10,39
+Everaldo|1944|Wd1f98bec27|56,0,98
+Everton Ribeiro|1989|A2997|50,2,58
+Everton|1988|A2923|50,4,75
+Evra|1981|W8aebb58cb2|36,5,91
+Ezequiel Garay|1986|A857|47,13,50
+Ezequiel Lavezzi|1985|A878|49,10,84
+Fabio Grosso|1977|W04e118d39f|48,8,65
+Fabián Estay|1968|W1394c2409e|30,12,85
+Fabián Orellana|1986|A101|47,4,54
+Fabián Vargas|1980|A77858|42,0,70
+Fabricio Coloccini|1982|A1535|51,2,52
+Fabrício de Souza|1982|W9d7516ac58|54,4,36
+Fabão|1976|A77280|45,0,60
+Fahad Al-Mehallel|1970|Wee25d31c49|27,0,77
+Fahrudin Jusufi|1939|W97466b6e46|57,12,62
+Falcioni|1956|W6b13085633|54,7,54
+Faouzi Ghoulam|1991|A751|48,0,59
+Faouzi Mansouri|1956|Wdccbd20dec|71,0,81
+Farid Díaz|1983|A11518|50,0,60
+Faruk Hadžibegić|1957|A70327|48,0,68
+Federico Balzaretti|1981|Wb35c2ebae6|63,0,77
+Felice Borel|1914|W7748d92f9e|34,13,72
+Feliciano Rivilla|1936|W973bdadbe8|51,10,100
+Felipe Santana|1986|W4a9ce6ccd0|60,27,93
+Felman|1951|Wda65cc56fb|53,7,47
+Ferenc Machos|1932|W3aa04d7c6a|46,19,65
+Ferenc Sipos|1932|W18c591829c|56,8,44
+Fernando Cáceres|1969|W8466a869cc|51,1,100
+Fernando Gago|1986|A865|55,5,68
+Fernando Meira|1978|W9ff5702709|68,12,88
+Fernando Menegazzo|1981|W054a698c35|61,7,56
+Fernando Quirarte|1956|W51fc91fda1|37,6,40
+Fernando Redondo|1969|W5a2e1d41a8|42,10,66
+Fernando|1987|A2990|50,2,58
+Fernando|1992|W26a239c7ef|55,6,51
+Ferran Olivella|1936|W9d88406b7b|50,23,68
+Ferrara|1967|Wf7da49243b|47,6,85
+Fierro|1983|W8fc7a859fc|59,18,18
+Fiore|1975|Wb2dd43b1b5|56,3,100
+Florent Malouda|1980|Wc332068c07|50,3,92
+Foden|2000|P209244|50,0,55
+Fontana|1940|Waab38fbbf2|36,1,73
+Francesco Acerbi|1988|A6350|50,4,49
+Francesco Graziani|1952|W588abc1b10|43,3,100
+Francesco Zagatti|1932|W1ececc7415|45,3,60
+Francis Lee|1944|A75548|54,10,74
+Francisco Castro|1990|A14068|50,2,34
+Francisco Javier Cruz|1966|Wdd8c5a9475|31,1,61
+Francisco Pavón|1980|W6c31332d78|56,11,30
+Francisco Silva|1986|A87|44,0,59
+Franco Causio|1949|W797983ce4e|48,9,74
+Frank Leboeuf|1968|Wb733659521|49,5,97
+Frank Lebœuf|1968|Wb733659521|49,5,97
+Frank Sinclair|1971|W61e0408aac|48,1,46
+Frank Stapleton|1956|Wb561a1a597|46,28,89
+Franklin Lucena|1981|A16267|49,4,70
+Franky Van der Elst|1961|W325ac7d335|51,3,50
+Franky Vercauteren|1956|A46649|49,7,62
+François Remetter|1928|Wf6c89c74a2|55,0,100
+Fred Grim|1965|A68672|50,0,66
+Freddie Ljungberg|1977|Wd0f4f9109b|58,5,38
+Fredi Bobic|1971|Wffbe6fc100|58,5,85
+Fredy Guarín|1986|A289|49,4,64
+Frimpong|2000|P216094|52,0,55
+Frode Grodås|1964|W09106f6e58|48,9,100
+Fuad Anwar|1972|W60603e147a|37,0,60
+Fucile|1984|W22e341d4ac|59,7,73
+Fábio Aurélio|1979|A77874|39,11,73
+Fábio Baiano|1975|W2e8f82884f|44,10,98
+Fábio Luciano|1975|Wd56b34c406|53,18,51
+Félix Cruz|1961|W208b86126e|54,6,36
+Félix Lacuesta|1958|W5de0102037|45,6,54
+Félix|1937|Wd8cb82408b|60,15,97
+Gabi|1983|A5749|49,2,43
+Gabriel Calderón|1960|Wc72c0005b1|55,6,79
+Gabriel Cichero|1984|A2119|49,1,58
+Gabriel Heinze|1978|A55165|43,0,62
+Gabriel Menino|2000|A63981|49,3,57
+Gabriel|1981|A194861|53,0,90
+Gaetano Scirea|1953|W036b804bc9|44,7,68
+Galimzyan Khusainov|1937|W4791bd6fc6|58,11,100
+Gallas|1977|W959d5ddbe0|52,0,76
+Gallego|1955|A58225|47,6,34
+Galván|1952|Wa7c28964bd|56,16,33
+Gary Cahill|1985|A400|48,4,77
+Gary Mills|1961|Wba89a1e635|45,4,95
+Gastón Fernández|1983|A15997|51,11,53
+Gattuso|1978|A52428|50,0,65
+Gazzaniga|1992|U250085475-1-2025|50,3,74
+Gaël Givet|1981|Wa6404930f3|49,0,96
+Gedo|1984|W89c7490d3d|54,46,48
+Geels|1948|Wef56b3dd90|53,15,59
+Geli|1969|Wdd87bc9330|45,21,90
+Gentiletti|1985|Wb0fc29cd78|44,13,58
+Georges Grün|1962|W72b9720c2f|49,7,66
+Geovani|1964|Wb8b59f7cce|50,2,43
+Gerald Vanenburg|1964|W3f52e48758|50,16,97
+Gerardo Pelusso|1954|W1891c3da23|46,6,69
+Germán Ré|1981|W8379df829d|46,21,99
+Germán Villa|1973|W54c1f50620|53,4,58
+Gerrie Mühren|1946|W5801466c39|46,17,89
+Gerry Byrne|1938|W9d7c55da73|46,1,90
+Gerry Peyton|1956|W21cfafecf7|54,9,36
+Gheorghe Popescu|1967|W4a3da13086|51,6,50
+Giampiero Marini|1951|Wd09155880d|54,10,52
+Giancarlo Antognoni|1954|Wd6351878b4|53,11,52
+Giancarlo Bercellino|1941|Wcd19a6af5d|46,0,23
+Giancarlo Maldonado|1982|A50933|53,0,82
+Gianfranco Zola|1966|W7bc0670771|46,6,42
+Gianluca Pagliuca|1966|We130242ddd|47,5,54
+Gillhaus|1963|Wf54021b4fc|40,0,67
+Gil|1987|A3009|47,10,55
+Gino Colaussi|1914|W060d046cc1|48,7,50
+Giorgio Ferrini|1939|W8192917439|43,6,62
+Giorgos Karagounis|1977|W8f3de11733|61,4,43
+Giroud|1986|U250020851|50,3,74
+Giuseppe Furino|1946|W2f6414cdd7|61,2,16
+Giusti|1956|W450b3ac580|72,20,46
+Givet|1981|Wa6404930f3|49,0,96
+Giácomo Di Giorgi|1981|A54435|48,6,58
+Gnabry|1995|U250041770|50,3,74
+Goikoetxea|1965|A75650|36,13,59
+Gollini|1995|U250058930|50,3,74
+Gomes|1981|A3690|50,0,49
+Gonzalo Rodríguez|1984|A6175|50,8,35
+Gonzalo Verón|1989|A8106|50,0,77
+Goran Pandev|1983|A6122|50,9,63
+Gordillo|1957|W0f0d40ad3a|39,13,100
+Gordon McQueen|1952|Wf0c4f95ed8|41,8,39
+Goretzka|1995|P119090|49,-1,56
+Gorosito|1964|W932ad70f85|52,7,37
+Goycochea|1963|Wec2542cb38|56,11,45
+Graham Stack|1981|W61787d3a32|30,7,33
+Grealish|1995|P114283|49,-1,51
+Gregory van der Wiel|1988|We84e3ee17f|67,16,28
+Grenddy Perozo|1985|A16265|53,0,79
+Grimandi|1970|Wc565769b21|39,9,35
+Grobbelaar|1957|Wadb0e8ee22|45,18,75
+Grégory Coupet|1972|Wdf685604d3|73,0,78
+Guarneri|1938|W85beca9da3|45,14,76
+Guarín|1986|Wf10a62f781|50,5,74
+Guido Buchwald|1961|W12307fb0fb|53,5,82
+Guillermo Amor|1967|A75641|48,9,66
+Guillermo Barros Schelotto|1973|A46568|50,6,64
+Guillermo Franco|1976|W3675e7c28c|50,6,36
+Guiñazú|1978|W5b09438ef7|49,4,26
+Gum|1986|A1713|53,0,52
+Gunnar Halle|1965|Web082a2959|48,21,100
+Gustavo Barros Schelotto|1973|A219927|52,3,70
+Gustavo Quinteros|1965|A42431|50,0,69
+Gyula Grosics|1926|We754f9aa42|50,23,59
+Gyula Lázár|1911|W33ce859e70|36,1,100
+Gyula Lóránt|1923|Wb0cacb4274|52,0,48
+Gérard Farison|1944|Wd79b9ff0ca|58,25,74
+Gérard Janvion|1953|W014636d653|56,9,22
+Gérard Soler|1954|Wa734ef75d7|54,3,26
+Géza Toldi|1909|W76b9858fbd|49,8,100
+Gündoğan|1990|U250005335|50,3,74
+Habib Beye|1977|A178941|48,1,60
+Hal Robson-Kanu|1989|A3900|49,0,66
+Hannes Þór Halldórsson|1984|W1b3d677871|46,0,59
+Hannes|1957|Waedeb79525|44,12,75
+Hans Sarpei|1976|We2ef79b2a2|47,21,47
+Hans Tilkowski|1935|Wba9c5abe01|56,17,65
+Hans van Breukelen|1956|W03a5e4228c|38,17,96
+Hans-Jörg Butt|1974|Wa2013719a1|45,7,85
+Harry Vos|1946|W87f82343a5|54,25,72
+Hasebe|1984|W9b11f4e8e5|57,5,70
+Heinrich Strasser|1948|W8ef5546917|44,5,100
+Heinz Stuy|1945|Wd84dc76203|51,8,56
+Helmut Kremers|1949|Wd3805d0691|50,15,70
+Henderson|1990|P56979|48,-1,59
+Hendrie Krüzen|1964|A225901|49,2,62
+Hennadiy Litovchenko|1963|W9f9c2d870a|51,0,50
+Hennadiy Lytovchenko|1963|W9f9c2d870a|51,0,50
+Henning Berg|1969|A80804|50,4,50
+Henrique|1985|A6874|52,3,68
+Henryk Kasperczak|1946|Wa30ede718b|33,5,69
+Henríquez|1983|Wbecc23d17a|52,1,57
+Heribert Weber|1955|Wce12468536|53,10,93
+Hervé Revelli|1946|Wc38be6f1aa|49,13,60
+Hesp|1965|W896f7d58ca|56,18,89
+Heurelho Gomes|1981|A3690|50,0,49
+Hillal Soudani|1987|W0a2deed5f0|52,19,84
+Hincapié|2002|P448104|46,1,50
+Hoeneß|1952|W95a79bde18|59,0,100
+Honorino Landa|1942|W9a33e354e5|52,6,49
+Horst Blankenburg|1947|W4a36135bfc|52,15,72
+Horst Eckel|1932|W5d8ada2642|57,0,80
+Hossam Ghaly|1981|We41f38291a|55,1,41
+Hradecky|1989|U1907188|50,3,74
+Hugo Broos|1952|W0273c9fe5f|67,7,44
+Hugo Campagnaro|1980|A851|50,7,55
+Hugo Giorgi|1920|Wc9249f0e07|53,0,61
+Hugo Ibarra|1974|A114088|51,2,64
+Hugo Lepe|1940|W5c86209a1c|51,5,54
+Hugo Pérez|1963|A97206|52,8,71
+Hugo Viana|1983|W557050fd76|68,6,63
+Huntelaar|1983|A190|49,10,53
+Husin|1972|W41dbab27ab|58,1,100
+Huth|1984|Wb6a15cbf75|50,2,30
+Hwang Sun-hong|1968|Waa4eee2db0|57,2,41
+Héctor Castro|1904|Wd7c94e0136|51,4,59
+Hélder Postiga|1982|W0cc37653b9|49,17,84
+Hélio dos Anjos|1958|A46488|54,0,70
+Ian Callaghan|1942|Wc5c04040d9|48,17,56
+Idrissa Gueye|1989|A2002|50,1,60
+Iglesias|1993|U250132180-14-2027|50,3,74
+Ignacio González|1982|A44429|52,0,66
+Ignacio Prieto|1943|W437dd6a5c2|48,1,82
+Ignacio Zoco|1939|W29e08e781c|49,9,76
+Ignazio Abate|1986|A244806|49,3,62
+Igor Akinfeev|1986|A711|47,3,58
+Igor Bišćan|1978|A84044|44,11,76
+Igor Rabello|1995|A11981|48,2,57
+Igor Semshov|1978|W75be62a69d|50,15,28
+Igor Tudor|1978|A46332|51,2,60
+Igor Štimac|1967|A146990|39,0,70
+Ilan|1980|W6676437420|63,13,29
+Ildo Maneiro|1947|A75610|46,5,100
+Ince|1967|A110655|51,3,81
+Iniesta|1984|A239516|49,0,70
+Inzaghi|1973|A52352|49,4,48
+Ioan Lupescu|1968|W23b5d8dbef|40,10,62
+Ion Vlădoiu|1968|A207005|51,0,61
+Iranildo|1976|W8b96870ce7|56,9,90
+Irwin|1965|W9cf8855a6b|58,13,83
+Isaac Vorsah|1988|Wf20e9c82bf|54,1,41
+Isacio Calleja|1936|Wf8aaa4b659|44,13,48
+Ismael Urzaiz|1971|Wbe8245890f|46,8,67
+Israël|1942|Wee3719d5ce|50,8,100
+Ivan Saenko|1983|W332d1c44df|53,3,61
+Ivan Strinić|1987|Wa513a9246d|59,5,24
+Ivan Yaremchuk|1962|W8722daf24e|45,30,70
+Ivano Bordon|1951|W37d1c5d8e3|53,6,80
+Ivaylo Yordanov|1968|Wa6010ea37c|61,0,42
+Ivo Viktor|1942|A75524|48,2,73
+Iván Córdoba|1976|Wbf1b7c8d50|55,4,100
+Iván Valenciano|1972|W88e899d2ba|34,15,84
+Jacek Kazimierski|1959|W2686eadf74|48,11,78
+Jacques Songo’o|1964|W1176a1d306|51,41,27
+Jael|1988|A15791|50,16,27
+Jaime Duarte|1955|W5532b5c78e|48,14,25
+Jaime Graça|1942|We03ec765dc|54,10,67
+Jaime Moreno|1974|Waa7c3bb457|57,12,15
+Jaime Ramírez|1931|Wb163669189|62,23,37
+Jair Marinho|1936|W41b60ef106|35,20,54
+Jair da Costa|1940|W821e0477db|40,1,85
+Jairo Campos|1984|A47062|47,0,100
+Jair|1940|W821e0477db|40,1,85
+Jakub Błaszczykowski|1985|A1855|49,6,55
+James Chester|1989|A1480|39,1,47
+James Collins|1983|A1691|48,0,32
+James Milner|1986|A409|52,3,50
+Jamir|1972|A77325|66,5,98
+Jan Domarski|1946|Wdf2b77acf4|45,6,94
+Jan Koller|1973|W37b281c2fa|54,5,90
+Jan Kromkamp|1980|W8f4638d7fe|22,10,62
+Jan Mølby|1963|W9c92fd7212|64,11,50
+Jan Poortvliet|1955|A227003|50,0,62
+Jan Suchopárek|1969|W8ef107aa5a|68,10,57
+Jan Tomaszewski|1948|W4d62acfa2c|53,16,69
+Jan Vertonghen|1987|A834|49,2,53
+Jan Wouters|1960|W0fb9bd5c7a|56,7,84
+Jancker|1974|W24b36b4762|57,0,94
+Jansen|1946|W14dba2063c|50,16,60
+Janusz Kupcewicz|1955|W96e04ef019|47,0,90
+Janvion|1953|W014636d653|56,9,22
+Jaromír Blažek|1972|We99e5feafd|48,16,37
+Jaroslav Plašil|1982|W6c0c195061|44,12,48
+Jaroslav Pollák|1947|W5fb37fa078|51,24,75
+Jason Culina|1980|We5b6bd5533|59,3,26
+Javi García|1987|A1513|52,3,70
+Javier Aguirre|1958|A59977|45,4,66
+Jawad El Yamiq|1992|A52813|50,0,55
+Jean Vincent|1930|W01c39102f0|62,10,71
+Jean-Alain Boumsong|1979|Wf73919b621|49,2,76
+Jean-François Domergue|1957|Wa0b3a6aab6|52,0,91
+Jean-François Larios|1956|W6978e7de5c|45,3,32
+Jean-Jacques Marcel|1931|Wa3b89affc3|50,8,85
+Jean-Jacques Tizié|1972|W157db1feb3|53,0,76
+Jean-Luc Ettori|1955|Wa936b757e5|50,3,21
+Jean-Pierre Papin|1963|W9cca733bb4|48,4,95
+Jeff Astle|1942|W2ce6cab7aa|44,30,14
+Jenő Buzánszky|1925|W1cee6df3c3|55,1,63
+Jeremain Lens|1987|A192|51,2,50
+Jesper Olsen|1961|Wcb603be05e|56,0,100
+Jesús Arellano|1973|W49a94bfbfb|46,25,23
+Jhonny Acosta|1983|W80a1f18c8d|53,12,38
+Jimmy Greaves|1940|W53e1f699b9|42,13,67
+Jiří Tichý|1933|W5aee528e8e|44,8,84
+Joachim Björklund|1971|W5a146c788e|50,2,64
+Joaquim Santana|1936|Wd2ecef7630|41,14,62
+Joe Allen|1990|A1499|49,4,64
+Joe Hart|1987|A395|51,3,51
+Joe Ledley|1987|A1455|50,0,53
+Joel Camargo|1946|W5532cb8f2f|59,0,82
+Joel Matip|1991|A143|50,4,53
+Joey Jones|1955|Wbb4a470cf9|60,17,78
+Johan Boskamp|1948|W8703ff0164|45,31,67
+Johan Micoud|1973|W83df8c37a0|36,2,68
+John Aloisi|1976|A105016|50,6,49
+John Arne Riise|1980|A12334|44,6,64
+John Bosman|1965|We9a8cb795e|73,11,60
+John Connelly|1938|Wf2c4a0c5a2|50,15,52
+John Harkes|1967|W6cd7515747|57,10,49
+John Heitinga|1983|W1461d00d43|54,10,91
+John Jensen|1965|W276dff6da0|47,4,47
+John Kennedy|2002|A79184|52,0,58
+John Mensah|1982|Wd04de79084|40,4,39
+John O’Shea|1981|W128d06ce54|41,10,38
+John Paintsil|1981|W0e45f29482|40,21,50
+John Sheridan|1964|A84059|38,8,57
+John Terry|1980|Wb5852d879f|54,6,89
+John van ’t Schip|1963|W5bed59f4d2|60,0,100
+Jon Andoni Goikoetxea|1965|A75650|36,13,59
+Jonathan Greening|1979|W76f0841388|38,1,65
+Jonathan Mensah|1990|A634|49,5,65
+Jonathan de Guzmán|1987|A181|51,1,61
+Joop van Daele|1947|W976d33d685|49,5,100
+Jordi Cruijff|1974|W58988a0dcb|61,0,67
+Jorge Andrade|1978|Wb1d0cb3389|57,3,61
+Jorge Fucile|1984|W22e341d4ac|59,7,73
+Jorge Henrique|1982|A2970|50,7,31
+Jorge Wagner|1978|W240cb14dc1|52,19,100
+Joris Mathijsen|1980|Wa0cf88312e|56,8,33
+Josef Jelínek|1941|W67c5cef336|46,16,74
+Josef Kadraba|1933|We41c87646f|43,3,71
+Josef Posipal|1927|W5721f986ac|56,18,69
+Joselu|1990|A2689|53,7,58
+Joshua Kennedy|1982|Wf989693e82|48,1,69
+Josip Pivarić|1989|A12037|43,8,57
+Josip Skoblar|1941|Wc1088cd6f6|63,0,100
+José Antonio Camacho|1955|Wde4db2e235|69,5,39
+José Antonio Castro|1955|W3ecb2cced0|49,20,40
+José Antonio Reyes|1983|Waaa6922db2|26,7,34
+José Bosingwa|1982|W431ce6c0f4|49,4,35
+José Cardozo|1971|A52032|44,6,74
+José Daniel Valencia|1955|W186acd5109|44,2,51
+José Fernández|1939|A75583|46,15,63
+José Fonte|1983|A1576|49,2,56
+José Luis Brown|1956|We1f562fe0b|49,25,28
+José Luis Cuciuffo|1961|Wc8c73ceb1b|53,13,43
+José Manuel Rojas|1983|Wdc88cf504d|49,16,26
+José Mari Bakero|1963|A75642|45,13,34
+José Miguel Cubero|1987|A385|51,8,69
+José Milton Melgar|1959|W450a029235|38,2,58
+José Navarro|1948|Wa9a9800502|49,10,39
+José Ramón Alexanko|1956|W43f057de3c|51,17,46
+José Velásquez|1952|W67a4ebebf4|39,15,37
+Jozef Adamec|1942|W93bdd4967b|37,2,91
+João Cardoso|1939|Wdeed73ae1d|84,3,46
+João Leite|1955|Wd400c16b4b|50,19,75
+Juan Camilo Zúñiga|1985|Wed46a60cf6|49,4,17
+Juan Carlos Muñoz|1919|We012fd55d9|52,6,21
+Juan Carlos Oblitas|1951|W78282fe289|45,6,31
+Juan Carlos|1945|W690904efae|68,15,81
+Juan José Rodríguez|1937|W31718c9e6a|49,13,36
+Juan Mujica|1943|W6de4fa1567|51,25,57
+Juan Santisteban|1936|W5d8ab4d117|52,2,77
+Juan Simón|1960|A58250|66,34,98
+Juanfran|1985|A113|50,7,57
+Juanito|1976|W723ea99fab|52,0,83
+Jugović|1969|W569bd08646|49,7,50
+Julian Schieber|1989|A1860|50,0,41
+Juliano Belletti|1976|A77861|52,0,78
+Julio Abbadie|1930|W075daf35b1|56,18,36
+Julio Baylón|1947|W22a694a4d6|53,2,47
+Julio Cáceres|1979|A15270|49,0,71
+Julio César Cáceres|1979|Wd7fda20bd5|52,5,78
+Julio Losada|1950|A75625|53,4,80
+Julio Morales|1945|W9d55727821|43,12,100
+Julio Ribas|1957|W9e72a25a48|34,4,56
+Junior Alonso|1993|A41117|50,0,64
+Justo Villar|1977|Wb72196340f|50,0,48
+Juvenal|1923|W4efe8d8be5|62,17,51
+Ján Pivarník|1947|W5e6aa30ef3|43,12,71
+Jérémie Aliadière|1983|A2032|50,2,97
+Jérémy Mathieu|1983|A3624|51,0,42
+Jóhann Berg Guðmundsson|1990|W42ff0d3315|55,5,34
+Jón Daði Böðvarsson|1992|W73a5945df6|40,13,21
+Józef Młynarczyk|1953|W78b759d24a|51,3,97
+József Bozsik|1925|W01778bf6a8|48,23,57
+József Háda|1911|W803cd7ea84|44,6,76
+József Turay|1905|W9b54cba8a4|52,8,86
+József Zakariás|1924|W2f03129e2f|43,3,64
+Júlio César|1963|W2fd919f89a|60,0,71
+Júlio César|1978|A40223|50,0,36
+Július Schubert|1922|W0d91cbb468|60,12,81
+Júnior Alonso|1993|A41117|50,0,64
+Júnior Díaz|1983|A370|49,3,49
+Kakha Kaladze|1978|W8d512e916e|54,5,100
+Kalle Svensson|1925|Wf69ba0c488|46,13,52
+Kanchelskis|1969|W1585138409|47,2,100
+Kanu|1976|W069ca62b5d|33,5,32
+Karanka|1973|Wce205105ed|50,3,100
+Karl Koller|1929|Wef62fbaf98|44,12,59
+Karl Mai|1928|W4c0d3bd186|48,6,15
+Karl Stotz|1927|Wb66a9eb980|48,15,60
+Karl-Heinz Riedle|1965|Wdb31d19849|56,15,66
+Karol Dobiaš|1947|A75525|57,5,82
+Kasper Schmeichel|1986|A4302|51,7,48
+Katanec|1963|A52159|55,3,98
+Kazimierz Kmiecik|1951|Wd01a2451d1|51,4,54
+Keane|1971|W3d783f7b20|57,6,97
+Kees van Ierssel|1945|W52a754344a|47,9,63
+Keirrison|1988|W8b37cd9d4a|53,0,100
+Keith Newton|1941|W10efe1c3b6|52,9,70
+Kenny Sansom|1958|Wbd70fa6ace|48,4,96
+Kent Nielsen|1961|A49759|51,5,54
+Keown|1966|W1986afc4d0|63,0,100
+Kepa|1994|W0a33bd7b9b|69,9,45
+Khalid Boulahrouz|1981|W4a6519719d|60,5,54
+Kieft|1962|W5728065401|49,15,100
+Kieron Dyer|1978|W977a235200|46,7,27
+Kiko Casilla|1986|A5824|49,9,52
+Kim Byung-ji|1970|W9a94876bcd|57,9,58
+Kim Nam-il|1977|W4d617bfa6c|45,8,30
+Kim Tae-young|1970|W8fa31ec54d|53,14,45
+Kim Vilfort|1962|W0aecd5878f|56,4,58
+Kimmich|1995|U250070417|50,3,74
+Kingsley Obiekwu|1974|Wd67f51f5e3|57,1,43
+Klaus Allofs|1956|W5a17e11702|46,6,85
+Klaus Augenthaler|1957|W5f284dae2b|45,13,90
+Klaus Fichtel|1944|W1746d9c672|54,22,43
+Klaus Fischer|1949|Wf3574d42a7|58,25,88
+Koeman|1963|A46111|49,5,43
+Kohler|1965|W2789305b68|52,5,91
+Kolarov|1985|W1d15aaecda|52,0,99
+Kompany|1986|A831|48,3,55
+Konstantin Zyryanov|1977|W5d31e161c3|49,0,45
+Kossounou|2001|U250132810|50,3,74
+Kostas Chalkias|1974|Wf9170d594e|57,5,27
+Kostas Katsouranis|1979|W832815c112|51,11,53
+Kouba|1969|Wb8378b7979|49,2,70
+Kovář|2000|U250117491|50,3,74
+Krimau|1955|W4ae632bf5c|50,0,77
+Krstajić|1974|W8ff68e2628|44,7,39
+Krunoslav Jurčić|1969|A46343|51,0,60
+Kurt Jara|1950|W646a11ee8b|47,20,85
+Kwadwo Asamoah|1988|A643|50,26,46
+Kálmán Mészöly|1941|Wd63a2427bc|30,5,76
+Kári Árnason|1982|A4130|47,12,80
+Kō Itakura|1997|A64537|50,0,59
+Lajos Korányi|1907|W536c29278f|39,5,89
+Lajos Tichy|1935|W0b59a26254|47,24,52
+Lama|1963|W189680a650|47,7,42
+Laporte|1994|U250027046-2014-2027|50,3,74
+Lars Høgh|1959|W054ec2fdbe|47,20,59
+Lars Olsen|1961|A52147|54,6,70
+Lass Diarra|1985|W62d37c504d|71,2,48
+Laudrup|1964|A75645|49,11,43
+Leandro Benítez|1981|W3cd649be88|50,4,100
+Leandro Damião|1989|A3086|48,0,55
+Leandro Euzébio|1981|A40431|47,0,100
+Leandro Netto|1979|W443c57fcc7|58,10,22
+Leandro Ávila|1971|A77327|51,6,50
+Lee Chun-soo|1981|W3ecd342bab|49,17,24
+Lee Young-pyo|1977|W227644ce44|51,17,70
+Lee|1959|Wc9b0d3b059|68,24,26
+Lemar|1995|U250042778-1-2025|50,3,74
+Leo Franco|1977|Wc3fcc290dc|42,16,60
+Leonardo Afonso|2001|W1ae94256a2|34,1,50
+Leonardo Silva|1979|Waa0c259a27|70,1,52
+Leopold Hofmann|1905|W38cd4bb122|45,8,100
+Leopoldo Luque|1949|W11e825b1d2|48,6,36
+Lerby|1958|Wc3c3442f9c|50,15,75
+Lescott|1982|W878f352417|39,10,41
+Lesław Ćmikiewicz|1948|W8fc7bfb799|52,9,100
+Lichtsteiner|1984|W479e2f93fc|43,0,83
+Lionel Charbonnier|1966|W36674e0f40|39,18,88
+Lionel Scaloni|1978|A6382|46,0,68
+Lizarazu|1969|W7b8b0db930|51,22,86
+Llorente|1985|A136|49,7,45
+Lloris|1986|W0b7c8fd971|56,4,70
+Lobotka|1994|U250055982|50,3,74
+Lodewijks|1967|W60544d4fc1|38,6,69
+Lopez|1953|Wf81bfdc2fe|60,20,75
+Lorenzo Fernández|1900|W3096776f20|51,9,63
+Luc Borrelli|1965|W97c67ddf7d|51,22,58
+Luca Toni|1977|W4d17d50f9d|55,7,85
+Lucas Biglia|1986|W5526b679cb|51,4,24
+Lucas Leiva|1987|W37c8899d16|63,6,54
+Lucas Neill|1978|Wb02c5b2fb7|45,5,41
+Ludovic Giuly|1976|A77859|52,3,90
+Ludovic Magnin|1979|A56535|50,5,54
+Luigi Bertolini|1904|Wa91d40d8b3|52,10,35
+Luigi Di Biagio|1971|A56874|50,0,37
+Luis Cristaldo|1969|W33cba2c667|50,0,80
+Luis Cruz|1925|W08239886c3|59,0,61
+Luis Eyzaguirre|1939|Wdbf461c3c7|39,2,36
+Luis Galván|1948|A58222|55,20,100
+Luis García|1978|A77288|48,3,55
+Luis Garisto|1945|Wcab9ff0153|60,12,100
+Luis Manuel Seijas|1986|A11232|49,2,55
+Luis Rubiños|1940|A75579|48,9,79
+Luisinho|1911|W4316a1c114|72,0,68
+Luke Wilkshire|1981|W5b4a906c1e|52,0,73
+Lunin|1999|eg2iom1788111915|50,-2,47
+Luís Boa Morte|1977|Wf58db86f6c|55,2,55
+Luís Carlos Winck|1963|W52cbf5373d|45,0,69
+László Cseh|1910|Wd483a2d6e9|48,0,95
+Léo Cittadini|1994|A15780|45,2,61
+Maarten Stekelenburg|1982|A4459|42,5,64
+Madjid Bougherra|1982|A746|50,0,60
+Madson|1992|A6942|49,0,52
+Madurga|1944|W9117424353|65,0,85
+Magallán|1993|f7qncr1764106754|51,1,38
+Magnus Hedman|1973|W363cdd7b2b|40,8,65
+Mahmoud Guendouz|1953|Wda5226ae3e|56,15,77
+Maier|1944|W45dda16b35|60,14,44
+Maikon Leite|1988|Wb22f1db397|51,7,49
+Maksym Kalynychenko|1979|Wae38fbb923|59,0,51
+Malatrasi|1938|W2cc285315e|52,10,53
+Maldera|1953|W12f7bc747b|52,8,67
+Mancini|1964|A50431|51,2,57
+Mandžukić|1986|W785e5a6f64|43,2,48
+Maneiro|1947|A75610|46,5,100
+Manninger|1977|Wb9977715a1|70,12,35
+Manuel Rodríguez|1938|W97fb55b484|47,4,46
+Manuel Sanchís|1938|We878c2a9b0|53,12,55
+Manuel Sanchís|1965|Wb518bd80b4|47,21,52
+Marc Hottiger|1967|W11f0bcb208|48,6,100
+Marcel Schmelzer|1988|W4f360616b8|40,0,67
+Marcel Schäfer|1984|W7878ac45bb|44,7,19
+Marcelino|1940|W586f46b45d|29,0,65
+Marcelo Brozović|1992|A68|52,3,62
+Marcelo Cirino|1992|A6779|52,0,55
+Marcelo Grohe|1987|A3198|54,1,56
+Marcelo Oliveira|1955|A43768|50,0,46
+Marcelo Passos|1971|A77309|48,11,72
+Marcelo Trobbiani|1955|W67dbcb50c4|53,3,92
+Marcelo Veiga|1964|Wb1bece04b6|44,5,19
+Marchena|1979|Wb4646c79a8|54,3,45
+Marchisio|1986|W708b5129a5|50,16,83
+Marco Amelia|1982|A39572|55,20,100
+Marco Antônio|1951|A75519|61,3,85
+Marco Delvecchio|1973|W81df1fe219|50,3,39
+Marco Ureña|1990|W74e7e6b593|43,4,70
+Marcus Gayle|1970|Wfef18cf71a|45,4,46
+Mariano Andújar|1983|A850|47,0,60
+Mario Bertini|1944|A58320|49,9,74
+Mario David|1934|W7bdfa256b2|50,12,46
+Mario Genta|1912|W02fd51ff56|59,0,38
+Mario Perazzolo|1911|W2cb7cde671|48,2,60
+Mario Pizziolo|1909|W58c05da7ea|35,4,72
+Mario Suárez|1987|A5756|50,7,54
+Mark Bresciano|1980|W62684241cd|55,1,26
+Mark González|1984|W495d1e8c00|43,9,47
+Mark Hateley|1961|W2681f7d830|39,22,55
+Mark Schwarzer|1972|A1433|60,7,100
+Mark Walters|1964|W03cd9afa2e|44,13,39
+Mark Wright|1963|Wa6457f77ba|56,15,37
+Marko Arnautović|1989|A1603|50,2,59
+Marko Marin|1989|A3453|52,4,55
+Marko Pjaca|1995|A9129|49,1,52
+Marko Rehmer|1972|W3083b457b8|56,12,65
+Markus Babbel|1972|A46302|47,1,84
+Marouane Fellaini|1987|A837|48,0,78
+Martin Frýdek|1969|W51797104f7|51,21,81
+Martin Jiránek|1979|Wb4970c2279|34,9,31
+Martin O’Neill|1952|W892c79c932|56,3,100
+Martín Demichelis|1980|A855|50,2,67
+Martín Lasarte|1961|A50581|52,0,79
+Martín Montoya|1991|A5734|46,0,50
+Martín Silva|1983|A420|50,3,64
+Martínez Quarta|1996|U250175437-2019-2025|50,3,74
+Maryan Wisnieski|1937|W26bb3675a1|46,0,79
+Mascherano|1984|Wde955b4258|48,0,77
+Massaro|1961|W618745c28a|36,11,94
+Mata|1988|A123|49,1,44
+Matheus Mendes|1999|A79227|50,4,55
+Matheus Thuler|1999|Wd8618ae1ec|50,8,24
+Matthew Amoah|1980|W68bc0aa3c6|47,0,83
+Matías González|1925|W8c4eebe0f1|29,19,54
+Matías Rodríguez|1986|A3228|50,0,59
+Matías Sánchez|1987|A14493|43,6,52
+Mauricio Casierra|1985|A13494|50,11,29
+Mauricio Pinilla|1984|A104|49,1,57
+Mauro Boselli|1985|A8878|50,0,65
+Mauro Camoranesi|1976|A58267|55,7,54
+Mauro Icardi|1993|A6169|49,0,59
+Maurício Copertino|1970|We271a59851|53,0,70
+Maurílio|1969|Wae23988116|55,11,52
+Max Lorenz|1939|W49449ef59c|55,3,48
+Maxwell|1981|Wf9b506129e|49,11,23
+Maya Yoshida|1988|A231|50,3,55
+Mayulu|2006|U250177597|50,3,74
+Mazarópi|1953|A77733|52,0,56
+Mazraoui|1997|P230001|49,-1,47
+Mazurkiewicz|1945|Wb04da71126|48,28,22
+Mazzola|1938|W9a7aa38b6d|36,7,74
+McClair|1963|W1b927a7a4e|45,5,58
+McDonald Mariga|1987|W69cb43151e|50,2,64
+Mendy|1995|1pewgz1788113536|50,-2,45
+Meret|1997|jh5q3x1764089642|49,2,39
+Michael Barrantes|1983|A380|48,0,68
+Michael Robinson|1958|W318867aaec|48,5,40
+Michael Schröder|1959|A77727|49,14,65
+Michael Umaña|1982|W5762faa9e2|52,12,66
+Michel De Wolf|1958|W7b9d2a7beb|48,0,62
+Michel Renquin|1955|Wb3d017b4c0|49,13,49
+Michel Vorm|1983|A166|49,10,41
+Michelangelo Rampulla|1962|W830e8436e0|53,8,56
+Michele Andreolo|1912|We9800eab6d|51,20,55
+Michele Mignani|1972|A116806|45,0,49
+Michele Padovano|1966|Wf368721393|57,15,90
+Michy Batshuayi|1993|A2876|51,1,62
+Mick McCarthy|1959|A46139|49,11,79
+Mignolet|1988|Wc34c919cd3|47,8,90
+Miguel España|1964|W7e292a57af|55,7,69
+Miguel Ángel López|1942|Wfe47051d54|47,0,97
+Miguel Ángel Nadal|1966|Wfb66428f11|47,14,57
+Migueli|1951|Wf39778ca23|44,16,51
+Mihály Lantos|1928|Wc8c0018b13|42,4,51
+Miiko Albornoz|1990|A85|48,7,63
+Miku|1985|A41917|50,2,62
+Milan Badelj|1989|A65|47,5,60
+Mile Sterjovski|1979|A144293|51,5,57
+Militão|1998|U250121965|50,3,74
+Milner|1986|A409|52,3,50
+Milutin Šoškić|1937|Wa9e5eb1e76|50,12,53
+Miodrag Belodedici|1964|Wd337383147|51,8,85
+Miroslav Kadlec|1964|W448dc3f236|55,0,71
+Mirosław Bulzacki|1951|W1bdb68831d|58,0,70
+Mitchell Langerak|1988|A196|48,8,51
+Mitsuo Ogasawara|1979|W2cd278e53f|49,87,39
+Mohamed Abdel-Shafy|1985|W6561a87ec6|45,2,59
+Mohamed Lamine Zemmamouche|1985|Wcbbf3d0e45|53,6,70
+Moisés Villarroel|1976|Wb268cfde66|77,5,59
+Montella|1974|W38763b40bc|61,17,76
+Montiel|1997|perteu1750270994|50,-2,47
+Monzón|1962|A58257|50,2,55
+Morales|1945|W9d55727821|43,12,100
+Morata|1992|U250024456-1-2025|50,3,74
+Moreno Torricelli|1970|W700ea9acc6|37,8,70
+Morete|1952|W139d359881|46,4,52
+Moritz Leitner|1992|A5552|51,0,33
+Mousa Dembélé|1987|A840|49,5,45
+Mujica|1943|W6de4fa1567|51,25,57
+Munir Mohamedi|1989|Wbdf6fe5471|55,12,63
+Munir|1995|Wc4e1686c2c|51,2,88
+Munitis|1975|Wfc382879a3|48,1,77
+Murtaz Khurtsilava|1943|W3b31b4d73c|51,4,70
+Mustafa El Haddaoui|1961|W47b926b142|50,8,62
+Mustapha Dahleb|1952|W690331f092|47,1,21
+Mykhaylychenko|1963|A70315|53,10,71
+Márcio Azevedo|1986|A7786|50,2,58
+Márcio Nobre|1980|Wad7c06c760|37,11,25
+Márcio Rodrigues|1978|W9faaba0c20|50,7,34
+Mário Rui|1991|A6546|50,5,52
+Míchel Salgado|1975|W1f3c611500|67,5,46
+Młynarczyk|1953|W78b759d24a|51,3,97
+Nabil Fekir|1993|A2190|53,0,75
+Nabil Ghilas|1990|A767|51,2,51
+Naby Keïta|1995|A7921|50,1,43
+Nacer Chadli|1989|A839|50,5,52
+Nacho Fernández|1990|W9a80d72023|53,2,25
+Nakata|1977|W6879a8f468|42,0,100
+Narciso|1973|A77308|48,0,85
+Nasko Sirakov|1962|W84786ef7bf|60,16,30
+Nathan Sinkala|1991|A348|50,0,100
+Nathan|1996|A3144|50,4,73
+Neil Taylor|1989|A4377|49,7,57
+Nei|1985|W871b969469|40,10,31
+Nelsinho Baptista|1950|A57639|50,3,64
+Nelson Gutiérrez|1962|W282d752fe5|72,0,56
+Nelson Tapia|1966|A155904|51,0,65
+Nelson Vivas|1969|A104567|49,6,61
+Nemanja Vidić|1981|We06c8cd8e0|49,24,23
+Nem|1973|A77475|57,0,76
+Neri Cardozo|1986|A8806|50,2,59
+Nery Pumpido*|1957|Wec3517cb7f|50,11,96
+Nery Pumpido|1957|Wec3517cb7f|50,11,96
+Neven Subotić|1988|A1848|49,9,37
+Niall Quinn|1966|W3e93ed2e30|56,6,88
+Nicolas Anelka|1979|W5bd2bfa43d|43,10,36
+Nicolás Fuentes|1941|W1dd4be4ba8|49,8,46
+Nicolás González|1998|A45027|50,0,59
+Nihat Kahveci|1979|W2d7ce75bba|49,10,100
+Nino|1997|A42171|50,0,55
+Noah Allen|2004|A108804|50,2,53
+Nonato|1967|A77330|47,7,63
+Norbert Nigbur|1948|W8dcd49ed9a|57,15,25
+Norberto Alonso|1953|A58231|46,25,82
+Norberto Araujo|1978|W5a7c806dc3|37,6,52
+Noureddine Bouyahyaoui|1955|Wf00249bb78|52,0,93
+Nuno Espírito Santo|1974|A50610|50,0,69
+Nuri Şahin|1988|A1862|50,0,64
+Nándor Hidegkuti|1922|Weadaae94ec|49,7,61
+Néstor Clausen|1962|W71d2658130|48,36,28
+Néstor Lorenzo|1966|A58254|48,0,76
+Néstor Ortigoza|1984|A8088|52,3,60
+Olaf Thon|1966|W25e89f758c|48,2,82
+Oleguer|1980|A239430|47,2,69
+Oleh Blokhin|1952|Wbbcd3da5ba|60,9,100
+Oleh Husyev|1983|W9e5aa93ba5|52,0,51
+Oleh Shelayev|1976|Wbda77897ed|56,8,33
+Oleksandr Kosyrin|1977|W1a54b7472b|44,1,97
+Oleksandr Shovkovskyi|1975|Wa703b762a5|51,4,57
+Oleksiy Mykhaylychenko|1963|A70315|53,10,71
+Oliver Kirch|1982|A243923|48,6,61
+Olivera|1997|U250134196|50,3,74
+Olivier Veigneau|1985|A2118|56,6,55
+Omar Caetano|1938|W32e75835cd|53,16,64
+Omar Daf|1977|A84541|48,0,58
+Omar Larrosa|1947|W45ef2f028d|52,0,84
+Onana|1996|U250076171-2019-2027|50,3,74
+Oreco|1932|W83209549b0|61,8,57
+Orlando de la Torre|1943|W11cf740935|71,4,54
+Ortega|1992|U250028705|50,3,74
+Orvar Bergmark|1930|W7d319ed82a|42,1,99
+Oscar Basso|1922|W82934b0dc9|53,0,72
+Oscar Garré|1956|W24b85c49ce|52,9,33
+Oscar Míguez|1927|W8fdc8e8c55|49,3,61
+Oscar Zubia|1946|A75624|36,15,94
+Ossola|1921|W15a3fc12fb|66,14,89
+Osvaldo González|1984|A13379|50,0,67
+Osvaldo|1959|A77739|48,0,67
+Oswaldo Ramírez|1947|A75599|42,4,76
+Oswaldo Sánchez|1973|W87690ca003|64,6,11
+Oswaldo Vizcarrondo|1984|A2117|53,23,78
+Oséas|1971|A77304|57,4,89
+Otamendi|1988|W239fe90da5|54,7,62
+Ottmar Walter|1924|W294b21c45c|58,20,56
+Ottorino Sartor|1945|Wf390fb8125|47,3,48
+Pablo Aimar|1979|A26328|51,4,63
+Pablo Bengoechea|1965|A50250|52,5,54
+Pablo Contreras|1978|W0043ef0a65|52,11,53
+Pablo Dorado|1908|Wa8190b58b3|41,9,42
+Pablo Zabaleta|1985|A852|50,2,32
+Pacho|2001|U250174126|50,3,74
+Paddy Crerand|1939|W71cb1982f2|49,12,84
+Palacios|1998|P218543|47,0,52
+Palmer|2002|q6nnho1787689956|48,0,47
+Pantilimon|1987|W2a7c39d998|49,15,54
+Paolo Barison|1936|Wf1ac9d35eb|51,1,85
+Pape Thiaw|1981|A190150|43,11,65
+Papin|1963|W9cca733bb4|48,4,95
+Paraná|1942|Wb02258282a|28,6,55
+Parker|1964|W334fbe3d2c|47,1,50
+Parlour|1973|W22c9650223|31,0,74
+Pará|1986|A3211|53,0,74
+Patesko|1910|Wa0e794f16e|45,10,46
+Patrice Evra|1981|W8aebb58cb2|36,5,91
+Patrick Pemberton|1982|A366|50,3,65
+Patrick Revelli|1951|W6a88ca54cc|51,8,55
+Paul Bosvelt|1970|W0087186155|45,0,75
+Paul Halla|1931|W170e969f74|47,26,49
+Paul Hall|1972|W551bd6c70c|48,7,53
+Paul Ince|1967|A110655|51,3,81
+Paul Parker|1964|W334fbe3d2c|47,1,50
+Paul Pogba|1993|A532|49,0,56
+Paul Robinson|1979|W6a3c2326d4|51,42,31
+Paul Sinibaldi|1921|Wdebf34eb25|48,7,53
+Paulo Bento|1969|W03aa6f12f9|57,0,100
+Paulo César Carpegiani|1949|Wf81b6c5192|49,28,93
+Paulo Cézar Caju|1949|A75520|46,6,70
+Paulo Roberto|1962|A77734|50,7,57
+Paulo Santos|1972|Wd6239d2f01|54,9,44
+Paulo Victor|1987|A2902|50,2,55
+Paulo da Silva|1980|A8647|47,0,44
+Pavard|1996|r2mb601795432211|49,18,30
+Pavel Kuka|1968|W55e70d99a7|59,11,35
+Pavlo Yakovenko|1964|W16dc06c82f|67,5,26
+Pavón|1980|W6c31332d78|56,11,30
+Paweł Janas|1953|W23578d59da|38,4,59
+Pedro Aicart|1952|W0808585bc4|47,9,48
+Pedro Cea|1900|Wa1ccaa7fa3|49,12,56
+Pedro Emanuel|1975|A48615|50,0,66
+Pedro Larrea|1986|A16168|50,1,68
+Pedro Mendes|1979|Wee94b1bdea|58,3,100
+Pedro Monzón|1962|A58257|50,2,55
+Pedro Pablo León|1943|W3ce700ec14|70,12,62
+Pedro Petrone|1905|W5f4af915d8|55,14,61
+Pedro Reyes|1972|W273d06a0ce|50,14,90
+Pedro Sarabia|1975|A56626|50,0,76
+Pekarík|1986|W4df6075029|55,3,84
+Penverne|1926|W9f89a34e56|53,10,100
+Pep Guardiola|1971|W44e3e32cb8|43,8,91
+Peregrino Anselmo|1902|W17ce886245|36,4,83
+Pessotto|1970|W0cae059eac|45,3,100
+Petar Hubchev|1964|Wbbe2f09161|40,6,57
+Peter Crouch|1981|W1595ed7cc9|54,11,46
+Peter Reid|1956|W8d122c03cf|40,7,34
+Petit|1970|W71c9bd5f6d|52,10,93
+Petr Kouba|1969|Wb8378b7979|49,2,70
+Petr Čech|1982|A3668|49,1,49
+Philippe Desmet|1958|W15091dc5cc|46,24,73
+Pierluigi Casiraghi|1969|Waada4005a3|49,7,78
+Pierluigi Cera|1941|A58318|44,23,100
+Piero Pasinati|1910|W9ccc88124e|49,28,48
+Pierre|1982|Wce05664719|47,10,21
+Piet Wildschut|1957|W112a911537|48,18,93
+Pieters Graafland|1934|W87cb162979|54,11,31
+Pietro Anastasi|1948|W09e3387526|50,6,77
+Pietro Ferraris|1912|W632c2ef0d6|53,4,52
+Pietro Paolo Virdis|1957|We93d1c9516|50,9,63
+Pietro Rava|1916|Wb0544391be|49,3,56
+Pietro Serantoni|1906|W1ce36faea8|51,24,16
+Piotr Trochowski|1984|W2c8cd25f78|54,29,50
+Piquerez|1998|ly80qj1750412020|50,2,34
+Piqué|1987|A111|52,2,47
+Piris da Motta|1994|A38648|51,0,61
+Pizzi|1968|Wa114d64b9f|39,6,33
+Pjaca|1995|A9129|49,1,52
+Pjanić|1990|Wfb3a08dbe1|39,13,73
+Placente|1977|W7796a958e9|55,38,83
+Plamen Nikolov|1961|Wcaeb7ff489|64,16,57
+Platt|1966|W952cfb62ec|63,4,31
+Plašil|1982|W6c0c195061|44,12,48
+Pleun Strik|1944|W38e5bc7e4e|50,10,72
+Politano|1993|U250050381|50,3,74
+Prandelli|1957|Waf22e41d82|48,3,62
+Prince Tagoe|1986|We1c59bd9e2|45,10,19
+Prohaska|1955|Wbe49cad796|52,6,92
+Puglia|1937|W8f7721b575|55,2,41
+Pulisic|1998|h5hpmh1795643229|58,1,41
+Puskás|1927|W8c77ddbe9c|44,16,43
+Puyol|1978|A58708|48,1,60
+Pável Pardo|1976|W2c850dc91d|24,10,19
+Přemysl Bičovský|1950|W0c938accac|61,15,94
+Quique Álvarez|1975|A244636|59,0,64
+Radebe|1969|W46b8667f0e|51,7,86
+Radek Bejbl|1972|Wd965b57a75|51,18,49
+Radoslav Látal|1970|A77213|55,0,55
+Rafael Gordillo|1957|W0f0d40ad3a|39,13,100
+Rafael van der Vaart|1983|W7be1808f37|69,3,61
+Rafik Halliche|1986|A748|46,0,43
+Rafinha|1993|W14de62bf1d|37,13,84
+Ragnar Sigurðsson|1986|W9c305c71b5|43,3,34
+Raimond Aumann|1963|W9c7fdfc5a4|46,4,100
+Raimond van der Gouw|1963|W38941a64a3|45,13,18
+Raimundo Orsi|1901|A58284|41,11,82
+Ramon Menezes|1972|A78272|50,11,67
+Ramon Mifflin|1947|A75585|54,5,92
+Ramon|1988|A7930|51,8,52
+Ramón Medina Bello|1966|Wf9edc43db1|56,31,29
+Ramón Mifflin|1947|A75585|54,5,92
+Ramón Quiroga|1950|Wcb555b2abf|43,21,34
+Ramón Ramírez|1969|W6801c0de05|66,21,65
+Raphaël Guerreiro|1993|A2017|48,0,59
+Ray Houghton|1962|Waff4c3fb88|53,9,54
+Ray Parlour|1973|W22c9650223|31,0,74
+Ray Wilkins|1956|W7585c0a635|58,19,100
+Raïs M’Bolhi|1986|A741|54,0,65
+Raúl Bravo|1981|W5982e10c7e|34,7,47
+Raúl García|1986|A5750|45,3,52
+Raúl Gorriti|1956|Wddc64ce852|52,1,34
+Raúl Madero|1939|W5273176203|31,32,33
+Raúl Servín|1963|Wa1851eb179|46,7,40
+Raúl Sánchez|1933|W0819a09f65|42,4,47
+Redondo|2003|A114252|51,0,56
+Reid|1956|W8d122c03cf|40,7,34
+Reinier|2002|A65975|37,4,54
+Reino Börjesson|1929|W5c2ab36014|64,19,53
+Reiziger|1973|W6306ccf275|32,9,41
+Renan Teixeira|1985|A6919|39,8,86
+Renato Sanches|1997|A39653|50,0,59
+Renato Silva|1983|W016b502c2d|43,22,23
+René Girard|1954|A46254|59,3,54
+Repka|1974|W004ac61cc5|41,6,25
+Reuter|1966|W67796770a5|49,7,42
+Rhodolfo|1986|A3206|48,0,74
+Ricardo Berna|1979|Wca5efd722b|48,2,66
+Ricardo Bochini|1954|Wd21a751427|53,0,88
+Ricardo Gareca|1958|A42432|50,5,67
+Ricardo Sá Pinto|1972|A46484|51,7,30
+Ricardo Villa|1952|We82e6494d8|37,4,68
+Ricardo|1971|W6a6931f247|60,44,17
+Riccardo Montolivo|1985|W81f715c59c|54,5,23
+Rigamonti|1922|W920b5e95d2|58,22,61
+Rincón|1966|Wa722b42ccc|48,16,26
+Rinus Israël|1942|Wee3719d5ce|50,8,100
+Roar Strand|1970|W75f00382c0|47,12,15
+Robben|1984|A179|50,2,51
+Robbie Keane|1980|A9186|49,1,60
+Robert Dienst|1928|Wd2f90b4a27|56,2,83
+Robert Huth|1984|Wb6a15cbf75|50,2,30
+Robert Jonquet|1925|W4b388cc130|50,15,50
+Robert Pires|1973|A239434|49,2,64
+Robert Sara|1946|W05d6df496c|41,6,83
+Robert Taylor|1994|A61173|49,1,60
+Roberto Acuña|1972|W4749c9d01b|47,12,25
+Roberto Boninsegna|1943|Wde7fb3acb3|58,9,71
+Roberto Cavalo|1963|A43746|49,1,97
+Roberto Challe|1946|Wd541ef1d8f|45,17,77
+Roberto Matosas|1940|A75606|50,3,100
+Roberto Miranda|1943|Wc2dc657c39|44,16,72
+Roberto Miranda|1944|Wc2dc657c39|44,16,72
+Robinson|1979|W6a3c2326d4|51,42,31
+Robson Bambu|1997|A57963|50,12,57
+Rodolfo Sandoval|1948|A75621|41,6,43
+Rodrigo Caio|1993|Wf42b46a216|37,7,42
+Rodrigo Millar|1981|A98|49,8,67
+Rodrigo Palacio|1982|A875|51,7,87
+Rodriguinho|1988|A3215|47,0,45
+Rodulfo Manzo|1949|W1f347a3600|62,0,32
+Rogelio Domínguez|1931|W4344cceedf|46,3,66
+Roger Guerreiro|1982|W8b3bb6f956|56,4,71
+Roger Hunt|1938|Wc65df24caa|40,6,69
+Roger Marche|1924|W2444be5b6e|56,8,54
+Rogério Corrêa|1979|A77471|59,4,82
+Roland Nilsson|1963|A80854|48,5,45
+Rolando|1985|W9d018d0aef|47,11,18
+Romain Saïss|1990|A37856|55,0,60
+Roman Wójcicki|1958|Wa18226a072|50,4,100
+Romaric|1983|Wcfb1bec08f|50,24,58
+Romarinho|1990|A3025|49,1,65
+Ron Flowers|1934|W69ed1da39c|54,26,52
+Ron Vlaar|1985|A168|51,1,47
+Ronald Fuentes|1969|A74818|62,2,80
+Ronaldinho Gaúcho|1980|Wcd1d0fc2d6|48,8,50
+Ronaldo Angelim|1975|A194101|52,0,72
+Ronaldo Marconato|1973|A77318|49,7,69
+Ronnie Whelan|1961|Wf7e65d3abd|52,11,38
+Rose|1990|A1649|50,10,57
+Roy Keane|1971|W3d783f7b20|57,6,97
+Roy Makaay|1975|Wca73c4feec|64,4,82
+Rrahmani|1994|hvd5tq1762288248|49,2,45
+Rubén Correa|1941|A75590|37,13,68
+Rubén Díaz|1946|Wf74d01bfcc|31,22,37
+Rubén Galván|1952|Wa7c28964bd|56,16,33
+Rubén Morán|1930|Wc22f9ca0d5|39,11,53
+Rubén Toribio Díaz|1952|W6e6e586981|48,23,59
+Rufete|1976|W663b66c13e|61,14,24
+Rui Patrício|1988|A796|50,0,69
+Rui|1922|W7b56db4161|45,10,62
+Ruslan Rotan|1981|W8de193a271|44,0,56
+Ruud Geels|1948|Wef56b3dd90|53,15,59
+Ryan Babel|1986|A9908|50,5,54
+Rômulo|1990|A11650|50,6,68
+Rúben Amorim|1985|A810|49,0,55
+Rúben Bareño|1944|A75623|69,25,80
+Rúben Micael|1986|A10461|50,3,60
+Rüdiger|1993|5asi451788113447|51,-2,46
+Sadurní|1941|W17655f6718|48,16,55
+Safonov|1999|F242194-149-2026|49,14,67
+Sagnol|1977|W7d7b61b0f3|50,29,49
+Salas|1974|Waaa43da095|57,8,71
+Salif Diao|1977|W40ac2956b6|57,1,25
+Salihamidžić|1977|W347dd51faa|59,7,90
+Salomon Kalou|1985|A265|48,0,75
+Salvador Sadurní|1941|W17655f6718|48,16,55
+Sam Vokes|1989|A4268|40,2,48
+Sami Al-Jaber|1972|W205741b49e|47,13,35
+Sami Hyypiä|1973|A77286|47,9,69
+Sammy Lee|1959|Wc9b0d3b059|68,24,26
+Samuel Inkoom|1989|W936c1d4a0d|48,32,36
+Samuel Umtiti|1993|A2178|49,4,54
+Samuel|1978|A7855|54,0,66
+Samuel|1991|A1728|50,12,43
+Sander Westerveld|1974|Weab85fac82|56,18,12
+Sandro Salvadore|1939|W2779d8af9c|50,16,50
+Sandro|1989|A1662|50,3,55
+Santa Cruz|1981|A5868|50,2,62
+Santiago Solari|1976|A61906|52,2,64
+Santisteban|1936|W5d8ab4d117|52,2,77
+Santi|1974|Wa2193b457f|43,5,22
+Santos Urdinarán|1900|Wd2e1d2a797|56,15,58
+Saphir Taïder|1992|A763|52,8,60
+Savarino|1996|y8amyl1780324551|50,2,36
+Saviola|1981|Wac2362d5df|46,0,92
+Sayed Moawad|1979|A236727|52,3,77
+Schick|1996|U250055110|50,3,74
+Schwarzer|1972|A1433|60,7,100
+Schöne|1986|W579e227c21|48,5,35
+Schürrer|1971|Wbad691b582|55,19,78
+Scirea|1953|W036b804bc9|44,7,68
+Scott Carson|1985|A3917|48,6,48
+Scott Chipperfield|1975|W5537ca4541|55,8,41
+Seaman|1963|W0094505129|37,7,91
+Sebastian Giovinco|1987|A6110|50,3,52
+Sebastiano Rossi|1964|Wd42edbede3|47,8,99
+Sebastián Battaglia|1980|A101053|49,1,64
+Sebastián Eguren|1981|A111158|55,6,62
+Sebastián Fernández|1985|A13858|53,4,67
+Sebastián Pérez|1993|A11512|52,0,62
+Sebastián Sirni|1912|W729f91dd7a|74,0,50
+Segundo Castillo|1982|A465|51,0,69
+Selim Amallah|1996|A27570|53,0,61
+Serdar Tasci|1987|W3ddb8bbfd7|50,15,42
+Sergei Ignashevich|1979|W902cecae04|51,3,45
+Sergei Semak|1976|W197bbdfd34|57,11,100
+Sergi Roberto|1992|A5735|49,3,52
+Serginho Chulapa|1953|Web0db1df7c|41,0,57
+Sergio Bertoni|1915|W0ffddeba92|50,0,94
+Sergio Romero|1987|A849|51,0,67
+Sergio Santín|1956|A172509|51,4,68
+Serhii Rebrov|1974|W744da76e60|46,4,58
+Serhiy Konovalov|1972|W0fd284863d|52,4,47
+Serhiy Nazarenko|1980|Wb62e49f344|50,4,27
+Shikabala|1986|A7781|47,1,49
+Shin Yung-kyoo|1942|W614a0411ae|30,1,41
+Shkodran Mustafi|1992|A658|51,3,56
+Shovkovskyi|1975|Wa703b762a5|51,4,57
+Shōgo Taniguchi|1991|A66049|52,4,52
+Shūichi Gonda|1989|A225|52,4,54
+Sidibé|1992|F102747-920-2026|50,14,68
+Sidnei|1989|A7751|50,0,55
+Sies Wever|1947|W5f22054580|52,36,81
+Silva|1940|W325ae7f617|64,8,85
+Silvestre Varela|1985|A821|52,14,40
+Simon Rolfes|1982|W42457277de|52,14,89
+Simone Barone|1978|A231689|48,0,66
+Simone Inzaghi|1976|A46233|48,7,46
+Simone Perrotta|1977|A58260|46,19,98
+Sjaak Swart|1938|Wce5ce64519|48,5,48
+Sjaak Troost|1959|W12ff65ee91|32,35,59
+Slaven Bilić|1968|A46125|46,7,48
+Sofiane Boufal|1993|A13094|48,0,58
+Solari|1976|Wfcc1e78f35|65,7,55
+Song Chong-gug|1979|Wfec8b28b10|46,17,18
+Songo’o|1964|W1176a1d306|51,41,27
+Sorín|1976|W486f3468e0|30,6,32
+Sotil|1949|A75596|43,12,81
+Souleymane Camara|1982|A2107|49,0,41
+Souza|1975|A77484|56,6,87
+Souza|1988|A3075|50,16,34
+Srečko Katanec|1963|A52159|55,3,98
+Stanišić|2000|U250112220|50,3,74
+Stanković|1978|A80798|51,4,63
+Stefan Kießling|1984|W6ad70b8e07|42,22,88
+Stefan Kuntz|1962|A68241|51,1,58
+Stefan Majewski|1956|We9ce23af41|46,19,92
+Stefan Rehn|1966|W5f63b89d60|57,5,41
+Stefan Schwarz|1969|W8172a2220d|58,7,64
+Stefano Fiore|1975|Wb2dd43b1b5|56,3,100
+Stefano Pioli|1965|A46231|45,8,42
+Stelios Giannakopoulos|1974|Wd497effa36|51,15,21
+Sterling|1994|A415|50,3,54
+Steve Bull|1965|Wea8b469a5d|48,6,100
+Steve Finnan|1976|A77285|49,6,75
+Steve Mandanda|1985|A521|49,7,49
+Steve McMahon|1961|W24f0e670dd|33,9,74
+Steve McManaman|1972|Wb6581471d0|52,3,21
+Steven Nzonzi|1988|A1599|49,0,54
+Stewart Downing|1984|A1700|46,2,58
+Stielike|1954|A58606|55,22,100
+Stig Inge Bjørnebye|1969|Wc8a35dfef2|70,9,49
+Stijn Schaars|1984|A219022|51,2,43
+Stones|1994|U250064233|50,3,74
+Ståle Solbakken|1968|A50008|49,4,34
+Stéphane Demol|1966|Wda147c081e|53,5,71
+Subašić|1984|A49|50,1,52
+Svatopluk Pluskal|1930|W146738f7f3|41,15,100
+Sven Axbom|1926|W9ac440af4c|46,10,49
+Sven Bender|1989|A1847|50,10,54
+Sverrir Ingi Ingason|1993|W19bc6a3441|47,3,76
+Sándor Bíró|1911|W1ef502a10c|43,19,40
+Sérgio Soares|1967|W3cb654b149|38,11,61
+Tagliafico|1992|Wb432565157|47,11,54
+Tah|1996|U250055660|50,3,74
+Taison|1988|A8017|58,0,64
+Takashi Fukunishi|1976|Waf827da513|59,17,45
+Takehiro Tomiyasu|1998|A57538|49,5,54
+Takis Fyssas|1973|Wbbd928da0f|23,5,57
+Takuma Asano|1994|A44987|49,3,53
+Tapsoba|1999|y3bmxs1756316512|50,-1,53
+Tardelli|1954|We82a2eab75|51,3,70
+Tartá|1989|A42408|48,1,38
+Tassotti|1960|W8be972c5d5|51,8,41
+Tedj Bensaoula|1954|W2422b610dd|49,7,80
+Tella|1999|U250077453|50,3,74
+Tendillo|1961|W68ac611179|35,9,45
+Terry Cooper|1944|A75544|47,6,89
+Teófilo Gutiérrez|1985|A299|52,4,63
+Theo Walcott|1989|A1135|44,7,49
+Theo de Jong|1947|Wc36aa37edf|52,32,71
+Thiago Alcântara|1991|A129|46,1,59
+Thiago Heleno|1988|A3357|51,0,55
+Thiago Maia|1996|A26431|49,0,64
+Thiago|1991|W2df98a8276|45,2,35
+Thomas Berthold|1964|W97094af4e7|49,14,75
+Thomas Helmer|1965|Wd863b1ded0|56,9,46
+Thomas Myhre|1973|A206327|51,5,52
+Thomas Ravelli|1959|W615c5f3d5a|57,6,85
+Thomas Strunz|1968|Wc3d31a92a5|37,27,50
+Théo Hernandez|1997|A41870|51,0,66
+Tibor Selymes|1970|W8b636345b7|42,11,59
+Tim Borowski|1980|Wd7b6d0a438|41,8,79
+Tim Flowers|1967|W4d4ce98a17|45,0,62
+Tim Krul|1988|A165|50,7,58
+Tim Wiese|1981|W210c7d3582|64,12,66
+Tim|1915|W272bcb7d0a|47,4,88
+Tin Jedvaj|1995|A5477|50,0,63
+Titus Buberník|1933|W8b693414dc|54,14,93
+Toby Alderweireld|1989|A828|48,3,54
+Toldo|1971|W44d25e8f50|54,17,82
+Tolisso|1994|U250054829|50,3,74
+Tom Starke|1981|W810a4b5b1b|54,0,45
+Tomasz Kuszczak|1982|W3879b30763|46,5,57
+Tommasi|1974|W2a79499612|48,19,75
+Tommy Casey|1930|W94f435dc67|47,3,92
+Tommy Hutchison|1947|Wffa871b3cc|48,0,48
+Tomokazu Myojin|1978|A244083|50,5,61
+Tomáš Galásek|1973|We90884974b|45,4,57
+Tomáš Pospíchal|1936|W5f8a150d3b|54,7,100
+Tomáš Ujfaluši|1978|W166d3ccf3c|56,1,52
+Tony Adams|1966|W87ea970873|47,10,96
+Tony Cascarino|1962|Wdecfb30426|52,12,82
+Tony Meola|1969|Wb12b8f4f90|65,19,58
+Tony Popovic|1973|A52693|44,12,50
+Tore Svensson|1927|W92162d499e|49,5,40
+Torricelli|1970|W700ea9acc6|37,8,70
+Toró|1986|A194097|56,0,55
+Traianos Dellas|1976|A87721|49,0,84
+Treijtel|1946|W098bf44764|56,11,48
+Tretschok|1968|W246e6fb9a8|47,11,34
+Trevor Sinclair|1973|W9594e9756b|55,8,53
+Trippier|1990|U250000919-1-2026|50,3,74
+Trobbiani|1955|W67dbcb50c4|53,3,92
+Tsanko Tsvetanov|1970|W96f253cde8|41,12,50
+Tsuneyasu Miyamoto|1977|A83147|37,10,94
+Tudor|1978|A46332|51,2,60
+Tugay Kerimoğlu|1970|Wd49715b4bc|36,4,39
+Txiki Begiristain|1964|A75647|44,17,57
+Ubaldo Fillol|1950|W8c1e116114|46,8,41
+Uendel|1988|A3010|47,0,40
+Ugo Locatelli|1916|W24a29b25e2|56,0,90
+Ulises de la Cruz|1974|W1d4abafe98|51,1,100
+Ulreich|1988|U1902445|50,3,74
+Umberto Caligaris|1901|W072dcff0c6|48,21,21
+Urrutia|1977|W7ecd294615|51,83,39
+Urruti|1952|W02051b5d5a|67,6,35
+Uwe Bein|1960|Wf15c8a2d44|41,17,96
+Uwe Reinders|1955|Wa7f4de3050|38,13,73
+Vagiz Khidiyatullin|1959|W1cff684de9|61,0,47
+Valdano|1955|W7738e7ced4|47,10,37
+Valdez|1983|A5593|49,2,59
+Valdés|1982|A12974|51,2,44
+Valentin Bubukin|1933|Waa54d10e86|71,9,44
+Valverde|1998|6rcajb1788113814|49,-1,46
+Vandick|1965|W5fe37d9a26|54,17,89
+Vashchuk|1975|W67702cb65a|40,0,50
+Vasili Berezutski|1982|Wf174e6c7bc|54,7,22
+Vasiliy Danilov|1941|W7bc924ed37|41,3,37
+Vedran Ćorluka|1986|A51|48,0,57
+Vegard Heggem|1975|Wad66ffa41a|45,9,76
+Veltman|1992|A170|50,0,54
+Vertonghen|1987|A834|49,2,53
+Viacheslav Kernozenko|1976|Waf7a3e4933|32,66,57
+Vica|1961|Waef4872363|45,12,50
+Vicente Miera|1940|We8e01a2852|53,15,56
+Victor Ramos|1989|W520380dce5|60,12,39
+Victor|1983|A26|50,1,57
+Vidallé|1952|W8f407d65ee|47,4,39
+Vidal|1987|l82e3d1602959065|48,1,38
+Vieirinha|1986|A816|46,3,61
+Viktor Serebryanikov|1940|Wc64d1ab8d9|49,11,74
+Viktor Tsaryov|1931|W1c56072b1c|49,6,51
+Vince Grella|1979|Wcf9899d43f|49,2,88
+Vincent Kompany|1986|A831|48,3,55
+Vincenzo Iaquinta|1979|W8cf51f989b|50,16,100
+Vincenzo Montella|1974|W38763b40bc|61,17,76
+Virginio Rosetta|1902|Wfae4a1282a|48,6,67
+Vladica Kovačević|1940|W71463497e5|52,19,56
+Vladimir Bystrov|1984|A733|49,3,79
+Vladimir Durković|1937|Wdbeb9af429|54,12,46
+Vladimir Jugović|1969|W569bd08646|49,7,50
+Vladimir Maslachenko|1936|Wdcb39acaae|64,6,94
+Vladimir Ponomaryov|1940|Wa266a087bd|53,5,74
+Vladimir Soria|1964|A191332|42,1,66
+Vladyslav Vashchuk|1975|W67702cb65a|40,0,50
+Vogts|1946|Wf824b6b6de|47,12,84
+Volodymyr Bessonov|1958|W253ae3095f|38,2,60
+Volodymyr Bezsonov|1958|W253ae3095f|38,2,60
+Volodymyr Yezerskyi|1976|W6d615e7372|56,11,65
+Vranješ|1980|W03f375dc5e|51,9,18
+Vratislav Lokvenc|1973|W2f60783337|33,7,50
+Vyacheslav Malafeev|1979|Wab7de48cff|51,9,77
+Vyacheslav Sviderskyi|1979|W7c03472c53|55,6,100
+Václav Mašek|1941|W60a4e2d873|58,24,100
+Vágner Love|1984|A14439|49,3,57
+Víctor Aristizábal|1971|Wad6eaf8ca4|33,0,66
+Víctor Cáceres|1985|A2921|53,1,66
+Víctor Espárrago|1944|A75619|54,1,73
+Víctor Ibarbo|1990|A300|44,2,62
+Víctor Sánchez|1976|A46214|49,2,46
+Wael Gomaa|1975|Wa885df6bc4|56,26,37
+Waldo Ponce|1982|Wf5e7623b72|29,6,41
+Walker|1990|U250010259-1-2025|50,3,74
+Walter Corbo|1949|A75616|53,20,100
+Walter Samuel|1978|A7855|54,0,66
+Walter Schachner|1957|W275d9c73ab|67,21,90
+Walter Zeman|1927|W717c7be39f|44,19,66
+Walter Zenga|1960|W47b047223c|37,5,36
+Walter|1989|A1725|48,0,74
+Washington|1975|W5517abd44b|30,21,15
+Wayne Bridge|1980|W3f63d7b346|45,6,22
+Wayne Hennessey|1987|A1445|51,2,57
+Weigandt|2000|hhmtln1750316103|52,-2,44
+Wellington Monteiro|1978|A77856|41,0,58
+Wellington Nem|1992|A8014|50,2,28
+Werner Kohlmeyer|1924|Wb0b273c227|52,6,17
+Werner Liebrich|1927|Wf99366bbba|47,6,36
+Whelan|1961|Wf7e65d3abd|52,11,38
+Wilbert Suvrijn|1962|W2700b87917|41,15,80
+Wilfried Hannes|1957|Waedeb79525|44,12,75
+Wilhelm Kreuz|1949|Wccbb884a1e|50,15,91
+William Ayache|1961|Wbc4268feea|47,10,52
+William Carvalho|1992|A808|50,0,82
+William Gallas|1977|W959d5ddbe0|52,0,76
+Willians|1986|A2962|47,0,46
+Willian|1988|A37|51,7,64
+Willy Sagnol|1977|W7d7b61b0f3|50,29,49
+Wilson Matias|1983|W03d9301be9|43,16,57
+Wiltord|1974|W511f339420|55,5,31
+Wim Jonk|1966|A115880|51,11,61
+Wim Kieft|1962|W5728065401|49,15,100
+Wimmer|1944|Wfc7a93f5a8|41,13,51
+Winks|1996|A1664|49,0,62
+Winston Bogarde|1970|W7f220a861b|50,12,69
+Winter|1967|W64c751bbdc|41,1,100
+Wolfgang Dremmler|1954|Wee82b9d967|61,8,46
+Woodgate|1980|Wf93651a098|57,11,23
+Woods|1959|Weab17d6f27|43,9,56
+Wágner|1985|A1718|50,0,61
+Włodzimierz Ciołek|1956|W2c7a17fd7f|47,9,66
+Yahia Attiyat Allah|1995|A80192|53,8,58
+Yannick Carrasco|1993|A2072|50,0,63
+Yannick Stopyra|1961|W3c733d2d78|45,7,50
+Yeltsin Tejeda|1992|A383|50,5,62
+Yoshikatsu Kawaguchi|1975|W8f13cbbe34|54,3,24
+Yozhef Sabo|1940|Wb53f52cf8f|66,11,57
+Yuriy Voynov|1931|Wf7a4cf4067|61,7,49
+Yvon Douis|1935|Wfab72438de|63,5,100
+Yūto Nagatomo|1986|A227|50,6,52
+Zabaleta|1985|A852|50,2,32
+Zakaria Labyad|1993|A7326|46,0,62
+Zanabria|1948|W3bf70ccfac|39,28,36
+Zaïre-Emery|2006|Web6f833a16|65,8,52
+Zdeněk Grygera|1980|W9900fd4d5b|49,5,70
+Zdzisław Kapka|1954|W61452fd8b6|50,12,67
+Zebina|1978|We1e76e217d|36,15,85
+Zeljko Kalac|1972|W32158a9a03|46,9,17
+Zenden|1976|W9141a179c5|44,12,44
+Zequinha|1934|Wbdd917d188|44,11,53
+Zezé Procópio|1913|W7721231914|47,8,58
+Zieliński|1994|U250024370|50,3,74
+Zlatko Yankov|1966|W4958e8f7c4|64,17,43
+Zoco|1939|W29e08e781c|49,9,76
+Zoran Mamić|1971|A54452|44,2,100
+Zoran Vulić|1961|W89e6b4bdb3|49,4,42
+Zubizarreta|1961|W21acab54c8|51,9,78
+Zvonimir Soldo|1967|W810783da74|62,11,52
+Zygmunt Kalinowski|1949|W2487cad403|35,0,81
+Zé Elias|1976|A194113|53,2,66
+Zé Rafael|1993|A6868|50,0,68
+Zé Roberto|1980|A40315|52,9,75
+Zé Teodoro|1963|W36a91b4d7a|55,8,44
+de Jong|1984|A185|49,0,85
+de la Peña|1976|W8f8dbf9fa3|65,9,31
+de Ávila|1962|We82ef7a52a|38,13,35
+van Aerle|1962|W20d545c58e|44,17,99
+van Basten|1964|Wd142621872|53,7,100
+van Breukelen|1956|W03a5e4228c|38,17,96
+van de Beek|1997|U250081207-1-2025|50,3,74
+Álex Grimaldo|1995|A39937|50,0,55
+Álvaro Fernández|1985|A8548|49,6,66
+Álvaro Gestido|1907|W2c7347a84e|55,16,62
+Álvaro González|1984|A432|50,0,74
+Álvaro Gutiérrez|1968|W2fb0f81c77|63,7,89
+Álvaro Mejía|1982|A177452|50,0,47
+Ángelo Henríquez|1994|A12058|49,6,59
+Éder Álvarez Balanta|1993|W65479f682a|53,1,67
+Édgar Barreto|1984|A6442|47,7,59
+Édouard Cissé|1978|W8156a47d98|44,11,30
+Éverson|1990|A40369|49,0,58
+Óscar Duarte|1989|A377|48,1,59
+Óscar Míguez|1927|W8fdc8e8c55|49,3,61
+Ögmundur Kristinsson|1989|A12501|49,4,62
+Ümit Özat|1976|W855bfb3416|48,0,60
+Ćurković|1944|Wa230debfa0|46,22,84
+İlhan Mansız|1975|W038d87222c|64,9,66
+Łukasz Piszczek|1985|A1851|48,3,54
+Šime Vrsaljko|1992|A55|51,5,56
+Škrtel|1984|W75d54645f7|33,5,45
+Šuker|1968|W72a447e6c0|49,5,81
+Željko Kalac|1972|W32158a9a03|46,9,17
+`;
+const FT = new Map(), FTL = new Map(), FTC = new Map(), ftLe = (d, T) => d.trim().split('\n').forEach(l => { const [n, y, m, b] = l.split('|'); if (b) T.set(n + '|' + y, [m, ...b.split(',').map(Number)]); });
+if (OF_LIB) { ftLe(FTD, FT); ftLe(FTLD, FTL); ftLe(FTCD, FTC); }
 const ftSet = pos => 'GDMA'[pos === 'GL' || pos === 'G' ? 0 : /^(ZG|L[DE]|D)$/.test(pos) ? 1 : /^(VL|M[CDE]?)$/.test(pos) ? 2 : 3];
 const ftLx = (n, pos, y, fem) => { const a = (fem ? '*' : '') + n, g = a + '/' + ftSet(pos); return !fem && (FTL.get(a + '|' + y) || FTL.get(g + '|' + y)) || FTL.get(a + '|0') || FTL.get(g + '|0'); };
 const ftOn = () => { if (!OF_LIB) return false; try { return localStorage.getItem(FTKEY) !== '0'; } catch (e) { return true; } };
@@ -14018,7 +16893,9 @@ const ftPL = m => m[0] === 'P', ftUE = m => { const [i, c = 1, y = 2027] = m.sli
 const ftApk = m => 'CISW'.includes(m[0]), ftES = (m, z) => { const [i, c, y] = m.slice(1).split('-'), t = z === 'medium' ? '512x512' : '256x256'; return `https://assets.laliga.com/squad/${y}/t${c}/p${i}/${t}/p${i}_t${c}_${y}_1_003_000.png`; }, ftFR = m => { const [i, c, y] = m.slice(1).split('-'); return `https://s3.eu-west-3.amazonaws.com/ligue1.image/players/${y}/all/player_official_${y}_${c}_${i}-125x125.png`; };
 const ftUrl = (m, z) => m[0] === 'A' ? `https://imagecache.365scores.com/image/upload/w_${z === 'medium' ? 400 : 200},q_auto,f_webp/Athletes/${m.slice(1)}` : m[0] === 'L' ? ftES(m, z) : m[0] === 'M' ? `https://images.mlssoccer.com/image/private/w_400,h_400,c_pad,q_auto,f_png/mls/${m.slice(1)}` : m[0] === 'F' ? ftFR(m) : m[0] === 'U' ? ftUE(m) : ftPL(m) ? `https://resources.premierleague.com/premierleague25/photos/players/110x140/${m.slice(1)}.png` : `https://r2.thesportsdb.com/images/media/player/cutout/${m}.png/${z}`;
 const _ftX = new Set();   // fotos que não carregaram nesta sessão (sem internet, por exemplo)
+const ftPor = (n, pos, y) => FTC.get(n + '|' + y) || FT.get(n + '|' + y) || FT.get(n + '/' + pos + '|' + y) || / /.test(n) && FTL.get(n + '|' + y) || null;   // pelo nome e ano de nascimento (nas ligas, só nome completo)
 const ftOf = p => {
+  if (p.by) return ftOn() ? ftPor(p.name, p.pos, p.by) : null;   // times clássicos e campeonato criado: o ano de nascimento vem no jogador
   if (G.hy || !ftOn()) return null; const y = G.year - p.age;
   if (p.fy || p.fw === 'B') return FTL.get('+' + p.name + '|0') || FTL.get('+' + p.name + '/' + p.pos + '|0') || null;   // garoto real da base, no time de base ou já promovido
   if (p.fw) return p.fw === 'X' ? null : ftLx(p.name, p.pos, 0, true);   // jogadora do Brasileirão Feminino (carreira); X = criado pelo jogo
@@ -14032,15 +16909,15 @@ function ftFace(p, px, fem) {
   fem = fem || (p.fw ? !p.yb : cnFem()); const f = ftOf(p), s = `width:${px}px;height:${px}px`;
   if (!f || _ftX.has(f[0]) || (ftApk(f[0]) && !(window.GFC_FOT || {})[f[0]])) return `<span class="fto" style="${s}"><img src="${rsImg(p, px, fem)}" alt="" draggable="false"></span>`;
   const [m, c, t, l] = f, pk = (window.GFC_FOT || {})[m], k = px / l * 100;   // k = largura da imagem inteira para o rosto ocupar px
-  return `<span class="fto ft" style="${s}"><img ${pk ? `src="fot/${pk}" style="width:100%;height:100%"` : `src="${ftUrl(m, px > 50 ? 'medium' : 'small')}" style="width:${k.toFixed(1)}px;height:${(ftPL(m) ? k * 280 / 220 : k).toFixed(1)}px;left:${(px / 2 - c / 100 * k).toFixed(1)}px;top:${(-t / 100 * k).toFixed(1)}px"`} alt="" loading="lazy" decoding="async" draggable="false" data-ft="${p.fw ? [p.fw, p.pos, p.age, p.yb || '', p.name].join('~') : p.id}" data-m="${m}" data-px="${px}"></span>`;
+  return `<span class="fto ft" style="${s}"><img ${pk ? `src="fot/${pk}" style="width:100%;height:100%"` : `src="${ftUrl(m, px > 50 ? 'medium' : 'small')}" style="width:${k.toFixed(1)}px;height:${(ftPL(m) ? k * 280 / 220 : k).toFixed(1)}px;left:${(px / 2 - c / 100 * k).toFixed(1)}px;top:${(-t / 100 * k).toFixed(1)}px"`} alt="" loading="lazy" decoding="async" draggable="false" data-ft="${p.fw || !p.id ? [p.fw || '', p.pos, p.age, p.yb || '', p.name, p.by || ''].join('~') : p.id}" data-m="${m}" data-px="${px}"></span>`;
 }
 const ftFw = (p, px) => ftFace({ name: p.n, pos: p.p, fw: p.gen ? 'X' : p.p, age: p.a }, px || 30);   // jogadora do Brasileirão Feminino (G.fem.pl), fora de G.players
 const ftYb = (p, px) => ftFace({ name: p.n || p.name, pos: p.pos, fw: p.rl ? 'B' : 'X', age: p.age, yb: G.me, club: G.me }, px || 30);   // garoto da base (G.yt e G.youth)
 const ftNm = (p, h, px) => `<div class="ftr">${ftFace(p, px || 30)}<div>${h}</div></div>`;   // rosto ao lado do nome, nas tabelas
 document.addEventListener('error', e => {   // a foto não veio: entra o desenho
-  const i = e.target; if (!i || !i.dataset || !i.dataset.ft) return; _ftX.add(i.dataset.m); const w = i.dataset.ft.split('~'), p = w[1] ? { fw: w[0], pos: w[1], age: +w[2], yb: +w[3], club: +w[3] || null, name: w[4] } : P(+w[0]), b = i.parentNode; if (p && b) b.outerHTML = ftFace(p, +i.dataset.px);
+  const i = e.target; if (!i || !i.dataset || !i.dataset.ft) return; _ftX.add(i.dataset.m); const w = i.dataset.ft.split('~'), p = w[1] ? { fw: w[0], pos: w[1], age: +w[2], yb: +w[3], club: +w[3] || null, name: w[4], by: +w[5] || 0 } : P(+w[0]), b = i.parentNode; if (p && b) b.outerHTML = ftFace(p, +i.dataset.px);
 }, true);
 addEventListener('online', () => _ftX.clear());
-const ftQt = () => [...FT.values(), ...FTL.values()].filter(f => !ftApk(f[0]) || (window.GFC_FOT || {})[f[0]]).length;   // quantas aparecem aqui (site ou APK)
+const ftQt = () => [...FT.values(), ...FTL.values(), ...FTC.values()].filter(f => !ftApk(f[0]) || (window.GFC_FOT || {})[f[0]]).length;   // quantas aparecem aqui (site ou APK)
 const ftCfg = () => !OF_LIB ? '' : panel('Fotos dos jogadores', '📸', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Mostra a foto real de ${ftQt()} jogadores conhecidos no elenco, na ficha, no mercado e na escalação. Quem não tem foto aparece com o rosto desenhado. Desligado, todos usam o desenho.</div><button class="btn sm ${ftOn() ? 'gold' : 'ghost'}" data-a="ftset">${ftOn() ? 'Ligado' : 'Desligado'}</button></div>`);
 Object.assign(A, { ftset() { try { localStorage.setItem(FTKEY, ftOn() ? '0' : '1'); } catch (e) { } render(); } });

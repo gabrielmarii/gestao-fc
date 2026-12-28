@@ -102,7 +102,7 @@ function ccNew(d) {
     const t0 = W.by[wid].t, t = Object.assign(ccMini(t0), { id: i + 1, cap: t0.cap, arena: t0.arena, form: t0.form || '4-4-2', style: t0.style || 'eq', lineup: null, squad: [] });
     ['foreign', 'ext', 'lg', 'l2', 'conf', 'nm', 'cl'].forEach(k => { if (t0[k] != null) t[k] = t0[k]; }); if (wid === d.my) { g.me = t.id; if (t0.lineup) t.lineup = t0.lineup.slice(); }
     t0.squad.forEach(pid => { const p = W.g.players[pid]; if (!p) return; t.squad.push(pid);
-      g.players[pid] = { id: pid, name: p.name, pos: p.pos, age: p.age, ovr: p.ovr, pot: p.pot, at: p.at, club: t.id, contract: 3, g: 0, gl: 0, a: 0, as: 0, al: 0, cs: 0, cl: 0, y: 0, susp: 0, inj: 0, cg: 0, cas: 0, ca: 0 }; });
+      g.players[pid] = { id: pid, name: p.name, pos: p.pos, age: p.age, ovr: p.ovr, pot: p.pot, at: p.at, club: t.id, contract: 3, g: 0, gl: 0, a: 0, as: 0, al: 0, cs: 0, cl: 0, y: 0, susp: 0, inj: 0, cg: 0, cas: 0, ca: 0 }; const by = p.by || (p.real ? W.g.year - p.age : 0); if (by) g.players[pid].by = by; });
     t.f = Math.round(W.by[wid].ovr * 10) / 10; g.teams.push(t);
   });
   g.cc = { id, name: ccClean(d.name) || 'Meu Campeonato', tro: d.tro, col: d.col, fmt: d.fmt, turn: d.turn, lg2: d.lg2, third: d.third, neu: d.neu, ven: d.ven, seed: d.seed, cards: d.cards, ed: 1, hist: [] }; if (d.cl) g.cc.cl = 1;
