@@ -31,7 +31,8 @@
 })();
 </script>
 <meta name="description" content="Comande um clube do Brasil ou da Europa: escalação, mercado, base, Séries A a D, Copa do Brasil, Libertadores e Champions League. Grátis, funciona offline.">
-<meta name="theme-color" content="#2348E8">
+<meta name="theme-color" content="#0B1030">
+<script>/* modo escuro (padrão) ou claro, antes da primeira pintura; ver apPanel */try{if(localStorage.getItem('gestaofc_claro')==='1')document.querySelector('meta[name=theme-color]').content='#2348E8';else document.documentElement.classList.add('al-esc')}catch(e){document.documentElement.classList.add('al-esc')}</script>
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -1499,6 +1500,7 @@ i.cr{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;pla
 </style><link rel="stylesheet" href="album.css"></head><body>
 <style id="spcss">
 #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 7px 7px,#1B3BCB 3px,transparent 3.5px) 0 0/16px 16px,#2348E8;color:#fff;font-family:Album2,Inter,sans-serif;cursor:pointer;-webkit-user-select:none;user-select:none;transition:opacity .45s ease,transform .45s ease}
+html.al-esc #splash{background:radial-gradient(circle at 7px 7px,#151C4C 3px,transparent 3.5px) 0 0/16px 16px,#0B1030}
 #splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
 /* o espaço vazio da página do álbum, onde a figurinha é colada */
 #splash .spv{position:relative;width:176px;height:201px;border:3px dashed rgba(255,255,255,.55);border-radius:8px}
@@ -9131,10 +9133,15 @@ function ctxKey() {   // tema da tela: competição aberta (tela Competições) 
   if (u.page === 'comp' && (COMPS[u.sub.ck] || u.sub.ck === 'wc' || u.sub.ck === 'ca' || u.sub.ck === 'fz')) return u.sub.ck;
   const nm = nextUserMatch(); return nm && thOf(nm.k) ? nm.k : lg;
 }
+// aparência do aplicativo: escura por padrão; a classe al-esc no html troca a paleta do album.css
+const apClaro = () => !document.documentElement.classList.contains('al-esc');
+function apPanel() {
+  return panel('Aparência', '🎨', `<div class="mu" style="font-size:13px">Cores do aplicativo. O topo, a barra Jogar e a partida ao vivo seguem as cores de cada campeonato.</div><div class="bcw" style="margin-top:10px">${[['0', 'Escura'], ['1', 'Clara']].map(o => `<button type="button" class="chip ${(o[0] === '1') === apClaro() ? 'on' : ''}" data-a="apset" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`);
+}
 function applyTheme(k) {
   const o = k && thOf(k), css = o ? o.css : ''; const de = document.documentElement;
   if (de.__th !== css) { de.__th = css; de.style.cssText = css; }
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', o ? o.bg : '#2348E8');
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', o ? o.bg : apClaro() ? '#2348E8' : '#0B1030');
   if (typeof mnApply === 'function') mnApply(k);   // topo, abas e menu com a identidade do campeonato (menus.js)
 }
 // ---------- computador: telas largas e dicas de atalho (as teclas ficam no fim do arquivo) ----------
@@ -10543,6 +10550,7 @@ function oriPanel() {
 function pSet() {
   return panel('Configurações', '⚙️', `<div class="lab">Nome do treinador</div><input type="text" id="cname" value="${G.coach.name}" data-c="cname"><div class="lab">Dificuldade</div><select class="sel" style="max-width:100%;width:100%" data-c="diff"><option value="0" ${G.diff == 0 ? 'selected' : ''}>Fácil</option><option value="1" ${G.diff == 1 ? 'selected' : ''}>Normal</option><option value="2" ${G.diff == 2 ? 'selected' : ''}>Difícil</option></select>
   <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">💾 Salvar</button><button class="btn red" data-a="newgame">🔄 Novo jogo</button></div><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="slotswap">🔁 Trocar de save (você está no Save ${SLOT})</button><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva automaticamente após cada rodada (neste aparelho). Você tem ${NSLOT} saves para carreiras diferentes: a tela inicial mostra todos.</div>`)
+    + apPanel()
     + guPanel()
     + abPanel()
     + panel('Partidas da base', '🎓', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: cada partida do Sub-20, da Copa Sub-20 e do Sub-17 do seu clube aparece no calendário para você jogar ao vivo ou simular na hora. Automático: a base é simulada sem parar o calendário.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
@@ -11738,7 +11746,7 @@ const A = {
   newgame() { if (!G || G.fired) { G = null; $('#modal').innerHTML = ''; render(); return; } openModal(`${X()}<h3>Novo jogo no Save ${SLOT}?</h3><div class="mu">O progresso desta carreira será perdido. Se quiser guardá-la, volte e use <b>Trocar de save</b> para começar a nova carreira no outro save.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="newgo">Sim, recomeçar</button>`); },
   newgo() { clearTimeout(saveT); saveT = null; try { if (G) pfSync(); } catch (e) { } slotWrite(SLOT, null); G = null; $('#modal').innerHTML = ''; queue = []; render(); },
   ambset(d) { (G.amb = G.amb || {})[d.k] = ambOn(d.k) ? 0 : 1; save(); render(); },
-  speed() { window.__speed(); }, skip() { window.__skip(); }, pchtog() { if (window.__pchTog) window.__pchTog(); }, pchset() { pchSet(!pchOn()); render(); }, oriset(d) { try { localStorage.setItem(ORIKEY, d.v); } catch (e) { } render(); oriApply(true).then(ok => { if (!ok) alert2('Não deu para travar a tela aqui. Gire o celular com a rotação automática ligada.'); }); }, ofset() { ofSet(!ofOn()); ofCls(); render(); ofAll(); }, lvtab(d) { lvUI('tab', d.v); }, lvment(d) { lvUI('ment', +d.v); }, lvcall(d) { lvUI('call', +d.i); }, lvtalk(d) { lvUI('talk', +d.i); }, lvout(d) { lvUI('out', +d.i); }, lvin(d) { lvUI('in', +d.id); }, lvans(d) { lvUI('ans', +d.i); }, lvgo() { lvUI('go'); },
+  speed() { window.__speed(); }, skip() { window.__skip(); }, pchtog() { if (window.__pchTog) window.__pchTog(); }, pchset() { pchSet(!pchOn()); render(); }, apset(d) { try { localStorage.setItem('gestaofc_claro', d.v); } catch (e) { } document.documentElement.classList.toggle('al-esc', d.v !== '1'); render(); }, oriset(d) { try { localStorage.setItem(ORIKEY, d.v); } catch (e) { } render(); oriApply(true).then(ok => { if (!ok) alert2('Não deu para travar a tela aqui. Gire o celular com a rotação automática ligada.'); }); }, ofset() { ofSet(!ofOn()); ofCls(); render(); ofAll(); }, lvtab(d) { lvUI('tab', d.v); }, lvment(d) { lvUI('ment', +d.v); }, lvcall(d) { lvUI('call', +d.i); }, lvtalk(d) { lvUI('talk', +d.i); }, lvout(d) { lvUI('out', +d.i); }, lvin(d) { lvUI('in', +d.id); }, lvans(d) { lvUI('ans', +d.i); }, lvgo() { lvUI('go'); },
   lvnext() { if (!LVS) { closeModal(); return; } LVS.i++; liveCoach(LVS.L[LVS.i]); }, lvset() { lvSet(!lvOn()); render(); },
   hydraGo() { if (window.__hydraGo) window.__hydraGo(); },
   preg(d) { A.pdiv({ v: d.v === 'eu' ? 'ENG' : '1' }); },
