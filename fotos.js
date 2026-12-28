@@ -8319,7 +8319,7 @@ Zé Roberto|1993|A40163|50,0,57
 Žan Celar|1999|U250076515-2014-2027|50,3,74
 `;
 // Clubes de ligas-dados.js (Jogar um campeonato) e futebol feminino, só com fotos do 365Scores: nome|ano|código|caixa. Ano 0 = vale pelo nome (a fonte do elenco não informa o ano);
-// * na frente = jogadora; + na frente = garoto da base (base-real.js). Nome repetido leva o setor: nome/G, /D, /M ou /A.
+// * na frente = jogadora; + na frente = garoto da base (base-real.js). Nome repetido leva o setor: nome/G, /D, /M ou /A. Na base, a posição: nome/LD.
 const FTLD = `
 *Abi Brighton|0|A195703|49,4,48
 *Ada Hegerberg|0|A66238|46,1,43
@@ -10005,10 +10005,9 @@ const FTLD = `
 +Lucas Camilo|0|A129809|51,0,72
 +Lucas Emanoel|0|A231209|48,0,63
 +Lucas Rodrigues|0|A223638|51,1,51
-+Luis Gustavo|0|A231214|37,3,55
-+Luiz Eduardo|0|A151547|47,0,51
++Luis Gustavo/LD|0|A231214|37,3,55
 +Luiz Felipe|0|A238399|52,0,67
-+Luiz Fernando|0|A196225|49,4,58
++Luiz Fernando/AD|0|A196225|49,4,58
 +Luiz Sá|0|A199532|50,6,51
 +Léo Nannetti|0|A151364|50,10,62
 +Marcelo Torrez|0|A129850|50,7,57
@@ -10028,12 +10027,12 @@ const FTLD = `
 +Rhuan Gabriel|0|A129813|53,7,67
 +Riquelme Felipe|0|A192805|49,1,56
 +Ryan Roberto|0|A219808|50,8,55
-+Samuel Alves|0|A231792|50,0,57
++Samuel Alves/AD|0|A231792|50,0,57
 +Samuel Lima|0|A151296|47,0,60
 +Samuel Pierri|0|A238283|51,0,60
 +Tiago Silva|0|A203951|52,6,56
 +Tynan Thompson|0|A223157|49,3,55
-+Victor Gabriel|0|A205137|52,8,57
++Victor Gabriel/AE|0|A205137|52,8,57
 +Vinicius Lira|0|A196636|51,0,55
 +Vitor Figueiredo|0|A183010|51,0,63
 +Vitor Lamounier|0|A204408|50,4,56
@@ -14021,7 +14020,7 @@ const ftUrl = (m, z) => m[0] === 'A' ? `https://imagecache.365scores.com/image/u
 const _ftX = new Set();   // fotos que não carregaram nesta sessão (sem internet, por exemplo)
 const ftOf = p => {
   if (G.hy || !ftOn()) return null; const y = G.year - p.age;
-  if (p.fy || p.fw === 'B') return FTL.get('+' + p.name + '|0') || null;   // garoto real da base, no time de base ou já promovido
+  if (p.fy || p.fw === 'B') return FTL.get('+' + p.name + '|0') || FTL.get('+' + p.name + '/' + p.pos + '|0') || null;   // garoto real da base, no time de base ou já promovido
   if (p.fw) return p.fw === 'X' ? null : ftLx(p.name, p.pos, 0, true);   // jogadora do Brasileirão Feminino (carreira); X = criado pelo jogo
   if (G.lx) { const fe = cnFem(), f = ftLx(p.name, p.pos, y, fe); if (f || fe) return f || null; }
   else if (!p.real) return null;
