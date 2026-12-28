@@ -40,7 +40,8 @@ function evIdx(p, t) {   // -1 (muito abaixo do esperado) a 1 (muito acima)
   const w = g === 'A' ? [.7, .3, 0] : g === 'M' ? [.45, .4, .15] : g === 'D' ? [.15, .35, .5] : [.5, .2, .3];
   return (pr * w[0] + tm * w[1] + df * w[2]) * p.a / (p.a + 6);
 }
-function evYear(p, sh, ix) {   // variação esperada do overall num ano inteiro
+const evYear = (p, sh, ix) => cotEv(p, evYear0(p, sh, ix));   // com a comissão técnica e o centro de treinamento do seu clube (comissao.js)
+function evYear0(p, sh, ix) {   // variação esperada do overall num ano inteiro
   const [e, d0] = EVAGE[p.pos], d = d0 + evDur(p), gap = p.pot - p.ovr;
   if (p.age >= d) return -Math.min(3.8, .5 + .5 * (p.age - d + 1)) * (1 - .35 * ix * sh) * (sh < .15 ? 1.15 : 1);
   let x = gap > 0 ? gap * (p.age <= 18 ? .24 : p.age <= 20 ? .28 : p.age <= 22 ? .31 : p.age <= e ? .36 : .2) * (.5 + .7 * sh) * (1 + .3 * ix) : 0;
@@ -70,7 +71,7 @@ function evEach(f) {
 function evRound(rd) {   // durante a temporada
   if (!rvOn() || EUBT || rd % 8 !== 7 || rd > 31) return; const mine = [];
   evEach((p, sh, ix) => { const o = p.ovr, d = evApply(p, evYear(p, sh, ix) * EVTK); if (d && p.club === G.me) mine.push([p, o]); });
-  G.evt = (G.evt || 0) + 1; evNews(mine);
+  G.evt = (G.evt || 0) + 1; evNews(mine); cotYouth();
 }
 function evNews(l) {
   if (!l.length) return; const s = l.sort((a, b) => (b[0].ovr - b[1]) - (a[0].ovr - a[1]) || b[0].ovr - a[0].ovr), f = ([p, o]) => p.name + ' (' + o + ' → ' + p.ovr + ')';
