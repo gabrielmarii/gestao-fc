@@ -90,7 +90,7 @@ function mrDraw() {
   const n = MRN, p = P(n.p), w = mrWage(n), ch = (a, v, on, t, s) => `<div class="chip ${on ? 'on' : ''}" role="button" tabindex="0" data-a="${a}" data-v="${v}">${t}${s ? `<small>${s}</small>` : ''}</div>`, th = mrS().t, mul = mrRd(mrVal(p) * MRL[n.i][1]), lv = w * n.l;
   const bk = $('#modal .sheet'), y = bk ? bk.scrollTop : 0;
   openModal(`${X()}<div class="cl">${ftFace(p, 64)}<div><h3>${p.name}</h3><div class="mu">${POSN[p.pos]} • ${p.age} anos • overall ${p.ovr}</div></div></div>
-  ${th && th.p === p.id ? `<div class="msg err">${tmv(T(th.b)).O} paga a multa de ${money(th.fee)} em ${fd(th.due)} se nada mudar.</div>` : ''}
+  ${th && th.p === p.id && !n.m ? `<div class="msg err">${tmv(T(th.b)).O} paga a multa de ${money(th.fee)} em ${fd(th.due)} se nada mudar.</div>` : ''}
   <table class="tbl mrc"><tr><th class="l"></th><th>Hoje</th><th>Proposta</th></tr><tr><td class="l">Contrato até</td><td>${mrEnd(p.contract)}</td><td><b>${mrEnd(n.y)}</b></td></tr><tr><td class="l">Salário por ano</td><td>${money(p.wage)}</td><td><b>${money(w)}</b></td></tr><tr><td class="l">Multa</td><td>${money(mrNow(p))}</td><td><b class="${mul < mrNow(p) ? 'red' : 'neon'}">${money(mul)}</b></td></tr></table>
   <div class="mrg"><div><div class="lab">Contrato até</div><div class="mrr">${mrYears(p).map(v => ch('mry', v, n.y === v, mrEnd(v))).join('')}</div></div>
   <div><div class="lab">Multa rescisória</div><div class="mrr">${MRL.map((x, i) => ch('mri', i, n.i === i, x[0], money(mrRd(mrVal(p) * x[1])))).join('')}</div><div class="mu mrh">Multa maior afasta os rivais, mas o jogador cobra mais salário.</div></div></div>
@@ -162,6 +162,6 @@ function mrPanel() {
   });
   const s = document.createElement('style'); s.textContent = `.mrr{display:flex;flex-wrap:wrap;gap:6px}.mrr .chip{flex:1 1 auto;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:nowrap}.mrr .chip{line-height:1.25}.mrr .chip:has(small){min-height:50px}.mrc td{padding-top:7px;padding-bottom:7px}.mrr .chip small{display:block;font-size:11px;color:inherit;opacity:.85}
 .mrs{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;text-align:center}.mrs b{display:block;font-size:18px}.mrs small,.mrb small{color:var(--tx2);font-size:12.5px}.mrs .btn{font-size:22px;min-height:44px}.mrs .btn:disabled{opacity:.4}
-@media(min-width:700px){.mrg{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.mrg .mrr .chip{flex:1 1 40%}}.mrh{font-size:12px;margin-top:6px}.mrc{margin:10px 0 2px}.mrb b{font-size:19px;color:var(--go)}.mrw{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0}.mrw>b{font-size:34px;color:var(--da)}
+@media(min-width:700px){.mrg{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.mrg .mrr .chip{flex:1 1 40%}.mrg .mrh{display:none}}.mrh{font-size:12px;margin-top:6px}.mrc{margin:10px 0 2px}.mrb b{font-size:19px;color:var(--go)}.mrw{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0}.mrw>b{font-size:34px;color:var(--da)}
 .badge.mrt{border:1px solid var(--okb);background:var(--oks);color:var(--ok)}.badge.mrt.r1{border-color:var(--gob);background:var(--gos);color:var(--go)}.badge.mrt.r2,.badge.mrt.r3{border-color:var(--dab);background:var(--das);color:var(--da)}`; document.head.appendChild(s);
 }
