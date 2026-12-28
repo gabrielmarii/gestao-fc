@@ -7872,7 +7872,7 @@ function release(pid) {
   if (p.loan) return 'Jogador emprestado: volta ao clube de origem no fim da temporada.';
   if (p.pos === 'GL' && me.squad.filter(i => P(i).pos === 'GL').length <= 2) return 'Mantenha ao menos 2 goleiros no elenco.';
   const cost = p.wage * Math.max(1, p.contract) * .5; fin('comp', -cost);
-  transfer(p, null, 0); G.free.push(p.id); pushNews(p.name + ' dispensado (multa ' + money(cost) + ').', 'market'); nwNow('urelease', { A: tmv(T(G.me)), P: p.name, age: p.age }, 'mercado', [G.me], 1); return null;
+  transfer(p, null, 0); G.free.push(p.id); pushNews(p.name + ' dispensado (acerto de ' + money(cost) + ').', 'market'); nwNow('urelease', { A: tmv(T(G.me)), P: p.name, age: p.age }, 'mercado', [G.me], 1); return null;
 }
 function loanOut(pid) {
   const p = P(pid), me = T(G.me); if (me.squad.length <= 18) return 'Mantenha ao menos 18 jogadores.';
@@ -9188,7 +9188,7 @@ function header() {
 }
 function navBar() {
   const u = ui(); const it = [['home', '🏠', 'Início'], ['cal', '📅', 'Calendário'], ['comp', '🏆', 'Competições'], ['squad', '👥', 'Elenco'], ['fin', '💼', 'Gestão'], ['set', '⚙️', 'Config.']];
-  const jb = (G.jobs || []).length || G.selInv, dot = { home: jb || nwBadge(), squad: (G.offers || []).length, fin: tbOn(G.me) || jd().cs.some(c => c.c === G.me && c.st === 'den' && !c.def) };   // bolinha: há algo novo para ver na aba
+  const jb = (G.jobs || []).length || G.selInv, dot = { home: jb || nwBadge(), squad: (G.offers || []).length || (G.mrs && G.mrs.t), fin: tbOn(G.me) || jd().cs.some(c => c.c === G.me && c.st === 'den' && !c.def) };   // bolinha: há algo novo para ver na aba
   return `<div class="nav">${it.map(([p, i, l]) => `<div class="${u.page === p ? 'on' : ''}" data-a="nav" data-p="${p}"><b>${i}</b>${l}${dot[p] && u.page !== p ? '<i class="ndot"></i>' : ''}</div>`).join('')}</div>`;
 }
 function actBar() {
@@ -10388,10 +10388,11 @@ function pSquad() {
   else if (sb === 'ai') b = pAssist();
   else if (sb === 'market') b = pMarket();
   else if (sb === 'offers') b = pOffers();
+  else if (sb === 'mr' && mrOn()) b = mrPanel();
   else if (sb === 'cp') b = pCp();
   else if (sb === 'scout') b = scoutPanel();
   else b = pYouth();
-  return subs([['list', 'Elenco'], ['lineup', 'Escalação'], ['ai', '🧠 Assistente'], ['market', 'Mercado'], ['offers', 'Propostas' + (G.offers.length ? ' (' + G.offers.length + ')' : '')], ['youth', 'Base'], ['scout', 'Olheiros'], ['cp', 'Meu jogador']], sb, 'squad') + b;
+  return subs([['list', 'Elenco'], ['lineup', 'Escalação'], ['ai', '🧠 Assistente'], ['market', 'Mercado'], ['offers', 'Propostas' + (G.offers.length ? ' (' + G.offers.length + ')' : '')], ...(mrOn() ? [['mr', '✍️ Contratos']] : []), ['youth', 'Base'], ['scout', 'Olheiros'], ['cp', 'Meu jogador']], sb, 'squad') + b;
 }
 function pLineup() {
   const t = me(), slots = FORMS[t.form]; const lu = getLineup(t); const st = strengthOf(t, lu);
@@ -10527,7 +10528,7 @@ function pCp() {
     <div class="grid3" style="margin:12px 0"><div class="tile"><b>${ov(p.ovr)}</b><span>Overall</span></div><div class="tile"><b class="gold">${p.pot}</b><span>Potencial</span></div><div class="tile"><b>${money(plVal(p))}</b><span>Valor</span></div><div class="tile"><b>${money(p.wage)}</b><span>Salário/ano</span></div><div class="tile"><b>${p.club ? p.contract + 'a' : '—'}</b><span>Contrato</span></div><div class="tile"><b>${st}</b><span>Situação</span></div></div>${bars}`)
     + panel('Carreira', '📊', `<div class="grid3" style="margin-bottom:8px"><div class="tile"><b>${p.a}</b><span>Jogos (temp.)</span></div><div class="tile"><b>${p.g}</b><span>Gols (temp.)</span></div><div class="tile"><b>${sc[1]}</b><span>${sc[0]} (temp.)</span></div></div><div class="grid3"><div class="tile"><b>${p.ca || 0}</b><span>Jogos (carreira)</span></div><div class="tile"><b>${p.cg || 0}</b><span>Gols (carreira)</span></div><div class="tile"><b>${sc[2]}</b><span>${sc[0]} (carreira)</span></div></div>${pmPlayer(p)}`)
     + panel('Foco de treino', '🥅', `<div class="mu" style="font-size:12.5px;margin-bottom:8px">No fim de cada temporada o atributo em foco ganha de +1 a +3 pontos extras (até os 30 anos), além da evolução normal pela idade. São os atributos que definem o overall dele.</div><div class="bcw"><span class="chip ${p.focus == null ? 'on' : ''}" data-a="cpfocus" data-v="-1">Sem foco</span>${GLAB[g].map((l, i) => `<span class="chip ${p.focus === i ? 'on' : ''}" data-a="cpfocus" data-v="${i}">${l}</span>`).join('')}</div>`)
-    + panel('Ações', '📋', mine ? `<div class="grid2">${!inLu && !p.inj && !p.susp ? '<button class="btn sm" data-a="cpstart">Colocar no time titular</button>' : ''}${p.contract <= 3 && !p.loan ? `<button class="btn sm ghost" data-a="renewui" data-id="${p.id}">✍️ Renovar contrato</button>` : ''}<button class="btn sm ghost" data-a="player" data-id="${p.id}">Ficha completa</button></div>` : `<div class="msg">${tm ? 'Seu jogador joga no ' + tm.name + '.' : 'Seu jogador está sem clube.'} ${tm ? '' : 'Contrate de volta pelo Mercado (filtro Livres).'}</div><button class="btn sm ghost" data-a="player" data-id="${p.id}">Ficha completa</button>`);
+    + panel('Ações', '📋', mine ? `<div class="grid2">${!inLu && !p.inj && !p.susp ? '<button class="btn sm" data-a="cpstart">Colocar no time titular</button>' : ''}${(p.contract <= 3 || mrOn()) && !p.loan ? `<button class="btn sm ghost" data-a="renewui" data-id="${p.id}">✍️ Renovar contrato</button>` : ''}<button class="btn sm ghost" data-a="player" data-id="${p.id}">Ficha completa</button></div>` : `<div class="msg">${tm ? 'Seu jogador joga no ' + tm.name + '.' : 'Seu jogador está sem clube.'} ${tm ? '' : 'Contrate de volta pelo Mercado (filtro Livres).'}</div><button class="btn sm ghost" data-a="player" data-id="${p.id}">Ficha completa</button>`);
   }
   const old = G.cpOld || [];
   if (old.length) b += panelNP('Carreiras encerradas', '📜', `<table class="tbl"><tr><th class="l">Nome</th><th>Jogos</th><th>Gols</th><th>Ovr</th><th>Ano</th></tr>${old.slice().reverse().map(o => `<tr><td class="l n">${o.name}<div class="mu" style="font-size:11px">${o.pos} • ${o.age} anos</div></td><td>${o.j}</td><td>${o.g}</td><td>${ov(o.ovr)}</td><td>${o.y}</td></tr>`).join('')}</table>`);
@@ -10590,9 +10591,9 @@ function playerModal(id) {
   let act = '', adv = '';
   if (G.av || G.hy) act = '';
   else if (mine && p.loan) act = `<div class="msg">Emprestado por ${T(p.loan.from).name}: volta ao clube de origem no fim da temporada.</div>`;
-  else if (mine) act = `<div class="grid2">${p.contract <= 3 ? `<button class="btn sm" data-a="renewui" data-id="${p.id}">✍️ Renovar</button>` : ''}<button class="btn sm ghost" data-a="list" data-id="${p.id}">${p.listed ? 'Tirar da lista' : '🏷️ Listar p/ venda'}</button>${p.loan ? '' : `<button class="btn sm ghost" data-a="loanout" data-id="${p.id}">↗ Emprestar</button>`}<button class="btn sm red" data-a="release" data-id="${p.id}">Dispensar</button></div>`;
+  else if (mine) act = `<div class="grid2">${p.contract <= 3 || mrOn() ? `<button class="btn sm" data-a="renewui" data-id="${p.id}">✍️ Renovar</button>` : ''}<button class="btn sm ghost" data-a="list" data-id="${p.id}">${p.listed ? 'Tirar da lista' : '🏷️ Listar p/ venda'}</button>${p.loan ? '' : `<button class="btn sm ghost" data-a="loanout" data-id="${p.id}">↗ Emprestar</button>`}<button class="btn sm red" data-a="release" data-id="${p.id}">Dispensar</button></div>`;
   else { const ask = askMe(p); act = `<div class="lab">Proposta (R$ milhões) ${p.club ? '• pedida ~' + money(ask) : '• jogador livre'}</div><div class="grid2"><input type="number" step="0.1" id="off" value="${p.club ? (Math.ceil(ask * 10) / 10) : 0}" ${p.club ? '' : 'disabled'}><select class="sel" id="yrs" style="max-width:100%"><option value="1">1 ano</option><option value="2">2 anos</option><option value="3" selected>3 anos</option><option value="4">4 anos</option></select></div>${mwTx(p)}<div class="sp"></div><div class="grid2"><button class="btn" data-a="buy" data-id="${p.id}"${p.club && !hum(p.club) && !mwNo(p, true) ? '' : ' style="grid-column:1/-1"'}>${p.club && hum(p.club) ? '📨 Mandar proposta' : '💼 Contratar'}</button>${p.club && !hum(p.club) && !mwNo(p, true) ? `<button class="btn ghost" data-a="loanin" data-id="${p.id}">🔁 Empréstimo (${money(plVal(p) * .1)})</button>` : ''}</div><div id="msg"></div>`; adv = rfAdvice(p) + ctBox(p); }
-  openModal(`${X()}<div class="cl">${ftFace(p, 84)}<div><h3 style="display:flex;align-items:center;gap:8px">${t ? crest(t, 28) : '<span>🆓</span>'}<span>${p.name}</span></h3><div class="mu">${POSN[p.pos]} • ${p.age} anos • ${t ? t.name + (mwBr(t) ? '' : ' • ' + mwFl(t, 11) + ' ' + mwNm(t)) : 'Sem clube'}${p.cp ? ' • ⭐ Seu jogador' : ''}</div></div></div>${adv}${mine ? ctMine(p) : ''}
+  openModal(`${X()}<div class="cl">${ftFace(p, 84)}<div><h3 style="display:flex;align-items:center;gap:8px">${t ? crest(t, 28) : '<span>🆓</span>'}<span>${p.name}</span></h3><div class="mu">${POSN[p.pos]} • ${p.age} anos • ${t ? t.name + (mwBr(t) ? '' : ' • ' + mwFl(t, 11) + ' ' + mwNm(t)) : 'Sem clube'}${p.cp ? ' • ⭐ Seu jogador' : ''}</div></div></div>${adv}${mine ? mrBox(p) + ctMine(p) : ''}
   <div class="grid3" style="margin:12px 0"><div class="tile"><b>${ov(p.ovr)}</b><span>Overall</span></div><div class="tile"><b class="gold">${p.pot}</b><span>Potencial</span></div><div class="tile"><b>${money(plVal(p))}</b><span>Valor</span></div><div class="tile"><b>${money(p.wage)}</b><span>Salário/ano</span></div><div class="tile"><b>${p.club ? p.contract + 'a' : '—'}</b><span>Contrato</span></div><div class="tile"><b>${p.inj ? '🏥 ' + p.inj + 's' : p.susp ? '🟥' : '✅'}</b><span>Situação</span></div></div>
   <div class="grid3" style="margin-bottom:8px"><div class="tile"><b>${p.a}</b><span>Jogos (temp.)</span></div><div class="tile"><b>${p.g}</b><span>Gols (temp.)</span></div><div class="tile"><b>${p.cg}</b><span>Gols (carreira)</span></div></div>
   <div class="grid3" style="margin-bottom:8px"><div class="tile"><b>${p.as || 0}</b><span>Assist. (temp.)</span></div><div class="tile"><b>${p.cas || 0}</b><span>Assist. (carreira)</span></div>${p.pos === 'GL' ? `<div class="tile"><b>${p.cs || 0}</b><span>Sem sofrer gol (temp.)</span></div>` : `<div class="tile"><b>${p.aw || 0}</b><span>Prêmios</span></div>`}</div>${p.pos === 'GL' && p.aw ? `<div class="mu" style="margin-bottom:6px">🏅 ${p.aw} prêmio(s) individual(is)</div>` : ''}${pmPlayer(p)}${G.mode ? '' : evBox(p)}<div class="lab">Atributos</div>${bars}${spark ? `<div class="lab">Evolução do overall</div>${spark}` : ''}<div class="sp"></div>${act}`);
@@ -11694,6 +11695,7 @@ function playDay(out, ev0, quick, show) {   // depois do dia: monta a fila de ja
   if (G.achQ && G.achQ.length) queue.push(achModal);
   if (G.sackMsg && !G.fired) queue.push(sackModal);
   if (G.jobNew) queue.push(jobsModal);
+  if (G.mrs && G.mrs.ev && !G.fired) queue.unshift(mrModal);   // multa rescisória (contratos.js)
   if (G.cotd) queue.push(cotDone);   // obra do centro de treinamento entregue
   let nx = 0; try { nx = xQueue(quick); } catch (e) { NWERR.push('times extras: ' + e.message); }   // jogos ao vivo do time feminino, da Kings League e da Seleção
   try { arCheck(); } catch (e) { NWERR.push('confrontos: ' + e.message); }
@@ -11747,7 +11749,7 @@ const A = {
   renewgo(d) { renew(+d.id, +$('#ry').value); closeModal(); },
   list(d) { const p = P(+d.id); p.listed = !p.listed; playerModal(p.id); },
   loanout(d) { const r = loanOut(+d.id); if (r) alert2(r); else closeModal(); },
-  release(d) { const p = P(+d.id); openModal(`${X()}<h3>Dispensar ${p.name}?</h3><div class="mu">Multa rescisória: <b class="red">${money(p.wage * Math.max(1, p.contract) * .5)}</b></div><div class="sp"></div><button class="btn red" style="width:100%" data-a="releasego" data-id="${p.id}">Confirmar dispensa</button>`); },
+  release(d) { const p = P(+d.id); openModal(`${X()}<h3>Dispensar ${p.name}?</h3><div class="mu">Metade dos salários que faltam, paga ao jogador: <b class="red">${money(p.wage * Math.max(1, p.contract) * .5)}</b></div><div class="sp"></div><button class="btn red" style="width:100%" data-a="releasego" data-id="${p.id}">Confirmar dispensa</button>`); },
   releasego(d) { const r = release(+d.id); if (r) alert2(r); else closeModal(); },
   acc(d) { const r = acceptOffer(+d.id); if (r) alert2(r); else render(); }, rej(d) { const o0 = G.offers.find(o => o.id === +d.id), p0 = o0 && P(o0.pid); if (o0 && p0 && T(o0.club)) { try { nwNow('uoffer_rej', { A: tmv(me()), B: tmv(T(o0.club)), P: p0.name, pos: NPOS[p0.pos], fee: money(o0.fee), $x: { pl: p0.id } }, 'mercado', [G.me, o0.club], 1); } catch (e) { } } G.offers = G.offers.filter(o => o.id !== +d.id); render(); },
   youthup() { if (cotOn()) return cotSecModal('bs'); const t = me(), c = 15 * t.youthLvl; if (t.money < c) return alert2('Orçamento insuficiente.'); fin('base', -c); t.youthLvl++; render(); },
@@ -13475,6 +13477,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="patrocinios.js"></script>
 <script src="reforcos.js"></script>
 <script src="contratacoes.js"></script>
+<script src="contratos.js"></script>
 <script src="livre.js"></script>
 <script src="elenco.js"></script>
 <script src="temporada.js"></script>
