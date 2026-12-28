@@ -14,8 +14,8 @@ const rfOut = p => rfCfg().no[p.id] === G.year;
 function rfBudget() {   // caixa que dá para gastar sem faltar dinheiro para as contas até o fim da temporada
   const t = me(), c = rfCfg(); let gap = 0, lr = 38;
   try {
-    const j = gesProj(), gate = t.attN ? t.attSum / t.attN * (t.price || 50) / 1e6 : Math.max(0, rvGate(t)) / 25 + t.cap * 20 / 1e6; lr = j.lr;
-    gap = Math.max(0, j.sal + j.viag + j.stad + j.cust - ((t.spon ? t.spon.val : 0) + tvRights(t)) / 38 * j.lr - gate * j.hm);
+    const j = gesProj(), av = blAvg(t), gate = av != null ? av : Math.max(0, rvGate(t)) / 25 + t.cap * 20 / 1e6; lr = j.lr;
+    gap = Math.max(0, j.sal + j.viag + j.stad + j.cust - ((t.spon ? t.spon.val : 0) + tvRights(t)) / 38 * j.lr - blLeft(j.lr) - gate * j.hm);
   } catch (e) { }
   const free = Math.max(0, t.money - gap); return { cash: t.money, gap, free, lr, v: free * c.b / 100 };
 }

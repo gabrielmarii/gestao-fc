@@ -2625,10 +2625,10 @@ const wxE = (w, x) => x && WX[w.k].x || WX[w.k].e;
 const wxP = w => w ? WX[w.k] : WX.sol;
 // torcida: quanto o mandante ganha com a casa cheia (ou perde com ela vazia), em pontos de força
 const pubPts = (fill, n) => R.clamp((fill - .62) * 4.5 + Math.log2(Math.max(500, n) / 22000) * .35, -2, 2);
-function pubOf(h, a, wx, prev) {   // público do clube mandante; prev = previsão (sem a variação do dia)
+function pubOf(h, a, wx, prev) {   // público do clube mandante; prev = evento do calendário, na previsão (sem a variação do dia)
   const w = wxP(wx).att; let fill, boo = 0;
-  if (h.id === G.me && !G.mode && !G.on) { fill = attendance(h, a, prev ? 0 : 1) / h.cap * w; boo = G.board.fans < 30 ? 1 : 0; }
-  else fill = R.clamp((.3 + h.rep * .0034 + a.rep * .0022 + (prev ? 0 : R.f(-.12, .12))) * w, .08, 1);
+  if (h.id === G.me && !G.mode && !G.on) { fill = attendance(h, a, prev ? { ev: prev } : null) / h.cap * w; boo = G.board.fans < 30 ? 1 : 0; }
+  else fill = R.clamp((.3 + h.rep * .0034 + a.rep * .0022 + (prev ? 0 : R.f(-.12, .12))) * w * (G.on && hum(h.id) ? blOnFill(h, a, prev || G.cal[G.ci]) : 1), .08, 1);
   const n = Math.round(h.cap * fill); return { n, f: Math.round(fill * 100), pts: ambOn('c') ? pubPts(fill, n) - (boo ? 1.2 : 0) : 0, boo };
 }
 function ambMatch(h, a, opt) {   // condições de uma partida entre clubes (simMatch)
@@ -2639,7 +2639,7 @@ function ambMatch(h, a, opt) {   // condições de uma partida entre clubes (sim
 }
 function ambPrev(nm) {   // previsão do próximo jogo do clube, para a tela inicial
   const h = T(nm.h), a = T(nm.a), yth = YOUTH.includes(nm.k), wx = wxAt(matchLoc(nm), nm.ev.date);
-  return { wx, x: yth, pub: yth ? null : nm.arena ? { neu: 1 } : (p => { if (nm.k === 'fr') p.n = Math.round(p.n * .55); return p; })(pubOf(h, a, wx, 1)) };
+  return { wx, x: yth, pub: yth ? null : nm.arena ? { neu: 1 } : (p => { if (nm.k === 'fr') p.n = Math.round(p.n * .55); return p; })(pubOf(h, a, wx, nm.ev)) };
 }
 const ambWxTx = w => w ? `${WX[w.k].i} ${WX[w.k].n}, ${w.t}°C` : '';
 const ambPubTx = p => !p ? '' : p.cl ? '🔒 Portões fechados' : p.neu ? (p.n ? '👥 ' + p.n.toLocaleString('pt-BR') + ' • ' : '👥 ') + 'torcida dividida' : p.n ? `👥 ${p.n.toLocaleString('pt-BR')}${p.f && !p.fr ? ` (${p.f}%)` : ''}` : '';
@@ -2985,12 +2985,9 @@ function chargeTrip(m, res, me, opp) {
 
 function pushNews(text, type) { G.news.unshift({ d: G.date, text, type: type || 'club' }); if (G.news.length > 80) G.news.length = 80; }
 const payroll = t => t.squad.reduce((s, id) => s + P(id).wage, 0);
-function attendance(me, opp, nz) {   // nz = 0: sem a variação do dia (previsão)
-  const form = formScore();
-  const demand = me.pop * .006 + .25 + opp.rep * .002 + form * .06 + (G.board.fans - 50) * .001;
-  const el = R.clamp(1.6 - me.price / (50 + me.pop * .6), .25, 1.05);
-  const fill = R.clamp(demand * el + R.f(-.03, .03) * (nz == null ? 1 : nz), .12, 1);
-  return Math.round(me.cap * fill);
+function attendance(me, opp, nz) {   // nz = { ev }: previsão, sem a variação do dia
+  const ev = nz && nz.ev || G.cal[G.ci], f = blFill(me, opp, ev);   // bilheteria.js; nz.ev: jogo da previsão
+  return Math.round(me.cap * R.clamp(f + (nz ? 0 : R.f(-.03, .03)), .03, 1));
 }
 const keepRes = () => {   // últimos jogos da temporada que acabou, para o painel não ficar vazio na virada; sqP: jogos oficiais resumidos, para as sequências (sequencias.js) emendarem de um ano no outro
   if (!(G.mlog || []).length) return;
@@ -3007,7 +3004,7 @@ function userResult(res, compName, round, div, fr) {
   const m = { date: G.cal[G.ci].date, comp: compName, round, h: res.h, a: res.a, hg: res.hg, ag: res.ag, pen: res.pen, r, home }; if (res.neu) m.neu = 1;
   if (fr) {   // amistoso: só renda de bilheteria (público menor); não mexe em torcida, diretoria, retrospecto nem média de público
     m.fr = true; G.mlog.unshift(m); chargeTrip(m, res, me, opp);
-    if (home) { const att = Math.round((res.pub && res.pub.n || attendance(me, opp)) * .55); if (res.pub) { res.pub.n = att; res.pub.fr = 1; } m.att = att; res.att = att; fin('ing', att * me.price / 1e6); fin('stad', -(me.cap * 10 / 1e6)); }
+    if (home) { const att = Math.round((res.pub && res.pub.n || attendance(me, opp)) * .55); if (res.pub) { res.pub.n = att; res.pub.fr = 1; } m.att = att; res.att = att; const b = blRev(me, opp, att, G.cal[G.ci]); m.rev = res.rev = b.rev; res.soc = b.m; fin('ing', b.rev); fin('stad', -(me.cap * 10 / 1e6)); }
     return m;
   }
   G.mlog.unshift(m); chargeTrip(m, res, me, opp);
@@ -3022,11 +3019,11 @@ function userResult(res, compName, round, div, fr) {
   res.ev.filter(e => e.vk === 'an' || e.vk === 'pen' || e.vk === 'pm').slice(0, 2).forEach(e => pushNews('VAR em ' + T(res.h).name + ' x ' + T(res.a).name + ': ' + (e.vk === 'an' ? 'gol de ' + e.name + ' (' + T(e.team).name + ') anulado por ' + e.why : 'pênalti para o ' + T(e.team).name + ' por ' + e.why + (e.vk === 'pen' ? ', convertido por ' : ', perdido por ') + e.name) + ', aos ' + e.m + "'.", 'result'));
   // finanças da partida
   if (home && !res.neu) {
-    const att = res.pub && res.pub.n || attendance(me, opp); m.att = att; const rev = att * me.price / 1e6;
+    const att = res.pub && res.pub.n || attendance(me, opp); m.att = att; const b = blRev(me, opp, att, G.cal[G.ci]), rev = m.rev = res.rev = b.rev; res.soc = b.m;
     fin('ing', rev); fin('stad', -(me.cap * 20 / 1e6)); me.attSum = (me.attSum || 0) + att; me.attN = (me.attN || 0) + 1;
-    res.att = att;
+    res.att = att; if (!EUBT) blAfter(me, opp, G.cal[G.ci]);
   }
-  try { csAdd(m, home && !res.neu ? m.att * me.price / 1e6 : 0); } catch (e) { }
+  try { csAdd(m, home && !res.neu ? m.rev : 0); } catch (e) { }
   return m;
 }
 
@@ -9613,7 +9610,7 @@ function csInit() {   // cria (ou completa, em save antigo) as estatísticas ger
   const c = G.cs = Object.assign(csZ(), { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t0: h.length ? h[0].year : G.year, from: h.length ? G.year : null, ws: 0, bws: 0, unb: 0, bunb: 0, big: null, byc: {}, clubs: {}, s: csZ(), prev: [] });
   // save antigo: os jogos oficiais desta temporada estão em G.mlog; das temporadas anteriores ficam o histórico (títulos, posições) e as vitórias
   const me = T(G.me);
-  (G.mlog || []).filter(m => !m.fr && !m.yth).slice().reverse().forEach(m => csAdd(m, m.att && me ? m.att * me.price / 1e6 : 0));
+  (G.mlog || []).filter(m => !m.fr && !m.yth).slice().reverse().forEach(m => csAdd(m, m.rev != null ? m.rev : m.att && me ? m.att * me.price / 1e6 : 0));
   if (c.from) { c.wins0 = Math.max(0, (st.wins || 0) - c.v); c.bws = Math.max(c.bws, st.bws || 0); c.bunb = Math.max(c.bunb, st.bunb || 0); }
   c.prev = pfLoad().filter(x => x.id !== c.id);
   if (c.from) { try { csRecover(); } catch (e) { c.rcv = -1; } }
@@ -10465,7 +10462,7 @@ function baseHist() {
 // ---------- FINANÇAS ----------
 function pFin() {
   const u = ui(), sb = u.sub.fin, t = me(); let b = '';
-  const L = G.ledger; const names = { ing: 'Ingressos', spon: 'Patrocínio', tv: 'Direitos de TV', prem: 'Premiações', vend: 'Vendas/Empréstimos', comp: 'Compras/Multas', sal: 'Salários', viag: 'Viagens/Hospedagem', stad: 'Estádio', cust: 'Custeio do clube', cot: 'Comissão técnica', base: 'Base/Obras', jus: 'Tribunais/Multas (STJD)' };
+  const L = G.ledger; const names = { ing: 'Ingressos', soc: 'Sócio-torcedor', spon: 'Patrocínio', tv: 'Direitos de TV', prem: 'Premiações', vend: 'Vendas/Empréstimos', comp: 'Compras/Multas', sal: 'Salários', viag: 'Viagens/Hospedagem', stad: 'Estádio', cust: 'Custeio do clube', cot: 'Comissão técnica', base: 'Base/Obras', jus: 'Tribunais/Multas (STJD)' };
   if (sb === 'gas') b = pGastos();
   else if (sb === 'log') b = pLog();
   else if (sb === 'jur') b = pJur();
@@ -10477,16 +10474,12 @@ function pFin() {
       + panel('Receitas e Despesas', '📊', Object.keys(names).map(k => { const v = L[k] || 0; return `<div class="att"><div><div style="display:flex;justify-content:space-between"><span>${names[k]}</span><b class="${v < 0 ? 'red' : 'neon'}">${money(v)}</b></div><div class="bar ${v < 0 ? 'low' : ''}"><i style="width:${Math.abs(v) / mx * 100}%"></i></div></div></div>`; }).join(''))
       + panelNP('Folha salarial', '👥', `<table class="tbl">${t.squad.map(P).sort((a, b) => b.wage - a.wage).slice(0, 10).map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${p.name}</td><td>${pp(p.pos)}</td><td>${money(p.wage)}/ano</td><td>${p.contract}a</td></tr>`).join('')}</table><div class="pb mu" style="font-size:12px">Total anual: <b class="gold">${money(payroll(t))}</b> • TV: ${money(tvRights(t))} • Patrocínio: ${money(t.spon.val)}</div>`);
   } else if (sb === 'est') {
-    const avg = t.attN ? Math.round(t.attSum / t.attN) : 0; const ls = G.mlog.filter(m => m.att).slice(0, 6);
-    b = panel('Estádio e Torcida', '🏟️', `<div class="grid3"><div class="tile"><b>${(t.cap / 1000).toFixed(1).replace('.', ',')}k</b><span>Capacidade</span></div><div class="tile"><b>${Math.round(t.pop)}</b><span>Popularidade</span></div><div class="tile"><b>${avg ? Math.round(avg / t.cap * 100) + '%' : '—'}</b><span>Ocupação média</span></div></div><div class="lab">${t.arena}</div>
-    <div class="lab">Preço do ingresso: <b class="gold" id="pv">R$${t.price}</b></div><input type="range" min="15" max="250" step="5" value="${t.price}" data-c="price"><div class="mu" style="font-size:12px">Preço alto reduz o público; preço baixo enche o estádio mas rende menos por jogo.</div>
-    <div class="sp"></div><button class="btn gold sm" data-a="expand">Ampliar +2.000 lugares (${money(2 * 3.2 * (1 + t.cap / 60000))})</button>`)
-      + panelNP('Últimos públicos', '🎟️', `<div class="pb">${ls.map(m => `<div class="att"><div><div style="display:flex;justify-content:space-between"><span>vs ${tn(m.a)}</span><span>${m.att.toLocaleString('pt-BR')}</span></div><div class="bar"><i style="width:${m.att / t.cap * 100}%"></i></div></div><b>${Math.round(m.att / t.cap * 100)}%</b></div>`).join('') || '<span class="mu">Sem jogos em casa ainda.</span>'}</div>`);
+    b = blPanel();   // bilheteria.js
   } else {
     b = panel('Patrocinador atual', '🤝', `<div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:18px">${nwe(t.spon.name)}</b><div class="mu">Bônus por título: ${money(t.spon.bonus)}</div></div><div class="num gold" style="font-size:26px">${money(t.spon.val)}/ano</div></div>`)
       + panelNP(OF_LIB ? 'Propostas de patrocínio <span style="margin-left:6px">' + mwFl(t, 12) + '</span>' : 'Propostas de patrocínio', '📝', G.sponOffers.map((o, i) => `<div class="rowb" style="cursor:default"><div class="g"><b>${nwe(o.name)}</b><div><small>Fixo ${money(o.val)}/ano • Bônus de título ${money(o.bonus)}</small></div></div><button class="btn sm" data-a="spon" data-i="${i}">Assinar</button></div>`).join(''));
   }
-  return subs([['gas', '💸 Gastos'], ['log', '🗺️ Logística']].concat(cotOn() ? [['cot', '👔 Comissão e CT']] : [], [['res', 'Balanço'], ['est', 'Estádio'], ['spon', 'Patrocínio'], ['jur', '⚖️ Jurídico' + (tbOn(G.me) || jd().cs.some(c => c.c === G.me && c.st === 'den' && !c.def) ? ' (!)' : '')]]), sb, 'fin') + b;
+  return subs([['gas', '💸 Gastos'], ['log', '🗺️ Logística']].concat(cotOn() ? [['cot', '👔 Comissão e CT']] : [], [['res', 'Balanço'], ['est', '🎟️ Estádio e sócios'], ['spon', 'Patrocínio'], ['jur', '⚖️ Jurídico' + (tbOn(G.me) || jd().cs.some(c => c.c === G.me && c.st === 'den' && !c.def) ? ' (!)' : '')]]), sb, 'fin') + b;
 }
 
 // ---------- JOGADOR CRIADO ----------
@@ -11026,7 +11019,7 @@ function liveMatch(out) {
     const rd = out.results.find(x => x.cont && CONTN[x.cont] === m.comp) || out.results.find(x => !x.cup && !x.cont && x.div === lkey(me())) || out.results.find(x => x.cup);
     const others = rd ? rd.rr.filter(x => x.h !== G.me && x.a !== G.me).map(x => `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:13px"><span>${T(x.h).short}</span><b>${x.hg} x ${x.ag}${x.pen ? ' (pên ' + x.pen[0] + '-' + x.pen[1] + ')' : ''}</b><span>${T(x.a).short}</span></div>${koSub(x)}`).join('') : '';
     $('#ctl').innerHTML = EI(mmBtn()) + '<button class="btn" style="flex:1" data-a="close">Continuar</button>'; $('#post').innerHTML = `<div style="text-align:center;font-family:Rajdhani,'Arial Narrow',system-ui,sans-serif;font-size:26px;font-weight:700;margin:8px 0">${mine}${r.pen ? `<div class="mu" style="font-size:14px">Pênaltis: ${r.pen[0]} x ${r.pen[1]}</div>` : ''}</div>
-    ${res(s.poss, 100 - s.poss).replace('%L', 'Posse %')}${res(s.shH, s.shA).replace('%L', 'Finalizações')}${res(s.onH, s.onA).replace('%L', 'No alvo')}${res(s.fH, s.fA).replace('%L', 'Faltas')}${varCount(evs) ? `<div class="mu" style="text-align:center">🖥️ Revisões do VAR: ${varCount(evs)}</div>` : ''}${r.att || (r.pub && r.pub.n) ? `<div class="mu" style="text-align:center">Público: ${(r.att || r.pub.n).toLocaleString('pt-BR')}</div>` : ''}${moEnd(r)}${hmEnd()}
+    ${res(s.poss, 100 - s.poss).replace('%L', 'Posse %')}${res(s.shH, s.shA).replace('%L', 'Finalizações')}${res(s.onH, s.onA).replace('%L', 'No alvo')}${res(s.fH, s.fA).replace('%L', 'Faltas')}${varCount(evs) ? `<div class="mu" style="text-align:center">🖥️ Revisões do VAR: ${varCount(evs)}</div>` : ''}${r.att || (r.pub && r.pub.n) ? `<div class="mu" style="text-align:center">Público: ${(r.att || r.pub.n).toLocaleString('pt-BR')}${blEnd(r)}</div>` : ''}${moEnd(r)}${hmEnd()}
     ${others ? `<div class="lab">Outros resultados</div>${others}` : ''}<div class="sp"></div>`;
     if (dz) dzEnd(dz, [r.hg, r.ag], r.pen || r.ko && r.ko.p); else SM.end(smWin([r.hg, r.ag]));
   };
@@ -11208,7 +11201,7 @@ function liveCoach(it) {
   };
   const overH = () => { const g = [sc[my], sc[opF]], pn = !ko && res && res.pen, r = pn ? (pn[my] > pn[opF] ? 'V' : 'D') : g[0] > g[1] ? 'V' : g[0] < g[1] ? 'D' : 'E';
     return `<div class="lvres">${r === 'V' ? '<span class="neon">VITÓRIA!</span>' : r === 'D' ? '<span class="red">DERROTA</span>' : '<span class="gold">EMPATE</span>'}${pn ? `<div class="mu" style="font-size:14px">Pênaltis: ${pn[0]} x ${pn[1]}</div>` : ''}</div>`; };
-  const overF = () => { const at = res && res.att || pub && pub.n; return (at && !ambPubTx(pub) ? `<div class="mu" style="text-align:center;margin-top:6px">Público: ${at.toLocaleString('pt-BR')}</div>` : '') + (res && res.mor || '') + (res && res.oth ? `<div class="lab">Outros resultados</div>${res.oth}` : ''); };
+  const overF = () => { const at = res && res.att || pub && pub.n; return (at && !ambPubTx(pub) ? `<div class="mu" style="text-align:center;margin-top:6px">Público: ${at.toLocaleString('pt-BR')}${blEnd(res)}</div>` : res && res.rev ? `<div class="mu" style="text-align:center;margin-top:6px">${blEnd(res).slice(3)}</div>` : '') + (res && res.mor || '') + (res && res.oth ? `<div class="lab">Outros resultados</div>${res.oth}` : ''); };
   const askH = () => { if (ask.lj) return ljHtml(ask, min); const q = LV_Q[ask.ty]; return `<div class="lvq"><small>${q.mine ? 'LANCE DECISIVO' : 'PERIGO'} • ${min}'</small><h4>${q.n}</h4><p>${ask.tx}</p><div class="lvo">${q.o.concat(ask.jg ? enyBt(ask.jg) : []).map((o, i) => `<button data-a="lvans" data-i="${i}"><kbd>${i + 1}</kbd>${o}</button>`).join('')}</div><div class="lvt"><i style="animation-duration:${LV_ASK}s"></i></div><div class="mu" style="font-size:12px">Sem resposta, o auxiliar decide por você.</div></div>`; };
   const pan = () => {
     const el = $('#lvp'); if (!el) return; el.classList.toggle('ask', !!ask);
@@ -11379,7 +11372,7 @@ function liveCoach(it) {
     S.pl[c.key] = { g, ev, st: s2, hl: c.hl, al: c.al, amb, sb }; over = true; res = {};
     if (last) { let r = {}; try { r = lvCommit(); } catch (e) { NWERR.push('comando técnico: ' + e.message + ' ' + (e.stack || '').split('\n')[1]); LVS = null; }
       const z = u ? r.user && r.user.res : (r.xs || []).find(q => q.ns === x.ns && q.H.n === x.H.n && q.A.n === x.A.n);
-      if (z) { res.ko = u ? z.ko : koX(z); res.pen = res.ko ? res.ko.p : z.pen; res.att = z.att; if (u) { res.top = lvTop(z); res.mor = moEnd(z); } }
+      if (z) { res.ko = u ? z.ko : koX(z); res.pen = res.ko ? res.ko.p : z.pen; res.att = z.att; res.rev = z.rev; res.soc = z.soc; if (u) { res.top = lvTop(z); res.mor = moEnd(z); } }
       res.oth = u ? lvOth(r, u.m) : z ? (typeof z.others === 'function' ? z.others() : z.others || []).map(m => lvRow(m[0], m[2] + ' x ' + m[3], m[1])).join('') : '';
       if (res.pen) logs.unshift(`<div><b>90'</b>🥅 Disputa de pênaltis: ${res.pen[0]} x ${res.pen[1]}</div>`); }
     koUp(res.ko, sc, nK, 1); logs.unshift(`<div><b>90'</b>🏁 Fim de jogo</div>`); if (pc) pc.end(); const mn = $('#mn'); if (mn) mn.textContent = 'Fim'; const d = $('#lvdw'); if (d) d.hidden = true;
@@ -11908,7 +11901,6 @@ const C = {
   ccont(v) { ui().ccont = v; render(); }, h2h(v) { ui().h2h = +v; render(); }, h2hf(v) { ui().h2hf = v; render(); }, champ(v) { ui().champ = v; render(); }, awy(v) { ui().awy = +v; render(); }, cdiv(v) { ui().cdiv = +v; ui().rnd = null; render(); }, rnd(v) { ui().rnd = +v; render(); },
   sort(v) { ui().sort = v; ui().sortD = 0; render(); }, form(v) { const t = me(); t.form = v; t.lineup = autoLineup(t, v); render(); },
   mk(v, el) { const k = el.dataset.k; if (k === 'sort') ui().mk.d = 0; ui().mk[k] = ['ovr', 'age'].includes(k) ? +v : v; render(); },
-  price(v) { me().price = +v; const e = $('#pv'); if (e) e.textContent = 'R$' + v; },
   cname(v) { G.coach.name = v.replace(/[<>&"'`\\]/g, '').trim() || G.coach.name; }, diff(v) { G.diff = +v; },
   pcoach(v) { pick.coach = v; }, pdiff(v) { pick.diff = +v; }, psort(v) { pick.sort = v; startScreen(); }, pinj(v, el) { pick.inj = injClean(v); if (el && v !== '' && String(pick.inj) !== String(v).trim()) el.value = pick.inj; injSync(); }, pq(v) { pick.q = v; startFilter(); },
   cpname(v) { if (cpD) cpD.name = v; },
@@ -12005,7 +11997,7 @@ Object.assign(A, {
 });
 document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t || !A[t.dataset.a]) return; A[t.dataset.a](t.dataset, e); });
 document.addEventListener('change', e => { const t = e.target.closest('[data-c]'); if (t && C[t.dataset.c]) C[t.dataset.c](t.value, t); });
-document.addEventListener('input', e => { const t = e.target.closest('[data-c="price"]'); if (t) C.price(t.value); const p = e.target.closest('[data-c="pq"],[data-c="pcoach"],[data-c="cpname"],[data-c="cpage"],[data-c="cpat"],[data-c="cpovr"],[data-c="cppot"],[data-c="pinj"]'); if (p) C[p.dataset.c](p.value, p); });
+document.addEventListener('input', e => { const p = e.target.closest('[data-c="pq"],[data-c="pcoach"],[data-c="cpname"],[data-c="cpage"],[data-c="cpat"],[data-c="cpovr"],[data-c="cppot"],[data-c="pinj"]'); if (p) C[p.dataset.c](p.value, p); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && (saveT || svPl) && G) save(true); });
 window.addEventListener('pagehide', () => { if ((saveT || svPl) && G) save(true); });
 // ---------- FUTEBOL FEMININO E KINGS LEAGUE: telas ----------
@@ -13477,6 +13469,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="ligas-dados.js"></script>
 <script src="ligas.js"></script>
 <script src="rivais.js"></script>
+<script src="bilheteria.js"></script>
 <script src="base-real.js"></script>
 <script src="evolucao.js"></script>
 <script src="comissao.js"></script>
