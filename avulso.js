@@ -3,12 +3,12 @@
 //   'c' clubes (G.mode = 'av'): o mundo inteiro roda ao fundo, com calendário, sorteios e vagas de verdade, mas só os jogos da competição param para você;
 //   'f' femininas (G.mode = 'fem' com G.av): Brasileirão Feminino e as três copas;
 //   'l' ligas e copas que não existem na carreira (G.mode = 'cc' com G.lx): regras em ligas.js, clubes em ligas-dados.js;
-//   's' seleções (G.mode = 'sel'): Copa do Mundo, Finalíssima, Copa América, Eurocopa, Eliminatórias, Olimpíadas e Copa Feminina, com qualquer seleção.
+//   's' seleções (G.mode = 'sel'): Copa do Mundo, Finalíssima, Copa América, Eurocopa, Eliminatórias, Olimpíadas, Copa Feminina e as de base (base-selecoes.js), com qualquer seleção.
 // Estado em G.av: { k: competição, f: família, my: seu time, ed: edições, done: resumo da edição que acabou, ... }.
 // Saves: um por competição, no IndexedDB 'gestaofc-avulso'; os resumos da lista ficam no localStorage (AVX).
 const AVX = 'gestaofc5_avx', AVLS = 'gestaofc5_av_', AVDBN = 'gestaofc-avulso';
 const AVG = [['BR', 'Brasil', ['liga', 'b', 'c', 'd', 'copa', 'ne', 'verde', 'ss', 'sup']], ['UF', 'Estaduais', UFK], ['SA', 'América do Sul', ['lib', 'sula', 'rec']], ['EU', 'Europa', LGS.concat(['ucl', 'uel', 'uecl', 'usup', 'facup', 'eflc', 'csh', 'cdr', 'sesp', 'cit', 'sita', 'dfb', 'dfls', 'cdf', 'tdc'])], ['E2', 'Europa: 2ª divisão', ['zENG', 'zESP', 'zITA', 'zGER', 'zFRA']], ['WD', 'Mundo', ['mund', 'inter']], ['AS', 'Ásia', ['acle', 'acl2']], ['AF', 'África', ['cafcl', 'cafcc']], ['CN', 'Concacaf', ['ccc', 'cac']], ['OC', 'Oceania', ['ofcp', 'ofcl']],
-  ['SE', 'Seleções', ['wc', 'fz', 'ca', 'euro', 'elim', 'oly', 'wwc']], ['FE', 'Feminino', ['fem', 'wbr', 'fcb', 'flib', 'fmund', 'wwc', 'wucl', 'wENG', 'wESP', 'wGER', 'wFRA', 'wITA']], ['BS', 'Base', ['cop', 'sub20', 'sub17', 'copa20', 'copa17', 'copa15', 'sup20', 'sup17', 'lib20', 'int20', 'uyl']], ['KL', 'Kings League', ['kl']]];
+  ['SE', 'Seleções', ['wc', 'fz', 'ca', 'euro', 'elim', 'oly', 'wwc']], ['FE', 'Feminino', ['fem', 'wbr', 'fcb', 'flib', 'fmund', 'wwc', 'wucl', 'wENG', 'wESP', 'wGER', 'wFRA', 'wITA']], ['BS', 'Base', ['cop', 'sub20', 'sub17', 'copa20', 'copa17', 'copa15', 'sup20', 'sup17', 'lib20', 'int20', 'rec20', 'uyl']], ['KL', 'Kings League', ['kl']]];
 const AVY = { sup: 2028, rec: 2028, mund: 2029, wc: 2030, ca: 2028, euro: 2028, fz: 2030, oly: 2028, fmund: 2028 };   // primeira edição, quando não é 2027
 const AVPR = { lib: ['libp'], sula: ['sulap'], b: ['bpo'] };   // fases que o motor guarda como competição à parte
 const AVLG = Object.assign({ liga: 1, b: 2, c: 3, d: 4 }, Object.fromEntries(LGS.map(l => [l, l])));
@@ -231,13 +231,13 @@ const AVNP = {
   no: [['Erik', 'Lars', 'Magnus', 'Mikkel', 'Jonas', 'Emil', 'Henrik', 'Oskar', 'Anders', 'Kasper', 'Sander', 'Viktor'], ['Hansen', 'Larsen', 'Nilsen', 'Andersen', 'Berg', 'Lindqvist', 'Jensen', 'Olsen', 'Eriksson', 'Holm', 'Dahl', 'Virtanen', 'Nyström', 'Haugen', 'Sigurdsson', 'Lund']]
 };
 const AVNG = { af: 'Senegal,Nigéria,Gana,Costa do Marfim,Mali,Camarões,Zâmbia,África do Sul,Malawi', as: 'Coreia do Sul,Coreia do Norte,China,Vietnã,Filipinas', no: 'Dinamarca,Noruega,Suécia,Islândia,Finlândia' };
-const avFemN = () => G.av.k === 'wwc';
+const avFemN = () => G.av.k === 'wwc' || !!(SJ[G.av.k] && SJ[G.av.k].w);
 function avSquad(n) {   // convocados fictícios com nomes do idioma do país; no feminino, inicial e sobrenome para as seleções de fora
   const inL = o => Object.keys(o).find(k => o[k].split(',').includes(n)), a = inL(AVNG), b = inL(AVNM), po = a ? AVNP[a] : NM[b || 'x'], used = new Set(), ro = ['G', 'G', 'G'].concat(Array(8).fill('D'), Array(7).fill('M'), Array(5).fill('A')), W = { A: 3, M: 1.6, D: .5, G: .03 };
   return ro.map(p => { let s, i = 0; do { s = avFemN() ? (n === 'Brasil' ? R.pick(FNF) + ' ' + R.pick(LN) : R.pick([...'ABCEHIJKLMNRST']) + '. ' + R.pick(po[1])) : R.pick(po[0]) + ' ' + R.pick(po[1]); } while (used.has(s) && i++ < 60); used.add(s); return { n: s, w: W[p], p }; });
 }
 const avO = () => G.av.k === 'oly' ? G.olyCur : (G.nt || {})[G.av.k];
-const avSelS = n => { const O = G.av.k === 'elim' ? null : avO(); return O && O.s[n] && !(n === 'Brasil' && G.av.k !== 'oly' && G.av.k !== 'wwc') ? O.s[n] : natBase(n); };
+const avSelS = n => { const O = G.av.k === 'elim' ? null : avO(); return O && O.s[n] && !(n === 'Brasil' && G.av.k !== 'oly' && G.av.k !== 'wwc' && !SJ[G.av.k]) ? O.s[n] : SJ[G.av.k] ? sjBase(G.av.k, n) : natBase(n); };
 const AVED = ['03-25', '03-30', '06-08', '09-05', '10-10', '11-14'];   // datas das Eliminatórias: 6 rodadas por ano, nos 3 anos antes da Copa
 function avBuildS() {
   const v = G.av, k = v.k, y = G.year; v.r = 0; v.repl = null;
@@ -249,18 +249,18 @@ function avBuildS() {
 function avPrepS(k) {
   const nm = avCoach(), y = AVY[k] || 2027, dm = { id: 1, name: '', short: '', money: 0, rep: 50, ext: true, foreign: true, squad: [], tl: [], h2h: {} }; let s = 84, a = null, u = null;
   G = { v: 16, year: 2027, nid: 1, players: {}, teams: [], hist: {}, sc: {}, cx: {}, coach: { name: nm, rep: 70, hist: [] }, diff: 1, news: [], free: [], ledger: {}, ui: {} };
-  if (k !== 'wwc') { mkClubs(); s = selStr(); const by = l => l.map(x => ({ n: x.n, w: x.w, p: x.w === 3 ? 'A' : x.w === 1.6 ? 'M' : x.w === .5 ? 'D' : 'G' })); a = by(selNames(0)); u = by(selNames(1)); }
+  if (k !== 'wwc' && (!SJ[k] || k === 'pre')) { mkClubs(); s = selStr(); const by = l => l.map(x => ({ n: x.n, w: x.w, p: x.w === 3 ? 'A' : x.w === 1.6 ? 'M' : x.w === .5 ? 'D' : 'G' })); a = by(selNames(0)); u = by(selNames(1)); }
   G = { mode: 'sel', v: 1, year: y, date: y + '-01-02', diff: 1, teams: [dm], me: 1, players: {}, news: [], nw: [], nwId: 0, ledger: {}, coach: { name: nm, rep: 70, hist: [] }, xt: { ps: { fem: 0, kl: 0, sel: 0 }, log: [], auto: 0 }, sel: null, selS: s, selBR: a && { a, u }, av: { k, f: 's', my: null, ed: [] }, ui: {} };
   avBuildS();
 }
-function avNextS() { G.year = G.av.k === 'elim' ? G.elim.W + 1 : G.year + 4; delete G.elim; avBuildS(); }
+function avNextS() { G.year = SJ[G.av.k] ? ntNext(G.av.k) : G.av.k === 'elim' ? G.elim.W + 1 : G.year + 4; delete G.elim; avBuildS(); }
 function avStepS(ev) { G.year = +ev.date.slice(0, 4); if (ev.type === 'el') elimRound(G.elim, false); else if (ev.type === 'oly') olyPlay(ev); else ntPlay(ev); }
 function avMatchS(ev) {
   const my = G.av.my, has = p => p && (p[0] === my || p[1] === my);
   if (ev.type === 'el') { const m = G.elim.fix[ev.i].find(has); return m ? { h: m[0], a: m[1], lb: (ev.i + 1) + 'ª rodada' } : null; }
-  const O = avO(); if (O.done) return null; const tl = t => t ? { h: t.a, a: t.b, lb: ev.type === 'oly' ? OLYST[ev.stage] : ev.k === 'wwc' ? wwKO(O.y)[ev.stage] : NTKO[ev.k][ev.stage], ar: t.c || '' } : null;
+  const O = avO(); if (O.done) return null; const tl = t => t ? { h: t.a, a: t.b, lb: t.lb ? t.lb : ev.type === 'oly' ? OLYST[ev.stage] : ev.k === 'wwc' ? wwKO(O.y)[ev.stage] : NTKO[ev.k][ev.stage], ar: t.c || '' } : null;
   if (ev.phase === 'p') { const t = O.po && !O.po[0].w && O.po.find(x => has([x.a, x.b])); return t ? { h: t.a, a: t.b, lb: 'Repescagem' } : null; }
-  if (ev.phase === 'g') { for (let g = 0; g < O.groups.length; g++) { const m = ev.k === 'wwc' ? O.groups[g].fx.find(f => f[2] === ev.date && !f[4] && has(f)) : O.stage === 'g' && O.groups[g].fx[ev.md].find(has); if (m) return { h: m[0], a: m[1], lb: 'Grupo ' + WWL[g], ar: ev.k === 'wwc' ? m[3] : '' }; } return null; }
+  if (ev.phase === 'g') { for (let g = 0; g < O.groups.length; g++) { const m = ev.k === 'wwc' ? O.groups[g].fx.find(f => f[2] === ev.date && !f[4] && has(f)) : O.stage === 'g' && O.groups[g].fx[ev.md].find(has); if (m) return { h: m[0], a: m[1], lb: SJ[ev.k] ? sjGn(ev.k, g) : 'Grupo ' + WWL[g], ar: ev.k === 'wwc' ? m[3] : '' }; } return null; }
   if (ev.type === 'oly' ? O.ko.length !== ev.stage : O.stage !== ev.stage) return null; return tl(O.ties.find(t => !t.w && has([t.a, t.b]) && (ev.k !== 'wwc' || t.d === ev.date)));
 }
 function avFzIn(n) {   // Finalíssima: a seleção escolhida entra como campeã da copa do continente dela, disputada de novo até ela vencer
@@ -269,14 +269,14 @@ function avFzIn(n) {   // Finalíssima: a seleção escolhida entra como campeã
 }
 function avSwapIn(n) {   // seleção que não estava classificada entra no lugar da mais fraca da mesma confederação (ou da mais fraca de todas)
   const O = avO(), all = O.groups.flatMap(g => g.t.map(r => r.n)); if (all.includes(n) || (O.po && O.po.some(t => t.a === n || t.b === n))) return;
-  const k_ = G.av.k, cf = x => k_ === 'wwc' ? WWCF(x) : x === 'Brasil' ? 'CS' : NCF[x] || (OLYX.find(o => o[0] === x) || [])[2], s = x => avSelS(x), c = all.filter(x => x !== O.host && !(O.sede || '').includes(x) && !(k_ === 'euro' && (EUHOST[O.y] || []).includes(x)) && x !== 'Brasil').sort((a, b) => s(a) - s(b)), o = c.find(x => cf(x) === cf(n)) || c[0];
+  const k_ = G.av.k, cf = x => SJ[k_] ? sjCf(k_, x) : k_ === 'wwc' ? WWCF(x) : x === 'Brasil' ? 'CS' : NCF[x] || (OLYX.find(o => o[0] === x) || [])[2], s = x => avSelS(x), c = all.filter(x => x !== O.host && !(O.sede || '').includes(x) && !(k_ === 'euro' && (EUHOST[O.y] || []).includes(x)) && x !== 'Brasil').sort((a, b) => s(a) - s(b)), o = c.find(x => cf(x) === cf(n)) || c[0];
   O.groups.forEach(g => { g.t.forEach(r => { if (r.n === o) r.n = n; }); g.fx.forEach(md => (Array.isArray(md[0]) ? md : [md]).forEach(p => { if (p[0] === o) p[0] = n; if (p[1] === o) p[1] = n; })); });
-  O.s[n] = G.av.k === 'wwc' ? WWS[n] : natBase(n) - (G.av.k === 'oly' ? 5 : 0); delete O.s[o]; G.av.repl = o;
+  O.s[n] = SJ[k_] ? sjBase(k_, n) : G.av.k === 'wwc' ? WWS[n] : natBase(n) - (G.av.k === 'oly' ? 5 : 0); delete O.s[o]; G.av.repl = o;
 }
 const AV_S = {
   mine: avMineX(avMatchS), next: avNextX(avMatchS), rdy: avRdyX, slice() { avAfterX(avRunX()); },
-  lb() { const v = G.av, ev = v.q[v.r]; if (!ev) return ''; if (ev.type === 'el') return (ev.i + 1) + 'ª rodada'; const O = avO(); return ev.phase === 'p' ? 'Repescagem' : ev.phase === 'g' ? 'Fase de grupos' : ev.type === 'oly' ? OLYST[ev.stage] : ev.k === 'wwc' ? wwKO(O.y)[ev.stage] : NTKO[ev.k][ev.stage]; },
-  alive() { const my = G.av.my; if (G.av.k === 'elim') return !G.elim.done; const O = avO(); if (O.done) return false; if (O.po && !O.po[0].w && O.po.some(t => t.a === my || t.b === my)) return true; if (O.ko.length || O.ties.length) return O.ties.some(t => (t.a === my || t.b === my) && (!t.w || t.w === my)) || (O.pend || []).includes(my); return O.groups.some(g => g.t.some(r => r.n === my)); },
+  lb() { const v = G.av, ev = v.q[v.r]; if (!ev) return ''; if (ev.type === 'el') return (ev.i + 1) + 'ª rodada'; const O = avO(); return SJ[ev.k] ? sjSt(ev) : ev.phase === 'p' ? 'Repescagem' : ev.phase === 'g' ? 'Fase de grupos' : ev.type === 'oly' ? OLYST[ev.stage] : ev.k === 'wwc' ? wwKO(O.y)[ev.stage] : NTKO[ev.k][ev.stage]; },
+  alive() { const my = G.av.my; if (G.av.k === 'elim') return !G.elim.done; const O = avO(); if (SJ[G.av.k]) return sjVivo(O, my); if (O.done) return false; if (O.po && !O.po[0].w && O.po.some(t => t.a === my || t.b === my)) return true; if (O.ko.length || O.ties.length) return O.ties.some(t => (t.a === my || t.b === my) && (!t.w || t.w === my)) || (O.pend || []).includes(my); return O.groups.some(g => g.t.some(r => r.n === my)); },
   champ() {
     if (G.av.k === 'elim') { if (!G.elim.done) return null; const s = elimStand(G.elim); return [s[0], s[1]]; } const O = avO(); if (!O.done) return null;
     if (G.av.k === 'oly') { const r = G.oly[G.oly.length - 1]; return [r.champ, r.silver]; } return [O.champ, O.vice];
@@ -284,10 +284,10 @@ const AV_S = {
   fase() { const my = G.av.my; if (G.av.k === 'elim') { const E = G.elim, p = elimStand(E).indexOf(my) + 1; return p + 'º lugar • ' + (E.q.includes(my) ? 'classificada para a Copa' : 'fora da Copa'); } const O = avO(); if (O.po && O.po.some(t => (t.a === my || t.b === my) && t.w && t.w !== my)) return 'Repescagem'; return O.brRes === 'Final' ? 'Vice-campeã' : O.brRes; },
   top: () => null,
   teams() {
-    const k = G.av.k, O = avO(); let l; if (k === 'elim') l = CSN; else if (k === 'ca') l = O.groups.flatMap(g => g.t.map(r => r.n)); else if (k === 'euro') l = euPool().map(x => x[0]);
+    const k = G.av.k, O = avO(); let l; if (k === 'elim') l = CSN; else if (SJ[k] && SJ[k].f === 'cm') l = sjPool(k).map(x => x[0]); else if (k === 'ca' || SJ[k]) l = O.groups.flatMap(g => g.t.map(r => r.n)); else if (k === 'euro') l = euPool().map(x => x[0]);
     else if (k === 'fz') return ['euro', 'ca'].flatMap(c => ntRecY(c, O.y - 2).groups.flatMap(g => g.t.map(r => ({ id: r[0], n: r[0], s: Math.round(natBase(r[0])), u: [O.ties[0].a, O.ties[0].b].includes(r[0]) ? `Campeã da ${NTN[c]} ${O.y - 2}` : `Entra como campeã da ${NTN[c]}` })))); else if (k === 'wwc') l = O.po ? O.groups.flatMap(g => g.t.map(r => r.n)).filter(n => !/ ou /.test(n)).concat(O.po.flatMap(t => [t.a, t.b])) : Object.keys(WWS); else l = ['Brasil'].concat(NATS.map(n => n[0]), OLYX.map(n => n[0]));
     const on = O && new Set(O.groups.flatMap(g => g.t.map(r => r.n)));
-    return l.map(n => ({ id: n, n, s: Math.round(O && O.s[n] ? avSelS(n) : k === 'wwc' ? WWS[n] : natBase(n)), u: !on || on.has(n) ? (on && k !== 'elim' ? 'Classificada' : '') : O.po && O.po.some(t => t.a === n || t.b === n) ? 'Joga a repescagem' : 'Entra como convidada' }));
+    return l.map(n => ({ id: n, n, s: Math.round(O && O.s[n] ? avSelS(n) : SJ[k] ? sjBase(k, n) : k === 'wwc' ? WWS[n] : natBase(n)), u: !on || on.has(n) ? (on && k !== 'elim' ? 'Classificada' : '') : O.po && O.po.some(t => t.a === n || t.b === n) ? 'Joga a repescagem' : 'Entra como convidada' }));
   },
   take(n) {
     const v = G.av; v.my = n; if (v.k === 'fz') { avFzIn(n); const O = avO(); O.br = true; O.brRes = 'Final'; } else if (v.k !== 'elim') { avSwapIn(n); const O = avO(); O.br = true; O.brRes = 'Fase de grupos'; }
@@ -295,9 +295,9 @@ const AV_S = {
     if (n === 'Brasil' && G.selBR) G.selP = G.selBR; else if (!G.selP || v.pn !== n) { const a = avSquad(n); G.selP = { a, u: a }; } v.pn = n;
   },
   view: avViewS,
-  team() { const u = G.av.k === 'oly' ? G.selP.u : G.selP.a, N = { G: 'Goleiros', D: 'Defensores', M: 'Meio-campo', A: 'Ataque' }, fe = avFemN(); if (fe) N.G = 'Goleiras', N.D = 'Defensoras'; return `<div class="g2">${panel('Convocação', '👥', `<div class="cl">${avCr(G.av.my, 40)}<b>${avTn(G.av.my)}</b>${ov(Math.round(avSelS(G.av.my)))}</div>${['G', 'D', 'M', 'A'].map(p => { const l = u.filter(x => x.p === p); return l.length ? `<div class="lab">${N[p]}</div><div style="font-size:14px">${l.map(x => nwe(x.n)).join(', ')}</div>` : ''; }).join('')}`)}${panel('Postura', '🧠', `<div class="mu" style="font-size:13px;margin-bottom:8px">A escalação é automática. Você escolhe a postura antes do jogo e decide os lances durante a partida.</div>${xPsSel('sel')}`)}</div>`; }
+  team() { const u = G.av.k === 'oly' || G.av.k === 'pre' ? G.selP.u : G.selP.a, N = { G: 'Goleiros', D: 'Defensores', M: 'Meio-campo', A: 'Ataque' }, fe = avFemN(); if (fe) N.G = 'Goleiras', N.D = 'Defensoras'; return `<div class="g2">${panel('Convocação', '👥', `<div class="cl">${avCr(G.av.my, 40)}<b>${avTn(G.av.my)}</b>${ov(Math.round(avSelS(G.av.my)))}</div>${['G', 'D', 'M', 'A'].map(p => { const l = u.filter(x => x.p === p); return l.length ? `<div class="lab">${N[p]}</div><div style="font-size:14px">${l.map(x => nwe(x.n)).join(', ')}</div>` : ''; }).join('')}`)}${panel('Postura', '🧠', `<div class="mu" style="font-size:13px;margin-bottom:8px">A escalação é automática. Você escolhe a postura antes do jogo e decide os lances durante a partida.</div>${xPsSel('sel')}`)}</div>`; }
 };
-function avViewS() { return G.av.k === 'wc' ? cmTabs(avViewS0, [['tab', 'Jogos e grupos'], ['art', 'Artes']]) : G.av.k === 'ca' ? kaTabs(avViewS0, [['tab', 'Jogos e grupos'], ['art', 'Artes']]) : G.av.k === 'fz' ? fzView() : G.av.k === 'oly' ? ogView() : avViewS0(); }
+function avViewS() { return SJ[G.av.k] ? (G.av.repl ? `<div class="msg" style="margin:0 16px 10px">${nwe(G.av.my)} entrou como convidada no lugar de ${nwe(G.av.repl)}.</div>` : '') + sjJogos(avO(), G.av.my) : G.av.k === 'wc' ? cmTabs(avViewS0, [['tab', 'Jogos e grupos'], ['art', 'Artes']]) : G.av.k === 'ca' ? kaTabs(avViewS0, [['tab', 'Jogos e grupos'], ['art', 'Artes']]) : G.av.k === 'fz' ? fzView() : G.av.k === 'oly' ? ogView() : avViewS0(); }
 function avViewS0() {   // grupos, chaves e campeãs de qualquer torneio de seleções, com a sua em destaque
   const v = G.av, k = v.k, my = v.my, me_ = m => m[0] === my || m[1] === my ? 'me' : '';
   const T_ = L => `<table class="tbl">${L.map(m => `<tr class="${me_(m)}"><td class="l" style="text-align:right;width:40%">${m[5] === m[0] && m[5] ? `<b class="gold">${m[0]}</b>` : m[0]} ${flag(m[0])}</td><td class="num"><b>${m[2] == null ? 'x' : m[2] + ' x ' + m[3]}</b>${m[4] ? `<div class="mu" style="font-size:11px">pên. ${m[4][0]}-${m[4][1]}</div>` : ''}</td><td class="l" style="width:40%">${flag(m[1])} ${m[5] === m[1] && m[5] ? `<b class="gold">${m[1]}</b>` : m[1]}</td></tr>`).join('')}</table>`;
