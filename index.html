@@ -31,8 +31,8 @@
 })();
 </script>
 <meta name="description" content="Comande um clube do Brasil ou da Europa: escalação, mercado, base, Séries A a D, Copa do Brasil, Libertadores e Champions League. Grátis, funciona offline.">
-<meta name="theme-color" content="#0A100D">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2348E8">
+<meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1496,42 +1496,29 @@ i.cr{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;pla
 .mvd{position:absolute;right:6px;top:-9px;z-index:3;padding:1px 7px;border-radius:9px;font:700 13px/1.35 var(--disp);color:#04140a;background:#5fe39a;pointer-events:none}.mvd.dn{color:#fff;background:#d8443c}
 .mvc{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}.mvc i{position:absolute;width:8px;height:13px;border-radius:1px}
 .mvs{position:absolute;inset:0;z-index:-1;pointer-events:none}
-</style></head><body>
+</style><link rel="stylesheet" href="album.css"></head><body>
 <style id="spcss">
-#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(120% 80% at 50% 115%,#0f3a22 0,#0A100D 62%);color:#EAF2ED;font-family:var(--disp);cursor:pointer;-webkit-user-select:none;user-select:none;transition:opacity .45s ease,transform .45s ease}
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 7px 7px,#1B3BCB 3px,transparent 3.5px) 0 0/16px 16px,#2348E8;color:#fff;font-family:Album2,Inter,sans-serif;cursor:pointer;-webkit-user-select:none;user-select:none;transition:opacity .45s ease,transform .45s ease}
 #splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
-#splash .spl{position:absolute;top:-30%;width:38vmax;height:150%;background:linear-gradient(180deg,rgba(255,255,230,.20),rgba(255,255,230,0) 70%);filter:blur(10px);opacity:0;transform-origin:50% 0;animation:spBeam 2.4s ease-out .1s forwards}
-#splash .spl.l{left:-14vmax;--r0:-38deg;--r1:-16deg}#splash .spl.r{right:-14vmax;--r0:38deg;--r1:16deg}
-#splash .spf{position:absolute;left:50%;bottom:-8vmin;width:150vmin;height:56vmin;transform:translateX(-50%) perspective(60vmin) rotateX(58deg);opacity:.55}
-#splash .spf path,#splash .spf circle,#splash .spf rect{fill:none;stroke:#2DD36F;stroke-width:1.4;stroke-dasharray:900;stroke-dashoffset:900;animation:spDraw 1.6s ease-out .15s forwards}
-#splash .spc{position:relative;display:flex;flex-direction:column;align-items:center}
-#splash .spb{width:54px;height:54px;margin-bottom:-6px;animation:spBall 1.15s cubic-bezier(.3,.6,.4,1) both}
-#splash .spb svg{width:100%;height:100%;animation:spRoll 1.15s linear both}
-#splash .splg{width:92px;height:92px;border-radius:26px;background:var(--logo) center/cover;box-shadow:0 0 0 1px rgba(45,211,111,.45),0 0 46px rgba(45,211,111,.45);opacity:0;transform:scale(.4);animation:spPop .55s cubic-bezier(.2,1.5,.4,1) .95s forwards}
-#splash h2{margin:16px 0 0;font-size:44px;font-weight:700;letter-spacing:.09em;line-height:1;white-space:nowrap}
-#splash h2 i{display:inline-block;font-style:normal;opacity:0;transform:translateY(18px);animation:spUp .4s ease-out forwards;animation-delay:calc(1.15s + var(--i)*45ms)}
-#splash h2 i.g{color:#2DD36F}
-#splash .sps{margin-top:8px;font:500 13px var(--ui);letter-spacing:.22em;text-transform:uppercase;color:#9BB0A5;opacity:0;animation:spFade .5s ease-out 1.65s forwards}
-#splash .spbar{width:180px;height:4px;margin-top:26px;border-radius:4px;background:#1F2D26;overflow:hidden}
-#splash .spbar b{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#1FA855,#2DD36F,#F0BE4B);box-shadow:0 0 12px #2DD36F;animation:spBar 2.3s cubic-bezier(.4,.1,.3,1) .15s forwards}
-#splash .spk{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));font:500 12px var(--ui);color:#62776C;opacity:0;animation:spFade .4s ease-out .9s forwards}
-@keyframes spBeam{0%{opacity:0;transform:rotate(var(--r0))}35%{opacity:1}100%{opacity:.75;transform:rotate(var(--r1))}}
-@keyframes spDraw{to{stroke-dashoffset:0}}
-@keyframes spBall{0%{transform:translate(-46vw,-38vh) scale(.6)}45%{transform:translate(-12vw,0) scale(1)}62%{transform:translate(-5vw,-9vh)}78%{transform:translate(0,0)}88%{transform:translate(0,-2.5vh)}100%{transform:translate(0,0)}}
-@keyframes spRoll{to{transform:rotate(720deg)}}
-@keyframes spPop{to{opacity:1;transform:scale(1)}}
-@keyframes spUp{to{opacity:1;transform:none}}
+/* o espaço vazio da página do álbum, onde a figurinha é colada */
+#splash .spv{position:relative;width:176px;height:201px;border:3px dashed rgba(255,255,255,.55);border-radius:8px}
+#splash .splg{position:absolute;inset:-16px -14px;background:url(figurinha.svg) center/contain no-repeat;opacity:0;transform:translate(34vw,-46vh) rotate(38deg) scale(1.5);animation:spCola .75s cubic-bezier(.3,.7,.3,1) .35s forwards}
+#splash h2{margin:30px 0 0;font:400 38px/1 Album,'Arial Black',sans-serif;color:#FFD21F;text-shadow:0 4px 0 #0E1547;white-space:nowrap;opacity:0;animation:spUp .4s ease-out 1.15s forwards}
+#splash .sps{margin-top:14px;font:500 15px Album2,Inter,sans-serif;color:#fff;opacity:0;animation:spFade .4s ease-out 1.4s forwards}
+#splash .spc{display:flex;flex-direction:column;align-items:center}
+#splash .spbar{width:176px;height:8px;margin-top:26px;border-radius:3px;background:#fff;padding:2px}
+#splash .spbar b{display:block;height:100%;width:0;border-radius:1px;background:#D91F3A;animation:spBar 2.3s cubic-bezier(.4,.1,.3,1) .15s forwards}
+#splash .spk{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));font:500 13px Album2,Inter,sans-serif;color:#D9E1FF;opacity:0;animation:spFade .4s ease-out .9s forwards}
+@keyframes spCola{0%{opacity:0}25%{opacity:1}72%{opacity:1;transform:translate(0,0) rotate(-5deg) scale(1.12)}100%{opacity:1;transform:none}}
+@keyframes spUp{from{transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes spFade{to{opacity:1}}
 @keyframes spBar{to{width:100%}}
-@media (prefers-reduced-motion:reduce){#splash *{animation-duration:1ms!important;animation-delay:0s!important}#splash .spb{display:none}#splash{transition:opacity .3s}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:1ms!important;animation-delay:0s!important}#splash{transition:opacity .3s}}
 </style>
 <div id="splash" role="img" aria-label="Gestão FC — carregando" hidden>
-<div class="spl l"></div><div class="spl r"></div>
-<svg class="spf" viewBox="0 0 300 120" aria-hidden="true"><rect x="10" y="5" width="280" height="110" rx="2"/><path d="M150 5V115"/><circle cx="150" cy="60" r="22"/><rect x="10" y="30" width="38" height="60"/><rect x="252" y="30" width="38" height="60"/></svg>
 <div class="spc">
-<div class="spb" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#F4F7F5" stroke="#0A100D" stroke-width="3"/><path d="M50 30L66 42L60 61H40L34 42Z" fill="#0A100D"/><path d="M50 30V8M66 42L88 34M60 61L73 82M40 61L27 82M34 42L12 34" stroke="#0A100D" stroke-width="3"/><path d="M38 6L50 8L62 6M90 46L88 34L80 22M80 88L73 82L62 92M38 92L27 82L20 88M10 46L12 34L20 22" fill="none" stroke="#0A100D" stroke-width="3"/></svg></div>
-<div class="splg"></div>
-<h2 aria-hidden="true"><i style="--i:0">G</i><i style="--i:1">E</i><i style="--i:2">S</i><i style="--i:3">T</i><i style="--i:4">Ã</i><i style="--i:5">O</i> <i class="g" style="--i:7">F</i><i class="g" style="--i:8">C</i></h2>
+<div class="spv" aria-hidden="true"><div class="splg"></div></div>
+<h2 aria-hidden="true">GESTÃO FC</h2>
 <div class="sps">Manager de futebol</div>
 <div class="spbar"><b></b></div>
 </div>
@@ -8480,6 +8467,7 @@ function crestSvg(t) {
   else if (tx) in_ = txt(cy, fs(tx.length) * (sh === 'T' || sh === 'D' ? .82 : 1));
   return `<g clip-path="url(#cr${sh})">${crestPat(p, c1, c2, c3, sh)}</g>${in_}<path d="${CRP[sh]}" fill="none" stroke="${oc}" stroke-width="4"/>`;
 }
+const fgr = t => `<span class="fgr" style="--fc:${t.c1}">${crest(t, 34)}</span>`;   // figurinha do clube (album.css)
 function crest(t, s = 40) {
   if (!t) return '';
   const key = (t.name || '') + '|' + t.c1 + '|' + t.c2 + '|' + t.short; const inner = _crc[key] || (_crc[key] = crestSvg(t));
@@ -8808,7 +8796,7 @@ function ofImg(url, n) {
   if (n.startsWith('c:')) return `<image href="${url}" width="40" height="40"/>`;
   return `<image href="${url}" x="0" y="2" width="100" height="106"/>`;
 }
-const ofGlow = n => { const x = OFX[n] || '', o = String(OFC[n])[0]; return n[1] === ':' ? (x.includes('g') ? ';filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff)' : '') : x.includes('g') || o === 'g' ? ';filter:drop-shadow(0 0 1px rgba(255,255,255,.75))' : o === 'd' ? ';filter:drop-shadow(0 0 1px rgba(0,0,0,.8))' : ''; };
+const ofGlow = n => { const x = OFX[n] || '', o = String(OFC[n])[0]; return n[1] === ':' ? (x.includes('g') ? ';filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff)' : '') + (/[gnbw]/.test(x) ? ';--clr:1' : '') : x.includes('g') || o === 'g' ? ';filter:drop-shadow(0 0 1px rgba(255,255,255,.75))' : o === 'd' ? ';filter:drop-shadow(0 0 1px rgba(0,0,0,.8))' : ''; };
 async function ofPng(b, n) {   // devolve um PNG transparente: recorta o fundo liso (k), clareia o que é escuro (n) e apara as sobras
   const x = OFX[n] || ''; if (!OFR.test(x)) return b;
   const im = await createImageBitmap(b), w = im.width, h = im.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
@@ -9146,7 +9134,7 @@ function ctxKey() {   // tema da tela: competição aberta (tela Competições) 
 function applyTheme(k) {
   const o = k && thOf(k), css = o ? o.css : ''; const de = document.documentElement;
   if (de.__th !== css) { de.__th = css; de.style.cssText = css; }
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', o ? o.bg : '#0A100D');
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', o ? o.bg : '#2348E8');
   if (typeof mnApply === 'function') mnApply(k);   // topo, abas e menu com a identidade do campeonato (menus.js)
 }
 // ---------- computador: telas largas e dicas de atalho (as teclas ficam no fim do arquivo) ----------
@@ -9165,7 +9153,7 @@ function sqCmp(k, d, S) {   // d = 1 inverte a ordem natural da coluna; empate d
 }
 const sortTh = (act, k, l, cur, d, S, c) => `<th class="${c || ''}${cur === k ? ' so' : ''}" data-a="${act}" data-k="${k}" title="Ordenar por ${S[k][0].toLowerCase()}">${l}${cur === k ? (S[k][2] ? 1 : 0) ^ (d ? 1 : 0) ? ' ▴' : ' ▾' : ''}</th>`;
 // ---------- modal ----------
-function openModal(html, k) { const o = k && thOf(k); $('#modal').innerHTML = EI(`<div class="ov" data-a="ovclose"><div class="sheet${html.includes('id="mn"') ? ' live' : ''}" id="sheet"${o ? ` style="${o.css}"` : ''}>${html}</div></div>`); }
+function openModal(html, k) { const o = k && thOf(k); $('#modal').innerHTML = EI(`<div class="ov" data-a="ovclose"><div class="sheet${html.includes('id="mn"') ? ' live' : o ? '' : ' pap'}" id="sheet"${o ? ` style="${o.css}"` : ''}>${html}</div></div>`); }
 function closeModal() { clearInterval(liveTimer); liveTimer = null; cpD = null; $('#modal').innerHTML = ''; render(); const f = queue.shift(); if (f) setTimeout(() => nextModal(f), 60); }
 function nextModal(f) {   // próxima janela da fila; se ela falhar ou não tiver o que mostrar, a fila segue em vez de travar a tela
   try { f(); } catch (e) { NWERR.push('janela: ' + e.message); $('#modal').innerHTML = ''; }
@@ -9495,7 +9483,7 @@ function tDash() {
   const news = slides.length ? `<div class="dcv dh-hd"><div class="hnt" id="hnt">${(ns > 1 ? slides.concat(slides[0]) : slides).map((n, i) => `<div class="hns${i % ns === hi ? ' on' : ''}"${i === ns && ns > 1 ? ' aria-hidden="true"' : ''} data-a="nws" data-id="${n.i}">${nwArt(n, true)}<div class="dcp"><b>${nwe(n.h)}</b><p>${nwe(n.b)}</p></div></div>`).join('')}</div>${slides.length > 1 ? `<div class="hnd">${slides.map((n, i) => `<button class="${i === hi ? 'on' : ''}" data-a="hndot" data-i="${i}" aria-label="Manchete ${i + 1} de ${slides.length}"></button>`).join('')}</div>` : ''}</div>`
     : '<div class="dcv dh-hd"><div class="dcp"><b>A imprensa ainda não tem assunto</b><p>Jogue a primeira partida para as manchetes aparecerem aqui.</p></div></div>';
   const nx = `<div class="dh-nx">${gsStrip()}</div>`;
-  const lr = dlRes(), rn = Math.min(lr.length, dlResN()), res = panelNP('Resultados', '🕑', rn ? `<div class="drw"><div class="drs">${Array.from({ length: rn }, (x, i) => dlResRow(lr[(DL.ri + i) % lr.length])).join('')}</div></div>` : '<div class="pb mu">Os resultados aparecem aqui depois da primeira partida.</div>', '<span data-a="mmlist" style="cursor:pointer;margin-right:14px">🎬 Lances</span><span data-a="dres" style="cursor:pointer">Ver no calendário</span>').replace('class="panel"', 'class="panel dh-rs"');
+  const lr = dlRes(), rn = Math.min(lr.length, dlResN()), res = panelNP('Resultados', '🕑', rn ? `<div class="drw"><div class="drs">${Array.from({ length: rn }, (x, i) => dlResRow(lr[(DL.ri + i) % lr.length])).join('')}</div></div>` : '<div class="pb mu">Os resultados aparecem aqui depois da primeira partida.</div>', '<span data-a="mmlist" style="cursor:pointer;margin-right:14px">🎬 Lances</span><span data-a="dres" style="cursor:pointer">Calendário</span>').replace('class="panel"', 'class="panel dh-rs"');
   const as = `<div class="dh-as"><div class="rw" data-a="tab" data-v="stats">${crest(t, 38)}<div><small>Seguidores</small><div class="fol"><b id="fol">${folNow(t).toLocaleString('pt-BR')}</b><span class="fdt"></span></div></div></div>${t.spon ? `<div class="rw" data-a="go" data-p="fin" data-f="spon"><span class="dsp">${nwe(t.spon.name)}</span><div><small>Patrocinador</small>${money(t.spon.val)}/ano</div></div>` : ''}<div class="bt"><button class="btn sm" data-a="go" data-p="squad" data-s="lineup">📋 Escalação</button><button class="btn sm" data-a="go" data-p="squad" data-s="market">🔁 Mercado</button></div></div>`;
   const al = ban + cmFaixa() + kaFaixa() + fzFaixa() + ogFaixa() + (G.fired || sl[1] !== 'red' ? '' : sackPanel());
   return (al ? `<div class="dal">${al}</div>` : '') + `<div class="dh"><div class="dh-l">${club}${scPainel()}</div>${tab}<div class="dh-n">${news}${sqPainel()}</div>${nx}<div class="dh-sd">${res}${as}</div></div>`;
@@ -10459,7 +10447,7 @@ function pFin() {
   else if (sb === 'res') {
     const inc = Object.entries(L).filter(([k, v]) => v > 0).reduce((s, [, v]) => s + v, 0), exp = Object.entries(L).filter(([k, v]) => v < 0).reduce((s, [, v]) => s + v, 0);
     const mx = Math.max(1, ...Object.values(L).map(Math.abs));
-    b = panel('Resumo Financeiro', '💰', `<div class="grid2"><div class="tile"><b class="gold">${money(t.money)}</b><span>Saldo atual</span></div><div class="tile"><b style="color:${inc + exp >= 0 ? '#2DD36F' : '#EF5B5B'}">${money(inc + exp)}</b><span>Resultado da temporada</span></div><div class="tile"><b class="neon">${money(inc)}</b><span>Receitas</span></div><div class="tile"><b class="red">${money(exp)}</b><span>Despesas</span></div></div>${G.inj ? `<div class="mu" style="font-size:12px;margin-top:8px">💰 Injeção de capital no início da carreira: <b class="gold">${money(G.inj)}</b></div>` : ''}`)
+    b = panel('Resumo Financeiro', '💰', `<div class="grid2"><div class="tile"><b class="gold">${money(t.money)}</b><span>Saldo atual</span></div><div class="tile"><b style="color:${inc + exp >= 0 ? 'var(--ok)' : 'var(--da)'}">${money(inc + exp)}</b><span>Resultado da temporada</span></div><div class="tile"><b class="neon">${money(inc)}</b><span>Receitas</span></div><div class="tile"><b class="red">${money(exp)}</b><span>Despesas</span></div></div>${G.inj ? `<div class="mu" style="font-size:12px;margin-top:8px">💰 Injeção de capital no início da carreira: <b class="gold">${money(G.inj)}</b></div>` : ''}`)
       + panel('Receitas e Despesas', '📊', Object.keys(names).map(k => { const v = L[k] || 0; return `<div class="att"><div><div style="display:flex;justify-content:space-between"><span>${names[k]}</span><b class="${v < 0 ? 'red' : 'neon'}">${money(v)}</b></div><div class="bar ${v < 0 ? 'low' : ''}"><i style="width:${Math.abs(v) / mx * 100}%"></i></div></div></div>`; }).join(''))
       + panelNP('Folha salarial', '👥', `<table class="tbl">${t.squad.map(P).sort((a, b) => b.wage - a.wage).slice(0, 10).map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${p.name}</td><td>${pp(p.pos)}</td><td>${money(p.wage)}/ano</td><td>${p.contract}a</td></tr>`).join('')}</table><div class="pb mu" style="font-size:12px">Total anual: <b class="gold">${money(payroll(t))}</b> • TV: ${money(tvRights(t))} • Patrocínio: ${money(t.spon.val)}</div>`);
   } else if (sb === 'est') {
@@ -11644,7 +11632,7 @@ function startScreen() {
     <div class="tl2 mu" style="margin-top:6px">${t.ext ? 'Liga fechada, sem rebaixamento. As vagas na Champions League, Europa League e Conference League vêm da sua posição final na liga, e os campeões europeus disputam o Mundial de Clubes.' : t.div === 3 ? 'Os 8 melhores da 1ª fase vão aos quadrangulares e 4 clubes sobem para a Série B. Os 4 últimos caem para a Série D.' : t.div === 4 ? 'Os 2 primeiros de cada um dos 8 grupos vão ao mata-mata e os 4 semifinalistas sobem para a Série C.' : 'Libertadores, Sul-Americana, Supercopa, Recopa, Mundial e Intercontinental dependem das vagas conquistadas.'}</div></div>`;
   };
   const rows = list.map(x => { const { t } = x, tg = startTag(t.div, M.rk[t.id]), on = pick.id === t.id, hit = !q || norm(t.name + ' ' + t.short + ' ' + t.uf).includes(q);
-    return `<div class="tm ${on ? 'on' : ''} ${hit ? '' : 'hid'}" data-a="pteam" data-id="${t.id}" data-n="${norm(t.name + ' ' + t.short + ' ' + t.uf)}"><div class="trow">${crest(t, 40)}<div class="g"><b>${t.name}</b><div class="mu" style="font-size:12px">${t.uf}${t.div === 4 ? ' • Grupo ' + M.gp[t.id] : ''} • <span class="star">${stars(t.rep)}</span></div><span class="tag ${tg[1]}">${tg[0]}</span></div><div class="tr"><span class="gold">${money(startMoney(t.rep))}</span><small>orçamento</small></div></div>${on && HS.det ? dets(x) : ''}</div>`; }).join('');
+    return `<div class="tm ${on ? 'on' : ''} ${hit ? '' : 'hid'}" data-a="pteam" data-id="${t.id}" data-n="${norm(t.name + ' ' + t.short + ' ' + t.uf)}"><div class="trow">${fgr(t)}<div class="g"><b>${t.name}</b><div class="mu" style="font-size:12px">${t.uf}${t.div === 4 ? ' • Grupo ' + M.gp[t.id] : ''} • <span class="star">${stars(t.rep)}</span></div><span class="tag ${tg[1]}">${tg[0]}</span></div><div class="tr"><span class="gold">${money(startMoney(t.rep))}</span><small>orçamento</small></div></div>${on && HS.det ? dets(x) : ''}</div>`; }).join('');
   const D = [['Fácil', 'Rivais mais fracos'], ['Normal', 'Equilíbrio'], ['Difícil', 'Rivais mais fortes']];
   const ncomp = Object.keys(COMPS).length;
   const ajp = `<div class="hsp"${HS.aj ? '' : ' hidden'}>  <div class="lab" style="margin-top:0">Nome do treinador</div><input type="text" id="coach" value="${pick.coach.replace(/"/g, '&quot;')}" maxlength="24" data-c="pcoach" autocomplete="off">
@@ -11666,7 +11654,7 @@ function startScreen() {
   <div class="srch"><input type="text" id="pq" placeholder="${typeof pick.div === 'string' ? 'Buscar clube ou país (ex.: Milan, Itália)' : 'Buscar clube ou estado (ex.: Bahia, SP)'}" value="${(pick.q || '').replace(/"/g, '&quot;')}" data-c="pq" autocomplete="off"></div>
   <select class="sel" data-c="psort" aria-label="Ordenar clubes">${[['rep', 'Força'], ['money', 'Orçamento'], ['az', 'A–Z']].map(([v, l]) => `<option value="${v}"${pick.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
   <div id="tlist">${rows}</div><div class="mu" id="tnone" style="text-align:center;padding:14px;${list.some(x => !q || norm(x.t.name + ' ' + x.t.short + ' ' + x.t.uf).includes(q)) ? 'display:none' : ''}">Nenhum clube encontrado nesta divisão.</div>
-  <div class="dock"><div>${crest(sel.t, 34)}<div class="g" style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sel.t.name}</b><small class="mu" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${DN[sel.t.div]} • Meta ${M.rk[sel.t.id]}º</small></div><button class="btn gold" style="font-size:16px;white-space:nowrap" data-a="start">⚽ Iniciar no Save ${SLOT}</button></div></div></div>`);
+  <div class="dock"><div>${fgr(sel.t)}<div class="g" style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sel.t.name}</b><small class="mu" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${DN[sel.t.div]} • Meta ${M.rk[sel.t.id]}º</small></div><button class="btn gold" style="font-size:16px;white-space:nowrap" data-a="start">⚽ Iniciar no Save ${SLOT}</button></div></div></div>`);
   window.scrollTo(0, y0);
 }
 function startFilter() {
