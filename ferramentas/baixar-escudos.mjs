@@ -19,6 +19,9 @@ const cut = (from, to) => {
 };
 const { OFC, ofUrl } = new Function(cut('const OFC = {', '\n};') + cut('function ofUrl(k) {', '\n}') + 'return { OFC, ofUrl };')();
 
+// Clubes acrescentados em clubes-br.js: o escudo é o último campo de cada linha.
+for (const l of readFileSync(new URL('../clubes-br.js', import.meta.url), 'utf8').split('`')[1].trim().split('\n')) { const c = l.split('|'); OFC[c[0]] = c[12]; }
+
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
 const have = {};   // nome sem extensão -> arquivo
@@ -42,7 +45,23 @@ async function get(j) {
 async function run(list, n, pause) { const q = [...list]; await Promise.all(Array.from({ length: n }, async () => { while (q.length && Date.now() < limit) { await get(q.shift()); await sleep(pause); } })); }
 
 const todo = jobs.filter(j => !have[j.id]), wiki = j => j.url.includes('wikimedia');
-await Promise.all([run(todo.filter(j => !wiki(j)), 6, 0), run(todo.filter(wiki), 1, 400)]);   // a Wikimedia limita rajadas: uma por vez
+// A Wikimedia limita rajadas: uma por vez em cada servidor e, quando ela pede para esperar (429), o servidor inteiro espera o tempo pedido.
+async function runWiki(list) {
+  const q = [...list], next = {}, host = j => new URL(j.url).host;
+  while (q.length && Date.now() < limit) {
+    const i = q.findIndex(j => (next[host(j)] || 0) <= Date.now()); if (i < 0) { await sleep(300); continue; }
+    const j = q.splice(i, 1)[0], h = host(j); next[h] = Date.now() + 1200;
+    try {
+      const r = await fetch(j.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; crest-fetch/1.0)' }, signal: AbortSignal.timeout(20000) });
+      const ext = EXT[(r.headers.get('content-type') || '').split(';')[0]];
+      if (r.ok && ext) { have[j.id] = `${j.id}.${ext}`; writeFileSync(join(dir, have[j.id]), Buffer.from(await r.arrayBuffer())); continue; }
+      j.err = 'HTTP ' + r.status; if (r.status !== 429 && r.status < 500) continue;
+      next[h] = Date.now() + (Number(r.headers.get('retry-after')) || 5) * 1000;
+    } catch (e) { j.err = e.message; }
+    j.t = (j.t || 0) + 1; if (j.t < 8) q.push(j);
+  }
+}
+await Promise.all([run(todo.filter(j => !wiki(j)), 6, 0), runWiki(todo.filter(wiki))]);
 
 const used = new Set(jobs.map(j => have[j.id]).filter(Boolean));
 for (const f of Object.values(have)) if (!used.has(f)) rmSync(join(dir, f));   // sobras de fichas antigas
