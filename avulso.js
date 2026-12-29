@@ -473,7 +473,7 @@ function avAct() {
 function avRender() {   // chamada por render() quando G.av existe
   if (G.av.f === 'c') avAs('me');
   const v = G.av, u = ui(), p = u.avp || 'home', y = window.scrollY, nv = [['home', '🏠', 'Início'], ['comp', '🏆', 'Tabela'], ['team', '👥', 'Meu time'], ['hist', '📜', 'Histórico'], ['set', '⚙️', 'Config.']];
-  APP().className = 'game';
+  APP().className = 'game' + (p === 'home' ? '' : ' hdc');
   APP().innerHTML = EI(`<div class="hd"><div class="top">${avCr(v.my, 68)}<div class="idt"><h1>${avTn(v.my)}</h1><div class="coach">${nwe(G.coach.name)} <i>•</i> <span>📅 ${fd(G.date)}</span></div></div></div>${mnAv()}</div><main class="pg pg-md">${{ home: avHome, comp: () => avF().view(), team: () => avF().team(), hist: avHist, set: avSet }[p]()}</main>` + avAct()
     + `<div class="nav n5">${nv.map(([q, i, l]) => `<div class="${p === q ? 'on' : ''}" data-a="avnav" data-p="${q}"><b>${i}</b>${l}</div>`).join('')}</div>`);
   applyTheme(avThm()); if (lastPage !== 'av' + p) { window.scrollTo(0, 0); lastPage = 'av' + p; } else window.scrollTo(0, y);

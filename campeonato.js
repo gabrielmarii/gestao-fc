@@ -277,7 +277,7 @@ function ccAct() {
 function ccRender() {   // chamada por render() quando G.mode = 'cc'
   const c = G.cc, u = ui(), p = u.ccp || 'home', y = window.scrollY; ccTheme(c.col);
   const nv = [['home', '🏠', 'Início'], ['tab', '🏆', 'Tabela'], ['team', '👥', 'Meu time'], ['stat', '📈', 'Números'], ['set', '⚙️', 'Config.']];
-  APP().className = 'game';
+  APP().className = 'game' + (p === 'home' ? '' : ' hdc');
   APP().innerHTML = EI(`<div class="hd"><div class="top">${ccTro(c.tro, 76)}<div class="idt"><h1>${nwe(c.name)}</h1><div class="coach">${c.ed}ª edição <i>•</i> <span>${ccStage()}</span></div><div class="cmp" data-a="ccexit">🏠 ${c.cl ? 'Times Clássicos' : 'Meus campeonatos'}</div></div></div></div><main class="pg pg-md">${{ home: ccHome, tab: ccTab, team: ccTeam, stat: ccStats, set: ccSet }[p]()}</main>` + ccAct()
     + `<div class="nav n5">${nv.map(([v, i, l]) => `<div class="${p === v ? 'on' : ''}" data-a="ccnav" data-p="${v}"><b>${i}</b>${l}</div>`).join('')}</div>`);
   applyTheme('cc'); if (lastPage !== 'cc' + p) { window.scrollTo(0, 0); lastPage = 'cc' + p; } else window.scrollTo(0, y);
