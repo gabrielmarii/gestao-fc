@@ -163,8 +163,6 @@ h1,h2,h3,.num{font-family:var(--disp);margin:0}
 .bcp{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border:1px solid var(--bd2);border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap;background:var(--s2);color:var(--tx2)}
 .bcp .ei{color:var(--tx3);width:12px;height:12px}
 .cl{display:flex;align-items:center;gap:8px}
-.h2h{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;align-items:center;text-align:center;gap:4px}
-.h2h .num{font-size:34px;font-weight:700}
 .form{display:flex;gap:5px}.form i{width:24px;height:24px;border-radius:8px;font:700 12px var(--disp);display:grid;place-items:center;border:1px solid}
 .form .V{background:var(--oks);border-color:var(--okb);color:var(--ok)}.form .E{background:var(--s3);border-color:var(--bd2);color:var(--tx2)}.form .D{background:var(--das);border-color:var(--dab);color:var(--da)}
 /* ----- navegação ----- */
@@ -3031,7 +3029,7 @@ function userResult(res, compName, round, div, fr) {
     return m;
   }
   G.mlog.unshift(m); chargeTrip(m, res, me, opp);
-  const hh = me.h2h[opp.id]; if (hh) { const k = gf > gc ? 'w' : gf === gc ? 'd' : 'l'; hh[k]++; hh.rec.unshift({ date: m.date, comp: compName, h: res.h, a: res.a, hg: res.hg, ag: res.ag }); if (hh.rec.length > 12) hh.rec.length = 12; }
+  const hh = me.h2h[opp.id]; if (hh) cfnAdd(hh, res, m);   // confrontos.js
   // torcida e diretoria
   const exp = me.rep - opp.rep; const surprise = r === 'V' ? (exp < -10 ? 1.5 : 0) : r === 'D' ? (exp > 10 ? -1.5 : 0) : 0;
   G.board.dir = R.clamp(G.board.dir + (r === 'V' ? 2.2 : r === 'E' ? -.2 : -3) + surprise, 0, 100);
@@ -9603,16 +9601,7 @@ function tNext() {
   const jn = (G.jobs || []).length + (G.selInv ? 1 : 0), ban = jn ? `<div class="msg ok" data-a="tab" data-v="jobs" style="cursor:pointer;margin:10px 16px 0">💼 Você tem ${jn} proposta(s) de emprego. Toque para ver.</div>` : '';
   return `${ban}${G.fired ? '' : sackPanel()}<div class="nx"><div class="c1">${tg(match, 'm1')}${tg(panelNP('Meu Elenco', '👥', el, 'Top 10'), 'sq')}</div><div class="c2">${quick.replace('class="grid3"', 'class="grid3 qk"')}${tg(clsP, 'cls')}${nwMini()}</div></div>`;
 }
-function tH2H() {
-  const u = ui(); const t = me(); const nm = nextUserMatch(true); let oid = u.h2h || (nm ? (nm.h === G.me ? nm.a : nm.h) : G.teams.find(x => x.id !== G.me).id);
-  const opp = T(oid), h = t.h2h[oid] || { w: 0, d: 0, l: 0, rec: [] }; const tot = h.w + h.d + h.l; const filt = u.h2hf || 'all';
-  const rec = h.rec.filter(r => filt === 'all' || (filt === 'home' ? r.h === G.me : r.a === G.me)).slice(0, 8);
-  const opts = G.teams.filter(x => { const gg = t.h2h[x.id] ? t.h2h[x.id].w + t.h2h[x.id].d + t.h2h[x.id].l : 0; return x.id !== G.me && (x.id === oid || gg > 0 || (!x.ext && !(x.div >= 3 && x.div !== t.div))); }).sort((a, b) => b.rep - a.rep).map(x => `<option value="${x.id}" ${x.id === oid ? 'selected' : ''}>${x.name}</option>`).join('');
-  return panel('Histórico de Confrontos', '📊', `<select class="sel" style="max-width:100%;width:100%;margin-bottom:10px" data-c="h2h">${opts}</select>
-  <div class="h2h"><div>${crest(t, 54)}<div class="tn"><b>${t.name}</b></div></div><div><div class="num neon">${h.w}</div><div class="mu">Vitórias</div></div><div><div class="num">${h.d}</div><div class="mu">Empates</div></div><div><div class="num" style="color:#ccc">${h.l}</div><div class="mu">Vitórias</div></div><div>${crest(opp, 54)}<div><b>${opp.name}</b></div></div></div><div class="mu" style="text-align:center;margin-top:6px">Total de jogos: ${tot}</div>`)
-    + panelNP('Últimos Confrontos', '🕑', `<div style="padding:8px 10px"><select class="sel" data-c="h2hf"><option value="all">Todos os Jogos</option><option value="home" ${filt === 'home' ? 'selected' : ''}>Em casa</option><option value="away" ${filt === 'away' ? 'selected' : ''}>Fora</option></select></div>
-  <table class="tbl"><tr><th>Data</th><th class="l">Competição</th><th>${t.short}</th><th>Placar</th><th>${opp.short}</th></tr>${rec.map(r => { const mh = r.h === G.me; return `<tr><td style="font-size:12px">${fd(r.date)}</td><td class="l" style="font-size:12px">${r.comp.replace('Brasileirão ', 'Brasileirão ')}</td><td>${crest(t, 22)}</td><td class="num" style="font-size:18px">${mh ? r.hg + ' - ' + r.ag : r.ag + ' - ' + r.hg}</td><td>${crest(opp, 22)}</td></tr>`; }).join('') || '<tr><td colspan=5 class="mu">Sem jogos.</td></tr>'}</table>`);
-}
+// tH2H (aba Confrontos): confrontos.js
 function titlesOf(t) { const c = {}; KEYS.forEach(k => { c[k] = []; }); t.tl.forEach(([y, k]) => { (c[k] = c[k] || []).push(y); }); for (const k in c) c[k].sort((a, b) => a - b); return c; }
 function tCamp() {
   const u = ui(), t = me(), c = titlesOf(t), KK = KEYS.concat(Object.keys(c).filter(k => !KEYS.includes(k))), IC = k => ICON[k] || compLogo(k) || '🏆'; const tot = KK.reduce((s, k) => s + c[k].length, 0);
@@ -11950,7 +11939,7 @@ function showMsg(r) {
 A.buy2 = function (d) { const id = [...document.querySelectorAll('[data-a=buy]')][0].dataset.id; showMsg(tryBuy(+id, +d.ask + .001, +$('#yrs').value, false)); };
 const C = {
   dg(v) { ui().dg = v; ui().rnd = null; render(); }, ary(v) { ui().ary = +v; render(); }, wcy(v) { ui().wcy = +v; render(); }, wwy(v) { ui().wwy = +v; render(); }, olyy(v) { ui().olyy = +v; render(); },
-  ccont(v) { ui().ccont = v; render(); }, h2h(v) { ui().h2h = +v; render(); }, h2hf(v) { ui().h2hf = v; render(); }, champ(v) { ui().champ = v; render(); }, awy(v) { ui().awy = +v; render(); }, cdiv(v) { ui().cdiv = +v; ui().rnd = null; render(); }, rnd(v) { ui().rnd = +v; render(); },
+  ccont(v) { ui().ccont = v; render(); }, champ(v) { ui().champ = v; render(); }, awy(v) { ui().awy = +v; render(); }, cdiv(v) { ui().cdiv = +v; ui().rnd = null; render(); }, rnd(v) { ui().rnd = +v; render(); },
   sort(v) { ui().sort = v; ui().sortD = 0; render(); }, form(v) { const t = me(); if (abOn()) delete abCfg().mn; t.form = v; t.lineup = autoLineup(t, v); if (abOn() && abCfg().fm) eaHold(t.lineup); render(); },
   mk(v, el) { const k = el.dataset.k; if (k === 'sort') ui().mk.d = 0; ui().mk[k] = ['ovr', 'age'].includes(k) ? +v : v; render(); },
   cname(v) { G.coach.name = v.replace(/[<>&"'`\\]/g, '').trim() || G.coach.name; }, diff(v) { G.diff = +v; },
@@ -13544,6 +13533,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="olimpiadas.js"></script>
 <script src="menus.js"></script>
 <script src="calendario.js"></script>
+<script src="confrontos.js"></script>
 <script src="sequencias.js"></script>
 <script src="extintos.js"></script>
 <script src="base-copas.js"></script>
