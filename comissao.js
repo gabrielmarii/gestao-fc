@@ -135,7 +135,7 @@ function cotWork() {   // obra em andamento
 }
 function cotSecRow(k) {
   const S = COT_S[k], l = cotLv(k), o = cotS().ob, mx = l >= 5, on = o && o.k === k;
-  return `<div class="rowb" data-a="cotsec" data-k="${k}"><span class="coti">${S.i}</span><div class="g"><b>${S.n}</b><div><small>Nível ${l}/5 • ${S.x}</small></div></div>${on ? '<span class="badge b-c">em obra</span>' : mx ? '<span class="badge b-c">máximo</span>' : `<button class="btn sm" data-a="cotsec" data-k="${k}">${money(cotCost(k))}</button>`}</div>`;
+  return `<div class="rowb" data-a="cotsec" data-k="${k}"><span class="coti">${S.i}</span><div class="g"><b>${S.n}</b><div><small>Nível ${l} de 5. ${S.x}</small></div></div>${on ? '<span class="badge b-c">em obra</span>' : mx ? '<span class="badge b-c">máximo</span>' : `<button class="btn sm" data-a="cotsec" data-k="${k}">${money(cotCost(k))}</button>`}</div>`;
 }
 function pCot() {
   const c = cotS(), E = cotEff(), t = me(), tl = [['📈', '+' + cotPc(E[0]), 'Evolução do elenco'], ['🛡️', '-' + cotPc(E[1]), 'Chance de lesão'], ['⏱️', '-' + cotPc(E[2]), 'Tempo parado'], ['🔋', '+' + cotPc(E[3]), 'Descanso']];
@@ -150,7 +150,7 @@ function pCot() {
     + panelNP('Jogadores machucados', '', inj.map(p => `<div class="rowb" data-a="player" data-id="${p.id}">${ftFace(p, 36)}<div class="g"><b>${p.name}</b> <small>${p.pos}</small></div><b class="red" style="font-size:13px;white-space:nowrap">${p.inj} ${p.inj === 1 ? 'semana' : 'semanas'}</b>${ov(p.ovr)}</div>`).join('') || '<div class="pb mu">Nenhum jogador machucado.</div>');
 }
 function cotBase() {   // quadro da aba Base
-  const l = cotLv('bs'), o = cotS().ob; return panel('Categorias de base', '', `<div class="grid2"><div class="tile"><b>Nível ${l}/5</b><span>Centro de formação</span></div><div class="tile"><button class="btn sm gold" data-a="cotsec" data-k="bs" ${l >= 5 || (o && o.k === 'bs') ? 'disabled' : ''}>${o && o.k === 'bs' ? 'Em obra' : l >= 5 ? 'Nível máximo' : 'Melhorar (' + money(cotCost('bs')) + ')'}</button></div></div>${o && o.k === 'bs' ? cotWork() : ''}<div class="mu" style="margin-top:8px;font-size:12px">Níveis maiores trazem promessas melhores e fazem elas evoluírem mais durante a temporada. Nos níveis 3 e 5 chega uma promessa a mais por ano.</div>`);
+  const l = cotLv('bs'), o = cotS().ob; return panel('Categorias de base', '', `<div class="grid2"><div class="tile"><b>${l} de 5</b><span>Centro de formação</span></div><div class="tile"><button class="btn sm gold" data-a="cotsec" data-k="bs" ${l >= 5 || (o && o.k === 'bs') ? 'disabled' : ''}>${o && o.k === 'bs' ? 'Em obra' : l >= 5 ? 'Nível máximo' : 'Melhorar (' + money(cotCost('bs')) + ')'}</button></div></div>${o && o.k === 'bs' ? cotWork() : ''}<div class="mu" style="margin-top:8px;font-size:12px">Níveis maiores trazem promessas melhores e fazem elas evoluírem mais durante a temporada. Nos níveis 3 e 5 chega uma promessa a mais por ano.</div>`);
 }
 const COT_X = {   // o que muda de um nível para o outro
   cp: l => `Evolução do elenco: <b>+${4 * l}%</b>`, ac: l => `Chance de lesão: <b>-${5 * l}%</b><br>Descanso: <b>+${4 * l}%</b>`, md: l => `Tempo parado: <b>-${6 * l}%</b>`,

@@ -197,3 +197,21 @@ html.land .dh-rs .ph .r .ei{display:none}html.land .dh-rs .ph h2{min-width:0;ove
 @media (min-width:900px){html.zz:not(.land) #app:has(>.start){max-width:920px}}
 /* rodapé do jogo no computador: escudo e logo maiores, para dar para ler (ver nitido.js) */
 @media (min-width:900px){html:not(.land) #app.game>.act>svg{width:40px;height:44px}html:not(.land) #app.game>.act .t .mu .clg{width:19px;height:19px}}
+
+/* números soltos viram ficha: quatro ou mais em linhas, até três em colunas; caixa só no que se toca */
+:is(#app main.pg,.sheet.pap,.start) :is(.grid2,.grid3,.grid4):has(>.tile):not(:has(>.tile:is([data-a],[data-d],:has(button)))){gap:0;margin-top:4px}
+:is(#app main.pg,.sheet.pap,.start) :is(.grid2,.grid3,.grid4):not(:has(>.tile:is([data-a],[data-d],:has(button))))>.tile{background:none;border:0;border-radius:0;padding:8px 6px;border-left:1px solid var(--bd2)}
+:is(#app main.pg,.sheet.pap,.start) :is(.grid2,.grid3,.grid4):not(:has(>.tile:is([data-a],[data-d],:has(button))))>.tile:first-child{border-left:0}
+:is(#app main.pg,.sheet.pap,.start) :is(.grid2,.grid3,.grid4):has(>.tile:nth-child(4)):not(:has(>.tile:is([data-a],[data-d],:has(button)))){grid-template-columns:1fr 1fr;column-gap:22px}
+:is(#app main.pg,.sheet.pap,.start) .grid2:has(>.tile:nth-child(4)):not(:has(>.tile:is([data-a],[data-d],:has(button)))){grid-template-columns:1fr}
+:is(#app main.pg,.sheet.pap,.start) :is(.grid2,.grid3,.grid4):has(>.tile:nth-child(4)):not(:has(>.tile:is([data-a],[data-d],:has(button))))>.tile{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border:0;border-bottom:1px solid var(--bd);text-align:left}
+:is(#app main.pg,.sheet.pap,.start) :is(.grid2,.grid3,.grid4):has(>.tile:nth-child(4)):not(:has(>.tile:is([data-a],[data-d],:has(button))))>.tile>b{font-size:16px;flex:none}
+:is(#app main.pg,.sheet.pap,.start) :is(.grid2,.grid3,.grid4):has(>.tile:nth-child(4)):not(:has(>.tile:is([data-a],[data-d],:has(button))))>.tile>span{font-size:13px;color:var(--tx2);line-height:1.3}
+/* botão, filtro e logo iguais em todas as telas, qualquer que seja o campeonato */
+#app.game main.pg.pg :is(.btn,.chip,.seg>div){border-radius:6px}
+.sheet.pap:not(.live,.cp,.jrs) .btn,#app.game main.pg.pg :is(input:not([type=range],[type=checkbox]),select,textarea),.sheet.pap:not(.live,.cp,.jrs) :is(input:not([type=range],[type=checkbox]),select,textarea){border-radius:6px}
+html.al-esc #app main.pg .ccard .ci{background:none;border:0;box-shadow:none}
+@media (min-width:900px){#app.game:not(.x) main.pg.pg :is(.grid2,.grid3,.grid4):has(>.tile:nth-child(4)):not(:has(>.tile:is([data-a],[data-d],:has(button)))){grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
+@media (min-width:900px){#app.game main.pg.pg .tabs{flex-wrap:nowrap;column-gap:clamp(10px,1.1vw,22px)}}
+#app.game>.nav>div.on,#app.game>.nav>div.on b{text-shadow:none!important}
+@media (max-width:380px){#app.game main.pg.pg :is(.grid2,.grid3,.grid4):has(>.tile:nth-child(4)):not(:has(>.tile:is([data-a],[data-d],:has(button)))){column-gap:16px}#app.game main.pg.pg :is(.grid2,.grid3,.grid4):has(>.tile:nth-child(4)):not(:has(>.tile:is([data-a],[data-d],:has(button))))>.tile{gap:5px}#app.game main.pg.pg :is(.grid2,.grid3,.grid4):has(>.tile:nth-child(4)):not(:has(>.tile:is([data-a],[data-d],:has(button))))>.tile>:is(span,b){letter-spacing:-.02em}#app.game main.pg.pg :is(.grid2,.grid3,.grid4):has(>.tile:nth-child(4)):not(:has(>.tile:is([data-a],[data-d],:has(button))))>.tile>span{font-size:12px}}
