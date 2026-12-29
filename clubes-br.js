@@ -638,7 +638,7 @@ BRX.forEach(c => {
   CITY[c[0]] = [c[7], c[8], c[9]]; OFC[c[0]] = c[12];
   ARX[c[0]] = [c[10] || 'Estádio ' + c[0], c[11] || Math.round((1500 + c[5] * 250) / 500) * 500];
 });
-'São Vicente|Jaboticabal|Assisense|Tupã|Araruama|São Cristóvão|SE Belford Roxo|Búzios|Andraus|Social|Umuarama|Jacobina|Maguary-PE|Sete de Junho|São Paulo Crystal|Santa Maria-DF|Aracruz|Santa Inês|Campoverdense|Maracaju'.split('|').forEach(n => { OFX[n] = 'k'; });   // escudos com fundo liso, que é recortado
+'São Vicente|Jaboticabal|Colorado Caieiras|Assisense|Tupã|Araruama|São Cristóvão|SE Belford Roxo|Búzios|Andraus|Social|Umuarama|Jacobina|Maguary-PE|Atlético-PE|Chã Grande|Sete de Junho|São Paulo Crystal|RB do Norte|Santa Maria-DF|Valparaíso|Aracruz|Santa Inês|Campoverdense|Maracaju|4 de Julho|Potiguar de Parnamirim'.split('|').forEach(n => { OFX[n] = 'k'; }); OFX['Caicó'] = 'kf';   // escudos com fundo liso, que é recortado
 { const nx = {}; BRX.forEach(c => { (nx[c[2]] = nx[c[2]] || []).push(c[0]); }); Object.keys(BRX_O).forEach(u => { BRX_O[u] = BRX_O[u].split('|').map(n => n === '+' ? nx[u].shift() : n); }); }   // '+' = o próximo clube novo do estado
 // posição na lista de clubes de uma carreira nova (mesma ordem de addNew): serve para escolher o clube antes de o mundo existir
 const nbId = j => lowId(LOW.length + j), brxId = j => lowId(LOW.length + NEWBR.length + NEWSA.length + NEWEU.length + NEWWD.length + NEWL2.length + j);
