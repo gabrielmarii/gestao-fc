@@ -79,7 +79,7 @@ const AL_X = {
   RO: ['#1746A2', '#0E8A43', '#ffe14a'], RR: ['#1450A8', '#0E8A43', '#ffe14a'], TO: ['#1450A8', '#D9A21B', '#ffe14a'], AC: ['#0E8A43', '#D9A21B', '#ffe14a'], DF: ['#0E8A43', '#D9A21B', '#ffe14a']
 };
 Object.keys(AL_X).forEach(k => { const c = AL_X[k]; TH['al_' + k] = { c: [c[0], c[1], '#FFFFFF', c[2] === '#ffffff' ? '#F2C230' : _hex(..._hsl(c[2]))], a: 0, b: 0, g: [1, 0], s: 3 }; });
-const alUF = k => /^u[A-Z]{2}$/.test(k) ? k.slice(1) : k === 'est' ? ((C => C && (C.uf || (T(C.teams[0]) || {}).uf))(G.cx && G.cx.est) || me().uf) : '';
+const alUF = k => /^u[A-Z]{2}\d?$/.test(k) ? k.slice(1, 3) : k === 'est' ? ((C => C && (C.uf || (T(C.teams[0]) || {}).uf))(G.cx && G.cx.est) || me().uf) : '';
 const alKey = n => kOfName(n) || (n === CONTN.bpo ? 'bpo' : 0) || Object.keys(COMPS).find(k => COMPS[k].n === n) || null;   // as copas da Europa entram em COMPS depois da lista de nomes
 const alThK = k => { const q = alUF(k) || k; return TH['al_' + q] ? 'al_' + q : k && thOf(k) ? k : k === 'flib' ? 'lib' : k === 'fcb' ? 'copa' : k === 'fmund' ? 'mund' : k === 'wwc' ? 'wc' : null; };   // tema das cores do painel
 function alFam(k) {   // família e cores de uma competição

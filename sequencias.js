@@ -122,6 +122,7 @@ function sqModal() {
   <div class="lab">Em andamento</div>${L.length ? L.map(ln).join('') : '<div class="mu">Nenhuma sequência agora. Duas vitórias seguidas já abrem uma.</div>'}
   ${riv ? `<div class="lab">Próximo adversário</div><div class="sql ${riv.cor}"><b>${riv.n}</b><div><strong>${nwe(riv.tx)}</strong><small>${tn(riv.riv)}, só na liga</small></div>${cr(riv.riv, 34)}</div>` : ''}
   ${G.mode ? '' : sqTry(sqRank, '')}
-  ${c ? `<div class="lab">Recordes da sua carreira</div><div class="grid3" style="grid-template-columns:1fr 1fr"><div class="tile"><b>${c.bws || 0}</b><span>Vitórias seguidas</span></div><div class="tile"><b>${c.bunb || 0}</b><span>Jogos invicto</span></div></div>` : ''}`);
+  ${c ? `<div class="lab">Recordes da sua carreira</div><div class="grid3" style="grid-template-columns:1fr 1fr"><div class="tile"><b>${c.bws || 0}</b><span>Vitórias seguidas</span></div><div class="tile"><b>${c.bunb || 0}</b><span>Jogos invicto</span></div></div>` : ''}
+  ${anlOn() ? '<div class="sp"></div><button class="btn gold" style="width:100%" data-a="anlver">Ver análise do time</button>' : ''}`);
 }
 Object.assign(A, { sqver() { sqModal(); } });

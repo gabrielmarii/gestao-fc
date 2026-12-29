@@ -44,9 +44,9 @@ function eaOdds(R0, form, style, lu) {   // { w, d, l } em %, v = o que interess
   A0.forEach((p, i) => B0.forEach((z, j) => { const c = p * z, g = i - j + (R0.dif || 0); if (i > j) w += c; else if (i === j) d += c; else l += c; q += g > 0 ? c : g === 0 ? c / 2 : 0; }));
   return { w: w * 100, d: d * 100, l: l * 100, v: R0.ko ? q : (3 * w + d) / 3 };
 }
-function eaBest(R0, forms, styles, av) {   // melhor combinação com os disponíveis
+function eaBest(R0, forms, styles, av, cur) {   // melhor combinação com os disponíveis; cur = [formação, estilo] de hoje: na dica, mudar de formação ou pressionar (cartões) exige ganho maior, como na aba Análise
   const fx = abCfg().fx || {}, val = (p, s) => { const f = fit(p.pos, s), v = p.ovr * fgMul(p) * f, k = fx[p.id]; return k === 'f' ? v * .4 : k === 't' && f >= .6 ? v + 1000 : v; }; let b = null;   // respeita os jogadores marcados
-  forms.forEach(f => { const lu = abSolve(av, FORMS[f], val); if (lu.includes(null)) return; styles.forEach(s => { const o = eaOdds(R0, f, s, lu); if (!b || o.v > b.o.v + 1e-9) b = { form: f, style: s, lu, o }; }); });
+  forms.forEach(f => { const lu = abSolve(av, FORMS[f], val); if (lu.includes(null)) return; styles.forEach(s => { const o = eaOdds(R0, f, s, lu), k = o.v - (cur && s === 'pre' && cur[1] !== 'pre' ? .01 : 0) - (cur && f !== cur[0] ? .017 : 0); if (!b || k > b.k + 1e-9) b = { form: f, style: s, lu, o, k }; }); });
   return b;
 }
 const eaOk = (p, ev) => !p.inj && !p.susp && !(p.bidd && p.bidd >= ev.date);
@@ -144,7 +144,7 @@ function eaTip(ev, m, r, av) {   // chance no próximo jogo e a melhor combinaç
   if (!R0 || r.lu.includes(null)) return h; const o = R0.o, now = eaOdds(R0, r.form, r.style, r.lu);
   h = `<div class="eac"><div style="width:${now.w}%" class="w"></div><div style="width:${now.d}%" class="d"></div><div style="width:${now.l}%" class="l"></div></div><div class="eal"><span>Vitória <b>${pc(now.w)}</b></span><span>Empate <b>${pc(now.d)}</b></span><span>Derrota <b>${pc(now.l)}</b></span></div><div class="mu" style="font-size:12px">${nwe(o.name)} deve jogar no ${o.form || '4-4-2'}, estilo ${(STY[o.style] || STY.eq)[0].toLowerCase()}.</div>` + h;
   if (r.mn || (a.fm && a.st)) return h;
-  const b = eaBest(R0, Object.keys(FORMS), Object.keys(STY), av); if (!b || (b.form === r.form && b.style === r.style)) return h;
+  const b = eaBest(R0, Object.keys(FORMS), Object.keys(STY), av, [r.form, r.style]); if (!b || (b.form === r.form && b.style === r.style)) return h;
   const f0 = t.form, s0 = t.style, k0 = [a.fm, a.st]; let n;   // o time que o auxiliar escalaria de verdade com essa formação
   try { t.form = b.form; t.style = b.style; a.fm = a.st = 0; n = eaOdds(R0, b.form, b.style, eaPick(ev, m).lu); } finally { t.form = f0; t.style = s0; [a.fm, a.st] = k0; }
   if (n.v - now.v < .02) return h;

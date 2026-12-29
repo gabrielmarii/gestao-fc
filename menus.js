@@ -8,7 +8,7 @@
 {
   const viva = l => l.slice().sort((a, b) => { const q = h => { const [, s, v] = _hsl(h); return s * (1 - Math.abs(2 * v - 1.1)); }; return q(b) - q(a); })[0];   // a cor mais forte serve de destaque quando o botão é branco
   const tema = (k, [a, b, c, d]) => { if (!TH[k]) TH[k] = { c: [_hsl(d)[1] < .2 ? viva([a, c, b]) : d, _hsl(b)[1] < .2 ? viva([a, b, c]) : b, '#FFFFFF', a], a: 0, b: 1, g: [3, 0], s: 0 }; };
-  Object.keys(BJ_COR).forEach(k => tema(k, BJ_COR[k])); Object.keys(BJ_UF).forEach(u => tema('u' + u, bjUf('u' + u)));
+  Object.keys(BJ_COR).forEach(k => tema(k, BJ_COR[k])); Object.keys(BJ_UF).forEach(u => tema('u' + u, bjUf('u' + u))); Object.keys(UF2).forEach(k => tema(k, bjUf(k)));
   [['bpo', 'b'], ['fcb', 'copa'], ['flib', 'lib'], ['fmund', 'mund'], ['libp', 'lib'], ['sulap', 'sula']].forEach(([a, b]) => { if (!TH[a]) TH[a] = TH[b]; });
 }
 
