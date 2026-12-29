@@ -176,3 +176,22 @@ html.land .dh-rs .ph .r .ei{display:none}html.land .dh-rs .ph h2{min-width:0;ove
   .start~.dock .g>b,.dock .g>b{font-size:14px;letter-spacing:-.02em}.dock .btn{padding-left:10px;padding-right:10px}.dock .btn>.ei{display:none}
   .hs2 .hsb{gap:6px;padding:6px 8px}.hs2 .hsb b{font-size:13px;letter-spacing:-.01em}.hs2 .hsb .hsi{width:20px;font-size:18px}.hs2 .hsb>i{margin-left:-2px;font-size:19px}
 }
+/* computador: telas e janelas ampliadas. --z e --zp vêm do script no topo do index.html (Config. › Tamanho da tela) */
+@media (min-width:900px){
+  html.zz:not(.land) :is(#app.game>main,.start,.dock>div,.sheet:not(.live)){zoom:var(--z)}html.zz:not(.land) .sheet.live>:is(.lvp,#ctl){zoom:var(--zl)}html.zz:not(.land) .sheet.live{max-width:1340px;max-height:960px}
+  html.zz:not(.land) #app.game>main{--pw:calc(1500px/var(--z))}
+  html.zz:not(.land) #app.game.fit>main{zoom:var(--zp);--pw:calc(1500px/var(--zp))}
+  html.zz:not(.land) .sheet:not(.live){max-height:calc((100vh - 32px)/var(--z))}
+  html.zz:not(.land) .ov:not(:has(>.sheet.live)){padding:16px 24px}
+  html.zz:not(.land) #app.game .coach{font-size:14px}html.zz:not(.land) #app.game .board .bl{font-size:12.5px}
+  html.zz:not(.land) #app.game>.act{font-size:15px}
+  html.zt .dh .dtb td{height:calc((100cqh - 62px)/7);font-size:min(14px,calc((100cqh - 62px)/9.5))}
+  html.zt .dh .dtb td svg{height:min(24px,calc((100cqh - 76px)/7))}html.zt .dh .dtb td:last-child b{font-size:min(17px,calc((100cqh - 62px)/9))}
+  html.zt .drr{height:calc((100cqh - 38px)/var(--rr))}html.zt .drr .mt svg{height:min(28px,calc((100cqh - 54px)/var(--rr)))}html.zt .dh-rs .ph .r .ei{display:none}
+  html.zt .dh{grid-template-columns:minmax(0,4.4fr) minmax(0,5.8fr) minmax(0,5.4fr) minmax(0,5fr)}html.zt .dh-l>.dh-cl{display:none}
+  html.zt .dh .dtb th{white-space:nowrap;letter-spacing:.02em}html.zt .dh-tb .ph h2{font-size:15px}
+  html.zt .dh-as{padding:8px 10px 10px}html.zt .dh-as .btn{padding:0 6px;font-size:13px}html.zt .dh-as .dsp{font-size:12px;padding:3px 7px}html.zt .dh-as .rw b{font-size:18px}
+  html.zt .dnx .mt svg{width:29px;height:32px}html.zt .dnx .mt b{font-size:17px}html.zt .dnx .mt{gap:0}
+}
+@media (min-width:1800px){html.zz:not(.land) #app.game>main{--pw:calc(1800px/var(--z))}html.zz:not(.land) #app.game.fit>main{--pw:calc(1800px/var(--zp))}}
+@media (min-width:900px) and (max-height:820px){html.zz:not(.land) .start{padding-top:16px}html.zz:not(.land) .hero{padding-top:14px;padding-bottom:14px}html.zz:not(.land) .hero .logo{width:58px;height:66px}}
