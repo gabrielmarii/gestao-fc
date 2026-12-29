@@ -139,7 +139,7 @@ function scList() {   // [chave, nome, [situação, cor], ordem]: primeiro o que
 const scRow = ([k, n, s], act) => `<div class="${s[1] === 'x' ? 'x' : ''}" ${act || `data-a="dcomp" data-k="${k === 'bpo' ? 'b' : k}"`} role="button" title="${n}: ${nwe(s[0])}"><i>${cIcon(k) || '🏆'}</i><b>${n}</b><span class="${s[1]}">${nwe(s[0]).replace(/^Começa /, '<em>Começa </em>')}</span></div>`;
 function scPainel() {   // carreira, modo livre e temporada online
   const l = scList(), pro = l.filter(x => !YOUTH.includes(x[0])), ba = l.filter(x => YOUTH.includes(x[0])), n = pro.length + (ba.length ? 1 : 0);
-  return panelNP('Seus campeonatos', '🏆', `<div class="scl" style="--n:${n}">${pro.map(x => scRow(x)).join('')}${ba.length ? `<div class="scm" data-a="scbase" role="button" aria-expanded="${!!SCU.b}">${SCU.b ? 'Esconder a base ▴' : `Ver a base (${ba.length}) ▾`}</div>${SCU.b ? ba.map(x => scRow(x)).join('') : ''}` : ''}</div>`).replace('class="panel"', 'class="panel dh-cp"');
+  return panelNP('Seus campeonatos', '', `<div class="scl" style="--n:${n}">${pro.map(x => scRow(x)).join('')}${ba.length ? `<div class="scm" data-a="scbase" role="button" aria-expanded="${!!SCU.b}">${SCU.b ? 'Esconder a base ▴' : `Ver a base (${ba.length}) ▾`}</div>${SCU.b ? ba.map(x => scRow(x)).join('') : ''}` : ''}</div>`).replace('class="panel"', 'class="panel dh-cp"');
 }
 function scFem() {   // carreira do Feminino
   const l = [];
@@ -149,7 +149,7 @@ function scFem() {   // carreira do Feminino
     FXK.forEach(k => { const S = fxS(k); if (!S) { if (k === 'fcb') l.push([k, nm[k], [fxStatus(k), 'x']]); return; } if (!S.teams.some(fxMine)) return;
       const z = S.stage === 'g' && !S.teams.some(x => fxMine(x) && S.groups.some(g => g.includes(x))) ? ['Caiu: play-in', 'x'] : scCopa(S, { ko: S.ko, me: fxMine, rk: g => fxGS(S, g) }); l.push([k, nm[k], /^(Começa|Em breve)/.test(z[0]) ? [S.stage === 'g' ? 'Fase de grupos' : S.ko[0], ''] : z]); });
   } catch (e) { NWERR.push('seus campeonatos: ' + e.message); }
-  return l.length ? panelNP('Seus campeonatos', '🏆', `<div class="scl">${l.map(x => scRow([x[0], x[1], [x[2][0].replace(/peão$/, 'peã'), x[2][1]]], `data-a="sccomp" data-k="${x[0]}"`)).join('')}</div>`) : '';
+  return l.length ? panelNP('Seus campeonatos', '', `<div class="scl">${l.map(x => scRow([x[0], x[1], [x[2][0].replace(/peão$/, 'peã'), x[2][1]]], `data-a="sccomp" data-k="${x[0]}"`)).join('')}</div>`) : '';
 }
 Object.assign(A, { scbase() { SCU.b = !SCU.b; const e = document.querySelector('.dh-cp'); if (e) { const x = document.createElement('div'); x.innerHTML = EI(scPainel()); e.replaceWith(x.firstElementChild); } }, sccomp(d) { const u = ui(); u.mdp = 'comp'; u.sub.mdc = d.k; render(); } });
 

@@ -17,7 +17,7 @@ function mwIn(p, f) {   // filtro de país do mercado: 'all', 'r' + região ou s
 }
 function mwSel(cur) {   // lista de países que têm clubes neste save, por região
   const on = new Set(G.teams.map(mwC)), o = (v, l) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
-  return `<select class="sel" data-c="mk" data-k="cty" aria-label="País do clube" style="flex:1 1 260px;max-width:420px">${o('all', '🌍 Todos os países')}${o('BR', 'Brasil')}${MWR.slice(1).map((r, i) => {
+  return `<select class="sel" data-c="mk" data-k="cty" aria-label="País do clube" style="flex:1 1 260px;max-width:420px">${o('all', 'Todos os países')}${o('BR', 'Brasil')}${MWR.slice(1).map((r, i) => {
     const l = Object.keys(MWN).filter(c => MWN[c][1] === i + 1 && on.has(c)).sort((a, b) => MWN[a][0].localeCompare(MWN[b][0], 'pt')); return l.length ? `<optgroup label="${r}">${l.length > 1 ? o('r' + (i + 1), r + ': todos') : ''}${l.map(c => o(c, MWN[c][0])).join('')}</optgroup>` : '';
   }).join('')}</select>`;
 }

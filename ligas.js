@@ -1,4 +1,4 @@
-/* Gestão FC — ligas e copas que não existem na carreira, jogáveis em "Jogar um campeonato" (avulso.js):
+/* Gestão FC: ligas e copas que não existem na carreira, jogáveis em "Jogar um campeonato" (avulso.js):
    segundas divisões da Europa, Brasileirão Feminino A2, ligas femininas da Europa e copas de clubes da Ásia, África, Concacaf e Oceania.
    É a família 'l' de avulso.js. Clubes e elencos ficam em ligas-dados.js (LXT). Nada daqui entra na carreira nem em COMPS.
    Cada competição de LXC é uma lista de etapas, jogadas em ordem:
@@ -361,28 +361,28 @@ function lxZone(S, l, g) {   // cor de cada posição: faixas positivas contam d
 }
 function lxTable(i, g) {
   const s = G.lx.st[i], S = lxC().st[i], t = lxTab(s), l = lxRank(s, g), z = lxZone(S, l, g), nm = s.gr.length === 1 ? 'Classificação' : S.gn ? S.gn[g] : 'Grupo ' + 'ABCDEFGH'[g], lg = (g && S.z2) || S.z || [];
-  return panelNP(nm, '📋', `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>V</th>${l.length > 6 ? '<th class="pcx">E</th><th class="pcx">D</th>' : ''}<th>SG</th></tr>${l.map((id, j) => { const x = t[id]; return `<tr class="${id === G.me ? 'me' : ''}" data-a="lxclub" data-id="${id}"><td style="border-left:3px solid ${z[j] || 'transparent'}">${j + 1}</td><td class="l"><div class="cl">${ccCr(id, 20)}<span class="n">${ccNm(id)}</span></div></td><td><b>${x.p}</b></td><td>${x.j}</td><td>${x.v}</td>${l.length > 6 ? `<td class="pcx">${x.e}</td><td class="pcx">${x.d}</td>` : ''}<td>${x.gp - x.gc}</td></tr>`; }).join('')}</table>${lg.length ? `<div class="pb lxl">${lg.map(x => `<span><i style="background:${LXZ[x[1]]}"></i>${x[2]}</span>`).join('')}</div>` : ''}`, S.g && s.r.length < s.fx.length ? 'rodada ' + s.r.length + ' de ' + s.fx.length : '');
+  return panelNP(nm, '', `<table class="tbl"><tr><th>#</th><th class="l">Clube</th><th>P</th><th>J</th><th>V</th>${l.length > 6 ? '<th class="pcx">E</th><th class="pcx">D</th>' : ''}<th>SG</th></tr>${l.map((id, j) => { const x = t[id]; return `<tr class="${id === G.me ? 'me' : ''}" data-a="lxclub" data-id="${id}"><td style="border-left:3px solid ${z[j] || 'transparent'}">${j + 1}</td><td class="l"><div class="cl">${ccCr(id, 20)}<span class="n">${ccNm(id)}</span></div></td><td><b>${x.p}</b></td><td>${x.j}</td><td>${x.v}</td>${l.length > 6 ? `<td class="pcx">${x.e}</td><td class="pcx">${x.d}</td>` : ''}<td>${x.gp - x.gc}</td></tr>`; }).join('')}</table>${lg.length ? `<div class="pb lxl">${lg.map(x => `<span><i style="background:${LXZ[x[1]]}"></i>${x[2]}</span>`).join('')}</div>` : ''}`, S.g && s.r.length < s.fx.length ? 'rodada ' + s.r.length + ' de ' + s.fx.length : '');
 }
 const lxTie = t => ccTie(t.why ? Object.assign({}, t, { l2: null }) : t).replace(/<\/div>$/, t.why ? `<small>${t.l2 ? 'Placar agregado • ' : ''}Passou por ${t.why === 'gols fora' ? 'gols fora' : 'melhor campanha'}</small></div>` : '</div>');
 function lxKo() {   // todas as etapas de mata-mata, inclusive as que ainda não têm confrontos
   const C = lxC(), L = G.lx, o = C.st.map((S, i) => { if (S.g) return ''; const s = L.st[i]; return `<div><h4>${S.n}${S.lg === 2 ? ' • ida e volta' : ''}</h4><div class="r">${s ? s.ties.map(lxTie).join('') : `<div class="cck"><div><span class="mu">${fd(lxIso(S.d[0]))}</span></div></div>`}</div></div>`; }).join('');
-  return o ? panelNP('Mata-mata', '🥇', `<div class="ccb">${o}</div>`) : '';
+  return o ? panelNP('Mata-mata', '', `<div class="ccb">${o}</div>`) : '';
 }
 function lxView() {
   const C = lxC(), L = G.lx, u = ui().sub = ui().sub || {}, gs = C.st.map((S, i) => S.g && L.st[i] ? i : -1).filter(i => i >= 0), hk = C.st.some(S => !S.g), tabs = (gs.length ? gs.map(i => ['g' + i, gs.length > 1 ? C.st[i].n : 'Tabela']) : []).concat(hk ? [['ko', 'Mata-mata']] : [], [['jg', 'Jogos'], ['art', 'Artilharia']]);
   const df = L.st[L.i].g ? 'g' + L.i : gs.length && C.top ? 'g0' : 'ko', c = tabs.some(x => x[0] === u.lxt) ? u.lxt : df; let b;
-  if (c === 'ko') b = lxKo(); else if (c === 'art') b = `<div class="g2">${panelNP('Artilharia', '⚽', ccTopT('g', 15, 'Gols'))}${panelNP('Assistências', '🤝', ccTopT('as', 15, 'Assist.'))}</div>`;
-  else if (c === 'jg') { const n = lxCur(); b = `<div class="g2">${n ? panelNP('Próxima data: ' + n.lb, '📅', ccRowsT(n.ms.map(m => ({ h: m.h, a: m.a }))), fd(n.d)) : ''}${L.last ? panelNP('Última: ' + L.last.lb, '⚽', ccRowsT(L.last.rr), fd(L.last.d)) : ''}</div>`; }
+  if (c === 'ko') b = lxKo(); else if (c === 'art') b = `<div class="g2">${panelNP('Artilharia', '', ccTopT('g', 15, 'Gols'))}${panelNP('Assistências', '', ccTopT('as', 15, 'Assist.'))}</div>`;
+  else if (c === 'jg') { const n = lxCur(); b = `<div class="g2">${n ? panelNP('Próxima data: ' + n.lb, '', ccRowsT(n.ms.map(m => ({ h: m.h, a: m.a }))), fd(n.d)) : ''}${L.last ? panelNP('Última: ' + L.last.lb, '', ccRowsT(L.last.rr), fd(L.last.d)) : ''}</div>`; }
   else { const i = +c.slice(1), s = L.st[i], mg = s.gr.findIndex(x => x.includes(G.me)), or = s.gr.map((_, g) => g).sort((a, b) => (b === mg) - (a === mg) || a - b); b = s.gr.length === 1 ? lxTable(i, 0) : `<div class="g2 avgr">${or.map(g => lxTable(i, g)).join('')}</div>`; }
   return subs(tabs, c, 'lxt') + b + `<div class="mu" style="font-size:12px;padding:4px 18px 12px">${C.info}</div>`;
 }
 function lxMini(pan) {   // no Início: a parte da tabela perto do seu time, ou o confronto atual do mata-mata
   const L = G.lx, i = L.st.map((s, j) => s.g && s.gr.flat().includes(G.me) ? j : -1).filter(j => j >= 0).pop(), s = L.st[L.i];
-  const k = !s.g && s.ties.length <= 8 ? panelNP(lxC().st[L.i].n, '🥇', `<div class="pb lxk">${s.ties.map(lxTie).join('')}</div>`) : ''; if (i == null) return k; const q = L.st[i], g = q.gr.findIndex(x => x.includes(G.me)), t = lxTab(q);
+  const k = !s.g && s.ties.length <= 8 ? panelNP(lxC().st[L.i].n, '', `<div class="pb lxk">${s.ties.map(lxTie).join('')}</div>`) : ''; if (i == null) return k; const q = L.st[i], g = q.gr.findIndex(x => x.includes(G.me)), t = lxTab(q);
   return k + pan(q.gr.length > 1 ? lxC().st[i].gn ? lxC().st[i].gn[g] : 'Seu grupo' : 'Classificação', lxRank(q, g), id => t[id]);
 }
 A.lxclub = d => {
   const t = T(+d.id), lu = new Set(getLineup(t)), n = LXN[t.cty];
-  openModal(`${X()}<div class="cl" style="gap:12px">${crest(t, 54)}<div><h3 style="margin:0">${nwe(t.name)}</h3><div class="mu">${n ? n[0] + ' • ' : ''}Força ${Math.round(t.f)} • ${t.form}</div></div></div><div class="sp"></div><table class="tbl"><tr><th class="l">Pos</th><th class="l">Jogador</th><th>Id</th><th>Gols</th><th>Ovr</th></tr>${t.squad.map(P).sort((a, b) => lu.has(b.id) - lu.has(a.id) || b.ovr - a.ovr).map(p => `<tr><td class="l">${pp(p.pos)}</td><td class="l n">${ftNm(p, `${nwe(p.name)}${lu.has(p.id) ? ' <span class="badge b-c">titular</span>' : ''} ${stBadge(p)}`)}</td><td>${p.age}</td><td>${p.g}</td><td>${ov(p.ovr)}</td></tr>`).join('')}</table>`, G.av.k);
+  openModal(`${X()}<div class="cl" style="gap:12px">${crest(t, 54)}<div><h3 style="margin:0">${nwe(t.name)}</h3><div class="mu">${n ? n[0] + ' • ' : ''}Força ${Math.round(t.f)} • ${t.form}</div></div></div><div class="sp"></div><table class="tbl"><tr><th class="l">Pos</th><th class="l">Jogador</th><th>Anos</th><th>Gols</th><th>Ovr</th></tr>${t.squad.map(P).sort((a, b) => lu.has(b.id) - lu.has(a.id) || b.ovr - a.ovr).map(p => `<tr><td class="l">${pp(p.pos)}</td><td class="l n">${ftNm(p, `${nwe(p.name)}${lu.has(p.id) ? ' <span class="badge b-c">titular</span>' : ''} ${stBadge(p)}`)}</td><td>${p.age}</td><td>${p.g}</td><td>${ov(p.ovr)}</td></tr>`).join('')}</table>`, G.av.k);
 };
 { const s = document.createElement('style'); s.textContent = '.lxl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--tx2)}.lxl span{display:inline-flex;align-items:center;gap:6px}.lxl i{width:10px;height:10px;border-radius:3px}.lxk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}'; document.head.appendChild(s); }

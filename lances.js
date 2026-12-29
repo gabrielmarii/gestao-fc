@@ -44,11 +44,11 @@ function ljAtk(a, k, good) {
   const nm = ljNm(a.p), hit = p => Math.random() < ljCl(p + a.lv, .15, .95), tip = good ? '' : ' Havia opção melhor';
   if (k === 'chu') return ljAim(a, { b: good ? .05 : 0, tx: nm + ' arma o chute.' });
   if (k === 'cav') return hit(good ? .62 : .26) ? { o: 'g', tx: '' } : { o: Math.random() < .6 ? 'sv' : 'wd', tx: good ? 'A cavadinha não entrou por pouco.' : 'O goleiro não caiu na cavadinha.' + tip };
-  if (!hit((good ? .88 : .7) - a.n * .04)) return { o: 'lost', tx: { pas: `✂️ O passe de ${nm} foi cortado.`, dri: `🦵 ${nm} perdeu a bola no drible.`, pon: `✂️ A bola de ${nm} para a ponta saiu errada.`, cru: `🙆 A zaga afasta o cruzamento de ${nm}.` }[k] + tip };
+  if (!hit((good ? .88 : .7) - a.n * .04)) return { o: 'lost', tx: { pas: `O passe de ${nm} foi cortado.`, dri: `${nm} perdeu a bola no drible.`, pon: `A bola de ${nm} para a ponta saiu errada.`, cru: `A zaga afasta o cruzamento de ${nm}.` }[k] + tip };
   a.n++; const z0 = a.z;
   if (k === 'cru') { a.by = a.p; a.p = a.m; ljNext(a); return ljAim(a, { b: good ? .05 : 0, cab: 1, far: 1, tx: `${ljNm(a.by)} cruza e ${ljNm(a.p)} sobe para cabecear.` }); }
-  if (k === 'dri') { a.by = null; if (z0 === 'area') return ljAim(a, { open: 1, tx: `${nm} passou pelo goleiro! É só empurrar.` }); ljSet(a, LJ_Z[z0].to.dri); a.tx = `✅ ${nm} deixou o marcador para trás.`; }
-  else { const q = k === 'pon' ? a.w : a.m; a.by = a.p; a.p = q; ljNext(a); if (z0 === 'area') { ljAim(a, { b: .12, tx: `${ljNm(a.p)} recebe livre, com o goleiro atrasado.` }); a.aim.re = a.aim.gk; return { next: 1 }; } ljSet(a, LJ_Z[z0].to[k]); a.tx = `✅ ${ljNm(a.p)} recebe${k === 'pon' ? ' aberto na ponta' : ''}.`; }
+  if (k === 'dri') { a.by = null; if (z0 === 'area') return ljAim(a, { open: 1, tx: `${nm} passou pelo goleiro! É só empurrar.` }); ljSet(a, LJ_Z[z0].to.dri); a.tx = `${nm} deixou o marcador para trás.`; }
+  else { const q = k === 'pon' ? a.w : a.m; a.by = a.p; a.p = q; ljNext(a); if (z0 === 'area') { ljAim(a, { b: .12, tx: `${ljNm(a.p)} recebe livre, com o goleiro atrasado.` }); a.aim.re = a.aim.gk; return { next: 1 }; } ljSet(a, LJ_Z[z0].to[k]); a.tx = `${ljNm(a.p)} recebe${k === 'pon' ? ' aberto na ponta' : ''}.`; }
   if (a.n >= 3) return ljAim(a, { tx: a.tx + ' A marcação chegou, tem que bater agora!' });
   return { next: 1 };
 }
@@ -63,7 +63,7 @@ function ljShoot(a, c, pw) {
 function ljDef(a, k, good) {
   const nm = ljNm(a.p), to = o => { const r = ljAim(a, o); return r; };
   if (k === 'fal') return Object.assign(to({ far: 2, tx: `Falta em ${nm}. ${nm} mesmo vai para a cobrança.` }), { foul: 1 });
-  if (Math.random() < ljCl((good ? .38 : .17) - a.lv, .05, .7)) return { o: 'lost', tx: '💪 ' + { bot: 'Bote certo: a bola é sua!', cer: 'O rival foi cercado e perdeu a bola.', lin: 'Passe cortado pela sua defesa!', dob: 'Marcação dobrada, a bola é sua!', tra: 'Chute travado pelo zagueiro!', sai: 'Seu goleiro saiu nos pés e ficou com ela!' }[k] };
+  if (Math.random() < ljCl((good ? .38 : .17) - a.lv, .05, .7)) return { o: 'lost', tx: '' + { bot: 'Bote certo: a bola é sua!', cer: 'O rival foi cercado e perdeu a bola.', lin: 'Passe cortado pela sua defesa!', dob: 'Marcação dobrada, a bola é sua!', tra: 'Chute travado pelo zagueiro!', sai: 'Seu goleiro saiu nos pés e ficou com ela!' }[k] };
   return to({ tx: `${nm} ${ljR(['escapou da marcação', 'levou a melhor', 'ganhou o lance'])} e vai chutar.` });
 }
 function ljSave(a, c) {
@@ -79,12 +79,12 @@ const LJ_GK = '<svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke
 function ljHtml(a, min) {
   const m = a.aim, Z = (a.d ? LJ_D : LJ_Z)[a.z], cap = a.d ? 'PERIGO' : 'SUA JOGADA', bar = s => `<div class="lvt"><i style="animation-duration:${s}s"></i></div>`;
   if (m) {
-    const lb = a.d ? ['⬅️ Esquerda', '⬆️ Meio', '➡️ Direita'] : ['Ângulo esquerdo', 'Alto, no meio', 'Ângulo direito', 'Canto esquerdo', 'Baixo, no meio', 'Canto direito'];
+    const lb = a.d ? ['Esquerda', 'Meio', 'Direita'] : ['Ângulo esquerdo', 'Alto, no meio', 'Ângulo direito', 'Canto esquerdo', 'Baixo, no meio', 'Canto direito'];
     const h = a.d ? `Seu goleiro: para onde ele vai? O cobrador olhou para ${['a esquerda', 'o meio', 'a direita'][m.gk]}.`.replace('O cobrador', m.far ? 'O cobrador' : 'O atacante') : (m.open ? 'O gol está vazio.' : `Goleiro ${LJ_L[m.gk]}.`) + ' Toque onde bater quando a marca passar pelo verde.';
     return `<div class="lvq ljq"><small>${cap} • ${min}'</small><p><b>${m.tx}</b> ${h}</p><div class="ljg${a.d ? ' df' : ''}">${m.open ? '' : `<span class="ljk" style="left:${a.d ? 50 : 18 + m.gk * 32}%">${LJ_GK}</span>`}${lb.map((l, i) => `<button data-a="lvans" data-i="${i}" aria-label="${l}" title="${l}">${a.d ? l : '<i></i>'}</button>`).join('')}</div>${a.d ? '' : `<div class="ljf"><span>Fraco</span><div id="ljf"><i></i></div><span>Forte</span></div>`}${bar(LJ_TA)}</div>`;
   }
   const A = a.d ? LJ_DA : LJ_A, tx = k => { if (a.d) return A[k][1]; const n = A[k][1]; return k === 'pas' ? (a.z === 'area' ? 'Rolar para ' : 'Passar para ') + ljNm(a.m) : k === 'pon' ? 'Abrir para ' + ljNm(a.w) : k === 'cru' ? 'Cruzar para ' + ljNm(a.m) : k === 'dri' && a.z === 'area' ? 'Driblar o goleiro' : k === 'dri' && a.z === 'lado' ? 'Cortar para o meio' : k === 'chu' && a.z === 'meio' ? 'Chutar de longe' : k === 'chu' && a.z === 'lado' ? 'Chutar sem ângulo' : n; };
-  return `<div class="lvq ljq"><small>${cap} • ${min}'</small><h4>${Z.n}</h4><p>${a.tx ? a.tx + ' ' : ''}<b>${ljNm(a.p)}</b> está com a bola. ${a.k[0]}</p><div class="lvo ljo">${Z.o.map((k, i) => `<button data-a="lvans" data-i="${i}"><span>${A[k][0]}</span>${tx(k)}</button>`).join('')}</div>${bar(LJ_T)}</div>`;
+  return `<div class="lvq ljq"><small>${cap} • ${min}'</small><h4>${Z.n}</h4><p>${a.tx ? a.tx + ' ' : ''}<b>${ljNm(a.p)}</b> está com a bola. ${a.k[0]}</p><div class="lvo ljo">${Z.o.map((k, i) => `<button data-a="lvans" data-i="${i}">${tx(k)}</button>`).join('')}</div>${bar(LJ_T)}</div>`;
 }
 function ljPow() {   // onde a marca da força estava no toque: o que vale é o que aparece na tela
   const b = $('#ljf'), i = b && b.firstElementChild; if (!i) return Math.random() * 2 - 1; const r = b.getBoundingClientRect(), q = i.getBoundingClientRect(); return r.width ? ljCl((q.left + q.width / 2 - r.left) / r.width * 2 - 1, -1, 1) : 0;

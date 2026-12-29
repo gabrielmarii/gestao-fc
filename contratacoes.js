@@ -91,7 +91,7 @@ function ctMine(p) {   // perfil de um reforço seu
 }
 function ctPanel() {
   const L = ctS().l.map(e => [e, P(e.p)]).filter(([e, p]) => p && e.c === G.me && p.club === G.me && e.y >= G.year - 1), all = new Set(L.map(x => x[1].id));
-  if (!L.length) return panel('Meus reforços', '⭐', '<div class="mu">Nenhuma contratação nesta temporada nem na anterior. Quando você contratar, aqui aparece quanto cada reforço mudou o time: força, jogos, gols e os pontos com e sem ele.</div>');
+  if (!L.length) return panel('Meus reforços', '', '<div class="mu">Nenhuma contratação nesta temporada nem na anterior. Quando você contratar, aqui aparece quanto cada reforço mudou o time: força, jogos, gols e os pontos com e sem ele.</div>');
   const t = me(), ps = t.squad.map(P), old = ps.filter(p => !all.has(p.id)), form = t.form || '4-4-2', sl = FORMS[form], fr = id => 1 / fgMul(P(id)); let top = '';
   if (old.length >= 11) {
     const s0 = strengthOf({ form }, abSolve(old, sl, ctVal), fr), s1 = strengthOf({ form }, abSolve(ps, sl, ctVal), fr), n = ctOpp().n;
@@ -101,7 +101,7 @@ function ctPanel() {
     const I = ctImp(p), b = !abOn() && !p.inj && !p.susp && !lu.includes(p.id) ? ctSlot(p) : null, fee = e.how === 'emp' ? 'empréstimo' : e.how === 'livre' ? 'livre' : e.fee ? money(e.fee) : 'compra';
     return `<div class="rowb" data-a="player" data-id="${p.id}"><div style="width:26px">${p.pos}</div>${ftFace(p, 38)}<div class="g"><b>${p.name}</b> <small>${fee} • ${fd(e.d)}</small><div>${stBadge(p)}<span class="badge b-c">${I && I.st ? 'titular' : 'reserva'}</span>${I && I.pts >= .5 ? ` <small class="neon">+${ctF(I.pts)} pontos em ${I.n} jogos</small>` : ''}</div><div><small>${ctLine(e, p)}</small></div>${b ? `<div style="margin-top:6px"><button class="btn sm" data-a="ctput" data-id="${p.id}">Colocar no lugar de ${b.q ? b.q.name : 'quem falta'}</button></div>` : ''}</div>${ov(p.ovr)}</div>`;
   }).join('');
-  return panel('Meus reforços', '⭐', top) + panelNP('Um por um', '📈', rows) + '<div class="mu" style="font-size:12px;padding:0 4px">Os pontos são uma estimativa contra a média da sua divisão, com todos descansados. Pontos com e sem o jogador contam só jogos oficiais desde a chegada.</div>';
+  return panel('Meus reforços', '', top) + panelNP('Um por um', '', rows) + '<div class="mu" style="font-size:12px;padding:0 4px">Os pontos são uma estimativa contra a média da sua divisão, com todos descansados. Pontos com e sem o jogador contam só jogos oficiais desde a chegada.</div>';
 }
 Object.assign(A, {
   ctbk(d, el) { if (CTU && CTU.g === G) { me().lineup = CTU.l; CTU = null; save(); } const m = $('.ctm'); if (m) m.innerHTML = 'Escalação mantida como estava. O reforço fica no banco.'; },

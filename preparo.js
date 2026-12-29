@@ -47,7 +47,7 @@ function bpPanel() {
   const row = k => { const a = bpTk(lu, k, null), c = B[k] != null && P(B[k]), on = c && c.club === t.id ? c : null, cur = bpTk(lu, k, B), v = cur ? bpSk(cur, k) : 0;
     const L = lu.filter(id => id != null).map(P), l = (on && !L.includes(on) ? L.concat(on) : L).sort((x, y) => bpSk(y, k) - bpSk(x, k));
     return `<div class="bpr"><span class="bpl">${BPK[k][1]} ${BPK[k][0]}</span><select class="sel" data-c="bp" data-k="${k}" aria-label="Batedor: ${BPK[k][0]}"><option value="">Automático${a ? ' (' + nwe(a.name) + ')' : ''}</option>${l.map(p => `<option value="${p.id}" ${on === p ? 'selected' : ''}>${nwe(p.name)} • ${bpSk(p, k)}${L.includes(p) ? '' : ', fora do time'}</option>`).join('')}</select><b style="color:${col(v)}">${v}</b></div>${on && !lu.includes(on.id) && cur ? `<div class="mu" style="font-size:12px;margin:-2px 0 6px">${nwe(on.name)} não está entre os titulares: ${nwe(cur.name)} cobra.</div>` : ''}`; };
-  return panel('Bolas paradas', '🎯', `<style>.bpr{display:flex;gap:8px;align-items:center;margin-bottom:8px}.bpl{width:104px;flex:none;font-size:13px;font-weight:600}.bpr .sel{flex:1;min-width:0}.bpr>b{width:26px;text-align:right;font-size:16px}</style>${['f', 'p', 'c'].map(row).join('')}<button class="btn sm ghost" data-a="bpbest" style="width:100%">Escolher os de maior nota</button><div class="mu" style="font-size:12px;margin-top:8px">O número é a nota do jogador naquela cobrança. Bons batedores acertam mais pênaltis e fazem mais gols de falta e escanteio. No automático, o auxiliar escolhe pela posição e pelo overall. Quem cabeceia bem rende mais na área do que batendo o escanteio.</div>`) + enyPanel();
+  return panel('Bolas paradas', '', `<style>.bpr{display:flex;gap:8px;align-items:center;margin-bottom:8px}.bpl{width:104px;flex:none;font-size:13px;font-weight:600}.bpr .sel{flex:1;min-width:0}.bpr>b{width:26px;text-align:right;font-size:16px}</style>${['f', 'p', 'c'].map(row).join('')}<button class="btn sm ghost" data-a="bpbest" style="width:100%">Escolher os de maior nota</button><div class="mu" style="font-size:12px;margin-top:8px">O número é a nota do jogador naquela cobrança. Bons batedores acertam mais pênaltis e fazem mais gols de falta e escanteio. No automático, o auxiliar escolhe pela posição e pelo overall. Quem cabeceia bem rende mais na área do que batendo o escanteio.</div>`) + enyPanel();
 }
 C.bp = function (v, el) { const B = G.bp = G.bp || {}; const k = el.dataset.k; if (v) B[k] = +v; else delete B[k]; save(); render(); };
 A.bpbest = function () { const l = getLineup(me()).filter(id => id != null).map(P); G.bp = {}; ['f', 'p', 'c'].forEach(k => { G.bp[k] = l.slice().sort((x, y) => bpSk(y, k) - bpSk(x, k))[0].id; }); save(); render(); };
@@ -74,7 +74,7 @@ const enyFor = ty => { const j = (ty === 'cn' || ty === 'fk') && G.enj && enyS()
 const enyP = (j, g) => .22 + .3 * enyFam(j) / 100 - .07 * Math.min(3, enyUsed(j)) + (ENYJ[j].g === g ? .06 : 0);   // chance de gol; as opções comuns valem .44 (certa) ou .225
 const enyUse = j => { const b = enyS(); (b.u[j] = (b.u[j] || []).filter(d => Math.abs(enyDay() - d) <= 21)).push(enyDay()); };
 const enyMul = () => G.enj ? 1 + .02 * (['cn', 'fk'].reduce((a, k) => a + (G.enj[k] ? enyFam(G.enj[k]) : 0), 0)) / 100 : 1;   // pequeno ganho nos gols do dia a dia, no máximo 4%
-const enyBt = j => { const u = enyUsed(j); return `📘 ${ENYJ[j].n} <small style="margin-left:auto;color:var(--tx3);font-weight:500;white-space:nowrap">${enyFam(j)}% treinada${u ? ' • usada ' + u + 'x' : ''}</small>`; };
+const enyBt = j => { const u = enyUsed(j); return `${ENYJ[j].n} <small style="margin-left:auto;color:var(--tx3);font-weight:500;white-space:nowrap">${enyFam(j)}% treinada${u ? ' • usada ' + u + 'x' : ''}</small>`; };
 function enyGoal(e, j, tk, ids, pick) {   // quem faz o gol da jogada
   const w = ENYJ[j].w, x = w === 'h' ? bpHead(ids, tk.id) : w === 'p' ? P(pick().pid) : tk; e.sp = 'j'; e.jg = j; if (!x) return; e.pid = x.id; e.name = x.name;
   if (x.id === tk.id) { delete e.ast; delete e.astName; } else { e.ast = tk.id; e.astName = tk.name; }
@@ -82,7 +82,7 @@ function enyGoal(e, j, tk, ids, pick) {   // quem faz o gol da jogada
 function enyPanel() {
   const b = enyS(), row = (k, t) => { const j = b[k], v = j ? enyFam(j) : 0, u = j ? enyUsed(j) : 0;
     return `<div class="bpr"><span class="bpl">${t}</span><select class="sel" data-c="enj" data-k="${k}" aria-label="Jogada ensaiada: ${t}"><option value="">Nenhuma</option>${Object.keys(ENYJ).filter(x => ENYJ[x].k === k).map(x => `<option value="${x}" ${x === j ? 'selected' : ''}>${ENYJ[x].n}${enyFam(x) ? ' • ' + enyFam(x) + '%' : ''}</option>`).join('')}</select></div>${j ? `<div class="mu" style="font-size:12px;margin:-2px 0 6px">${ENYJ[j].d}</div><div class="bar"><i style="width:${v}%"></i></div><div class="mu" style="font-size:12px;margin:4px 0 12px">Treinada em <b>${v}%</b>${u ? `. Usada ${u}x nos últimos 21 dias: o rival já espera, a chance cai` : ''}.</div>` : ''}`; };
-  return panel('Jogadas ensaiadas', '📘', row('cn', '🚩 Escanteio') + row('fk', '🎯 Falta') + `<div class="mu" style="font-size:12px">A jogada treina sozinha com o passar dos dias (cerca de 40 dias até 100%) e vira uma opção a mais nos lances de escanteio e falta. Bem treinada, tem mais chance de gol que as cobranças comuns. Trocar de jogada faz a antiga ser esquecida aos poucos.${G.on ? ' No confronto direto entre técnicos da sala, só os batedores valem.' : ''}</div>`) + mrcPanel();
+  return panel('Jogadas ensaiadas', '', row('cn', 'Escanteio') + row('fk', 'Falta') + `<div class="mu" style="font-size:12px">A jogada treina sozinha com o passar dos dias (cerca de 40 dias até 100%) e vira uma opção a mais nos lances de escanteio e falta. Bem treinada, tem mais chance de gol que as cobranças comuns. Trocar de jogada faz a antiga ser esquecida aos poucos.${G.on ? ' No confronto direto entre técnicos da sala, só os batedores valem.' : ''}</div>`) + mrcPanel();
 }
 C.enj = function (v, el) { const b = enyS(), k = el.dataset.k; if (v && ENYJ[v]) { b[k] = v; if (!b.f[v]) b.f[v] = 15; } else delete b[k]; save(); render(); };
 
@@ -105,7 +105,7 @@ const mrcSel = (op, m) => `<select class="sel" data-c="lvmk" aria-label="Marcaç
 function mrcPanel() {
   const t = me(), lu = getLineup(t), b = G.bm || {}, L = lu.map(id => id != null && P(id)).filter(p => p && MRCP[p.pos] != null).sort((x, y) => y.ovr - x.ovr); let nx = '';
   try { const nm = nextUserMatch(true), o = nm && T(nm.h === t.id ? nm.a : nm.h), z = o && mrcTh(getLineup(o))[0]; if (z) { const m = mrcBy(lu, FORMS[t.form], z.p.id, b.by), q = m ? mrcQ(m, z.p) : 0; nx = `<div class="msg">Próximo rival: <b>${nwe(o.name)}</b>. Craque: <b>${nwe(z.p.name)}</b> (${z.p.pos}, ${z.p.ovr}), perto de ${Math.round(z.sh * 100)}% dos gols deles.${m ? ` ${nwe(m.name)} na marcação: ${q > .62 ? 'deve anular bem' : q > .42 ? 'duelo parelho' : 'vai sofrer'}.` : ''}</div>`; } } catch (e) { }
-  return panel('Marcação individual', '👤', `<div class="bpr"><span class="bpl">Quem marcar</span><select class="sel" data-c="bm" data-k="on" aria-label="Quem marcar"><option value="">Ninguém</option><option value="1" ${b.on ? 'selected' : ''}>O craque do rival</option></select></div>
+  return panel('Marcação individual', '', `<div class="bpr"><span class="bpl">Quem marcar</span><select class="sel" data-c="bm" data-k="on" aria-label="Quem marcar"><option value="">Ninguém</option><option value="1" ${b.on ? 'selected' : ''}>O craque do rival</option></select></div>
     <div class="bpr"><span class="bpl">Marcador</span><select class="sel" data-c="bm" data-k="by" aria-label="Marcador"><option value="">Automático</option>${L.map(p => `<option value="${p.id}" ${b.by === p.id ? 'selected' : ''}>${nwe(p.name)} (${p.pos}, ${p.ovr})</option>`).join('')}</select></div>${nx}<div class="mu" style="font-size:12px;margin-top:8px">O craque aparece menos, mas o seu time ataca um pouco menos, o marcador cansa mais e pode levar cartão. Durante a partida dá para trocar quem é marcado.</div>`);
 }
 C.bm = function (v, el) { const b = G.bm = G.bm || {}; if (v) b[el.dataset.k] = +v; else delete b[el.dataset.k]; save(); render(); };
@@ -116,10 +116,10 @@ C.lvmk = function (v) { if (LVU && LVU.mark) LVU.mark(v); };
 // como azarão; lo, hi e dz: ajuste com moral baixa, moral alta e jogo de decisão. O valor entra em tk (liveCoach), como a conversa do intervalo.
 const PJLK = 'gestaofc_prelecao', pjlOn = () => { try { return localStorage.getItem(PJLK) !== '0'; } catch (e) { return true; } };
 const PJL = [
-  { n: '🔥 Exigir entrega total', v: [.3, 1.5, .5], lo: -1.6, hi: .3, dz: .3, a: 'O time entra ligado em cada bola.', b: 'A cobrança pesou em um grupo já abalado.' },
-  { n: '🕊️ Tirar a pressão', v: [-.6, .3, 1.5], lo: 1, hi: -.4, dz: .5, a: 'Todo mundo entra leve e confiante.', b: 'O time entra relaxado demais.' },
-  { n: '⚠️ Nada de salto alto', v: [1.6, .3, -.8], lo: -.6, hi: .5, dz: 0, a: 'O time entra respeitando o rival.', b: 'O aviso não fez sentido para o grupo.' },
-  { n: '🧩 Repassar o plano de jogo', v: [.6, .7, .6], lo: 0, hi: 0, dz: 0, a: 'Cada um sabe o que fazer em campo.', b: '' }];
+  { n: 'Exigir entrega total', v: [.3, 1.5, .5], lo: -1.6, hi: .3, dz: .3, a: 'O time entra ligado em cada bola.', b: 'A cobrança pesou em um grupo já abalado.' },
+  { n: 'Tirar a pressão', v: [-.6, .3, 1.5], lo: 1, hi: -.4, dz: .5, a: 'Todo mundo entra leve e confiante.', b: 'O time entra relaxado demais.' },
+  { n: 'Nada de salto alto', v: [1.6, .3, -.8], lo: -.6, hi: .5, dz: 0, a: 'O time entra respeitando o rival.', b: 'O aviso não fez sentido para o grupo.' },
+  { n: 'Repassar o plano de jogo', v: [.6, .7, .6], lo: 0, hi: 0, dz: 0, a: 'Cada um sabe o que fazer em campo.', b: '' }];
 const pjlCx = o => ({ f: o.r > 1.7 ? 0 : o.r < .85 ? 2 : 1, lo: o.mo != null && o.mo < 45, hi: o.mo != null && o.mo >= 75, dz: o.dz });
 const pjlV = (i, c) => { const z = PJL[i]; return z.v[c.f] + (c.lo ? z.lo : 0) + (c.hi ? z.hi : 0) + (c.dz ? z.dz : 0); };
 const pjlTx = c => ['O rival é bem mais fraco e o grupo já fala em goleada.', 'Jogo parelho: os dois times se respeitam.', 'O rival é mais forte e o vestiário está tenso.'][c.f] + (c.lo ? ' A moral anda baixa.' : c.hi ? ' A confiança está lá em cima.' : '') + (c.dz ? ' É dia de decisão.' : '');
@@ -130,9 +130,9 @@ function pjlHt(o) {   // o que se vê no vestiário e a conversa (LV_TALK) que c
 }
 function pjlWho(ids, slots, en) {   // três conversas individuais
   const l = ids.map((id, i) => id != null && slots[i] !== 'GL' ? P(id) : null).filter(Boolean), st = mrcTh(ids)[0], e = p => en[p.id] == null ? 100 : en[p.id], cz = l.slice().sort((a, b) => e(a) - e(b)).find(p => !st || p.id !== st.p.id), z = l.filter(p => ['ZG', 'VL'].includes(p.pos)).sort((a, b) => b.ovr - a.ovr)[0], r = [];
-  if (st) r.push({ k: 's', id: st.p.id, t: `⭐ ${nwe(st.p.name)}: "decide para nós"`, r: `${nwe(st.p.name)} volta pedindo a bola.` });
-  if (cz) r.push({ k: 'e', id: cz.id, t: `🔋 ${nwe(cz.name)}: "aguenta mais um pouco"`, r: `${nwe(cz.name)} ganha fôlego para o 2º tempo.` });
-  if (z) r.push({ k: 'z', id: z.id, t: `🧱 ${nwe(z.name)}: "comanda a zaga"`, r: `${nwe(z.name)} arruma a defesa no grito.` }); return r;
+  if (st) r.push({ k: 's', id: st.p.id, t: `${nwe(st.p.name)}: "decide para nós"`, r: `${nwe(st.p.name)} volta pedindo a bola.` });
+  if (cz) r.push({ k: 'e', id: cz.id, t: `${nwe(cz.name)}: "aguenta mais um pouco"`, r: `${nwe(cz.name)} ganha fôlego para o 2º tempo.` });
+  if (z) r.push({ k: 'z', id: z.id, t: `${nwe(z.name)}: "comanda a zaga"`, r: `${nwe(z.name)} arruma a defesa no grito.` }); return r;
 }
 const pjlFl = l => `<div class="lab">Falar com um jogador</div><div class="lvo">${l.map((z, i) => `<button data-a="lvfala" data-i="${i}"><kbd>${i + 1}</kbd>${z.t}</button>`).join('')}</div><div class="sp"></div>`;
 A.lvfala = function (d) { if (LVU && LVU.fala) LVU.fala(+d.i); };

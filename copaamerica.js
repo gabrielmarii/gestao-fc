@@ -201,7 +201,7 @@ function kaTopo() {
   return `<div class="ka ka-top ka-${S.h}" style="background:${kaBg(S.h)};--kh:${KA_H[S.h].hi}">${kaDc(S.h, 'b')}${kaEm(124, S)}<div><h2>Copa América</h2><p>${nwe(tx)}</p><small>${nwe(S.sede)} ${S.y}</small></div></div>`;
 }
 const kaTabs = (tb, l) => { const c = l.some(x => x[0] === ui().sub.cas) ? ui().sub.cas : l[0][0]; return kaTopo() + subs(l, c, 'cas') + (c === 'art' ? kaArt() : tb(c)); };
-const kaView = () => kaTabs(c => c === 'info' ? viewCA('ca', 1) : ntLive('ca') + viewCA('ca') || panel('Ainda sem Copa América neste save', '⏳', `<span class="mu">A próxima é a de ${kaFalta().y}, em ${nwe(kaFalta().sede)}. Enquanto isso, a aba Artes mostra a contagem.</span>`), [['tab', 'Jogos e grupos'], ['art', 'Artes'], ['info', 'Como funciona']]);
+const kaView = () => kaTabs(c => c === 'info' ? viewCA('ca', 1) : ntLive('ca') + viewCA('ca') || panel('Ainda sem Copa América neste save', '', `<span class="mu">A próxima é a de ${kaFalta().y}, em ${nwe(kaFalta().sede)}. Enquanto isso, a aba Artes mostra a contagem.</span>`), [['tab', 'Jogos e grupos'], ['art', 'Artes'], ['info', 'Como funciona']]);
 Object.assign(A, { kaart() { const u = ui(); u.sub.cas = 'art'; u.sub.at = null; if (G.av) u.avp = 'comp'; else { u.page = 'comp'; u.sub.ck = 'ca'; u.sub.creg = 'SE'; } render(); window.scrollTo(0, 0); } });
 
 // ===================== barra Jogar, menus, partida ao vivo e tela de campeão =====================

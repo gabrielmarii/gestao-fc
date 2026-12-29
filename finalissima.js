@@ -71,7 +71,7 @@ function fzUlt() {   // a última encerrada no save, no mesmo formato
 const fzId = () => { const S = typeof G !== 'undefined' && G && G.year ? fzS() : {}; return `|${S.a || ''}|${S.b || ''}`; };   // a barra e o topo mudam com as finalistas
 const fzDias = d => daysTo(G.date, d);
 function fzStatus() {   // linha do cartão em Competições
-  const S = fzS(), u = fzUlt(); if (S.on && !S.m) return `${S.a} x ${S.b}, em ${fd(S.d).slice(0, 5)}`; if (S.m) return `🏆 ${S.ch} (${S.y})`; return u && !S.ok ? `🏆 ${u.ch} (${u.y})` : S.ok ? `${S.y}: ${S.a} x ${S.b}` : 'Próxima: ' + S.y;
+  const S = fzS(), u = fzUlt(); if (S.on && !S.m) return `${S.a} x ${S.b}, em ${fd(S.d).slice(0, 5)}`; if (S.m) return `${S.ch} (${S.y})`; return u && !S.ok ? `${u.ch} (${u.y})` : S.ok ? `${S.y}: ${S.a} x ${S.b}` : 'Próxima: ' + S.y;
 }
 function fzLado(k, y) {   // mata-mata de uma das copas, das quartas à final: [[8], [4], [2], campeã]
   const w = ntRecY(k, y), O = !w && G.nt && G.nt[k] && G.nt[k].y === y ? G.nt[k] : null, ko = (w || O || { ko: [] }).ko, L = {}; ko.forEach(r => { L[r.st] = r.m; });
@@ -145,7 +145,7 @@ function fzTopo() {
   const S = fzS(), n = fzDias(S.d), tx = S.m ? `${S.ch} é a campeã` : S.ok ? `${S.a} x ${S.b}` : 'Campeã da Europa x campeã da América';
   return `<div class="fn fn-top" style="background:${fzBg()}">${fzFitas(S.a, S.b)}${fzEm(126, { y: S.y, a: S.a, b: S.b })}<div><h2>Finalíssima</h2><p>${nwe(tx)}</p><small>${cmDt(S.d)} de ${S.y}${S.ok ? '<br>' + nwe(fzLoc(S.ar)) : ''}${n > 0 && !S.m ? `<br>${n === 1 ? 'Falta 1 dia' : `Faltam ${n.toLocaleString('pt-BR')} dias`}` : ''}</small></div></div>`;
 }
-const fzInfo = () => panel('Como funciona', '📖', `<span class="mu">A Finalíssima reúne a campeã da Eurocopa e a campeã da Copa América em jogo único, num campo neutro. É disputada a cada 4 anos, em 27 de março do ano da Copa do Mundo (2030, 2034…), dois anos depois das duas copas. Não há prorrogação: empate leva direto aos pênaltis. As duas finalistas saem sempre deste save. O palco muda a cada edição e nunca fica no país de uma das finalistas; a sequência de estádios é escolha do jogo. Se o Brasil estiver na decisão e você comandar a Seleção, a partida é sua, ao vivo. Próxima edição: <b>${ntNext('fz')}</b>.</span>`);
+const fzInfo = () => panel('Como funciona', '', `<span class="mu">A Finalíssima reúne a campeã da Eurocopa e a campeã da Copa América em jogo único, num campo neutro. É disputada a cada 4 anos, em 27 de março do ano da Copa do Mundo (2030, 2034…), dois anos depois das duas copas. Não há prorrogação: empate leva direto aos pênaltis. As duas finalistas saem sempre deste save. O palco muda a cada edição e nunca fica no país de uma das finalistas; a sequência de estádios é escolha do jogo. Se o Brasil estiver na decisão e você comandar a Seleção, a partida é sua, ao vivo. Próxima edição: <b>${ntNext('fz')}</b>.</span>`);
 function fzJogo() { const S = fzS(), h = []; if (S.ok && !S.m) h.push(fzCard(S)); else if (S.m || fzUlt()) h.push(fzPlacar(S.m ? S : fzUlt())); if (!S.m) h.push(fzVagas()); h.push(fzCaminho() || fzConta(), fzFinais()); return `<div class="fn-pg">${h.filter(Boolean).join('')}</div>`; }
 function fzView() {
   const l = [['jogo', 'A decisão'], ['art', 'Artes'], ['info', 'Como funciona']], c = l.some(x => x[0] === ui().sub.fzs) ? ui().sub.fzs : 'jogo'; return fzTopo() + subs(l, c, 'fzs') + (c === 'art' ? fzArt() : c === 'info' ? fzInfo() : fzJogo());

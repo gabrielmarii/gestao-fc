@@ -119,7 +119,7 @@ function finPostModal(r, follow) {   // pós-final: pódio, entrega da taça e c
   const main = (mine || follow ? cpConf(v, C.id && T(C.id)) : '') + cpHd(v, r.nm, r.yr, C.n, [ti, tx], [`${rn} ${r.yr}`, r.arena].filter(Boolean).join(', '))
     + cpStage(v, cpBk(1, 1, C.cr(66), nm(C), `<div class="cea">${cpCup(v, 168)}</div>`, pt(0)), cpBk(2, 2, V.cr(46), nm(V), '', pt(1)), r.third ? cpBk(3, 3, r.third.cr(42), nm(r.third), '', pt(2)) : r.liga ? '' : cpBk(3, 0, box, 'Final'));
   const say = `Entrega da taça${r.arena && !r.liga ? ' no ' + nwe(r.arena) : ''}.${cap ? nwe(cap) + '.' : ''}${mine ? ' A festa é sua!' : ''}`;
-  cpOpen(v, r.k, main, `<p class="ceq">🏆 ${say}</p>
+  cpOpen(v, r.k, main, `<p class="ceq">${say}</p>
     <div class="jrn finjr"><div class="jr-mast"><small>Edição especial • ${fd(G.date)}</small><h2>Jornal da Rodada</h2><small>${nwe(r.nm)}</small></div>
     <div class="jr-main"><div class="jr-cr">${C.cr(46)}${mine ? '<div class="jr-stamp">Extra!</div>' : ''}</div><div><small class="kick">${r.liga ? 'Campeonato' : 'Final'}</small><h3 class="jr-h">${nwe(hl)}</h3><p class="jr-ld">${nwe(sub)}.</p></div></div>
     <div class="jr-ft">Jornal fictício: notícias geradas pela simulação do jogo.</div></div>`, '<button class="btn gold" data-a="close">Continuar</button>');
@@ -130,8 +130,8 @@ function finFollowModal(r) {
   FIN.cur = r; const v = cpOf(r.k), nm = x => x.n.length > 15 && x.s ? x.s : x.n;
   cpOpen(v, r.k, cpHd(v, r.nm, r.yr, 'Final em destaque', r.nm.replace(/ \(.*\)$/, '').split(' '), [r.yr, r.arena].filter(Boolean).join(', '))
     + cpStage(v, cpBk(1, 0, `<strong>${r.yr}</strong>`, '', `<div class="cea">${cpCup(v, 168)}</div>`), cpBk(2, 0, r.A.cr(60), nm(r.A)), cpBk(3, 0, r.B.cr(60), nm(r.B))),
-    `<div class="fzm"><small>🔔 Zona Mista • Pré-jogo</small>Decisão! ${nwe(r.A.n)} x ${nwe(r.B.n)} valem a taça ${r.k === 'oly' ? 'olímpica' : nwe(finC(r.k).d || r.nm)}</div>${finPathH(r.A, r.B, r.pa, r.pb)}`,
-    '<button class="btn ghost" data-a="close">Pular</button><button class="btn gold" data-a="finrev">▶ Ver a decisão</button>');
+    `<div class="fzm"><small>Zona Mista • Pré-jogo</small>Decisão! ${nwe(r.A.n)} x ${nwe(r.B.n)} valem a taça ${r.k === 'oly' ? 'olímpica' : nwe(finC(r.k).d || r.nm)}</div>${finPathH(r.A, r.B, r.pa, r.pb)}`,
+    '<button class="btn ghost" data-a="close">Pular</button><button class="btn gold" data-a="finrev">Ver a decisão</button>');
 }
 // "Jogar um campeonato": a edição acabou sem cerimônia (liga, ou final sem o seu time). body: a sua campanha
 function cpAv(e, body, btn) {

@@ -52,7 +52,7 @@ function blRound() {   // a cada rodada da liga, junto com as outras contas do c
   z.n = Math.max(0, Math.round(z.n + (T0 - z.n) * k)); z.h.push(z.n); if (z.h.length > 38) z.h.shift();
   fin('soc', blInc(z.n, b.f) / 38);
   if (z.cp > 0 && !--z.cp) pushNews('Campanha de adesão encerrada: o ' + t.name + ' tem ' + fN(z.n) + ' sócios.', 'club');
-  while (z.mx < BLNEWS.length && z.n >= BLNEWS[z.mx]) { pushNews('Marca histórica: o ' + t.name + ' passou de ' + fN(BLNEWS[z.mx]) + ' sócios-torcedores!', 'club'); if (!G.on) nwNow('ubilm', { A: tmv(t), n: fN(BLNEWS[z.mx]) }, 'clube', [G.me], 1); z.mx++; }
+  while (z.mx < BLNEWS.length && z.n >= BLNEWS[z.mx]) { pushNews('Marca histórica: o ' + t.name + ' passou de ' + fN(BLNEWS[z.mx]) + ' sócios-torcedores.', 'club'); if (!G.on) nwNow('ubilm', { A: tmv(t), n: fN(BLNEWS[z.mx]) }, 'clube', [G.me], 1); z.mx++; }
 }
 
 // ---------- partida em casa ----------
@@ -100,7 +100,7 @@ function blNext() {   // próximo jogo oficial em casa
 }
 const blVd = r => r < .45 ? ['Barato', 'ok'] : r <= .7 ? ['Justo', 'ok'] : r <= .9 ? ['Caro', 'go'] : ['Abusivo', 'da'];
 const blTag = r => { const v = blVd(r); return `<i class="bl-v" style="color:var(--${v[1]})">${v[0]}</i>`; };
-const blMoodTx = v => v >= .3 ? ['😃 gosta do preço', 'ok'] : v > -.3 ? ['🙂 aceita o preço', 'tx2'] : v > -1.2 ? ['😠 acha caro', 'go'] : ['🤬 está revoltada', 'da'];
+const blMoodTx = v => v >= .3 ? ['gosta do preço', 'ok'] : v > -.3 ? ['aceita o preço', 'tx2'] : v > -1.2 ? ['acha caro', 'go'] : ['está revoltada', 'da'];
 function blFore() {   // previsão do próximo jogo em casa
   const t = me(), nx = blNext(); if (!nx) return '<div class="mu">Sem mais jogos em casa marcados nesta temporada.</div>';
   const o = T(nx.a), big = blBig(t, o, nx.ev), att = Math.round(pubOf(t, o, null, nx.ev).n), v = blRev(t, o, att, nx.ev), md = blMoodTx(blMood(t, big, nx.ev));
@@ -117,17 +117,17 @@ function blSoc() {   // quadro de números do sócio-torcedor
 const blChips = (a, l, cur, f) => `<div class="bl-c">${l.map(v => `<div class="chip ${v === cur ? 'on' : ''}" data-a="${a}" data-v="${v}" role="button">${f(v)}</div>`).join('')}</div>`;
 function blPanel() {
   const t = me(), b = blOf(t), z = blS(), nx = blNext(), pr = nx && b.pr === nx.ev.date, avg = t.attN ? Math.round(t.attSum / t.attN) : 0, ls = (G.mlog || []).filter(m => m.att).slice(0, 6), cc = blCampC(t);
-  return `<div class="bl-w">` + panel('Preço dos ingressos', '🎟️', BLS.map((s, i) => `<div class="bl-s"><div><span>${s.i} ${s.n} <small class="mu">${Math.round(s.sh * 100)}% dos lugares</small></span><span><i id="blt${i}">${blTag(b.p[i] / (s.f * blF(t)))}</i> <b class="gold" id="blp${i}">R$${b.p[i]}</b></span></div><input type="range" min="${i ? 15 : 5}" max="${s.mx}" step="5" value="${b.p[i]}" data-bl="${i}" aria-label="Preço: ${s.n}"></div>`).join('')
+  return `<div class="bl-w">` + panel('Preço dos ingressos', '', BLS.map((s, i) => `<div class="bl-s"><div><span>${s.i} ${s.n} <small class="mu">${Math.round(s.sh * 100)}% dos lugares</small></span><span><i id="blt${i}">${blTag(b.p[i] / (s.f * blF(t)))}</i> <b class="gold" id="blp${i}">R$${b.p[i]}</b></span></div><input type="range" min="${i ? 15 : 5}" max="${s.mx}" step="5" value="${b.p[i]}" data-bl="${i}" aria-label="Preço: ${s.n}"></div>`).join('')
     + `<div class="lab">Acréscimo em clássicos e mata-matas</div>` + blChips('blbig', BLG, b.g, v => v ? '+' + v * 100 + '%' : 'Nenhum')
-    + `<div id="blf" class="bl-f">${blFore()}</div>` + (nx ? `<button class="btn sm ${pr ? 'gold' : ''}" style="width:100%" data-a="blpromo" aria-pressed="${!!pr}">${pr ? '✓ Promoção marcada: tudo pela metade' : '🏷️ Promoção no próximo jogo: tudo pela metade'}</button>` : '')
+    + `<div id="blf" class="bl-f">${blFore()}</div>` + (nx ? `<button class="btn sm ${pr ? 'gold' : ''}" style="width:100%" data-a="blpromo" aria-pressed="${!!pr}">${pr ? 'Promoção marcada: tudo pela metade' : 'Promoção no próximo jogo: tudo pela metade'}</button>` : '')
     + '<div class="mu bl-x">Preço alto rende mais por pessoa, mas esvazia o estádio e irrita a torcida. Reajuste grande de uma vez também pega mal.</div>')
-    + panel('Sócio-torcedor', '💳', `<div id="bls">${blSoc()}</div><div class="bl-s"><div><span>Mensalidade</span><b class="gold" id="blpf">R$${b.f}</b></div><input type="range" min="10" max="150" step="5" value="${b.f}" data-bl="f" aria-label="Mensalidade do sócio"></div>
+    + panel('Sócio-torcedor', '', `<div id="bls">${blSoc()}</div><div class="bl-s"><div><span>Mensalidade</span><b class="gold" id="blpf">R$${b.f}</b></div><input type="range" min="10" max="150" step="5" value="${b.f}" data-bl="f" aria-label="Mensalidade do sócio"></div>
       <div class="lab">Desconto do sócio no ingresso</div>` + blChips('bldesc', BLD, b.d, v => v === 1 ? 'Grátis' : v ? v * 100 + '%' : 'Nenhum')
-    + `<button class="btn sm" style="width:100%" data-a="blcamp" ${z.cp > 0 ? 'disabled' : ''}>${z.cp > 0 ? `📣 Campanha no ar: faltam ${z.cp} rodadas` : `📣 Campanha de adesão (${money(cc)})`}</button>
+    + `<button class="btn sm" style="width:100%" data-a="blcamp" ${z.cp > 0 ? 'disabled' : ''}>${z.cp > 0 ? `Campanha no ar: faltam ${z.cp} rodadas` : `Campanha de adesão (${money(cc)})`}</button>
       <div class="mu bl-x">Sócio paga todo mês, mesmo na má fase, e ajuda a encher o estádio. Desconto maior atrai mais gente e tira renda da bilheteria. ${Math.round((1 - BLCUT) * 100)}% da mensalidade vai para taxas e benefícios.</div>`)
-    + panel('Estádio e Torcida', '🏟️', `<div class="grid3"><div class="tile"><b>${(t.cap / 1000).toFixed(1).replace('.', ',')}k</b><span>Capacidade</span></div><div class="tile"><b>${Math.round(G.board.fans)}%</b><span>Humor da torcida</span></div><div class="tile"><b>${avg ? Math.round(avg / t.cap * 100) + '%' : '—'}</b><span>Ocupação média</span></div></div><div class="lab">${t.arena} • popularidade ${Math.round(t.pop)}</div>
+    + panel('Estádio e torcida', '', `<div class="grid3"><div class="tile"><b>${(t.cap / 1000).toFixed(1).replace('.', ',')}k</b><span>Capacidade</span></div><div class="tile"><b>${Math.round(G.board.fans)}%</b><span>Humor da torcida</span></div><div class="tile"><b>${avg ? Math.round(avg / t.cap * 100) + '%' : '-'}</b><span>Ocupação média</span></div></div><div class="lab">${t.arena} • popularidade ${Math.round(t.pop)}</div>
       <button class="btn gold sm" data-a="expand">Ampliar +2.000 lugares (${money(2 * 3.2 * (1 + t.cap / 60000))})</button>`)
-    + panelNP('Últimos públicos', '🧾', `<div class="pb">${ls.map(m => `<div class="att"><div><div style="display:flex;justify-content:space-between;gap:8px"><span>vs ${tn(m.a)}</span><span>${fN(m.att)}${m.rev != null ? ' • <b class="neon">' + money(m.rev) + '</b>' : ''}</span></div><div class="bar"><i style="width:${m.att / t.cap * 100}%"></i></div></div><b>${Math.round(m.att / t.cap * 100)}%</b></div>`).join('') || '<span class="mu">Sem jogos em casa ainda.</span>'}</div>`) + '</div>';
+    + panelNP('Últimos públicos', '', `<div class="pb">${ls.map(m => `<div class="att"><div><div style="display:flex;justify-content:space-between;gap:8px"><span>vs ${tn(m.a)}</span><span>${fN(m.att)}${m.rev != null ? ' • <b class="neon">' + money(m.rev) + '</b>' : ''}</span></div><div class="bar"><i style="width:${m.att / t.cap * 100}%"></i></div></div><b>${Math.round(m.att / t.cap * 100)}%</b></div>`).join('') || '<span class="mu">Sem jogos em casa ainda.</span>'}</div>`) + '</div>';
 }
 function blDraw() {   // só os números: a barra que está sendo arrastada não pode ser refeita
   const q = (id, h) => { const e = document.getElementById(id); if (e) e.innerHTML = EI(h); }, t = me(), b = blOf(t);

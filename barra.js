@@ -94,7 +94,7 @@ function bjCup(k) {
 }
 const bjD = d => fd(d).slice(0, 5);   // dia e mês: o ano já está no topo da tela e a linha cabe inteira
 const bjCn = nm => nwe(String(nm).replace(/^UEFA /, '').replace(/ \((Copa São Paulo|Seleções|FA Cup).*\)$/, ''));   // nome curto da competição
-const bjV = casa => `<i>${casa ? 'vs' : '@'}</i> `;   // as letras das competições não têm arroba
+const bjV = casa => `<i>${casa === 1 ? 'x' : casa ? 'Casa:' : 'Fora:'}</i> `;   // as letras das competições não têm arroba
 // competição de uma data sem jogo do clube (rodada simulada) ou com jogo de um time extra (seleção, feminino, Kings League)
 const BJ_FK = { cb: 'fcb', lib: 'flib', mund: 'fmund' };
 function bjEv(ev, xm) {

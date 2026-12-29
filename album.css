@@ -93,7 +93,6 @@ main.pg :is(.cng,.trk,.nart,.hynx),.sheet :is(.cng,.nart){--s1:#101814;--s2:#162
 .hero::before{display:none}
 .hero .logo{width:92px;height:104px;border-radius:0;box-shadow:none;background:url(figurinha.svg) center/contain no-repeat}@media (max-width:599px){.hero .logo{width:46px;height:52px;border-radius:0}}
 .hero h1{color:var(--al-am);text-shadow:0 3px 0 var(--al-mar);letter-spacing:0}.hero .sub{color:#fff;text-shadow:none}
-.hero .feat span{background:var(--a-s1);border-color:var(--al-pap);color:var(--a-tx)}
 .start .slot.on.on.on{border-color:var(--al-am)!important;box-shadow:0 2px 5px rgba(8,16,70,.42)!important}
 .dock{background:linear-gradient(transparent,var(--al-az2) 45%)}.dock>div{background:var(--al-mn);border:0;color:var(--tx)}
 main.pg .ftr .fto,.sheet.pap:not(.live,.cp,.jrs) .ftr .fto{border-radius:2px;background:linear-gradient(150deg,#3E63F2 50%,#1B3BCB 50%);box-shadow:0 0 0 2.5px #fff,0 0 0 3.5px var(--al-anel),0 2px 4px rgba(8,16,70,.4);transform:rotate(-3deg)}main.pg tr:nth-child(even) .ftr .fto{transform:rotate(2deg)}
@@ -114,7 +113,7 @@ html:not([style*="--bg"]) .sheet:is(:not(.pap),.live,.cp,.jrs){--bg:#0A100D;--s1
 .start :is(.ccf,.ccl>div,.hyl>div,.cct>div,.lgcx,.hyy){border-radius:7px;border:3px solid var(--al-pap);box-shadow:0 2px 5px rgba(8,16,70,.42)}.start :is(.ccf,.ccl>div,.hyl>div,.cct>div).on{background:var(--al-sel);border-color:var(--al-selb)}
 .hyt.g{color:var(--ok)}.hyt.y,.hydn{color:var(--go)}
 #ntf .nti,#ntf>*{border-radius:7px}
-.nti{background:var(--a-s1);border:3px solid var(--al-pap);border-left:6px solid var(--al-vm);color:var(--a-tx);box-shadow:0 4px 14px rgba(8,16,70,.5)}.nti b{letter-spacing:0;text-transform:none;font-size:12px;color:var(--a-da)}
+.nti{background:var(--a-s1);border:3px solid var(--al-pap);color:var(--a-tx);box-shadow:0 4px 14px rgba(8,16,70,.5)}.nti b{letter-spacing:0;text-transform:none;font-size:12px;color:var(--a-da)}
 #app main.pg .hynx{color:var(--tx)}#app .start small.hyt.g{color:var(--ok)}#app .start :is(small.hyt.y,small.hydn){color:var(--go)}
 #app main.pg .cnb .cnp.bn>small{background:var(--al-tag);color:#fff}
 /* texto solto na página azul */

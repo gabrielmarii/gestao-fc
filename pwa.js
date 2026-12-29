@@ -1,4 +1,4 @@
-/* Gestão FC — registro do modo offline, aviso de instalação e de atualização. */
+/* Gestão FC: registro do modo offline, aviso de instalação e de atualização. */
 (function () {
   'use strict';
   var LS = null; try { LS = window.localStorage; } catch (e) { }
