@@ -200,7 +200,7 @@ function cmFinais() {
 const AT_WC = [['camp', 'Campeã', cmCampea], ['pla', 'Placar da final', cmPlFin], ['fin', 'Final', cmFinal], ['prox', 'Próximo jogo', cmNext], ['cta', 'Contagem', cmConta], ['meu', 'Seu resultado', cmPlMeu], ['dia', 'Jogos do dia', cmJogos], ['res', 'Resultados', cmRes], ['cls', 'Classificadas', cmClass], ['cha', 'Caminho da taça', cmChave], ['grp', 'Grupos', cmGrupos], ['tab', 'Classificação', cmTabela], ['mgr', 'Seu grupo', cmMeuGr], ['cam', 'Campanha', cmCamp], ['num', 'Números', cmNums], ['atk', 'Ataques', cmAtaque], ['cfd', 'Continentes', cmMundo], ['eli', 'Eliminatórias', cmElim], ['gal', 'Campeãs', cmGal], ['fns', 'Todas as finais', cmFinais]];
 const cmList = () => AT_WC.map(([id, l, f]) => { let h = ''; try { h = f(); } catch (e) { NWERR.push('arte da Copa ' + id + ': ' + e.message); } return h ? { id, l, h } : null; }).filter(Boolean);
 function cmArt() {
-  const L = cmList(); if (!L.length) return panel('Artes', '🌟', '<span class="mu">Aparecem com o sorteio dos grupos.</span>'); if (pcWide()) return `<div class="atall">${L.map(x => x.h).join('')}</div>`;
+  const L = cmList(); if (!L.length) return panel('Artes', '', '<span class="mu">Aparecem com o sorteio dos grupos.</span>'); if (pcWide()) return `<div class="atall">${L.map(x => x.h).join('')}</div>`;
   const c = L.find(x => x.id === ui().sub.at) || L[0]; return subs(L.map(x => [x.id, x.l]), c.id, 'at') + c.h;
 }
 function cmHead() {   // topo da página
@@ -208,5 +208,5 @@ function cmHead() {   // topo da página
   return `<div class="cm cm-top" style="background:${cmUni('m')}"><div class="em">${cmEm(y, 118, 1)}</div><div class="tt">${cmTi(['Copa do Mundo'], 58, 9)}<p><b>${nwe(tx)}</b><span>${nwe(NTSEDE[y] || 'Sede a definir')}</span></p></div></div>`;
 }
 const cmTabs = (tb, l) => { const c = l.some(x => x[0] === ui().sub.wcs) ? ui().sub.wcs : l[0][0]; return cmHead() + subs(l, c, 'wcs') + (c === 'art' ? cmArt() : tb(c)); };
-const cmView = () => cmTabs(c => c === 'info' ? viewWC(1) : (ntLive('wc') || viewWC()) || panel('Ainda sem Copa neste save', '⏳', `<span class="mu">A próxima é a de ${cmFalta().y}. Enquanto isso, a aba Artes mostra a contagem e as Eliminatórias.</span>`), [['tab', 'Jogos e grupos'], ['art', 'Artes'], ['info', 'Como funciona']]);
+const cmView = () => cmTabs(c => c === 'info' ? viewWC(1) : (ntLive('wc') || viewWC()) || panel('Ainda sem Copa neste save', '', `<span class="mu">A próxima é a de ${cmFalta().y}. Enquanto isso, a aba Artes mostra a contagem e as Eliminatórias.</span>`), [['tab', 'Jogos e grupos'], ['art', 'Artes'], ['info', 'Como funciona']]);
 Object.assign(A, { cmart() { const u = ui(); u.sub.wcs = 'art'; u.sub.at = null; if (G.av) u.avp = 'comp'; else { u.page = 'comp'; u.sub.ck = 'wc'; u.sub.creg = 'SE'; } render(); window.scrollTo(0, 0); } });

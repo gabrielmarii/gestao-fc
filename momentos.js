@@ -30,7 +30,7 @@ function hmChips(h) {
   return `<div class="subs">${hmNms().map((n, s) => `<div class="chip ${HMS.s === s ? 'on' : ''}" data-a="hmsel" data-s="${s}" data-p="">${n}</div>`).join('')}</div><div class="hmj">${[['', { nm: 'Time todo' }], ...l].map(([k, q]) => `<div class="chip ${HMS.p === k ? 'on' : ''}" data-a="hmsel" data-s="${HMS.s}" data-p="${k}">${q.nm ? (q.no ? q.no + ' ' : '') + q.nm : 'Camisa ' + q.no}</div>`).join('')}</div>`;
 }
 function hmH() {   // quadro do mapa: entra na aba Mapa e no fim das partidas sem abas
-  const h = HMC && HMC.hm; if (!h || !HMC.isConnected || (!h.n && !h.est)) return `<div class="mu" style="padding:14px 4px;text-align:center">O mapa de calor usa o campo da partida. Ligue o campo no botão 🏟️ para ele começar.</div>`;
+  const h = HMC && HMC.hm; if (!h || !HMC.isConnected || (!h.n && !h.est)) return `<div class="mu" style="padding:14px 4px;text-align:center">O mapa de calor usa o campo da partida. Ligue o campo no botão para ele começar.</div>`;
   Promise.resolve().then(hmDraw); return `<div class="hm"><div id="hmk">${hmChips(h)}</div><canvas id="hmc" role="img" aria-label="Mapa de calor"></canvas><div class="hma mu"><span>Ataque para a direita ➜</span></div><div class="lab" style="margin-top:6px">Por onde atacou</div><div id="hml"></div>${h.est > 45 ? '<div class="mu" style="font-size:12px;margin-top:6px">Você pulou boa parte do jogo: nesses minutos, vale o lugar de cada um na formação.</div>' : ''}</div>`;
 }
 const hmEnd = () => HMC && HMC.hm && HMC.isConnected && HMC.hm.seen ? `<div class="lab">Mapa de calor</div>${hmH()}` : '';
@@ -65,7 +65,7 @@ function mmEnd(rec, o) {   // fim de jogo: escolhe os melhores e guarda
   if (MMC && MMC.cv === HMC) return; MMC = { cv: HMC, m }; mmDb('readwrite', s => { s.put(m); }).then(mmAll).then(q => { const old = q.slice(MM_KEEP); if (old.length) return mmPurge(x => old.some(z => z.id === x.id)); }).catch(() => { });
 }
 const mmNow = () => MMC && MMC.cv === HMC && HMC.isConnected ? MMC.m : null;
-const mmBtn = () => mmNow() ? '<button class="btn ghost" style="flex:1" data-a="mmopen">🎬 Melhores momentos</button>' : '';
+const mmBtn = () => mmNow() ? '<button class="btn ghost" style="flex:1" data-a="mmopen">Melhores momentos</button>' : '';
 const mmT = t => t.short || t.s || t.name || t.n || '?', mmLb = c => `${MM_K[c.o][1]}${c.pen ? ' de pênalti' : ''}${c.nm ? (c.o === 'g' || c.o === 'an' ? ' de ' : ', chute de ') + c.nm : ''}`;
 function mmShow(l, i) {   // l: partidas gravadas; fica por cima da tela aberta, que não é fechada
   mmClose(); const e = document.createElement('div'); e.className = 'mmo'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Melhores momentos'); document.body.append(e); MMO = { e, l, i, c: 0, pc: null, cam: window.__cam, v: 1, on: 1, un: null }; MMO.un = pcFocus(e); mmMatch(i);

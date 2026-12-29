@@ -6,7 +6,7 @@
 'use strict';
 const CNKEY = 'gestaofc_campinho', CPS = { s: null, msg: '' };
 const cnOn = () => { try { return localStorage.getItem(CNKEY) !== '0'; } catch (e) { return true; } };
-const cnTabs = () => `<div class="cnvw">${[['1', '⚽ Campinho'], ['0', '📋 Lista']].map(([v, l]) => `<div class="chip ${cnOn() === (v === '1') ? 'on' : ''}" data-a="cnset" data-v="${v}">${l}</div>`).join('')}</div>`;
+const cnTabs = () => `<div class="cnvw">${[['1', 'Campinho'], ['0', 'Lista']].map(([v, l]) => `<div class="chip ${cnOn() === (v === '1') ? 'on' : ''}" data-a="cnset" data-v="${v}">${l}</div>`).join('')}</div>`;
 // altura de cada peça no campo (0 em cima, no ataque): a linha dela, com volante um pouco atrás e pontas e laterais um pouco à frente
 const CN_DY = { VL: 5, LD: -3, LE: -3, AD: 3, AE: 3, MD: -2, ME: -2 };
 function cnSpots(form) {   // [vaga, x%, y%] de cada peça

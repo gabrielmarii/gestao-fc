@@ -57,7 +57,7 @@ addEventListener('keydown', e => {   // com o guia aberto, os atalhos do jogo fi
   else if (e.key === 'Tab') { const l = [...GU.el.querySelectorAll('button')], j = l.indexOf(document.activeElement); e.preventDefault(); l[(j + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus(); }
 }, true);
 
-const guPanel = () => guOk() ? panel('Como jogar', '❔', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Guia rápido, em ${GUS.length} passos: escalar o time, contratar e entrar em campo.</div><button class="btn sm gold" data-a="guia">Ver o guia</button></div>`) : '';
+const guPanel = () => guOk() ? panel('Como jogar', '', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Guia rápido, em ${GUS.length} passos: escalar o time, contratar e entrar em campo.</div><button class="btn sm gold" data-a="guia">Ver o guia</button></div>`) : '';
 Object.assign(A, { guia() { if (!GU.el) guOpen(); } });
 {
   const r0 = render, s0 = A.start;

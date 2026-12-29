@@ -124,6 +124,6 @@ function mvLive(s, ov, had) {
   dlSwap = function (e) { const x = d0.apply(this, arguments); try { mvTables(e, 460); } catch (z) { } return x; };
 }
 function mvPanel() {
-  const on = !noMotion(); return panel('Animações das telas', '✨', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Telas que deslizam, clubes que sobem e descem na tabela, números que correm e a festa do gol. Se o celular ficar lento, desligue aqui.</div><button class="btn sm ${on ? 'gold' : 'ghost'}" data-a="mvset">${on ? 'Ligadas' : 'Desligadas'}</button></div>`);
+  const on = !noMotion(); return panel('Animações das telas', '', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Telas que deslizam, clubes que sobem e descem na tabela, números que correm e a festa do gol. Se o celular ficar lento, desligue aqui.</div><button class="btn sm ${on ? 'gold' : 'ghost'}" data-a="mvset">${on ? 'Ligadas' : 'Desligadas'}</button></div>`);
 }
 Object.assign(A, { mvset() { mvPref(noMotion() ? '1' : '0'); render(); } });

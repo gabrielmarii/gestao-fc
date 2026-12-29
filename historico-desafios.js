@@ -34,7 +34,7 @@ const hyDsT = (y, n) => { const c = n && HYR[y].clubs.find(q => q[0] === n); ret
 function hyDsPanel() {   // na tela inicial da temporada
   const y = G.hy.y, w = hyDsW(), l = hyDsMine(); if (!l.length) return ''; const r = l.map(d => ({ d, q: hyDsS(d), k: w[hyDsKey(y, d)] })), mn = r.filter(x => x.d[1]), ge = r.filter(x => !x.d[1] && (x.q.s >= 0 || x.k)), all = mn.concat(ge);
   const row = x => { const ok = x.q.s === 1, no = x.q.s < 0; return `<div data-a="hydsv" data-i="${x.d[0]}" role="button">${hyDsSeal(x.d[1] ? hyDsT(y, x.d[1]) : x.k ? x.k.t : null, 36, ok || x.k)}<b>${nwe(x.d[2])}<small>${nwe(x.d[4])}</small></b><span class="hyt ${ok ? 'g' : no ? 'r' : ''}">${ok ? 'Cumprido' : x.k ? 'Já está na galeria' : no ? 'Não deu desta vez' : x.q.tx || 'Em aberto'}</span></div>`; };
-  return panelNP('Desafios', '🎯', `<div class="hyks hyds">${all.map(row).join('')}</div>`, l.filter(d => w[hyDsKey(y, d)]).length + ' de ' + l.length);
+  return panelNP('Desafios', '', `<div class="hyks hyds">${all.map(row).join('')}</div>`, l.filter(d => w[hyDsKey(y, d)]).length + ' de ' + l.length);
 }
 function hyDsModal(d, y = G.hy.y, seen) {
   const k = hyDsW()[hyDsKey(y, d)], t = d[1] ? hyDsT(y, d[1]) : k ? k.t : null, done = !!k;
@@ -46,8 +46,8 @@ function hyGal() {   // galeria do ano
   <div class="subs" style="padding:0 0 10px">${[['todos', 'Todos'], ['falta', 'Faltam'], ['ok', 'Cumpridos']].map(([v, t]) => `<div class="chip ${f === v ? 'on' : ''}" data-a="hygf" data-v="${v}" role="button">${t}</div>`).join('')}</div>
   <div class="hydg">${l.map(d => { const k = dn(d); return `<div class="${k ? 'on' : ''}">${hyDsSeal(d[1] ? hyDsT(y, d[1]) : k ? k.t : null, 58, k)}<div class="g"><b>${nwe(d[2])}</b><p>${nwe(d[4])}</p>${d[3] ? `<small>${nwe(d[3])}</small>` : ''}${k ? `<em>Cumprido com ${nwe(k.t.name)} em ${fd(k.d)}</em>` : `<button class="btn sm ghost" data-a="hygo" data-y="${y}" data-n="${nwe(d[1])}">${d[1] ? 'Jogar com ' + (FEMT.has(d[1]) ? 'a ' : 'o ') + nwe(d[1]) : 'Escolher um clube'}</button>`}</div></div>`; }).join('') || '<div class="mu" style="padding:16px 4px">Nenhum desafio cumprido ainda.</div>'}</div></div>`;
 }
-const hyDsBtn = y => { const L = hyDsL(y), w = hyDsW(), n = L.filter(d => w[hyDsKey(y, d)]).length; return L.length ? `<button class="btn ghost" style="width:100%;margin-top:8px" data-a="hygal" data-y="${y}">🎯 Desafios de ${y}: ${n} de ${L.length}</button>` : ''; };
-const hyDsPick = (Y, n) => { const l = hyDsL(Y.y).filter(d => d[1] === n), w = hyDsW(); return l.length ? `<div class="hydk">${l.map(d => `<span>🎯 <b>${nwe(d[2])}</b> ${nwe(d[4])}${w[hyDsKey(Y.y, d)] ? ' <i>Cumprido</i>' : ''}</span>`).join('')}</div>` : ''; };
+const hyDsBtn = y => { const L = hyDsL(y), w = hyDsW(), n = L.filter(d => w[hyDsKey(y, d)]).length; return L.length ? `<button class="btn ghost" style="width:100%;margin-top:8px" data-a="hygal" data-y="${y}">Desafios de ${y}: ${n} de ${L.length}</button>` : ''; };
+const hyDsPick = (Y, n) => { const l = hyDsL(Y.y).filter(d => d[1] === n), w = hyDsW(); return l.length ? `<div class="hydk">${l.map(d => `<span><b>${nwe(d[2])}</b> ${nwe(d[4])}${w[hyDsKey(Y.y, d)] ? ' <i>Cumprido</i>' : ''}</span>`).join('')}</div>` : ''; };
 Object.assign(A, {
   hygal(d) { HYU = { v: 'gal', y: +d.y, b: HYU && HYU.b }; lastPage = null; render(); }, hygf(d) { HYU.f = d.v; render(); }, hydsv(d) { hyDsModal(hyDsL(G.hy.y).find(x => x[0] === d.i), G.hy.y, 1); },
   hygo(d) { const Y = HYR[+d.y], p = d.n && Y.pick.find(q => Y.comps[q[2]].st[0].gr.flat().includes(d.n)); HYU = { v: 'pick', y: +d.y, lg: p ? p[0] : 'A', n: p ? d.n : '', diff: 1, b: HYU && HYU.b }; lastPage = null; render(); if (p) { const e = document.querySelector('.hyl .on'); if (e) e.scrollIntoView({ block: 'center' }); } }

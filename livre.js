@@ -132,13 +132,13 @@ const flCount = id => flAll().map(k => flSit(k, id)).reduce((a, s) => { if (s) a
 function flPanel() {   // aba do modo livre: todas as competições, com a situação de cada técnico
   const ids = G.on ? [G.me].concat(onOts()) : [G.me], nm = id => id === G.me ? 'Você' : onNm(id), cell = (k, id) => { const s = flSit(k, id); return `<td class="${s ? s[1] : 'off'}">${s ? (s[1] === 'w' ? '🏆 ' : '') + s[0] : 'Fora'}</td>`; };
   const name = k => k === 'est' ? 'Estadual' : k === 'liga' ? 'Brasileirão' : cName(k), ic = k => k === 'est' ? compLogo(flK('est', G.me), '') || '🏟️' : compLogo(k, name(k)) || '🏆';
-  return panel('Todas as competições', '🔥', `<table class="tbl fltb"><tr><th class="l">Vivo em</th>${ids.map(id => { const c = flCount(id); return `<th><b>${c[1]}</b> de ${flNum()}<small>${nm(id)}</small></th>`; }).join('')}</tr>${FL_G.map(([g, ks]) => `<tr class="flg"><td colspan="${ids.length + 1}">${g}</td></tr>` + ks.map(k => `<tr data-a="dcomp" data-k="${k === 'est' ? flK('est', G.me) : k}"><td class="l"><div class="cl">${ic(k)}<span class="n">${nwe(name(k))}</span></div></td>${ids.map(id => cell(k, id)).join('')}</tr>`).join('')).join('')}</table>`);
+  return panel('Todas as competições', '', `<table class="tbl fltb"><tr><th class="l">Vivo em</th>${ids.map(id => { const c = flCount(id); return `<th><b>${c[1]}</b> de ${flNum()}<small>${nm(id)}</small></th>`; }).join('')}</tr>${FL_G.map(([g, ks]) => `<tr class="flg"><td colspan="${ids.length + 1}">${g}</td></tr>` + ks.map(k => `<tr data-a="dcomp" data-k="${k === 'est' ? flK('est', G.me) : k}"><td class="l"><div class="cl">${ic(k)}<span class="n">${nwe(name(k))}</span></div></td>${ids.map(id => cell(k, id)).join('')}</tr>`).join('')).join('')}</table>`);
 }
 
 // ---------- simular em sequência (só da tela deste aparelho) ----------
 // ONS.sim = { v: até onde vai, n: jogos que faltam, k: jogos simulados, tl: títulos que eu já tinha }. onDrain chama onSimGo a cada dia com jogo meu.
 const FL_SIM = [['1', 'Só este jogo', 'Mostra o resultado e volta para você.'], ['10', 'Próximos 10 jogos', 'Para antes se vocês se enfrentarem.'], ['ko', 'Até o próximo mata-mata', 'Simula ligas e fases de grupos.'], ['duo', 'Até o próximo confronto direto', 'Você só volta para jogar contra um amigo.']];
-const flSimM = (L, act) => openModal(`${X()}<h3>⏩ Simular</h3><div class="mu">O auxiliar escala o time e a partida é decidida sem você. Dá para parar quando quiser.</div>${L.map(([v, t, s]) => `<div class="rowb" data-a="${act}" data-v="${v}" role="button"><div class="g"><b>${t}</b><div><small>${s}</small></div></div><span class="gold" style="font-size:22px">›</span></div>`).join('')}`);
+const flSimM = (L, act) => openModal(`${X()}<h3>Simular</h3><div class="mu">O auxiliar escala o time e a partida é decidida sem você. Dá para parar quando quiser.</div>${L.map(([v, t, s]) => `<div class="rowb" data-a="${act}" data-v="${v}" role="button"><div class="g"><b>${t}</b><div><small>${s}</small></div></div><span class="gold" style="font-size:22px">›</span></div>`).join('')}`);
 function onSimAsk() { const um = onMine(); if (um && !onPvp(um)) flSimM(FL_SIM, 'onsimgo'); }
 function onSimOn(v) {
   const o = G.on, um = onMine(), ev = G.cal[G.ci]; if (o.over || !um || o.done[o.slot] || o.sent === o.rd || onPvp(um)) return;
@@ -149,14 +149,14 @@ function onSimOff(tx) { ONS.sim = null; if (tx) onToast(tx); }
 const onSimTo = () => { const s = ONS.sim, pd = G.on.done[G.on.slot] ? onPend(G.on.done) : []; return (s.k ? atPl(s.k, 'jogo') + ' • ' : '') + (pd.length ? 'esperando ' + onNks(pd) : { 10: 'próximos 10 jogos', ko: 'até o próximo mata-mata', duo: 'até o confronto direto' }[s.v]); };
 function onSimGo() {   // joga o dia de hoje sem tela; devolve true quando algo mudou
   const o = G.on, s = ONS.sim, um = onMine(), ev = G.cal[G.ci]; if (!um || o.sent === o.rd || o.duel) return false;
-  if (onPvp(um)) { onSimOff('⚔️ Confronto direto! É a sua vez de jogar.'); return true; }
-  if (s.n <= 0) { onSimOff('⏩ Simulação encerrada'); return true; }
-  if (s.v === 'ko' && s.k && (ev.type === 'copa' || ev.phase === 'k')) { onSimOff('🏆 Mata-mata: ' + nwe(um.comp) + '. É a sua vez de jogar.'); return true; }
+  if (onPvp(um)) { onSimOff('Confronto direto. É a sua vez de jogar.'); return true; }
+  if (s.n <= 0) { onSimOff('Simulação encerrada'); return true; }
+  if (s.v === 'ko' && s.k && (ev.type === 'copa' || ev.phase === 'k')) { onSimOff('Mata-mata: ' + nwe(um.comp) + '. É a sua vez de jogar.'); return true; }
   onPrep(ev, um); s.n--; s.k++; onReady(null); return true;
 }
 function onSimTx(ev0) {   // placar do dia num aviso curto
   const s = ONS.sim, l = onDay(ev0.date), t = onTl(G.me); if (G.on.over) { onSimOff(); return; }
-  if (t.length > s.tl) { s.tl = t.length; onToast('🏆 Campeão: ' + t[t.length - 1] + '!'); } else if (l.length) onToast('⏩ ' + l.map(onRs).join('<br>'));
+  if (t.length > s.tl) { s.tl = t.length; onToast('Campeão: ' + t[t.length - 1] + '!'); } else if (l.length) onToast(l.map(onRs).join('<br>'));
 }
 
 // ---------- sozinho: carreira no modo livre ----------
@@ -177,22 +177,22 @@ function flStep() {
   const s = FLS; if (!s) return; if (!G || G !== s.g) { FLS = null; return; }
   const ev = G.cal[G.ci], um = flPro(ev);
   if (um && s.k) {
-    if (s.n <= 0) return flStop('⏩ Simulação encerrada');
-    if (s.v === 'ko' && (ev.type === 'copa' || ev.phase === 'k')) return flStop('🏆 Mata-mata: ' + nwe(um.comp) + '. É a sua vez de jogar.');
-    if (s.v === 'mes' && ev.date.slice(0, 7) !== s.m) return flStop('⏩ Simulação encerrada');
-    if (s.v === 'fim' && !G.cal.slice(G.ci + 1).some(flPro)) return flStop('🏁 Último jogo do ano. É a sua vez de jogar.');
+    if (s.n <= 0) return flStop('Simulação encerrada');
+    if (s.v === 'ko' && (ev.type === 'copa' || ev.phase === 'k')) return flStop('Mata-mata: ' + nwe(um.comp) + '. É a sua vez de jogar.');
+    if (s.v === 'mes' && ev.date.slice(0, 7) !== s.m) return flStop('Simulação encerrada');
+    if (s.v === 'fim' && !G.cal.slice(G.ci + 1).some(flPro)) return flStop('Último jogo do ano. É a sua vez de jogar.');
   }
   let r; try { r = flDay(); } catch (e) { NWERR.push('simular: ' + e.message); return flStop('A simulação parou por um erro.'); }
   if (um) { s.n--; s.k++; } FINQ.length = 0; XQ.length = 0;   // as cerimônias dos dias simulados não ficam guardadas para depois
   if (r.end) { FLS = null; playDay(r.out, r.ev, true, false); closeModal(); return; }   // virou o ano: mostra o resumo
-  const tl = me().tl || []; if (tl.length > s.tl) { s.tl = tl.length; onToast('🏆 Campeão: ' + nwe(cName(tl[tl.length - 1][1])) + '!'); }
-  else if (r.out.user && um) { const m = r.out.user.m; onToast('⏩ ' + nwe(T(m.h).name) + ' ' + m.hg + ' x ' + m.ag + ' ' + nwe(T(m.a).name)); }
+  const tl = me().tl || []; if (tl.length > s.tl) { s.tl = tl.length; onToast('Campeão: ' + nwe(cName(tl[tl.length - 1][1])) + '!'); }
+  else if (r.out.user && um) { const m = r.out.user.m; onToast(nwe(T(m.h).name) + ' ' + m.hg + ' x ' + m.ag + ' ' + nwe(T(m.a).name)); }
   const n = $('#flsn'); if (n) n.textContent = flSimN(); s.t = setTimeout(flStep, 30);   // só o texto: redesenhar a barra a cada jogo faria o toque em Parar se perder
 }
 const flSimN = () => `${atPl(FLS.k, 'jogo')} • ${fd(G.date)} • ${{ 10: 'próximos 10 jogos', ko: 'até o próximo mata-mata', mes: 'até o fim do mês', fim: 'até o último jogo do ano' }[FLS.v]}`;
 { const b = actBar; actBar = function () {
   if (!flOn() || G.on || G.fired) return b(); const s = FLS;
-  if (s) return `<div class="act"><div class="t"><b>⏩ Simulando</b><span class="mu" id="flsn">${flSimN()}</span></div><button class="btn red" data-a="flstop">Parar</button></div>`;
+  if (s) return `<div class="act"><div class="t"><b>Simulando</b><span class="mu" id="flsn">${flSimN()}</span></div><button class="btn red" data-a="flstop">Parar</button></div>`;
   return flPro(G.cal[G.ci]) ? b().replace(/<button class="btn gold" data-a="play">/, m => '<button class="btn ghost" data-a="flsim" title="Simular" aria-label="Simular" style="margin-right:6px">⏩<span class="bjs">Simular</span></button>' + m) : b();
 }; }
 Object.assign(A, {

@@ -131,7 +131,7 @@ function cotMap() {   // vista de cima do CT: cada setor tem cinco lotes, constr
 }
 function cotWork() {   // obra em andamento
   const o = cotS().ob; if (!o) return ''; const tt = Math.max(1, daysTo(o.s, o.e)), d = R.clamp(daysTo(o.s, G.date), 0, tt);
-  return `<div class="att cotw"><div><div style="display:flex;justify-content:space-between;gap:8px"><span>🚧 ${COT_S[o.k].n}, nível ${o.l}</span><b>pronta em ${fd(o.e)}</b></div><div class="bar"><i style="width:${d / tt * 100}%"></i></div></div></div>`;
+  return `<div class="att cotw"><div><div style="display:flex;justify-content:space-between;gap:8px"><span>${COT_S[o.k].n}, nível ${o.l}</span><b>pronta em ${fd(o.e)}</b></div><div class="bar"><i style="width:${d / tt * 100}%"></i></div></div></div>`;
 }
 function cotSecRow(k) {
   const S = COT_S[k], l = cotLv(k), o = cotS().ob, mx = l >= 5, on = o && o.k === k;
@@ -144,13 +144,13 @@ function pCot() {
     return `<div class="rowb" data-a="cotrole" data-r="${r}">${cotFace(p, 42)}<div class="g"><b>${nwe(p.n)}</b> ${cotStar(p.q)}<div><small>${X0.n} • ${money(p.w)}/ano • até ${p.e}</small></div></div>${p.e <= G.year ? `<button class="btn sm gold" data-a="cotren" data-r="${r}">Renovar</button>` : `<button class="btn sm ghost" data-a="cotrole" data-r="${r}">Ver</button>`}</div>`;
   }).join('');
   const inj = t.squad.map(P).filter(p => p && p.inj).sort((a, b) => b.inj - a.inj);
-  return panel('Efeito no seu time', '📊', `<div class="grid2">${tl.map(([i, v, n]) => `<div class="tile"><b>${v}</b><span>${i} ${n}</span></div>`).join('')}</div>`)
-    + panelNP('Comissão técnica', '👔', st, money(cotPayY()) + '/ano')
-    + panelNP('Centro de treinamento', '🏗️', `<div class="pb">${cotMap()}${cotWork()}</div>` + Object.keys(COT_S).map(cotSecRow).join(''))
-    + panelNP('Jogadores machucados', '🏥', inj.map(p => `<div class="rowb" data-a="player" data-id="${p.id}">${ftFace(p, 36)}<div class="g"><b>${p.name}</b> <small>${p.pos}</small></div><b class="red" style="font-size:13px;white-space:nowrap">${p.inj} ${p.inj === 1 ? 'semana' : 'semanas'}</b>${ov(p.ovr)}</div>`).join('') || '<div class="pb mu">Nenhum jogador machucado.</div>');
+  return panel('Efeito no seu time', '', `<div class="grid2">${tl.map(([i, v, n]) => `<div class="tile"><b>${v}</b><span>${i} ${n}</span></div>`).join('')}</div>`)
+    + panelNP('Comissão técnica', '', st, money(cotPayY()) + '/ano')
+    + panelNP('Centro de treinamento', '', `<div class="pb">${cotMap()}${cotWork()}</div>` + Object.keys(COT_S).map(cotSecRow).join(''))
+    + panelNP('Jogadores machucados', '', inj.map(p => `<div class="rowb" data-a="player" data-id="${p.id}">${ftFace(p, 36)}<div class="g"><b>${p.name}</b> <small>${p.pos}</small></div><b class="red" style="font-size:13px;white-space:nowrap">${p.inj} ${p.inj === 1 ? 'semana' : 'semanas'}</b>${ov(p.ovr)}</div>`).join('') || '<div class="pb mu">Nenhum jogador machucado.</div>');
 }
 function cotBase() {   // quadro da aba Base
-  const l = cotLv('bs'), o = cotS().ob; return panel('Categorias de Base', '🌱', `<div class="grid2"><div class="tile"><b>Nível ${l}/5</b><span>Centro de formação</span></div><div class="tile"><button class="btn sm gold" data-a="cotsec" data-k="bs" ${l >= 5 || (o && o.k === 'bs') ? 'disabled' : ''}>${o && o.k === 'bs' ? 'Em obra' : l >= 5 ? 'Nível máximo' : 'Melhorar (' + money(cotCost('bs')) + ')'}</button></div></div>${o && o.k === 'bs' ? cotWork() : ''}<div class="mu" style="margin-top:8px;font-size:12px">Níveis maiores trazem promessas melhores e fazem elas evoluírem mais durante a temporada. Nos níveis 3 e 5 chega uma promessa a mais por ano.</div>`);
+  const l = cotLv('bs'), o = cotS().ob; return panel('Categorias de base', '', `<div class="grid2"><div class="tile"><b>Nível ${l}/5</b><span>Centro de formação</span></div><div class="tile"><button class="btn sm gold" data-a="cotsec" data-k="bs" ${l >= 5 || (o && o.k === 'bs') ? 'disabled' : ''}>${o && o.k === 'bs' ? 'Em obra' : l >= 5 ? 'Nível máximo' : 'Melhorar (' + money(cotCost('bs')) + ')'}</button></div></div>${o && o.k === 'bs' ? cotWork() : ''}<div class="mu" style="margin-top:8px;font-size:12px">Níveis maiores trazem promessas melhores e fazem elas evoluírem mais durante a temporada. Nos níveis 3 e 5 chega uma promessa a mais por ano.</div>`);
 }
 const COT_X = {   // o que muda de um nível para o outro
   cp: l => `Evolução do elenco: <b>+${4 * l}%</b>`, ac: l => `Chance de lesão: <b>-${5 * l}%</b><br>Descanso: <b>+${4 * l}%</b>`, md: l => `Tempo parado: <b>-${6 * l}%</b>`,
@@ -169,7 +169,7 @@ function cotRoleModal(r) {
 }
 function cotDone() {   // obra entregue: aparece depois do dia de jogos
   const d = G.cotd; delete G.cotd; if (!d) return closeModal(); const S = COT_S[d.k];
-  openModal(`<h3>Obra concluída!</h3><div class="mu">${S.n} chega ao nível ${d.l}. ${S.x}</div><div class="sp"></div>${cotMap()}<div class="sp"></div><button class="btn gold" style="width:100%" data-a="close">Continuar</button>`);
+  openModal(`<h3>Obra concluída.</h3><div class="mu">${S.n} chega ao nível ${d.l}. ${S.x}</div><div class="sp"></div>${cotMap()}<div class="sp"></div><button class="btn gold" style="width:100%" data-a="close">Continuar</button>`);
 }
 const cotAct = r => { if (r) alert2(r); else { closeModal(); render(); } };
 Object.assign(A, {

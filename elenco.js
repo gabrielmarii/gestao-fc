@@ -31,7 +31,7 @@ function elOn(r, mine, d) {   // jogada que chegou da fila
   if (b.club && hum(b.club)) { say(b.club === id ? b.name + ' já é seu.' : onNm(b.club) + ' foi mais rápido: ' + b.name + ' já é do ' + T(b.club).name + '.'); return; }
   o.ops.push(r.s); elTroca(id, a, b, d.w, d.c); o.dp[r.l] = o.dp[r.l].filter(x => x !== a.id).concat(b.id);
   o.props = o.props.filter(z => z.pid !== b.id && z.pid !== a.id); G.offers = G.offers.filter(z => z.pid !== a.id);
-  if (mine) onDone(r.k, { st: 'ok' }); else { onToast('📋 ' + onNi(r.l) + ' escolheu ' + nwe(b.name)); if (elOpen() && $('#elm')) elModal(); }
+  if (mine) onDone(r.k, { st: 'ok' }); else { onToast(onNi(r.l) + ' escolheu ' + nwe(b.name)); if (elOpen() && $('#elm')) elModal(); }
 }
 
 // ---------- tela ----------
@@ -45,7 +45,7 @@ function elModal() {
     return;
   }
   EL.out = 0; const n = elNx();
-  openModal(`${X()}<div id="elm"><h3>📋 Monte o seu elenco</h3><div class="mu">Toque numa vaga e escolha qualquer jogador do mundo. É de graça e a folha salarial não muda.${G.on ? ' Quem escolher primeiro fica com ele.' : ''}</div>${msg}<div class="msg ${m.length ? 'ok' : ''}" style="text-align:center"><b>${elNum()}</b> • média ${Math.round(teamOvr(me()))}</div>${n ? '<button class="btn gold" style="width:100%" data-a="elnext">Escolher a próxima vaga</button>' : ''}<div class="onl ell" id="ell">${elSq().map(p => `<div class="rowb" ${p.loan || p.cp ? 'style="cursor:default;opacity:.6"' : `data-a="elout" data-id="${p.id}" role="button"`}><b style="width:28px">${p.pos}</b><div class="g" style="min-width:0"><b>${nwe(p.name)}</b><div><small>${p.age} anos${m.includes(p.id) ? ' • <span class="neon">escolhido</span>' : ''}</small></div></div>${ov(p.ovr)}</div>`).join('')}</div><div class="sp"></div><button class="btn ${n ? 'ghost' : 'gold'}" style="width:100%" data-a="eldone">Pronto, começar a temporada</button></div>`);
+  openModal(`${X()}<div id="elm"><h3>Monte o seu elenco</h3><div class="mu">Toque numa vaga e escolha qualquer jogador do mundo. É de graça e a folha salarial não muda.${G.on ? ' Quem escolher primeiro fica com ele.' : ''}</div>${msg}<div class="msg ${m.length ? 'ok' : ''}" style="text-align:center"><b>${elNum()}</b> • média ${Math.round(teamOvr(me()))}</div>${n ? '<button class="btn gold" style="width:100%" data-a="elnext">Escolher a próxima vaga</button>' : ''}<div class="onl ell" id="ell">${elSq().map(p => `<div class="rowb" ${p.loan || p.cp ? 'style="cursor:default;opacity:.6"' : `data-a="elout" data-id="${p.id}" role="button"`}><b style="width:28px">${p.pos}</b><div class="g" style="min-width:0"><b>${nwe(p.name)}</b><div><small>${p.age} anos${m.includes(p.id) ? ' • <span class="neon">escolhido</span>' : ''}</small></div></div>${ov(p.ovr)}</div>`).join('')}</div><div class="sp"></div><button class="btn ${n ? 'ghost' : 'gold'}" style="width:100%" data-a="eldone">Pronto, começar a temporada</button></div>`);
 }
 function elAim(p) { EL.out = p ? p.id : 0; EL.pos = p && p.pos !== 'GL' ? p.pos : ''; EL.q = ''; elModal(); }
 Object.assign(A, {
@@ -53,11 +53,11 @@ Object.assign(A, {
   elout(d) { elAim(P(+d.id)); }, elpos(d) { EL.pos = d.v; elModal(); }, elskip() { EL.skip.push(EL.out); elAim(elNx()); },
   async elin(d) {
     const a = P(EL.out), b = P(+d.id), g = G; if (ONS.doing || !elOpen() || !a || !b) return;
-    if (!G.on) { if (a.club !== G.me || b.club === G.me || !elGl(a, b)) return; elTroca(G.me, a, b, a.wage, a.contract); G.el = G.el.filter(x => x !== a.id).concat(b.id); G.offers = G.offers.filter(z => z.pid !== a.id); save(); onToast('✅ ' + nwe(b.name) + ' é seu'); elAim(elNx()); return; }
+    if (!G.on) { if (a.club !== G.me || b.club === G.me || !elGl(a, b)) return; elTroca(G.me, a, b, a.wage, a.contract); G.el = G.el.filter(x => x !== a.id).concat(b.id); G.offers = G.offers.filter(z => z.pid !== a.id); save(); onToast(nwe(b.name) + ' é seu'); elAim(elNx()); return; }
     if (ONS.err || !ONS.room) { EL.msg = 'Sem conexão com a sala. Tente de novo quando a internet voltar.'; elModal(); return; }
     ONS.doing = 1; const e = $('#ell'); if (e) e.style.opacity = .4;
     const r = await onWait(onSend('op', { f: 'pega', o: a.id, i: b.id, w: a.wage, c: a.contract })).finally(() => { ONS.doing = 0; }); if (G !== g || !elOpen()) return;
-    if (r.st === 'ok') { onToast('✅ ' + nwe(b.name) + ' é seu'); if ($('#elm')) elAim(elNx()); else onDraw(); } else { EL.msg = r.msg; if ($('#elm')) elModal(); else onToast(r.msg); }
+    if (r.st === 'ok') { onToast(nwe(b.name) + ' é seu'); if ($('#elm')) elAim(elNx()); else onDraw(); } else { EL.msg = r.msg; if ($('#elm')) elModal(); else onToast(r.msg); }
   },
   eldone() {
     const n = me().squad.length - elMine().length; if (!n) { A.eldoneok(); return; }

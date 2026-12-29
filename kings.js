@@ -183,7 +183,7 @@ function kgGal() {   // campeões deste save
 const AT_KG = [['mat', 'Matchday', kgMat], ['cam', 'Campeão', () => G.kl.champ != null ? kgCamp() : ''], ['tab', 'Classificação', kgTab], ['res', 'Resultados', kgRes], ['pla', 'Fim de jogo', kgPla], ['brk', 'Chaveamento', kgBrk], ['jor', 'Jornal', kgJor], ['ff', 'Final Four', kgFF], ['ret', 'Retrospecto', kgRet], ['trj', 'Campanha', kgTrj], ['resu', 'Resumão', kgResu], ['aco', 'O que aconteceu', kgAco],
   ['set', '7 ideal', kgSet], ['art', 'Artilheiros', () => kgLis('g', 'Artilheiros', 'Gols')], ['gar', 'Garçons', () => kgLis('as', 'Garçons', 'Assistências')], ['par', 'Paredões', () => kgLis('df', 'Paredões', 'Defesas')], ['atq', 'Ataques', kgAtq], ['pre', 'Presidentes', kgPre], ['gal', 'Campeões', kgGal]];
 function kgArt() {
-  if (!fkOn('kl') || !G.kl.fix.length) return panel('Artes', '👑', '<span class="mu">Aparecem quando a temporada da Kings League começar, em março.</span>');
+  if (!fkOn('kl') || !G.kl.fix.length) return panel('Artes', '', '<span class="mu">Aparecem quando a temporada da Kings League começar, em março.</span>');
   const L = AT_KG.map(([id, l, f]) => { let h = ''; try { h = f(); } catch (e) { NWERR.push('arte kings ' + id + ': ' + e.message); } return h ? { id, l, h } : null; }).filter(Boolean); if (!L.length) return '';
   if (pcWide()) return `<div class="atall">${L.map(x => x.h).join('')}</div>`;
   const c = L.find(x => x.id === ui().sub.at) || L[0]; return subs(L.map(x => [x.id, x.l]), c.id, 'at') + c.h;

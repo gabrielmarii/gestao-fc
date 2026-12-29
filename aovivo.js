@@ -130,7 +130,7 @@ function alDo(o) {
   ALC = { el: s, im, kit, up: L[5], fn: `'${L[0]}'${AL_FB}`, fw: L[1], g: F.g, b: F.b, c: F.c, ac: F.ac, cup: big && d.leg !== 1 && !(d.se && !dzSeCan(d.se)) ? cup : '', tx: ads.concat(im === 'riv' || big ? [o.T.map(t => t.n).join(' x ')] : []).map(up) };
   if (F.l === 'tv') hyTvDress(s, o);
   try { document.fonts.load(`${L[1]} 20px '${L[0]}'`); } catch (e) { }
-  return im === 'riv' ? `🔥 Hoje é dia de <b>${nwe(rvN)}</b>.${J && J.k === 'riv' && J.s ? ' ' + nwe(J.s) : ''}` : im === 'big' ? `⭐ <b>${nwe(J.t)}</b>. ${nwe(J.s || '')}` : d ? `🏆 ${nwe(dzStake(d))}` : '';
+  return im === 'riv' ? `Hoje é dia de <b>${nwe(rvN)}</b>.${J && J.k === 'riv' && J.s ? ' ' + nwe(J.s) : ''}` : im === 'big' ? `<b>${nwe(J.t)}</b>. ${nwe(J.s || '')}` : d ? `${nwe(dzStake(d))}` : '';
 }
 
 // ===================== campo animado: gramado, placas e legendas =====================

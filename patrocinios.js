@@ -158,4 +158,4 @@ function spMigrate() {   // saves antigos: troca só o nome inventado, os valore
   G.teams.forEach(t => { if (t.spon && SP_FIC.includes(t.spon.name)) t.spon.name = sponFirst(t).name; });
   if (G.sponOffers && G.sponOffers.some(o => SP_FIC.includes(o.name))) { const n = spNames(me()); G.sponOffers.forEach((o, i) => { o.name = n[i] || o.name; }); }
 }
-const spClub = t => { const n = t.id === G.me && t.spon && t.spon.name || spReal(t); return n ? `<div class="mu" style="margin-bottom:8px">🤝 Patrocinador: <b>${nwe(n)}</b></div>` : ''; };   // ficha do clube
+const spClub = t => { const n = t.id === G.me && t.spon && t.spon.name || spReal(t); return n ? `<div class="mu" style="margin-bottom:8px">Patrocinador: <b>${nwe(n)}</b></div>` : ''; };   // ficha do clube
