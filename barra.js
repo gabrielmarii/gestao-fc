@@ -12,7 +12,7 @@ const BJ_COR = { fem: ['#8e2a8c', '#21083a', '#e0358b', '#ff8fd0'], wwc: ['#f2c9
 // estaduais (menos o Paulistão): cores da bandeira do estado
 const BJ_UF = { AC: 'yag', AL: 'rbw', AM: 'rbw', AP: 'yga', BA: 'rbw', CE: 'ygw', DF: 'ygw', ES: 'pbw', GO: 'ygb', MA: 'rkw', MG: 'rRw', MS: 'gby', MT: 'gby', PA: 'rRw', PB: 'rkw', PE: 'ybr', PI: 'ygb', PR: 'gGw', RJ: 'wbc', RN: 'wGy', RO: 'gby', RR: 'ygr', RS: 'rGy', SC: 'rRG', SE: 'ygb', TO: 'ybw' };
 const BJ_TI = { g: '#15803f', G: '#0f5c34', a: '#1b9a52', y: '#ffd23f', r: '#e02d35', R: '#6d0f1a', b: '#154aa8', c: '#5fb0ff', w: '#ffffff', k: '#241a1b', p: '#ff8fb6' };
-const bjUf = k => { const t = BJ_UF[k.slice(1)]; if (!isUF(k) || !t) return null; const [a, b, c] = [...t].map(x => BJ_TI[x]); return [a, b, c, t.includes('y') ? BJ_TI.y : '#ffffff']; };
+const bjUf = k => { const t = BJ_UF[k.slice(1, 3)] || (k in UF2 ? 'rkw' : ''); if (!isUF(k) || !t) return null; const [a, b, c] = [...t].map(x => BJ_TI[x]); return [a, b, c, t.includes('y') ? BJ_TI.y : '#ffffff']; };
 const bjKey = k => { if (k !== 'est') return k; const C = G.cx && G.cx.est, u = C ? C.uf || (T(C.teams[0]) || {}).uf : me().uf; return 'u' + u; };
 const BJ_CUP = { lib: 'lib', sula: 'sula', copa: 'cbr', mund: 'mund', sup: 'sup', rec: 'rec', ucl: 'ucl', uel: 'uel', uecl: 'uecl', epl: 'epl', sec: 'sec', esp: 'esp', rey: 'rey', spe: 'spe', pau: 'pau', wc: 'wc', cop: 'cop', bz: 'srb', fz: 'fz', olr: 'oly', olp: 'oly', cam: 'ca' };
 const _bjO = {};
