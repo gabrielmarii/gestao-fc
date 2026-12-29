@@ -203,7 +203,7 @@ function onCard1(id) { const t = T(id || G.me), c = { money: t.money, pop: t.pop
 function onReady(pl) {   // terminei esta rodada
   const o = G.on, ev = G.cal[G.ci]; if (!ev || o.over || o.sent === o.rd) return; o.sent = o.rd; onSend('fim', { rd: o.rd, h: o.h, cv: onCv(), pl, card: onCard1() }, 'f' + o.rd + (o.kx ? '.' + o.kx : ''));
 }
-function onPrep(ev, um) { try { abRecover(ev); if (um && abOn()) abApply(ev, um); } catch (e) { NWERR.push('escalação automática: ' + e.message); } }
+function onPrep(ev, um) { try { abRecover(ev); if (um && eaOn()) abApply(ev, um); } catch (e) { NWERR.push('escalação automática: ' + e.message); } }
 function onWith(dn, f) {   // roda f com a escalação e a tática que cada um tinha no "terminei"; mudança feita depois fica para o próximo jogo
   const o = G.on, t = me(), now = {}, lc = o.lc || [], mc = dn[o.slot].card || lc[o.slot];
   for (const i of onSl()) { const oc = dn[i].card || lc[i], x = T(o.ids[i]); if (!oc) continue; ONTK.concat('money', 'pop', 'price').forEach(k => { x[k] = oc[k]; }); oc.pl.forEach(([id, c, w, f, l]) => { const p = P(id); if (p && p.club === x.id) { p.contract = c; p.wage = w; p.fg = f; p.listed = !!l; } }); }

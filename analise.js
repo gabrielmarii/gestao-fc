@@ -43,9 +43,10 @@ const anlNm = v => v >= 8.5 ? 'Excelente' : v >= 7 ? 'Muito bom' : v >= 5.5 ? 'B
 const anlLiga = () => { let g = 0, j = 0; try { standings(lkey(me())).forEach(t => { g += t.s.gp; j += t.s.j; }); } catch (e) { } return j >= 20 ? g / j : null; };   // gols por time em cada jogo da liga
 
 // ---------- próximo jogo: testa cada estilo e formação contra o adversário ----------
+const anlTa = () => abOn() && !!abCfg().fm && !!abCfg().st;   // tática automática: o auxiliar já joga com a melhor
 function anlProx() {
   const nm = nextUserMatch(true), t = me(), o = nm && T(nm.h === G.me ? nm.a : nm.h); if (!o) return null;
-  const home = nm.h === G.me, auto = abOn(), a = abCfg(), r = auto ? abPick(nm.ev, nm) : null, form = r ? r.form : t.form || '4-4-2', st = STY[t.style] ? t.style : 'eq', lu0 = r && !r.lu.includes(null) ? r.lu : getLineup(t);
+  const home = nm.h === G.me, auto = abOn(), a = abCfg(), r = auto ? abPick(nm.ev, nm) : null, form = r ? r.form : t.form || '4-4-2', st = r ? r.style : STY[t.style] ? t.style : 'eq', au = anlTa(), lu0 = r && !r.lu.includes(null) ? r.lu : getLineup(t);
   const ps = t.squad.map(P).filter(Boolean), keep = ps.map(p => [p, p.fg]), mo = G.morale, dd = abGap(nm.ev), ol = getLineup(o);
   const wp = ambPrev(nm), w = wxP(wp.wx), amb = { g: w.g, eq: w.eq, hot: !!(wp.wx && wp.wx.k === 'cal'), pub: { pts: (wp.pub && wp.pub.pts) || 0 } }, opt = { neu: !!nm.arena, fr: nm.k === 'fr' };
   const sim = (f, y, lu) => { const m = Object.assign({}, t, { form: f, style: y }), q = simLam(home ? m : o, home ? o : m, home ? lu : ol, home ? ol : lu, opt, amb); return Object.assign(home ? anlOdds(q.lh, q.la) : anlOdds(q.la, q.lh), { f, y }); };
@@ -53,13 +54,13 @@ function anlProx() {
     keep.forEach(([p, f]) => { if (f) p.fg = abRest(p, dd); });
     const base = sim(form, st, lu0), sty = Object.keys(STY).map(k => sim(form, k, lu0)), risk = x => x.xp - (x.y === 'pre' && st !== 'pre' ? .03 : 0);   // pressão alta custa cartões e lesões: só vale se render mais
     let best = base; const fs = auto && a.fm ? [form] : Object.keys(FORMS), al = {}, val = (p, s) => p.ovr * fgMul(p) * fit(p.pos, s), av = ps.filter(p => !p.inj && !p.susp);
-    if (av.length >= 11) fs.forEach(f => { const lu = f === form ? lu0 : al[f] = abSolve(av, FORMS[f], val); if (!lu.includes(null)) Object.keys(STY).forEach(y => { const z = sim(f, y, lu); if (risk(z) > risk(best) + (f !== form && best.f === form ? .05 : .01)) best = z; }); });   // trocar de formação exige um ganho maior
+    if (av.length >= 11 && !au) fs.forEach(f => { const lu = f === form ? lu0 : al[f] = abSolve(av, FORMS[f], val); if (!lu.includes(null)) Object.keys(STY).forEach(y => { if (a.st && f === form) return; const z = sim(f, y, lu); if (risk(z) > risk(best) + (f !== form && best.f === form ? .05 : .01)) best = z; }); });   // trocar de formação exige um ganho maior
     if (best.xp - base.xp < .04) best = base;
     const lev = [], tired = lu0.map(P).filter(p => p && p.fg >= 45);
     if (!auto && av.length >= 11) { const z = sim(form, st, abSolve(av, FORMS[form], val)); if (z.xp - base.xp >= .04) lev.push({ k: 'lu', z }); }
     if (tired.length) { const f1 = tired.map(p => p.fg); tired.forEach(p => { p.fg = 0; }); const z = sim(form, st, lu0); tired.forEach((p, i) => { p.fg = f1[i]; }); if (z.xp - base.xp >= .03) lev.push({ k: 'fg', z, l: tired }); }
     if (!G.on && mo != null && mo < 55) { G.morale = 60; const z = sim(form, st, lu0); G.morale = mo; lev.push({ k: 'mo', z }); }
-    return { nm, o, home, base, sty, best, lev, fo: strengthOf(t, lu0).ovr, oo: strengthOf(o, ol).ovr, oy: STY[o.style] ? o.style : 'eq', of: o.form || '4-4-2' };
+    return { nm, o, home, au, mn: au && !!(eaMn(nm) || eaMs(nm)), base, sty, best, lev, fo: strengthOf(t, lu0).ovr, oo: strengthOf(o, ol).ovr, oy: STY[o.style] ? o.style : 'eq', of: o.form || '4-4-2' };
   } finally { keep.forEach(([p, f]) => { if (f === undefined) delete p.fg; else p.fg = f; }); if (mo === undefined) delete G.morale; else G.morale = mo; }
 }
 
@@ -110,12 +111,12 @@ function anlTexto(S, D, nt) {   // o resumo em palavras
 // ---------- telas ----------
 const anlBar = z => `<div class="anlo" role="img" aria-label="Vitória ${anlPc(z.v)}, empate ${anlPc(z.e)}, derrota ${anlPc(z.d)}"><i class="g" style="flex:${z.v}">${anlPc(z.v)}</i><i class="y" style="flex:${z.e}">${anlPc(z.e)}</i><i class="r" style="flex:${z.d}">${anlPc(z.d)}</i></div><div class="anlk"><span>Vitória</span><span>Empate</span><span>Derrota</span></div>`;
 function anlNext(X0) {   // quadro do próximo jogo
-  if (!X0) return ''; const { nm, o, base: b, best: z, sty, lev } = X0, same = z === b, f = z.f !== b.f, y = z.y !== b.y, mx = Math.max(...sty.map(s => s.v)), tp = sty.slice().sort((p, q) => q.xp - p.xp)[0];
+  if (!X0) return ''; const { nm, o, au, mn, base: b, best: z, sty, lev } = X0, same = z === b, f = z.f !== b.f, y = z.y !== b.y, mx = Math.max(...sty.map(s => s.v)), tp = sty.slice().sort((p, q) => q.xp - p.xp)[0];
   const pl = [f ? z.f : '', y ? STY[z.y][0] : ''].filter(Boolean).join(' com '), pp = v => { const d = Math.round(v * 100); return (d > 0 ? '+' : '') + d; }, df = X0.fo - X0.oo;
   const why = !y ? '' : (TACV[z.y] || {})[X0.oy] && (TACV[z.y][X0.oy][0] > 0 || TACV[z.y][X0.oy][1] > 0) ? ` ${STY[z.y][0]} leva vantagem sobre ${STY[X0.oy][0].toLowerCase()}.` : (z.y === 'ctr' || z.y === 'ret') && df < -3 ? ' É a arma contra um time mais forte.' : '';
   const LV = { lu: x => ['📋', 'Sua escalação', `Há um time mais forte disponível nesta formação`, '<button class="btn sm" data-a="anlauto">Escalar o melhor</button>'], fg: x => ['🔋', 'Cansaço', `${x.l.slice(0, 3).map(p => nwe(p.name)).join(', ')}${x.l.length > 3 ? ' e mais ' + (x.l.length - 3) : ''} ${x.l.length > 1 ? 'chegam desgastados' : 'chega desgastado'}`, anlGo('lineup', 'Rodar o time')], mo: x => ['💬', 'Moral baixa', `O elenco está com ${Math.round(G.morale)}%, abaixo do normal`, vtOn() ? anlGo('vest', 'Falar com o grupo') : ''] };
   return panel('Próximo jogo', '🎯', `<div class="anlh">${cr(o.id, 40)}<div class="g"><b>${nwe(o.name)}</b><div><small>${nm.arena ? 'Campo neutro' : X0.home ? 'Em casa' : 'Fora'}, ${fd(nm.ev.date).slice(0, 5)} • ${nm.comp} • joga no ${X0.of}, ${STY[X0.oy][0].toLowerCase()}</small></div></div><div class="anlf"><b>${Math.round(X0.fo)}</b><small>x</small><b>${Math.round(X0.oo)}</b><small class="w">força</small></div></div>${anlBar(b)}
-  ${same ? '<div class="msg ok" style="margin-top:10px">✅ Sua tática atual já é a melhor para este jogo.</div>' : `<div class="msg anlr"><div><b>Sugestão: ${pl}</b><div>Vitória de ${anlPc(b.v)} para <b class="neon">${anlPc(z.v)}</b>, derrota de ${anlPc(b.d)} para ${anlPc(z.d)}.${why}${z.y === 'pre' && y ? ' Atenção: pressão alta traz mais cartões e lesões.' : ''}</div></div><button class="btn gold sm" data-a="anlplan" data-f="${z.f}" data-y="${z.y}">Usar esta tática</button></div>`}
+  ${au ? `<div class="msg ok anlr"><div><b>${mn ? '✋ Escolha sua para este jogo' : '🤖 Tática automática ligada'}: ${b.f} com ${STY[b.y][0].toLowerCase()}</b><div>${mn ? 'Depois dele, o auxiliar volta a escolher sozinho.' : 'O auxiliar escolhe a melhor contra cada adversário, sem você precisar abrir esta aba.'}</div></div><button class="btn sm ghost" data-a="${mn ? 'anlvolta' : 'anltat'}">${mn ? 'Voltar ao automático' : 'Desligar'}</button></div>` : same ? '<div class="msg ok" style="margin-top:10px">✅ Sua tática atual já é a melhor para este jogo.</div>' : `<div class="msg anlr"><div><b>Sugestão: ${pl}</b><div>Vitória de ${anlPc(b.v)} para <b class="neon">${anlPc(z.v)}</b>, derrota de ${anlPc(b.d)} para ${anlPc(z.d)}.${why}${z.y === 'pre' && y ? ' Atenção: pressão alta traz mais cartões e lesões.' : ''}</div></div><button class="btn gold sm" data-a="anlplan" data-f="${z.f}" data-y="${z.y}">Usar esta tática</button></div>`}${au ? '' : `<div class="msg anlr"><div><b>🤖 ${abCfg().st ? 'Só o estilo está no automático' : abCfg().fm && abOn() ? 'Só a formação está no automático' : 'Tática automática desligada'}</b><div>Ligue tudo e o auxiliar escala o time e escolhe formação e estilo antes de cada jogo.</div></div><button class="btn sm" data-a="anltat">Ligar</button></div>`}
   <div class="lab">Chance de vitória com cada estilo, no ${b.f}</div>${sty.map(s => `<div class="anls${s.y === b.y ? ' on' : ''}"><span>${STY[s.y][0]}${s.y === b.y ? ' <small>atual</small>' : ''}</span><div><i style="width:${s.v / mx * 100}%"${s === tp ? ' class="t"' : ''}></i></div><b>${anlPc(s.v)}</b></div>`).join('')}
   ${lev.length ? `<div class="lab">O que está tirando força do time</div>${lev.map(x => { const [i, t, d, a] = LV[x.k](x), g = pp(x.z.v - b.v); return `<div class="anld"><span class="anli">${i}</span><div class="g"><b>${t}</b><div>${d}. Resolver isso vale ${g} ${Math.abs(+g) === 1 ? 'ponto' : 'pontos'} na chance de vitória.</div>${a}</div></div>`; }).join('')}` : ''}`);
 }
@@ -162,7 +163,8 @@ function anlPanel() {
   return (all.length > 5 ? subs([['5', 'Últimos 5'], ['10', 'Últimos 10'], ['all', 'Temporada (' + all.length + ')']], w, 'anw') : '') + `<div class="anlw"><div>${a}</div><div>${b}</div></div>`;
 }
 Object.assign(A, {
-  anlplan(d) { const t = me(); if (!STY[d.y] || !FORMS[d.f]) return; if (d.f !== t.form) C.form(d.f); C.style(d.y); save(); },
+  anlplan(d) { const t = me(); if (!STY[d.y] || !FORMS[d.f]) return; if (d.f !== t.form) C.form(d.f); if (d.y !== t.style) C.style(d.y); save(); },
+  anltat() { eaTat(anlTa() ? 0 : 1); save(); render(); }, anlvolta() { eaTat(1); save(); render(); },
   anlauto() { const t = me(), av = t.squad.map(P).filter(p => p && !p.inj && !p.susp), lu = av.length < 11 ? autoLineup(t, t.form) : abSolve(av, FORMS[t.form || '4-4-2'], (p, s) => p.ovr * fgMul(p) * fit(p.pos, s)); t.lineup = lu; save(); render(); },
   anlver() { closeModal(); const u = ui(); u.page = 'squad'; u.sub.squad = 'an'; render(); }
 });
