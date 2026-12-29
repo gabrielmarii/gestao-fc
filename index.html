@@ -7863,7 +7863,7 @@ function tryBuy(pid, offer, years, loan) {
   }
   const ask = askMe(p);
   if (offer > me.money) return { st: 'err', msg: 'Orçamento insuficiente.' };
-  if (p.ovr > teamOvr(me) + 14 && me.rep < 65 && Math.random() < .5) return { st: 'rej', msg: p.name + ' recusou: quer um clube maior.' };
+  if (rfHard() && p.ovr > teamOvr(me) + 14 && me.rep < 65 && Math.random() < .5) return { st: 'rej', msg: p.name + ' recusou: quer um clube maior.' };
   if (p.club) {
     const r = offer / ask;
     if (r < .85) { try { nwNow('urefuse', { A: tmv(me), B: tmv(T(p.club)), P: p.name, pos: NPOS[p.pos], fee: money(offer), $x: { pl: p.id } }, 'mercado', [G.me, p.club], 1); } catch (e) { } return { st: 'rej', msg: T(p.club).name + ' recusou a proposta.' }; }
