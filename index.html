@@ -11181,7 +11181,7 @@ function liveCoach(it) {
   let ment = c.ps || 0, aiM = 0, style = club ? teams[my].style || 'eq' : null, call = null, cd = 0, tk = 0, talked = false, nq = 0, lastQ = -9, subs = 5, aiSubs = 0, Q = [], res = null, evF = null;
   const act = [], sdE = e => e.s, mom = () => lvMom(act, nmS(H), nmS(A_));   // act: lances para o gráfico; evF: cópia dos eventos com o lado, para o resumo
   const ko = u ? u.res.ko : koX(x), nK = [nmL(H), nmL(A_)];
-  const one = !ko && !!(c.one || club && c.opt.cup), dz = dzMake({ T: u ? [H, A_].map(dzClub) : [H, A_], my, rd, comp, one, ko, fin: u ? S.fin : '', venue: u ? u.res.arena || H.arena : x.venue, pub, ck: u ? kOfName(comp) : x.ck, ns: u ? 'c' : x.ns, hi: ko ? ko.hi : u && u.m.hi, nx: u ? dzNext(u.m) : '', se: u && u.m.se, el: u && u.m.el, bp: u && u.m.bp }); let dzw = false, pk = null;
+  const one = !ko && !!(c.one || club && c.opt.cup), dz = dzMake({ T: u ? [H, A_].map(dzClub) : [H, A_], my, rd, comp, one, ko, fin: u ? S.fin : '', venue: u ? u.res.arena || H.arena : x.venue, pub, ck: u ? kOfName(comp) : x.ck, ns: u ? 'c' : x.ns, hi: ko ? ko.hi : u && u.m.hi, se: u && u.m.se, el: u && u.m.el, bp: u && u.m.bp }); let dzw = false, pk = null;
   const opF = 1 - my, slots = club ? teams.map(t => FORMS[t.form || '4-4-2']) : null;
   const init = id => { const p = P(id); if (p && en[id] == null) en[id] = 100 - (p.club === G.me ? (p.fg || 0) * .3 : 8); };
   if (club) lu.forEach(l => l.forEach(init));

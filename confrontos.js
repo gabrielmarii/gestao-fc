@@ -73,7 +73,7 @@ function cfnComp(o) {   // os dois times lado a lado
   return panel('Como chegam hoje', '⚖️', `<div class="cfl"><span>${crest(t, 24)}<b>${nwe(t.name)}</b></span><span><b>${nwe(o.name)}</b>${crest(o, 24)}</span></div><div class="lvst anlt">${rows.map(([x, y, l, p, q]) => `<div class="st"><b>${x}</b><span class="mu">${l}</span><b>${y}</b><div class="bb"><i style="width:${p + q ? R.clamp(p / (p + q) * 100, 6, 94) : 50}%"></i><u></u></div></div>`).join('')}</div>${fa.length && fb.length ? `<div class="lab" style="text-align:center">Últimos jogos na liga</div><div class="cfl">${fm(fa)}${fm(fb)}</div>` : ''}`);
 }
 function cfnStars(o) {
-  const l = t => t.squad.map(P).filter(Boolean).sort((a, b) => b.ovr - a.ovr).slice(0, 3), row = p => `<div class="cfp" data-a="player" data-id="${p.id}" role="button">${ftFace(p, 40)}<div><b>${nwe(p.name)}</b><small>${p.pos}${p.inj ? ' • lesionado' : p.susp ? ' • suspenso' : ''}</small></div>${ov(p.ovr)}</div>`;
+  const l = t => t.squad.map(P).filter(Boolean).sort((a, b) => b.ovr - a.ovr).slice(0, 3), row = p => `<div class="cfp" data-a="player" data-id="${p.id}" role="button">${ftFace(p, 34)}<div><b>${nwe(p.name)}</b><small>${p.pos}${p.inj ? ' • lesionado' : p.susp ? ' • suspenso' : ''}</small></div>${ov(p.ovr)}</div>`;
   return panel('Destaques', '⭐', `<div class="cfk"><div>${l(me()).map(row).join('')}</div><div>${l(o).map(row).join('')}</div></div>`);
 }
 function cfnGames(o, h) {
@@ -96,7 +96,7 @@ function cfnAll(oid) {   // retrospecto contra todos os clubes já enfrentados
 }
 function tH2H() {
   const u = ui(), up = cfnUp(), id = u.h2h && u.h2h !== G.me && T(u.h2h) ? u.h2h : up.length ? up[0].o : G.teams.find(x => x.id !== G.me).id, o = T(id), h = cfnH(id), tr = (k, f) => { try { return f(); } catch (e) { NWERR.push('confrontos ' + k + ': ' + e.message); return ''; } };
-  const n = cfnTot(h), cp = tr('times', () => cfnComp(o)), al = `<div class="cfz">${tr('todos', () => cfnAll(id))}</div>`, sm = h.rec.length < 5;   // com poucos jogos entre os dois, a lista geral completa a coluna do retrospecto
+  const n = cfnTot(h), cp = tr('times', () => cfnComp(o)), al = `<div class="cfz">${tr('todos', () => cfnAll(id))}</div>`, sm = h.rec.length < 3;   // com poucos jogos entre os dois, a lista geral completa a coluna do retrospecto
   return cfnStrip(id, up) + `<div class="cfw"><div>${cfnHero(o, h)}${n ? tr('jogos', () => cfnGames(o, h)) + tr('números', () => cfnNums(o, h)) : cp}${sm ? al : ''}</div><div>${tr('próximo', () => cfnNext(o, up))}${n ? cp : ''}${tr('destaques', () => cfnStars(o))}${sm ? '' : al}</div></div>`;
 }
 
@@ -126,7 +126,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .badge.cfn-V{background:var(--oks);color:var(--ok);border-color:var(--okb)}.badge.cfn-D{background:var(--das);color:var(--da);border-color:var(--dab)}.badge.cfn-E{background:var(--s2);color:var(--tx2);border-color:var(--bd2)}.badge.cfn-r{background:var(--gos);color:var(--go);border-color:var(--gob)}
 .cfm{display:flex;align-items:center;gap:10px;margin-bottom:12px}.cfm .g{flex:1;min-width:0}.cfm small{display:block;color:var(--tx2);font-size:12.5px;line-height:1.35}.cfd{text-align:right;white-space:nowrap}.cfd b{font-size:19px}
 .cfl{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.cfl>span{display:flex;align-items:center;gap:7px;min-width:0;font-size:13.5px}.cfl>span:last-child{text-align:right}
+.cfw .anlt .st{grid-template-columns:76px 1fr 76px}
 .cfk{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.cfk>div{min-width:0}.cfp{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--bd);cursor:pointer}.cfp:first-child{border-top:0}.cfp>div{flex:1;min-width:0}.cfp b{display:block;font-size:13.5px;line-height:1.2;overflow-wrap:anywhere}.cfp small{color:var(--tx2);font-size:12px}
 .cff{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.cfr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.cff+.cfr{border-top:0}.cfr>i{flex:0 0 auto}.cfr .g{flex:1;min-width:0}.cfr small{display:block;font-size:12.5px;color:var(--tx2);line-height:1.4}.cfr .cfn-g{color:var(--tx)}.cfrt{display:flex;align-items:center;gap:6px}.cfrt b,.cfr .g>b{font-size:14px;line-height:1.25}.cfrs{text-align:right;white-space:nowrap}.cfrs b{font-size:19px}
 .cfa{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:13.5px}.cfa span{min-width:0;overflow-wrap:anywhere}
-@media(max-width:480px){.cfk{gap:0 12px}.cfp{gap:6px}}</style>`);
+@media(max-width:480px){.cfk{gap:0 12px}.cfp{gap:6px}.cfp b{font-size:13px}}@media(max-width:400px){.cfp{position:relative}.cfp>div{padding-bottom:4px}.cfp small{margin-top:5px;display:block;font-size:11.5px}.cfp>.ovr{position:absolute;right:0;bottom:7px;font-size:13px;min-width:0;padding:2px 5px}}</style>`);
