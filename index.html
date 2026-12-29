@@ -2751,6 +2751,7 @@ function simMatch(h, a, opt) {
   const lv = LVP && (hum(h.id) || hum(a.id)) ? lvHook({ key: 'c:' + h.id + ':' + a.id, club: 1, h, a, hl, al, opt, amb: Object.assign({}, amb, { pub: Object.assign({}, amb.pub) }), isV, mi: h.id === G.me ? 0 : 1 }) : null;
   if (lv) { hl = lv.hl; al = lv.al; amb = lv.amb; }
   let { sh, sa, lh, la } = simLam(h, a, hl, al, opt, amb); if (!lv && !G.on) { if (h.id === G.me) lh *= bpMul(hl, G.bp) * enyMul(); else if (a.id === G.me) la *= bpMul(al, G.bp) * enyMul(); if (G.bm && G.bm.on && (h.id === G.me || a.id === G.me)) { const z = mrcSim(h.id === G.me ? hl : al, h.id === G.me ? al : hl, FORMS[(h.id === G.me ? h : a).form || '4-4-2']); if (h.id === G.me) { lh *= z[0]; la *= z[1]; } else { la *= z[0]; lh *= z[1]; } } }   // batedores (preparo.js)
+  if (h.id === G.me || a.id === G.me) anlSim(h, a, lh, la);   // gols esperados para a análise de desempenho (analise.js)
   let hg = lv ? lv.g[0] : R.pois(lh), ag = lv ? lv.g[1] : R.pois(la);
   const ev = lv ? lv.ev : [];
   const goals = (t, lu, n) => {
@@ -6235,6 +6236,7 @@ function advance() {
   try { if (mainL(ev)) scTick(); if (out.user && !out.user.m.fr && !out.user.m.yth) pressCheck(ev, out.user.m); } catch (e) { NWERR.push('novidades: ' + e.message); }
   G.date = addDays(ev.date, 1); jobExpire(); try { cotTick(); } catch (e) { NWERR.push('centro de treinamento: ' + e.message); }
   try { sackCheck(out); } catch (e) { NWERR.push('demissão: ' + e.message); }
+  try { anlAfter(out); } catch (e) { NWERR.push('análise: ' + e.message); }
   try { vtAfter(ev, out); } catch (e) { NWERR.push('vestiário: ' + e.message); }
   G.ci++; calTick(ev);
   skipLead();   // competições de apoio que não envolvem o seu clube são simuladas sozinhas
@@ -8358,7 +8360,7 @@ const EMO = {
   '🌎': _svg('globe'), '🌍': _svg('globe'), '🌐': _svg('globe'), '📺': _svg('tv'), '👥': _svg('users'), '🤝': _svg('users'), '📊': _svg('chart'), '🥧': _svg('chart'),
   '🟥': _sw('#EF5B5B'), '🟨': _sw('#F0BE4B'), '🟩': _sw('#2DD36F'), '🟦': _sw('#4DA3FF'), '🟠': _sw('#F5A524', 'dot'), '🟢': _sw('#2DD36F', 'dot'),
   '💰': _svg('coins', 'go'), '🪙': _svg('coins', 'go'), '🔁': _svg('swap'), '🔄': _svg('swap'), '🏥': _svg('plus', 'bad'), '📅': _svg('calendar'), '🗓': _svg('calendar'), '🕑': _svg('clock'), '⏳': _svg('clock'),
-  '📈': _svg('trend'), '📋': _svg('clipboard'), '📰': _svg('news'), '🔔': _svg('bell'), '🆓': _svg('tag'), '🗞': _svg('news'), '📜': _svg('scroll'), '✅': _svg('check', 'ok'), '🌵': _svg('sun'), '🌿': _svg('leaf'), '🌱': _svg('leaf'),
+  '📈': _svg('trend'), '📉': _svg('trend', 'eidn'), '📋': _svg('clipboard'), '📰': _svg('news'), '🔔': _svg('bell'), '🆓': _svg('tag'), '🗞': _svg('news'), '📜': _svg('scroll'), '✅': _svg('check', 'ok'), '🌵': _svg('sun'), '🌿': _svg('leaf'), '🌱': _svg('leaf'),
   '💼': _svg('briefcase'), '📡': _svg('signal'), '📱': _svg('phone'), '▶': _svg('play'), '✕': _svg('x'), '⚙': _svg('sliders'), '🧭': _svg('compass'), '🏷': _svg('tag'), '🔍': _svg('search'),
   '🛡': _svg('shield'), '🏠': _svg('home'), '⏩': _svg('skip'), '⏭': _svg('skip'), '⏸': _svg('pause'), '🥅': _svg('target'), '🏁': _svg('flag'), '🪑': _svg('seat'), '📨': _svg('mail'),
   '🎟': _svg('ticket'), '📝': _svg('edit'), '✍': _svg('edit'), '💾': _svg('save'), '⚠': _svg('alert'), '▾': _svg('chevronD'), 'ℹ': _svg('info'), '🎓': _svg('cap', 'go'), '💧': _svg('drop'),
@@ -10468,8 +10470,9 @@ function pSquad() {
   else if (sb === 'cp') b = pCp();
   else if (sb === 'scout') b = scoutPanel();
   else if (sb === 'vest') b = vtPanel();
+  else if (sb === 'an' && anlOn()) b = anlPanel();
   else b = pYouth();
-  return subs([['list', 'Elenco'], ['lineup', 'Escalação'], ...(vtOn() ? [['vest', 'Vestiário' + (vtN() ? ' (' + vtN() + ')' : '')]] : []), ['ai', '🧠 Assistente'], ['market', 'Mercado'], ['offers', 'Propostas' + (G.offers.length ? ' (' + G.offers.length + ')' : '')], ...(mrOn() ? [['mr', '✍️ Contratos']] : []), ['youth', 'Base'], ['scout', 'Olheiros'], ['cp', 'Meu jogador']], sb, 'squad') + b;
+  return subs([['list', 'Elenco'], ['lineup', 'Escalação'], ...(vtOn() ? [['vest', 'Vestiário' + (vtN() ? ' (' + vtN() + ')' : '')]] : []), ...(anlOn() ? [['an', '📊 Análise']] : []), ['ai', '🧠 Assistente'], ['market', 'Mercado'], ['offers', 'Propostas' + (G.offers.length ? ' (' + G.offers.length + ')' : '')], ...(mrOn() ? [['mr', '✍️ Contratos']] : []), ['youth', 'Base'], ['scout', 'Olheiros'], ['cp', 'Meu jogador']], sb, 'squad') + b;
 }
 function pLineup() {
   const t = me(), slots = FORMS[t.form]; const lu = getLineup(t); const st = strengthOf(t, lu);
@@ -13574,6 +13577,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="momentos.js"></script>
 <script src="preparo.js"></script>
 <script src="vestiario.js"></script>
+<script src="analise.js"></script>
 <script src="arte.js"></script>
 <script src="artes.js"></script>
 <script src="paulistao.js"></script>
