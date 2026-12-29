@@ -1,6 +1,6 @@
 /* Gestão FC — service worker (modo offline). A versão é preenchida no build. */
 'use strict';
-const VERSION = 'escalador-2026-12-29-v187';
+const VERSION = 'recusa-de-clube-2026-12-29-v188';
 const CACHE = 'gestaofc-app-' + VERSION;
 const FONTS = 'gestaofc-fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap';

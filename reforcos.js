@@ -2,8 +2,8 @@
 // Elenco › Assistente › Reforços sugeridos. Usa a leitura do elenco de sqScan (index.html) e monta um plano: um reforço por
 // carência, todos cabendo juntos na verba, com o motivo de cada escolha. Nada aqui sorteia nem muda o mundo do jogo.
 // Só entra quem o clube conseguiria trazer de verdade (rfProf e rfReal): nível, salário, preço, tamanho do clube de origem e papel do
-// jogador lá. É um filtro das sugestões: a lista do Mercado continua aberta e as regras da compra (tryBuy) não mudam.
-// G.ab.sg = {st: estilo, b: parte do caixa em %, no: {id do jogador: ano em que foi descartado}} (G.ab é pessoal na temporada online).
+// jogador lá. Na proposta (tryBuy), rfRefuse usa a mesma conta com folga: só recusa quem está bem acima do clube.
+// G.ab.sg = {st: estilo, b: parte do caixa em %, rl: 0 desliga a recusa, no: {id do jogador: ano em que foi descartado}} (G.ab é pessoal na temporada online).
 const RFS = {   // peso do ganho agora, do futuro, da idade e do preço
   eq: { n: 'Equilibrado', d: 'Melhora o time agora sem esquecer idade e preço.', now: 1, fut: .3, old: .8, age: 30, cost: 5 },
   ja: { n: 'Ganhar já', d: 'Quem mais melhora o time hoje, mesmo veterano ou caro.', now: 1, fut: 0, old: .4, age: 33, cost: 1.5, cap: 25 },
@@ -35,17 +35,33 @@ function rfProf() {   // teto de nível, de preço e de salário do clube hoje, 
 const RFA = ['Busca só em clubes do Brasil e entre os livres.', 'Busca no Brasil, na América do Sul e entre os livres.', 'Busca no Brasil e na América do Sul. Da Europa e de outros países, só brasileiros e veteranos.', 'Busca em qualquer país, desde que o jogador tenha motivo para vir.'];
 const rfRiv = (a, b) => RIVS.some(r => (r[0] === a && r[1] === b) || (r[0] === b && r[1] === a));
 const rfHome = p => MWB.has(p.name) || !!p.brz;
+function rfGap(p, F) {   // distância entre o clube dele e o seu, e quanta distância ele aceita: titular quase nada, reserva mais
+  const o = T(p.club), br = mwBr(o), home = F.br && !br && rfHome(p); let l = F.rk.get(o); if (!l) F.rk.set(o, l = o.squad.map(i => (P(i) || { ovr: 0 }).ovr));
+  const k = l.reduce((a, v) => a + (v > p.ovr), 1), role = k <= 3 ? 0 : k <= 11 ? 1 : k <= 18 ? 2 : 3, riv = rfRiv(o.name, F.t.name);
+  return { o, br, home, role, riv, gap: rfLv(o) - F.lv, tol: [-10, -3, 12, 24][role] + (p.age >= 34 ? 16 : p.age >= 31 ? 8 : 0) + (home ? 14 : 0) + (p.contract <= 1 ? 4 : 0) + (o.money < 0 ? 6 : 0) };
+}
+const rfHard = () => rfCfg().rl !== 0;
+function rfRefuse(p, loan) {   // o jogador recusa a proposta? Só na carreira. Nunca recusa quem aparece nas sugestões
+  if (!p || p.cp || !mrOn() || !rfHard() || hum(p.club)) return ''; const F = rfProf();
+  if (p.ovr > F.omax + 4) return `${p.name} não quer jogar no seu clube: procura um time mais forte. Melhore o elenco para convencer jogadores desse nível.`;
+  if (!p.club) return ''; const g = rfGap(p, F); if (g.gap <= g.tol + (loan ? 20 : 10)) return '';
+  return `${p.name} não quer trocar o ${g.o.name} pelo seu clube agora. ${g.role < 2 ? 'Ele é titular lá e só sairia para um clube de peso parecido.' : 'O seu clube ainda é pequeno demais para ele.'}`;
+}
+{
+  const f = tryBuy;
+  tryBuy = function (pid, offer, years, loan) {
+    const p = P(pid); let no = ''; try { if (p && !jurCanBuy(p, loan)) no = rfRefuse(p, loan); } catch (e) { NWERR.push('recusa: ' + e.message); }
+    return no ? { st: 'rej', msg: no } : f(pid, offer, years, loan);
+  };
+}
 // O jogador viria? {b: aceita ser comprado, l: aceita empréstimo, w: motivos, no: por que está fora da realidade do clube}
 function rfReal(p, F) {
   const w = [], x = { b: false, l: false, w, no: '' }, o = p.club ? T(p.club) : null;
   if (p.ovr > F.omax) { x.no = `nível muito acima do elenco (o clube costuma atrair até ${F.omax})`; return x; }
   if (rfWage(p) > F.wmax) { x.no = `salário de ${money(rfWage(p))}/ano, acima do teto do clube (${money(F.wmax)})`; if (!o || rfWage(p, 'emp') > F.wmax) return x; }
   if (!o) { x.b = true; return x; }
-  const br = mwBr(o), home = F.br && !br && rfHome(p), rg = br ? 0 : (MWN[mwC(o)] || [0, 9])[1];
+  const { br, home, role, riv, gap, tol: t0 } = rfGap(p, F), rg = br ? 0 : (MWN[mwC(o)] || [0, 9])[1], tol = t0 - (riv ? 8 : 0), tal = p.age <= 21 && p.pot >= p.ovr + 8;
   if (F.br && ((rg && F.reach < 1) || (rg > 1 && (F.reach < 2 || (F.reach < 3 && !home && p.age < 30))))) { x.no = 'joga longe do alcance do clube no mercado'; return x; }
-  let l = F.rk.get(o); if (!l) F.rk.set(o, l = o.squad.map(i => (P(i) || { ovr: 0 }).ovr)); const k = l.reduce((a, v) => a + (v > p.ovr), 1), role = k <= 3 ? 0 : k <= 11 ? 1 : k <= 18 ? 2 : 3;
-  const gap = rfLv(o) - F.lv, riv = rfRiv(o.name, F.t.name), tal = p.age <= 21 && p.pot >= p.ovr + 8;
-  const tol = [-10, -3, 12, 24][role] + (p.age >= 34 ? 16 : p.age >= 31 ? 8 : 0) + (home ? 14 : 0) + (p.contract <= 1 ? 4 : 0) + (o.money < 0 ? 6 : 0) - (riv ? 8 : 0);
   const ok = gap <= tol - (tal && role >= 2 ? 12 : 0) && !(riv && role < 2);   // clube grande não vende a joia que ainda é reserva: empresta
   x.l = role >= 2 && !riv && p.age <= 32 && gap > (role === 2 ? 8 : 0) && gap <= tol + 6 + (p.age <= 22 ? 8 : 0);
   const ask = askMe(p);
@@ -147,7 +163,7 @@ function rfPanel(S) {   // [reforços por carência, oportunidades]
   const c = rfCfg(), R0 = rfCalc(S), B = R0.B, nn = Object.values(c.no).filter(y => y === G.year).length, chip = (a, v, on, l) => `<div class="chip ${on ? 'on' : ''}" data-a="${a}" data-v="${v}">${l}</div>`;
   const cfg = `<div class="lab">Como você quer contratar</div><div class="rfc">${Object.keys(RFS).map(k => chip('rfst', k, k === c.st, RFS[k].n)).join('')}</div><div class="mu" style="font-size:12px;margin:6px 0 0">${RFS[c.st].d}</div>
     <div class="lab">Verba para contratar: <b class="gold">${money(B.v)}</b></div><div class="rfc">${RFB.map(v => chip('rfb', v, v === c.b, v + '%')).join('')}</div><div class="mu" style="font-size:12px;margin:6px 0 0">Parte do caixa de ${money(B.cash)}${B.gap > .05 ? `, já separados ${money(B.gap)} para fechar as contas até o fim da temporada` : ''}.</div>`;
-  const F = R0.F, prof = `<div class="lab">O que cabe no ${F.t.name}</div><div class="rfs" style="margin-top:0"><div class="tile"><b>até ${F.omax}</b><span>Overall</span></div><div class="tile"><b class="gold">${money(F.fmax)}</b><span>Teto por compra</span></div><div class="tile"><b>${money(F.wmax)}</b><span>Teto de salário/ano</span></div><div class="tile"><b>${money(F.room)}</b><span>Espaço na folha/ano</span></div></div><div class="mu" style="font-size:12px;margin:6px 0 0">${F.br ? RFA[F.reach] : RFA[3]} Os limites sobem quando o clube cresce, arrecada mais e melhora o time.</div>`;
+  const F = R0.F, prof = `<div class="lab">O que cabe no ${F.t.name}</div><div class="rfs" style="margin-top:0"><div class="tile"><b>até ${F.omax}</b><span>Overall</span></div><div class="tile"><b class="gold">${money(F.fmax)}</b><span>Teto por compra</span></div><div class="tile"><b>${money(F.wmax)}</b><span>Teto de salário/ano</span></div><div class="tile"><b>${money(F.room)}</b><span>Espaço na folha/ano</span></div></div><div class="mu" style="font-size:12px;margin:6px 0 0">${F.br ? RFA[F.reach] : RFA[3]} Os limites sobem quando o clube cresce, arrecada mais e melhora o time.</div>${mrOn() ? `<div class="lab">Jogador bem acima do clube recusa a proposta</div><div class="rfc">${chip('rfrl', 1, rfHard(), 'Sim')}${chip('rfrl', 0, !rfHard(), 'Não')}</div>` : ''}`;
   const msg = (R0.cl ? `<div class="msg">${R0.cl.msg}${R0.fr ? '' : ' Por isso os jogadores livres ganham preferência no plano.'}</div>` : '') + (!R0.room ? '<div class="msg err">Elenco cheio (32). Venda ou dispense alguém antes de contratar.</div>' : '');
   const f = v => v.toFixed(1).replace('.', ','), sum = R0.buy.length ? `<div class="rfs"><div class="tile"><b>${R0.buy.length}</b><span>${R0.buy.length > 1 ? 'Reforços' : 'Reforço'}</span></div><div class="tile"><b class="gold">${money(R0.cost)}</b><span>Investimento</span></div><div class="tile"><b>+${money(R0.wage)}</b><span>Salários/ano</span></div><div class="tile"><b class="${R0.f1 > R0.f0 + .05 ? 'neon' : ''}">${f(R0.f0)} → ${f(R0.f1)}</b><span>Força titular</span></div></div><div class="mu" style="font-size:12px;margin:6px 0 10px">Os marcados como "No plano" cabem juntos na verba e na folha. Sobram ${money(B.cash - R0.cost)} no caixa.</div>` : '';
   const open = ui().rfo || {}, need = R0.needs.map((n, i) => {
@@ -168,12 +184,13 @@ function rfAdvice(p) {   // parecer no perfil de um jogador de outro clube
     if (p.age <= 23 && p.pot >= p.ovr + 5) w.push('pode chegar a ' + p.pot); if (p.age >= 32) w.push(p.age + ' anos, solução curta');
     if (p.club && !fr) w.push(ask <= v * 1.02 ? 'preço bom' : ask <= v * 1.35 ? 'preço justo' : 'preço alto, é peça importante do clube');
     if (!p.club || fr); else if (ask > B.cash) w.push('não cabe no caixa'); else if (ask > B.free) w.push('a compra aperta as contas até o fim da temporada'); else w.push('cabe no caixa');
-    const F = rfProf(), X = fr ? { b: true, no: '' } : rfReal(p, F); if (X.no) w.splice(1, w.length, X.no);   // fora da realidade: só o que ele mudaria no time e o motivo
+    const F = rfProf(), X = fr ? { b: true, no: '' } : rfReal(p, F), rj = !X.l && !!rfRefuse(p); if (X.no) w.splice(1, w.length, X.no);   // fora da realidade: só o que ele mudaria no time e o motivo
     const up = e > n.ea + .5, fut = p.age <= 23 && p.pot >= n.ea + 3, ok = up || fut || e > n.eb + 2, afford = !p.club || fr || ask <= B.free;
-    return `<div class="msg ${ok && afford && !X.no ? 'ok' : ''}"><b>🧠 ${!ok ? 'Não é prioridade' : X.no ? (X.l ? 'Só por empréstimo' : 'Fora da realidade do clube') : !afford ? 'Bom jogador, mas pesado para o caixa' : up ? 'Vale a contratação' : fut ? 'Boa aposta para o futuro' : 'Bom para o elenco'}:</b> ${w.join('; ')}.</div>`;
+    return `<div class="msg ${ok && afford && !X.no ? 'ok' : ''}"><b>🧠 ${!ok && !rj ? 'Não é prioridade' : X.no ? (rj ? 'Recusaria a proposta' : X.l ? 'Só por empréstimo' : 'Fora da realidade do clube') : !afford ? 'Bom jogador, mas pesado para o caixa' : up ? 'Vale a contratação' : fut ? 'Boa aposta para o futuro' : 'Bom para o elenco'}:</b> ${w.join('; ')}.</div>`;
   } catch (e) { return ''; }
 }
 Object.assign(A, {
+  rfrl(d) { rfCfg().rl = +d.v; save(); render(); },
   rfst(d) { rfCfg().st = d.v; save(); render(); }, rfb(d) { rfCfg().b = +d.v; save(); render(); },
   rfmo(d) { const u = ui(); u.rfo = u.rfo || {}; u.rfo[d.v] = !u.rfo[d.v]; render(); },
   rfno(d) { rfCfg().no[d.id] = G.year; save(); render(); }, rfre() { rfCfg().no = {}; save(); render(); }
