@@ -2414,7 +2414,7 @@ function mkClubs() {   // todos os clubes com os elencos do início do jogo (car
 }
 function newGame(meId, coach, diff, cpTpl, inj) {
   try { if (G && G.cs && !G.on) pfSync(); } catch (e) { }   // guarda a carreira anterior nas estatísticas gerais
-  G = { v: 16, ab: { on: 1, rot: 1, fm: 0 }, f2: 1, jr: { n: 0, on: 1, ed: null, nu: 0, last: 0 }, nw: [], nwId: 0, nwSeen: 0, nst: null, aw: [], hof: [], year: 2027, nid: 1, players: {}, teams: [], hist: {}, sc: {}, cx: {}, coach: { name: coach || 'Júnior', rep: 40, hist: [] }, diff: diff == null ? 1 : diff, news: [], offers: [], seasonHist: [], free: [], ledger: {}, ui: {} };
+  G = { v: 16, ab: { on: 1, rot: 1, fm: 1, st: 1, ta: 1 }, f2: 1, jr: { n: 0, on: 1, ed: null, nu: 0, last: 0 }, nw: [], nwId: 0, nwSeen: 0, nst: null, aw: [], hof: [], year: 2027, nid: 1, players: {}, teams: [], hist: {}, sc: {}, cx: {}, coach: { name: coach || 'Júnior', rep: 40, hist: [] }, diff: diff == null ? 1 : diff, news: [], offers: [], seasonHist: [], free: [], ledger: {}, ui: {} };
   if (ONB) G.on = ONB;
   if (!G.on && !G.fl && NGX && NGX.ext) G.ext = { ...NGX.ext };   // torneios extintos escolhidos (extintos.js)
   mkClubs();
@@ -6215,7 +6215,7 @@ function advance() {
   const ev = G.cal[G.ci]; const me = T(G.me); const out = { ev, user: null, results: [] };
   const sus0 = Object.values(G.players).filter(p => p.susp > 0).map(p => p.id);
   let abLu = null; try { if (!G.on) abRecover(ev); } catch (e) { NWERR.push('desgaste: ' + e.message); }
-  try { const um = userMatchOf(ev); if (um && !YOUTH.includes(um.k)) { if (abOn() && !G.on) abApply(ev, um); abLu = getLineup(me); } } catch (e) { NWERR.push('escalação automática: ' + e.message); }
+  try { const um = userMatchOf(ev); if (um && !YOUTH.includes(um.k)) { if (eaOn() && !G.on) abApply(ev, um); abLu = getLineup(me); } } catch (e) { NWERR.push('escalação automática: ' + e.message); }
   runEv(ev, out);
   try { abFatigue(ev, out, abLu); } catch (e) { NWERR.push('desgaste: ' + e.message); }
   // pós-evento
@@ -11951,7 +11951,7 @@ A.buy2 = function (d) { const id = [...document.querySelectorAll('[data-a=buy]')
 const C = {
   dg(v) { ui().dg = v; ui().rnd = null; render(); }, ary(v) { ui().ary = +v; render(); }, wcy(v) { ui().wcy = +v; render(); }, wwy(v) { ui().wwy = +v; render(); }, olyy(v) { ui().olyy = +v; render(); },
   ccont(v) { ui().ccont = v; render(); }, h2h(v) { ui().h2h = +v; render(); }, h2hf(v) { ui().h2hf = v; render(); }, champ(v) { ui().champ = v; render(); }, awy(v) { ui().awy = +v; render(); }, cdiv(v) { ui().cdiv = +v; ui().rnd = null; render(); }, rnd(v) { ui().rnd = +v; render(); },
-  sort(v) { ui().sort = v; ui().sortD = 0; render(); }, form(v) { const t = me(); if (abOn()) { abCfg().fm = 0; delete abCfg().mn; } t.form = v; t.lineup = autoLineup(t, v); render(); },
+  sort(v) { ui().sort = v; ui().sortD = 0; render(); }, form(v) { const t = me(); if (abOn()) delete abCfg().mn; t.form = v; t.lineup = autoLineup(t, v); if (abOn() && abCfg().fm) eaHold(t.lineup); render(); },
   mk(v, el) { const k = el.dataset.k; if (k === 'sort') ui().mk.d = 0; ui().mk[k] = ['ovr', 'age'].includes(k) ? +v : v; render(); },
   cname(v) { G.coach.name = v.replace(/[<>&"'`\\]/g, '').trim() || G.coach.name; }, diff(v) { G.diff = +v; },
   pcoach(v) { pick.coach = v; }, pdiff(v) { pick.diff = +v; }, psort(v) { pick.sort = v; startScreen(); }, pinj(v, el) { pick.inj = injClean(v); if (el && v !== '' && String(pick.inj) !== String(v).trim()) el.value = pick.inj; injSync(); }, pq(v) { pick.q = v; startFilter(); },
@@ -12300,7 +12300,7 @@ function scoutPanel() {
 function tacPanel() {
   const t = me(), f = FMOD[t.form] || [0, 0, 0], st = STY[t.style] ? t.style : 'eq', m = SMOD[st], sg = v => (v > 0 ? '+' : '') + v.toFixed(1).replace('.0', '').replace('.', ',');
   const mo = moOf(t), mm = moraleMod(t);
-  return panel('Tática e estilo de jogo', '🧠', `<div class="lab">Estilo de jogo</div><select class="sel" data-c="style" style="max-width:100%;width:100%">${Object.keys(STY).map(k => `<option value="${k}" ${k === st ? 'selected' : ''}>${STY[k][0]}</option>`).join('')}</select><div class="mu" style="font-size:12px;margin:6px 0">${STY[st][1]}</div>
+  return panel('Tática e estilo de jogo', '🧠', `<div class="lab">Estilo de jogo</div><select class="sel" data-c="style" style="max-width:100%;width:100%">${Object.keys(STY).map(k => `<option value="${k}" ${k === st ? 'selected' : ''}>${STY[k][0]}</option>`).join('')}</select><div class="mu" style="font-size:12px;margin:6px 0">${STY[st][1]}</div>${eaOn() && abCfg().st ? `<div class="mu" style="font-size:12px;margin:6px 0">${eaMs(nextUserMatch(true)) ? '✋ Estilo seu para o próximo jogo. Depois dele, o auxiliar volta a escolher.' : '🤖 O auxiliar escolhe o melhor estilo antes de cada jogo. Se você trocar, vale só para o próximo.'}</div>` : ''}
   <div class="mu" style="font-size:12px;margin-bottom:6px"><b>${t.form}</b>: ${FDESC[t.form] || ''}</div>
   <div class="grid3"><div class="tile"><b>${sg(f[0] + m[0])}</b><span>Ataque</span></div><div class="tile"><b>${sg(f[1] + m[1])}</b><span>Defesa</span></div><div class="tile"><b>${sg(f[2] + m[2])}</b><span>Meio-campo</span></div></div>
   <div class="mu" style="font-size:12px;margin-top:8px">Bônus da formação + estilo. Estilos também jogam contra o estilo do adversário (pressão vence posse, contra-ataque vence pressão, posse vence retranca).</div>
@@ -12316,7 +12316,7 @@ A.selquitgo = function () { selLeave(false); closeModal(); };
 A.schire = function (d) { const r = scHire(d.r, +d.l); if (r) alert2(r); else render(); };
 A.scfire = function (d) { scFire(d.r); render(); };
 A.scsign = function (d) { const r = scSign(d.id); if (r) alert2(r); else { render(); if (G.achQ && G.achQ.length) achModal(); } };
-C.style = function (v) { if (abOn()) abCfg().st = 0; me().style = v; render(); };
+C.style = function (v) { eaHoldSt(v); me().style = v; render(); };
 
 // ===================== EVENTO DE FINAL: cerimônia de pré-jogo, véspera, cobertura do portal e pós-jogo com pódio =====================
 // Sistema único para as finais de todas as competições de mata-mata (Copa do Brasil, Libertadores, Sul-Americana, Champions, Europa League,
@@ -12680,7 +12680,7 @@ C.cay = v => { ui().cay = +v; render(); };
 // Desgaste: +26 por jogo oficial como titular (+12 em amistoso) e recuperação de 6 por dia (mais lenta para os veteranos).
 // Jogador desgastado (acima de 45) rende um pouco menos (até -7% no overall), então rodar o elenco vale a pena nos jogos menores.
 const ABR = [['Sem rodízio', 'Sempre o time mais forte. Só poupa quem está esgotado.'], ['Moderado', 'Poupa os titulares cansados nos jogos menos importantes.'], ['Intenso', 'Roda bastante o elenco e dá minutos aos jovens nos jogos menores.']];
-function abCfg() { if (!G.ab) G.ab = { on: 1, rot: 1, fm: 0 }; if (G.ab.rot == null) G.ab.rot = 1; return G.ab; }
+function abCfg() { if (!G.ab) G.ab = { on: 1, rot: 1 }; const a = G.ab; if (a.rot == null) a.rot = 1; if (!a.ta) { a.ta = 1; a.fm = 1; a.st = 1; } return a; }   // ta: a tática automática (formação e estilo) foi ligada uma vez em cada save; depois vale a escolha do técnico
 const abOn = () => !!(G && !G.mode && G.teams && abCfg().on);
 function fgMul(p) { const f = p && G && hum(p.club) ? p.fg || 0 : 0, v = p && G && G.vt ? vtMul(p) : 1; return f > 45 ? v * (1 - (f - 45) / 55 * .07) : v; }   // vtMul: satisfação no vestiário (vestiario.js)
 const abDays = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
@@ -12749,13 +12749,13 @@ function abPick(ev, m, full) {   // escolhe o time já contando o descanso até 
   try { return eaPick(ev, m, full); } finally { keep.forEach(([p, f]) => { p.fg = f; }); }
 }
 function abApply(ev, m, prev) {   // aplica a escalação automática ao seu clube para o jogo (ev, m); prev = só prévia (não registra)
-  const t = me(), r = abPick(ev, m); if (r.lu.some(x => x == null)) return null;
-  t.form = r.form; t.lineup = r.lu; if (abCfg().st && !r.mn) t.style = r.style; if (prev) return r;
+  const t = me(), r = abPick(ev, m); if (abCfg().st && STY[r.style]) t.style = r.style; if (!abOn() || r.lu.some(x => x == null)) return null;   // sem a escalação automática, só o estilo muda
+  t.form = r.form; t.lineup = r.lu; if (prev) return r;
   abCfg().last = { ...(r.mn ? { mn: 1 } : {}), d: ev.date, comp: m.comp, imp: Math.round(r.imp * 100), rest: r.rest.map(id => (P(id) || {}).name).filter(Boolean) };
   return r;
 }
 function abSync() {   // mantém a escalação da tela igual à que será usada no próximo jogo
-  if (!abOn() || G.fired) return; try { const nm = nextUserMatch(true); eaClean(nm); if (nm) abApply(nm.ev, nm, true); } catch (e) { NWERR.push('escalação automática: ' + e.message); }
+  if (!eaOn() || G.fired) return; try { const nm = nextUserMatch(true); eaClean(nm); if (nm) abApply(nm.ev, nm, true); } catch (e) { NWERR.push('escalação automática: ' + e.message); }
 }
 function abRecover(ev) {   // antes do jogo: recuperação pelos dias desde o último evento
   const d = abGap(ev); G.abD = ev.date; if (d) me().squad.forEach(id => { const p = P(id); if (p && p.fg) p.fg = abRest(p, d); });

@@ -3,12 +3,14 @@
    - Poupar alguém tem preço: o titular cansado só sai se o time não perder força demais, e quem tem uma semana de descanso pela frente não precisa sair.
    - Trocar um jogador na mão vale para o próximo jogo (G.ab.mn) e não desliga mais o automático.
    - Cada jogador pode ficar marcado (G.ab.fx): 't' joga sempre que puder, 'f' fica fora da escalação automática.
-   - Formação (G.ab.fm) e estilo (G.ab.st) podem ser escolhidos conforme o adversário, com a mesma conta de gols esperados da partida (simLam).
+   - Tática automática, ligada por padrão: formação (G.ab.fm) e estilo (G.ab.st) são escolhidos conforme o adversário, com a mesma conta de gols esperados da partida (simLam). Mudar na mão vale para o próximo jogo (G.ab.mn e G.ab.ms). O estilo funciona mesmo com a escalação automática desligada.
    Nada aqui sorteia: a partida ao vivo ensaia o dia numa cópia do save e precisa chegar ao mesmo time. G.ab é pessoal no online. */
 'use strict';
 const EA_FX = [['', 'Normal', 'o auxiliar decide'], ['t', '📌 Joga sempre', 'titular em todo jogo que puder'], ['f', '🚫 Não escalar', 'fica fora até você mudar']];
 const eaKey = m => [G.me, G.year, m.k, m.h, m.a].join('|');
 const eaMn = m => { const x = m && abCfg().mn; return x && x.k === eaKey(m) && FORMS[x.form] && x.lu.length === 11 ? x : null; };
+const eaOn = () => !!(G && !G.mode && G.teams && (abCfg().on || abCfg().st));   // o auxiliar mexe em algo antes do jogo: escalação, formação ou só o estilo
+const eaMs = m => { const x = m && abCfg().ms; return x && x.k === eaKey(m) && STY[x.y] ? x.y : ''; };   // estilo escolhido na mão para este jogo
 const eaFx = id => (abCfg().fx || {})[id] || '';
 const eaPin = p => !abOn() || p.club !== G.me ? '' : eaFx(p.id) === 't' ? '📌' : eaFx(p.id) === 'f' ? '🚫' : '';
 const eaVx = p => G.vt && !G.on && !G.mode && G.vt.c === G.me && G.vt.x[p.id] || null;   // fase (f) e jogos seguidos no banco (b), do vestiário
@@ -44,9 +46,9 @@ function eaOdds(R0, form, style, lu) {   // { w, d, l } em %, v = o que interess
   A0.forEach((p, i) => B0.forEach((z, j) => { const c = p * z, g = i - j + (R0.dif || 0); if (i > j) w += c; else if (i === j) d += c; else l += c; q += g > 0 ? c : g === 0 ? c / 2 : 0; }));
   return { w: w * 100, d: d * 100, l: l * 100, v: R0.ko ? q : (3 * w + d) / 3 };
 }
-function eaBest(R0, forms, styles, av, cur) {   // melhor combinação com os disponíveis; cur = [formação, estilo] de hoje: na dica, mudar de formação ou pressionar (cartões) exige ganho maior, como na aba Análise
+function eaBest(R0, forms, styles, av, cur) {   // melhor combinação com os disponíveis; cur = [formação, estilo] de hoje: pressionar (cartões e lesões) exige ganho maior e, na dica, mudar de formação também, como na aba Análise
   const fx = abCfg().fx || {}, val = (p, s) => { const f = fit(p.pos, s), v = p.ovr * fgMul(p) * f, k = fx[p.id]; return k === 'f' ? v * .4 : k === 't' && f >= .6 ? v + 1000 : v; }; let b = null;   // respeita os jogadores marcados
-  forms.forEach(f => { const lu = abSolve(av, FORMS[f], val); if (lu.includes(null)) return; styles.forEach(s => { const o = eaOdds(R0, f, s, lu), k = o.v - (cur && s === 'pre' && cur[1] !== 'pre' ? .01 : 0) - (cur && f !== cur[0] ? .017 : 0); if (!b || k > b.k + 1e-9) b = { form: f, style: s, lu, o, k }; }); });
+  forms.forEach(f => { const lu = abSolve(av, FORMS[f], val); if (lu.includes(null)) return; styles.forEach(s => { const o = eaOdds(R0, f, s, lu), k = o.v - (s === 'pre' && !(cur && cur[1] === 'pre') ? .01 : 0) - (cur && f !== cur[0] ? .017 : 0); if (!b || k > b.k + 1e-9) b = { form: f, style: s, lu, o, k }; }); });
   return b;
 }
 const eaOk = (p, ev) => !p.inj && !p.susp && !(p.bidd && p.bidd >= ev.date);
@@ -59,9 +61,9 @@ function eaNext(ev, off) {   // próximo jogo do time principal depois deste
 }
 function eaPick(ev, m, full) {   // { lu, form, style, imp, iw, rest, md, nx, pend, mn, ban, why }; full = também explica
   const t = me(), a = abCfg(), md = abMode(ev, m), inf = {}, imp = abImp(ev, m, inf), av = eaAv(ev), fx = a.fx || {}, ids = new Set(av.map(p => p.id)), base = (p, s) => p.ovr * fgMul(p) * fit(p.pos, s);
-  const mn = eaMn(m); let form = mn ? mn.form : t.form || '4-4-2', style = t.style || 'eq';
-  if (!mn && (a.fm || a.st)) try {
-    const R0 = eaRival(ev, m), b = R0 && eaBest(R0, a.fm ? Object.keys(FORMS) : [form], a.st ? Object.keys(STY) : [style], av); if (b) { form = b.form; style = b.style; } else if (a.fm) form = abBestForm(t);
+  const mn = a.on ? eaMn(m) : { form: t.form || '4-4-2', lu: getLineup(t) }, ms = eaMs(m), sa = a.st && !ms; let form = mn ? mn.form : t.form || '4-4-2', style = ms || (sa ? 'eq' : t.style || 'eq'), R0 = null;   // contra um amigo no online não dá para prever: equilibrado
+  if (a.fm || sa) try {
+    R0 = eaRival(ev, m); const b = R0 && !mn && eaBest(R0, a.fm ? Object.keys(FORMS) : [form], sa ? Object.keys(STY) : [style], av); if (b) { form = b.form; style = b.style; } else if (a.fm && !mn) form = abBestForm(t);
   } catch (e) { NWERR.push('formação automática: ' + e.message); }
   const slots = FORMS[form], top = abSolve(av, slots, base), T1 = new Set(top), out = { form, style, imp, iw: inf.w || '', md, nx: inf.nx, top, ban: new Map(), pend: [], rest: [] };
   const sum = lu => lu.reduce((s, id, i) => s + (P(id) ? base(P(id), slots[i]) : 0), 0);
@@ -69,6 +71,7 @@ function eaPick(ev, m, full) {   // { lu, form, style, imp, iw, rest, md, nx, pe
     const us = new Set(mn.lu), lu = mn.lu.map(id => ids.has(id) ? id : null); out.mn = 1;
     lu.forEach((id, i) => { if (id != null) return; let b = null, bv = -1; av.forEach(p => { const v = base(p, slots[i]); if (!us.has(p.id) && v > bv) { bv = v; b = p; } }); if (b) { us.add(b.id); lu[i] = b.id; } });
     out.lu = lu;
+    if (sa && R0 && !lu.includes(null)) { let bk = -1; Object.keys(STY).forEach(s => { const k = eaOdds(R0, form, s, lu).v - (s === 'pre' ? .01 : 0); if (k > bk + 1e-9) { bk = k; out.style = s; } }); }   // o time é do técnico, o estilo continua com o auxiliar
   } else {
     const low = md === 'res' || (a.rot && imp < .45), val = (p, s) => {
       const f = fit(p.pos, s), k = fx[p.id], x = eaVx(p); let v = p.ovr * fgMul(p) * f * vtAb(p, imp);
@@ -119,7 +122,9 @@ function eaWhy(r, ev, fx, low) {   // compara com os 11 melhores do elenco intei
 function eaHold(lu) {   // a troca vale para o próximo jogo e o automático continua ligado
   const nm = nextUserMatch(true), a = abCfg(); if (!nm) { a.on = 0; toastAb(); return; } a.mn = { k: eaKey(nm), form: me().form || '4-4-2', lu: lu.slice() };
 }
-function eaClean(nm) { const a = abCfg(); if (a.mn && (!nm || a.mn.k !== eaKey(nm))) delete a.mn; }
+function eaClean(nm) { const a = abCfg(); ['mn', 'ms'].forEach(k => { if (a[k] && (!nm || a[k].k !== eaKey(nm))) delete a[k]; }); }
+function eaHoldSt(y) { const nm = nextUserMatch(true); if (!eaOn() || !abCfg().st) return; if (nm) abCfg().ms = { k: eaKey(nm), y }; else abCfg().st = 0; }   // o mesmo para o estilo
+function eaTat(v) { const a = abCfg(); delete a.mn; delete a.ms; if (v) a.on = 1; a.fm = a.st = v; }   // liga ou desliga a tática automática inteira
 function eaBar() {   // aviso em cima do campinho
   if (!abOn() || !eaMn(nextUserMatch(true))) return '';
   return `<div class="msg ok eab"><span>✋ <b>Escalação sua para o próximo jogo.</b> Depois dele, o auxiliar volta a escalar.</span><div class="grid2"><button class="btn sm" data-a="eaundo">Desfazer</button><button class="btn sm ghost" data-a="abtog">Sempre eu</button></div></div>`;
@@ -131,8 +136,8 @@ function eaMine(p) {   // quadro na ficha de um jogador seu
 Object.assign(A, {
   eaundo() { delete abCfg().mn; CPS.s = null; CPS.msg = ''; save(); render(); },
   eafx(d) { const a = abCfg(), id = +d.id; a.fx = a.fx || {}; if (d.v) a.fx[id] = d.v; else delete a.fx[id]; save(); if (d.k) render(); else playerModal(id); },
-  east() { const a = abCfg(); a.st = a.st ? 0 : 1; save(); render(); },
-  eause(d) { const t = me(), a = abCfg(); delete a.mn; if (FORMS[d.f]) t.form = d.f; if (STY[d.s]) t.style = d.s; t.lineup = autoLineup(t, t.form); save(); render(); }
+  east() { const a = abCfg(); a.st = a.st ? 0 : 1; delete a.ms; save(); render(); },
+  eause(d) { const t = me(), a = abCfg(); delete a.mn; if (FORMS[d.f]) t.form = d.f; if (STY[d.s] && d.s !== t.style) { eaHoldSt(d.s); t.style = d.s; } t.lineup = autoLineup(t, t.form); save(); render(); }
 });
 
 // ---------- painel ----------
@@ -167,8 +172,9 @@ function abPanel(full) {
     nx += (r.tip || '') + eaChanges(r);
   } catch (e) { NWERR.push('painel da escalação: ' + e.message); }
   const row = (t, b, on, act) => `<div class="eao"><div class="mu">${t}</div><button class="btn sm ${on ? '' : 'ghost'}" data-a="${act}">${b}</button></div>`;
+  const sty = row(a.st ? 'Estilo de jogo: o auxiliar escolhe o melhor contra cada adversário.' : `Estilo de jogo: sempre o seu (${(STY[me().style] || STY.eq)[0].toLowerCase()}).`, a.st ? 'Do auxiliar' : 'Meu', a.st, 'east');
   const seg = `<div class="lab">Rodízio</div><div class="seg" style="grid-template-columns:repeat(3,1fr);gap:6px">${ABR.map((x, i) => `<div class="${a.rot === i ? 'on' : ''}" data-a="abrot" data-v="${i}"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div>`;
   return panel('Escalação automática', '🤖', row(a.on ? 'Antes de cada jogo o auxiliar monta o time. Se você trocar alguém, a sua escolha vale para aquele jogo.' : 'Desligada: a escalação que você montar vale em todos os jogos (lesionados e suspensos são trocados sozinhos).', a.on ? 'Ligada' : 'Desligada', a.on, 'abtog')
-    + (a.on ? nx + seg + row(a.fm ? 'Formação: o auxiliar escolhe a melhor contra cada adversário.' : `Formação: sempre a sua (${me().form || '4-4-2'}).`, a.fm ? 'Do auxiliar' : 'Minha', a.fm, 'abfm') + row(a.st ? 'Estilo de jogo: o auxiliar escolhe o melhor contra cada adversário.' : `Estilo de jogo: sempre o seu (${(STY[me().style] || STY.eq)[0].toLowerCase()}).`, a.st ? 'Do auxiliar' : 'Meu', a.st, 'east') + (full ? eaPins() + abPrio() : '') : '')
+    + (a.on ? nx + seg + row(a.fm ? 'Formação: o auxiliar escolhe a melhor contra cada adversário.' : `Formação: sempre a sua (${me().form || '4-4-2'}).`, a.fm ? 'Do auxiliar' : 'Minha', a.fm, 'abfm') + sty + (full ? eaPins() + abPrio() : '') : sty)
     + (full && L ? `<div class="mu" style="font-size:12px;margin-top:8px">Último jogo (${L.comp}, ${fd(L.d)}): ${L.mn ? 'escalação sua' : 'importância ' + abLab(L.imp / 100).toLowerCase() + (L.rest.length ? ', poupados ' + L.rest.map(nwe).join(', ') : ', time principal')}.</div>` : ''));
 }
