@@ -23,9 +23,25 @@
     if (ch && window.gfcTurn) window.gfcTurn();   // o jogo redesenha a página na nova posição
   }
   var t = 0;
-  function later() { fit(); clearTimeout(t); t = setTimeout(fit, 250); }
+  function later() { fit(); zoom(); clearTimeout(t); t = setTimeout(function () { fit(); zoom(); }, 250); }
   window.gfcLand = function () { return de.classList.contains('land'); };
-  fit();
+  /* Computador: letras, quadros e janelas maiores (Config. › Tamanho da tela). --z vale para as telas e janelas; --zl, para os comandos da partida ao vivo; --zp, para o Painel,
+     que precisa caber na janela sem rolar; zt = Painel com menos linhas, para elas ficarem maiores. O CSS está no fim do album.css. */
+  var ZT = { n: 1, g: 1.2, m: 1.35 }, zs = document.createElement('style'), za = 5;
+  document.head.appendChild(zs);
+  window.gfcZoomGet = function () { try { var v = localStorage.getItem('gfc_zoom'); return ZT[v] ? v : 'g'; } catch (e) { return 'g'; } };
+  window.gfcZoomSet = function (v) { try { localStorage.setItem('gfc_zoom', v); } catch (e) { } zoom(); };
+  function zoom() {
+    var W = Math.min(innerWidth, innerWidth < 1800 ? 1500 : 1800), H = innerHeight - (innerHeight > 760 ? 200 : 166) /* sem topo, abas e rodapé */, on = innerWidth >= 900 && !de.classList.contains('land'), t = on ? ZT[window.gfcZoomGet()] : 1;
+    var z = Math.max(1, Math.min(t, W / 1000)), zp = Math.max(1, Math.min(t, W / 1165, H / 408)), zt = zp > 1.02 && (H / zp < 500 || W / zp < 1270);
+    z = Math.round(z * 100) / 100; zp = Math.floor(zp * 100) / 100;
+    de.classList.toggle('zz', z > 1);
+    var c, k = zt ? innerHeight < 690 ? 3 : 4 : 5; de.classList.toggle('zt', zt); window.gfcRes = k;   // gfcRes = linhas em Resultados
+    c = ':root{--z:' + z + ';--zp:' + zp + ';--zl:' + Math.max(1, Math.min(z, Math.floor(innerHeight / 5.7) / 100)) + ';--rr:' + k + '}'; if (c !== zs.textContent) zs.textContent = c;
+    if (za !== k && window.gfcTurn) window.gfcTurn();   // muda o número de linhas do Painel
+    za = k;
+  }
+  fit(); zoom();
   addEventListener('resize', later); addEventListener('orientationchange', later);
   if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', later);
 })();
@@ -9192,6 +9208,11 @@ const apClaro = () => !document.documentElement.classList.contains('al-esc');
 function apPanel() {
   return panel('Aparência', '🎨', `<div class="mu" style="font-size:13px">Cores do aplicativo. O topo, a barra Jogar e a partida ao vivo seguem as cores de cada campeonato.</div><div class="bcw" style="margin-top:10px">${[['0', 'Escura'], ['1', 'Clara']].map(o => `<button type="button" class="chip ${(o[0] === '1') === apClaro() ? 'on' : ''}" data-a="apset" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`);
 }
+// tamanho das telas no computador (gfcZoom*, no topo do arquivo)
+function zmPanel() {
+  if (gfcLand() || innerWidth < 900) return '';
+  return panel('Tamanho da tela', '🖥️', `<div class="mu" style="font-size:13px">Tamanho das letras, dos quadros e das janelas no computador.</div><div class="bcw" style="margin-top:10px">${[['n', 'Normal'], ['g', 'Grande'], ['m', 'Maior']].map(o => `<button type="button" class="chip ${gfcZoomGet() === o[0] ? 'on' : ''}" data-a="zmset" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`);
+}
 function applyTheme(k) {
   const o = k && thOf(k), css = o ? o.css : ''; const de = document.documentElement;
   if (de.__th !== css) { de.__th = css; de.style.cssText = css; }
@@ -9311,7 +9332,8 @@ function folStep(t) {   // vaivém dos seguidores com o Painel aberto: a torcida
 // ---------- painel vivo: classificação de todos os campeonatos, resultados e notícias que se alternam sozinhos ----------
 const DL = { key: '', tk: '', pass: {}, ci: 0, hi: 0, ri: 0, at: {} };   // o que está na tela agora e a hora da próxima troca de cada quadro
 const DLT = { tab: 8000, club: 9000, hero: 7000, res: 4500, sq: 6000 };
-const dlRows = () => gfcLand() ? 7 : 10;
+const pcZt = () => document.documentElement.classList.contains('zt');   // Painel ampliado em janela baixa: menos linhas, maiores
+const dlRows = () => gfcLand() || pcZt() ? 7 : 10;
 const dlKeys = () => { const own = DK[me().div] || me().lg, l = [].concat(...['BR', 'UF', 'SA', 'EU', 'WD', 'FE', 'KL', 'SE'].map(compList)).filter(k => isUF(k) ? BIGUF.includes(k) && getC(k) && !getC(k).champ : COMPS[k] || ['wc', 'wwc', 'ca', 'euro', 'fz', 'elim', 'oly'].includes(k) || (SJ[k] && ntCur(k) && !ntCur(k).done)); const mine = l.filter(k => { const C = k === 'copa' ? G.cup : getC(k); return k !== own && C && C.teams && C.teams.includes(G.me); }); return [...new Set([own].concat(mine, l))]; };
 function dlBlocks(k) {   // campeonato em blocos: t = título do bloco, r = linhas prontas da tabela; k = 1 quando são confrontos de mata-mata
   const row = (i, cr, n, o, mine, z, id) => `<tr class="${mine ? 'me' : ''}" ${id ? `data-a="club" data-id="${id}"` : `data-a="dcomp" data-k="${k}"`}><td style="box-shadow:inset 3px 0 0 ${z ? 'var(--ok)' : 'transparent'}">${i + 1}</td><td class="l"><div class="cl">${cr}<span class="n">${nwe(n)}</span></div></td><td>${o.j}</td><td>${o.sg}</td><td><b>${o.p}</b></td></tr>`;
@@ -9390,7 +9412,7 @@ function dlClubTx() {
   const t = me(), sl = sackLevel(), l = dlClub(), n = l[DL.ci % (l.length || 1)];
   return `<div class="dcp" ${n ? `data-a="nws" data-id="${n.i}"` : 'data-a="tab" data-v="career"'}><b>${n ? nwe(n.h) : nwe(G.coach.name) + ' comanda o ' + nwe(t.name)}</b><small>${G.fired ? 'Sem clube no momento' : `<span class="dcl">Situação no cargo: </span><span class="${sl[1]}">${sl[0]}</span> • Moral: ${moTag(t)}`}</small></div>`;
 }
-const dlResN = () => gfcLand() ? 3 : 5;
+const dlResN = () => gfcLand() ? 3 : window.gfcRes || 5;
 function dlRes() {   // os jogos do clube e, em seguida, a última rodada do campeonato dele
   const R_ = G.res[lkey(me())] || [], n = R_.length;
   return lastGames(12).concat((R_[n - 1] || []).filter(m => m.h !== G.me && m.a !== G.me).map(m => Object.assign({}, m, { rd: n })));
@@ -10611,6 +10633,7 @@ function oriPanel() {
 function pSet() {
   return panel('Configurações', '⚙️', `<div class="lab">Nome do treinador</div><input type="text" id="cname" value="${G.coach.name}" data-c="cname"><div class="lab">Dificuldade</div><select class="sel" style="max-width:100%;width:100%" data-c="diff"><option value="0" ${G.diff == 0 ? 'selected' : ''}>Fácil</option><option value="1" ${G.diff == 1 ? 'selected' : ''}>Normal</option><option value="2" ${G.diff == 2 ? 'selected' : ''}>Difícil</option></select>
   <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">💾 Salvar</button><button class="btn red" data-a="newgame">🔄 Novo jogo</button></div><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="slotswap">🔁 Trocar de save (você está no Save ${SLOT})</button><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva automaticamente após cada rodada (neste aparelho). Você tem ${NSLOT} saves para carreiras diferentes: a tela inicial mostra todos.</div>`)
+    + zmPanel()
     + apPanel()
     + guPanel()
     + abPanel()
@@ -11810,7 +11833,7 @@ const A = {
   newgame() { if (!G || G.fired) { G = null; $('#modal').innerHTML = ''; render(); return; } openModal(`${X()}<h3>Novo jogo no Save ${SLOT}?</h3><div class="mu">O progresso desta carreira será perdido. Se quiser guardá-la, volte e use <b>Trocar de save</b> para começar a nova carreira no outro save.</div><div class="sp"></div><button class="btn red" style="width:100%" data-a="newgo">Sim, recomeçar</button>`); },
   newgo() { clearTimeout(saveT); saveT = null; try { if (G) pfSync(); } catch (e) { } slotWrite(SLOT, null); G = null; $('#modal').innerHTML = ''; queue = []; render(); },
   ambset(d) { (G.amb = G.amb || {})[d.k] = ambOn(d.k) ? 0 : 1; save(); render(); },
-  speed() { window.__speed(); }, skip() { window.__skip(); }, pchtog() { if (window.__pchTog) window.__pchTog(); }, pchset() { pchSet(!pchOn()); render(); }, apset(d) { try { localStorage.setItem('gestaofc_claro', d.v); } catch (e) { } document.documentElement.classList.toggle('al-esc', d.v !== '1'); render(); }, oriset(d) { try { localStorage.setItem(ORIKEY, d.v); } catch (e) { } render(); oriApply(true).then(ok => { if (!ok) alert2('Não deu para travar a tela aqui. Gire o celular com a rotação automática ligada.'); }); }, ofset() { ofSet(!ofOn()); ofCls(); render(); ofAll(); }, lvtab(d) { lvUI('tab', d.v); }, lvment(d) { lvUI('ment', +d.v); }, lvcall(d) { lvUI('call', +d.i); }, lvtalk(d) { lvUI('talk', +d.i); }, lvout(d) { lvUI('out', +d.i); }, lvin(d) { lvUI('in', +d.id); }, lvans(d) { lvUI('ans', +d.i); }, lvgo() { lvUI('go'); },
+  speed() { window.__speed(); }, skip() { window.__skip(); }, pchtog() { if (window.__pchTog) window.__pchTog(); }, pchset() { pchSet(!pchOn()); render(); }, zmset(d) { gfcZoomSet(d.v); render(); }, apset(d) { try { localStorage.setItem('gestaofc_claro', d.v); } catch (e) { } document.documentElement.classList.toggle('al-esc', d.v !== '1'); render(); }, oriset(d) { try { localStorage.setItem(ORIKEY, d.v); } catch (e) { } render(); oriApply(true).then(ok => { if (!ok) alert2('Não deu para travar a tela aqui. Gire o celular com a rotação automática ligada.'); }); }, ofset() { ofSet(!ofOn()); ofCls(); render(); ofAll(); }, lvtab(d) { lvUI('tab', d.v); }, lvment(d) { lvUI('ment', +d.v); }, lvcall(d) { lvUI('call', +d.i); }, lvtalk(d) { lvUI('talk', +d.i); }, lvout(d) { lvUI('out', +d.i); }, lvin(d) { lvUI('in', +d.id); }, lvans(d) { lvUI('ans', +d.i); }, lvgo() { lvUI('go'); },
   lvnext() { if (!LVS) { closeModal(); return; } LVS.i++; liveCoach(LVS.L[LVS.i]); }, lvset() { lvSet(!lvOn()); render(); },
   hydraGo() { if (window.__hydraGo) window.__hydraGo(); },
   preg(d) { A.pdiv({ v: d.v === 'eu' ? 'ENG' : '1' }); },
