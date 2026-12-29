@@ -135,6 +135,7 @@ h1,h2,h3,.num{font-family:var(--disp);margin:0}
 .tbl tr[data-a]{cursor:pointer}.tbl tr[data-a]:hover td{background:var(--s2)}.tbl tr[data-a]:active td{background:var(--s3)}
 .tbl tr.me td{background:var(--acs);font-weight:600}
 .tbl .n{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl .dsc{width:1%;white-space:nowrap}.tbl td.dsc{padding-top:4px;padding-bottom:4px}.dsc .btn{gap:6px;padding:0 10px}.dsk{font-size:11px;line-height:1.2}@media(max-width:899px){.tbl .dsc .btn{width:36px;min-height:40px;padding:0}}@media(max-width:380px){.panel>.tbl td.dsc:last-child{padding-right:5px}.tbl .dsc .btn{width:34px}}@media(min-width:900px){.dsk{display:none}}
 .ovr{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 4px;border-radius:8px;font:700 15px var(--disp)}
 .o1{background:color-mix(in srgb,var(--elite) 20%,transparent);color:#3fe08a}.o2{background:color-mix(in srgb,var(--high) 20%,transparent);color:#a3dc4e}.o3{background:color-mix(in srgb,var(--mid) 20%,transparent);color:#f0b840}.o4{background:color-mix(in srgb,var(--low) 18%,transparent);color:#f0847a}.o5{background:color-mix(in srgb,var(--da) 24%,transparent);color:var(--da)}
 .pos{display:inline-grid;place-items:center;min-width:30px;height:22px;padding:0 4px;border-radius:7px;font:700 12px var(--disp);letter-spacing:.03em}
@@ -7892,11 +7893,16 @@ function renew(pid, years) {
   const p = P(pid); const dem = Math.max(p.wage, wageOf(p) * 1.1) * (p.ovr > teamOvr(T(G.me)) + 8 ? 1.25 : 1);
   p.wage = dem; p.contract = years; pushNews(p.name + ' renovou por ' + years + ' ano(s).', 'market'); nwNow('urenew', { A: tmv(T(G.me)), P: p.name, pos: NPOS[p.pos], yrs: years }, 'mercado', [G.me], 1);
 }
-function release(pid) {
-  const p = P(pid), me = T(G.me); if (me.squad.length <= 15) return 'Elenco mínimo de 15 jogadores.';
+const relCost = p => p.wage * Math.max(1, p.contract) * .5;
+function relNo(p) {   // motivo que impede a dispensa, ou null
+  const me = T(G.me); if (me.squad.length <= 15) return 'Elenco mínimo de 15 jogadores.';
   if (p.loan) return 'Jogador emprestado: volta ao clube de origem no fim da temporada.';
   if (p.pos === 'GL' && me.squad.filter(i => P(i).pos === 'GL').length <= 2) return 'Mantenha ao menos 2 goleiros no elenco.';
-  const cost = p.wage * Math.max(1, p.contract) * .5; fin('comp', -cost);
+  return null;
+}
+function release(pid) {
+  const p = P(pid), no = relNo(p); if (no) return no;
+  const cost = relCost(p); fin('comp', -cost);
   transfer(p, null, 0); G.free.push(p.id); pushNews(p.name + ' dispensado (acerto de ' + money(cost) + ').', 'market'); nwNow('urelease', { A: tmv(T(G.me)), P: p.name, age: p.age }, 'mercado', [G.me], 1); return null;
 }
 function loanOut(pid) {
@@ -8321,7 +8327,7 @@ const _IP = {
   signal: '<path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0M12 12v8"/>',
   phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
   play: '<path d="M7 4.5v15l12-7.5z"/>',
-  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>', userx: '<circle cx="10" cy="8" r="3.8"/><path d="M3 20v-1a5.5 5.5 0 0 1 5.5-5.5h3a5.5 5.5 0 0 1 3 .9M16.5 16l5 5M21.5 16l-5 5"/>',
   sliders: '<path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -10451,9 +10457,9 @@ const clubKind = t => t.ext ? (t.lg ? COMPS[t.lg].n : t.l2 ? L2N[t.l2] + ' (2ª 
 function pSquad() {
   const u = ui(), sb = u.sub.squad, t = me(); let b = '';
   if (sb === 'list') {
-    const srt = SQS[u.sort] ? u.sort : 'ovr', pl = t.squad.map(P).sort(sqCmp(srt, u.sortD)), th = (k, l, c) => sortTh('sqs', k, l, srt, u.sortD, SQS, c);
+    const srt = SQS[u.sort] ? u.sort : 'ovr', pl = t.squad.map(P).sort(sqCmp(srt, u.sortD)), th = (k, l, c) => sortTh('sqs', k, l, srt, u.sortD, SQS, c), dsp = !G.av && !G.hy;
     b = panelNP('Meu Elenco (' + pl.length + ')', '👥', `<div style="padding:8px 10px;display:flex;justify-content:space-between;align-items:center"><span class="mu">Folha: <b class="gold">${money(payroll(t))}</b>/ano</span><select class="sel" data-c="sort">${Object.keys(SQS).map(k => `<option value="${k}" ${srt === k ? 'selected' : ''}>${SQS[k][0]}</option>`).join('')}</select></div>
-    <table class="tbl"><tr>${th('pos', 'Pos', 'l')}${th('name', 'Nome', 'l')}${th('age', 'Id')}${th('ovr', 'Ovr')}${th('pot', 'Pot')}${th('g', 'Gols', 'pcx')}${th('as', 'Assist.', 'pcx')}${th('val', 'Valor', 'pcx')}${th('wage', 'Salário')}${th('ctr', 'Ctr')}</tr>${pl.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${ftNm(p, `${p.cp ? '⭐ ' : ''}${p.name}<div>${stBadge(p)}</div>`)}</td><td>${p.age}</td><td class="evt">${ov(p.ovr)}${evTag(p)}</td><td class="mu">${p.pot}</td><td class="pcx">${p.g || 0}</td><td class="pcx">${p.as || 0}</td><td class="pcx" style="font-size:12px">${money(plVal(p))}</td><td style="font-size:12px">${money(p.wage)}</td><td class="${p.contract <= 1 ? 'red' : ''}">${p.contract}a</td></tr>`).join('')}</table>`);
+    <table class="tbl"><tr>${th('pos', 'Pos', 'l')}${th('name', 'Nome', 'l')}${th('age', 'Id')}${th('ovr', 'Ovr')}${th('pot', 'Pot')}${th('g', 'Gols', 'pcx')}${th('as', 'Assist.', 'pcx')}${th('val', 'Valor', 'pcx')}${th('wage', 'Salário')}${th('ctr', 'Ctr', dsp ? 'pcx' : '')}${dsp ? '<th class="dsc" aria-label="Dispensar"></th>' : ''}</tr>${pl.map(p => `<tr data-a="player" data-id="${p.id}"><td class="l">${pp(p.pos)}</td><td class="l n">${ftNm(p, `${p.cp ? '⭐ ' : ''}${p.name}<div>${stBadge(p)}</div>`)}</td><td>${p.age}</td><td class="evt">${ov(p.ovr)}${evTag(p)}</td><td class="mu">${p.pot}</td><td class="pcx">${p.g || 0}</td><td class="pcx">${p.as || 0}</td><td class="pcx" style="font-size:12px">${money(plVal(p))}</td><td style="font-size:12px">${money(p.wage)}${dsp ? `<div class="dsk ${p.contract <= 1 ? 'red' : 'mu'}">${p.contract} ano${p.contract === 1 ? '' : 's'}</div>` : ''}</td><td class="${dsp ? 'pcx ' : ''}${p.contract <= 1 ? 'red' : ''}">${p.contract}a</td>${dsp ? `<td class="dsc">${p.loan ? '' : `<button class="btn sm red" data-a="release" data-id="${p.id}" title="Dispensar" aria-label="Dispensar ${p.name}">${_svg('userx')}<span class="pcx">Dispensar</span></button>`}</td>` : ''}</tr>`).join('')}</table>`);
   } else if (sb === 'lineup') b = pLineup();
   else if (sb === 'ai') b = pAssist();
   else if (sb === 'market') b = pMarket();
@@ -11822,7 +11828,7 @@ const A = {
   renewgo(d) { renew(+d.id, +$('#ry').value); closeModal(); },
   list(d) { const p = P(+d.id); p.listed = !p.listed; playerModal(p.id); },
   loanout(d) { const r = loanOut(+d.id); if (r) alert2(r); else closeModal(); },
-  release(d) { const p = P(+d.id); openModal(`${X()}<h3>Dispensar ${p.name}?</h3><div class="mu">Metade dos salários que faltam, paga ao jogador: <b class="red">${money(p.wage * Math.max(1, p.contract) * .5)}</b></div><div class="sp"></div><button class="btn red" style="width:100%" data-a="releasego" data-id="${p.id}">Confirmar dispensa</button>`); },
+  release(d) { const p = P(+d.id), no = relNo(p); if (no) { alert2(no); return; } openModal(`${X()}<h3>Dispensar ${p.name}?</h3><div class="mu">${POSN[p.pos]} • ${p.age} anos • Overall ${Math.round(p.ovr)}</div><div class="mu">Metade dos salários que faltam, paga ao jogador: <b class="red">${money(relCost(p))}</b></div><div class="sp"></div><button class="btn red" style="width:100%" data-a="releasego" data-id="${p.id}">Confirmar dispensa</button>`); },
   releasego(d) { const r = release(+d.id); if (r) alert2(r); else closeModal(); },
   acc(d) { const r = acceptOffer(+d.id); if (r) alert2(r); else render(); }, rej(d) { const o0 = G.offers.find(o => o.id === +d.id), p0 = o0 && P(o0.pid); if (o0 && p0 && T(o0.club)) { try { nwNow('uoffer_rej', { A: tmv(me()), B: tmv(T(o0.club)), P: p0.name, pos: NPOS[p0.pos], fee: money(o0.fee), $x: { pl: p0.id } }, 'mercado', [G.me, o0.club], 1); } catch (e) { } } G.offers = G.offers.filter(o => o.id !== +d.id); render(); },
   youthup() { if (cotOn()) return cotSecModal('bs'); const t = me(), c = 15 * t.youthLvl; if (t.money < c) return alert2('Orçamento insuficiente.'); fin('base', -c); t.youthLvl++; render(); },
