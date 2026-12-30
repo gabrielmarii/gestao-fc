@@ -2745,7 +2745,8 @@ function simLam(h, a, hl, al, opt, amb, em) {   // força dos dois times e gols 
 }
 const simPoss = (h, a, sh, sa) => 50 + (sh.mid - sa.mid) * 1.1 + 3 + ((PSH[h.style] || 0) - (PSH[a.style] || 0)) * .6;
 function simMatch(h, a, opt) {
-  opt = opt || {}; const nl = id => opt.cup || opt.nl || (opt.gu && hum(id));   // jogo que não conta para a artilharia da liga do clube
+  opt = opt || {}; const ban = opt.fr || G.av || G.mode ? [] : [h, a].flatMap(t => (t.squad || []).map(P)).filter(p => p && p.susp % 1000 > 0);   // cumprem suspensão nesta partida (1000: à espera do BID); amistoso não conta e os outros modos têm conta própria
+  const nl = id => opt.cup || opt.nl || (opt.gu && hum(id));   // jogo que não conta para a artilharia da liga do clube
   let hl = getLineup(h), al = getLineup(a), amb = ambMatch(h, a, opt); const isV = varHas(NWQ.k, opt);
   const lv = LVP && (hum(h.id) || hum(a.id)) ? lvHook({ key: 'c:' + h.id + ':' + a.id, club: 1, h, a, hl, al, opt, amb: Object.assign({}, amb, { pub: Object.assign({}, amb.pub) }), isV, mi: h.id === G.me ? 0 : 1 }) : null;
   if (lv) { hl = lv.hl; al = lv.al; amb = lv.amb; }
@@ -2776,21 +2777,23 @@ function simMatch(h, a, opt) {
     });
   }
   const cards = (t, lu) => {
-    const ny = R.pois(1.7 + amb.y + (t.style === 'pre' ? .6 : t.style === 'ret' ? .2 : 0)); for (let i = 0; i < ny; i++) { const p = P(R.pick(lu)), e = { m: R.rnd(5, 90), t: 'y', team: t.id, pid: p.id, name: p.name }; if (isV && Math.random() < .015) varMk(e, 'rc'); ev.push(e); }
+    const yel = new Set(), last = (id, m) => ev.reduce((x, e) => e.pid === id || e.ast === id ? Math.max(x, e.m) : x, m); let red = null;   // sem segundo amarelo; quem sai de campo não aparece em lance depois
+    const ny = R.pois(1.7 + amb.y + (t.style === 'pre' ? .6 : t.style === 'ret' ? .2 : 0)); for (let i = 0; i < ny; i++) { let id = R.pick(lu); if (yel.has(id)) id = R.pick(lu); if (yel.has(id)) continue; yel.add(id); const p = P(id), e = { m: R.rnd(5, 90), t: 'y', team: t.id, pid: p.id, name: p.name }; if (isV && Math.random() < .015) varMk(e, 'rc'); ev.push(e); }
     if (opt.fr) return;   // amistoso: sem expulsões nem lesões
-    if (Math.random() < .07) { const p = P(R.pick(lu)), e = { m: R.rnd(20, 90), t: 'r', team: t.id, pid: p.id, name: p.name }; if (isV && Math.random() < .35) varMk(e, 'rd'); ev.push(e); }
-    const ci = cotInj(t); lu.forEach(id => { if (Math.random() < .0075 * amb.inj * (t.style === 'pre' ? 1.5 : 1) * ci) { const p = P(id); ev.push({ m: R.rnd(3, 88), t: 'i', team: t.id, pid: id, name: p.name, w: cotDur(t, R.rnd(2, 9)) }); } });
+    if (Math.random() < .07) { const p = P(red = R.pick(lu)), e = { m: R.rnd(last(red, 20), 90), t: 'r', team: t.id, pid: p.id, name: p.name }; if (isV && Math.random() < .35) varMk(e, 'rd'); ev.push(e); }
+    const ci = cotInj(t); lu.forEach(id => { if (Math.random() < .0075 * amb.inj * (t.style === 'pre' ? 1.5 : 1) * ci && id !== red) { const p = P(id); ev.push({ m: R.rnd(last(id, 3), 90), t: 'i', team: t.id, pid: id, name: p.name, w: cotDur(t, R.rnd(2, 9)) }); } });
   };
   if (!lv) { cards(h, hl); cards(a, al); }
   ev.sort((x, y) => x.m - y.m);
   // aplica estatísticas (amistosos não contam: nem gols, nem jogos, nem cartões)
   if (!opt.fr) hl.concat(al, lv ? lv.sb.map(x => x.in) : []).forEach(id => { const p = P(id); p.a++; p.ca++; });
+  ban.forEach(p => { p.susp--; });
   if (!opt.fr) ev.forEach(e => {
     const p = P(e.pid);
     if (e.t === 'g') { p.g++; p.gl += (nl(e.team) ? 0 : 1); p.cg++; if (e.ast) { const q = P(e.ast); q.as = (q.as || 0) + 1; q.al = (q.al || 0) + (nl(e.team) ? 0 : 1); q.cas = (q.cas || 0) + 1; } }
     else if (e.t === 'y') { p.y++; if (p.y >= 3) { p.y = 0; p.susp = Math.max(p.susp, 1); } }
     else if (e.t === 'r') { p.susp = Math.max(p.susp, R.rnd(1, 3)); }
-    else if (e.t === 'i') { if (!p.inj) p.inj = e.w; }
+    else if (e.t === 'i') { if (!p.inj) { p.inj = e.w; delete p.injD; } }
   });
   if (!opt.fr) [[h, hl, ag], [a, al, hg]].forEach(([t, lu, conc]) => {   // goleiro que não sofreu gol
     if (conc) return; const gi = FORMS[t.form || '4-4-2'].indexOf('GL'), gk = P(lu[gi]); if (gk) { gk.cs = (gk.cs || 0) + 1; gk.cl = (gk.cl || 0) + (nl(t.id) ? 0 : 1); }
@@ -2815,8 +2818,23 @@ function applyTable(div, r) {
   });
 }
 const tIn = (div, id) => G.gt && G.gt[div] && G.gt[div][id] ? flGuest(div, id) : T(id);   // clube com a campanha que ele tem naquela liga (convidados do modo livre)
+function euRank(k, l) {   // ligas europeias: saldo e gols marcados; na Espanha e na Itália, antes disso, o confronto direto (só com os jogos entre os empatados já disputados)
+  const by = (a, b) => (b.s.gp - b.s.gc) - (a.s.gp - a.s.gc) || b.s.gp - a.s.gp || b.rep - a.rep; l.sort((a, b) => b.s.p - a.s.p || by(a, b));
+  if (k !== 'ESP' && k !== 'ITA') return l; let rr = null; const o = [];
+  for (let i = 0, j; i < l.length; i = j) {
+    j = i + 1; while (j < l.length && l[j].s.p === l[i].s.p) j++; const q = l.slice(i, j);
+    if (q.length > 1 && q.every(t => t.s.j >= l.length - 1)) {
+      const z = new Map(q.map(t => [t.id, [0, 0]])); let n = 0; rr = rr || (G.res[k] || []).flat().filter(Boolean);
+      rr.forEach(r => { const x = z.get(r.h), y = z.get(r.a); if (!x || !y) return; const d = r.hg - r.ag; n++; x[1] += d; y[1] -= d; if (d > 0) x[0] += 3; else if (d < 0) y[0] += 3; else { x[0]++; y[0]++; } });
+      if (n === q.length * (q.length - 1)) q.sort((a, b) => z.get(b.id)[0] - z.get(a.id)[0] || z.get(b.id)[1] - z.get(a.id)[1] || by(a, b));
+    }
+    o.push(...q);
+  }
+  return o;
+}
 function standings(div) {
   const l = (G.div[div] || []).map(id => tIn(div, id)); if (G.gt && G.gt[div]) flIds(l);   // sem tabela: clube europeu que caiu para a 2ª divisão, até o técnico escolher outro
+  if (LGS.includes(div)) return euRank(div, l);
   return l.sort((a, b) => b.s.p - a.s.p || (b.s.v - a.s.v) || ((b.s.gp - b.s.gc) - (a.s.gp - a.s.gc)) || b.s.gp - a.s.gp || b.rep - a.rep);
 }
 function fin(cat, v) {
@@ -6207,16 +6225,18 @@ function nextUserMatch(pro) {   // pro = true: ignora as partidas da base
   return null;
 }
 // Avança um evento do calendário. Retorna { ev, user: {res, m} | null, results: [...] }
+const injWk = (p, d) => p.injD ? Math.max(0, Math.floor(daysTo(p.injD, d) / 7)) : 0;   // semanas de lesão que passaram até o dia d
 function advance() {
   const ev = G.cal[G.ci]; const me = T(G.me); const out = { ev, user: null, results: [] };
-  const sus0 = Object.values(G.players).filter(p => p.susp > 0).map(p => p.id);
   let abLu = null; try { if (!G.on) abRecover(ev); } catch (e) { NWERR.push('desgaste: ' + e.message); }
   try { const um = userMatchOf(ev); if (um && !YOUTH.includes(um.k)) { if (eaOn() && !G.on) abApply(ev, um); abLu = getLineup(me); } } catch (e) { NWERR.push('escalação automática: ' + e.message); }
   runEv(ev, out);
   try { abFatigue(ev, out, abLu); } catch (e) { NWERR.push('desgaste: ' + e.message); }
   // pós-evento
-  if (ev.type !== 'fr') sus0.forEach(id => { const p = P(id); if (p && p.susp > 0) p.susp--; });   // amistoso não cumpre suspensão
-  Object.values(G.players).forEach(p => { if (p.inj > 0) { p.inj--; if (!p.inj) { try { nwBack(p); } catch (e) { } } } });
+  Object.values(G.players).forEach(p => {   // lesão: uma semana a menos a cada 7 dias corridos (p.injD: dia do último desconto)
+    if (!(p.inj > 0)) return; const w = injWk(p, ev.date); if (!w) { p.injD = p.injD || ev.date; return; }
+    p.inj = Math.max(0, p.inj - w); p.injD = addDays(p.injD, w * 7); if (!p.inj) { delete p.injD; try { nwBack(p); } catch (e) { } }
+  });
   if (out.user) {
     const m = out.user.m; const opp = T(m.h === G.me ? m.a : m.h);
     const txt = (m.yth ? 'Base: ' : '') + (m.r === 'V' ? 'Vitória' : m.r === 'D' ? 'Derrota' : 'Empate') + ' ' + (m.h === G.me ? m.hg + 'x' + m.ag : m.ag + 'x' + m.hg) + ' ' + (m.home ? 'contra ' : 'em ') + opp.name + ' (' + m.comp + ').';
@@ -8015,14 +8035,16 @@ const bidWait = p => !!(p && p.bidd && p.bidd >= (JUR.d || G.date));
 }
 // ---------- STJD / tribunais ----------
 // tribunal da competição: STJD (competições nacionais da CBF) ou Tribunal Disciplinar da CONMEBOL; base e ligas estrangeiras ficam de fora
-function jurTrib(k) { if (!k || YOUTH.includes(k)) return null; const c = COMPS[k]; if (k === 'liga' || k === 'b' || k === 'c' || k === 'd' || (c && c.r === 'BR')) return 'STJD'; if (c && c.r === 'SA') return 'CONMEBOL'; return null; }
+// na temporada online os casos são do mundo: valem os estaduais de todos os técnicos da sala, com a mesma chave em todos os aparelhos ('est' é só o do dono do aparelho)
+const jurUf = k => k === 'est' ? (G.cx.est && G.cx.est.uf) || fedOf(me().uf)[0] : k in UF2 ? UF2[k] : isUF(k) ? k.slice(1) : null;
+function jurTrib(k) { if (!k || YOUTH.includes(k)) return null; if (G.on) { const u = jurUf(k); if (u) return G.on.ids.some(i => fedOf(T(i).uf)[0] === u) ? 'STJD' : null; } const c = COMPS[k]; if (k === 'liga' || k === 'b' || k === 'c' || k === 'd' || (c && c.r === 'BR')) return 'STJD'; if (c && c.r === 'SA') return 'CONMEBOL'; return null; }
 const TRIBN = { STJD: 'STJD', CONMEBOL: 'Tribunal da CONMEBOL' }, TRIBC = { STJD: 'Comissão Disciplinar do STJD', CONMEBOL: 'Unidade Disciplinar da CONMEBOL' };
 // [artigo do CBJD, descrição, pena mínima, pena máxima (partidas), peso]
 const STJA = [['Art. 250', 'ato desleal ou hostil', 1, 3, 38], ['Art. 254', 'jogada violenta', 1, 6, 33], ['Art. 258', 'conduta contrária à disciplina e à ética desportiva', 1, 6, 16], ['Art. 243-F', 'ofensa à honra de membro da arbitragem', 1, 6, 8], ['Art. 254-A', 'agressão física', 4, 12, 5]];
 function stjArt() { let r = Math.random() * 100; for (const a of STJA) { r -= a[4]; if (r <= 0) return a; } return STJA[0]; }
 function jurCase(o) { const J = jd(); o.id = ++J.cn; o.st = 'den'; o.dd = addDays(JUR.d || G.date, R.rnd(1, 3)); o.jd = addDays(JUR.d || G.date, R.rnd(5, 11)); J.cs.unshift(o); return o; }
 function jurMatch(res, k) {
-  const trib = jurTrib(k); if (!trib) return; const d = JUR.d || G.date, H = T(res.h), A_ = T(res.a);
+  const trib = jurTrib(k); if (!trib) return; if (G.on && k === 'est') k = 'u' + jurUf(k); const d = JUR.d || G.date, H = T(res.h), A_ = T(res.a);
   const keep = t => t && brClub(t) && (hum(t.id) || t.div === 1 || t.div === 2 || trib === 'CONMEBOL' || Math.random() < .35);
   (res.ev || []).forEach(e => {
     if (e.t !== 'r') return; const t = T(e.team), p = P(e.pid); if (!t || !p || !keep(t)) return;
@@ -9283,7 +9305,8 @@ function sqCmp(k, d, S) {   // d = 1 inverte a ordem natural da coluna; empate d
 const sortTh = (act, k, l, cur, d, S, c) => `<th class="${c || ''}${cur === k ? ' so' : ''}" data-a="${act}" data-k="${k}" title="Ordenar por ${S[k][0].toLowerCase()}">${l}${cur === k ? (S[k][2] ? 1 : 0) ^ (d ? 1 : 0) ? ' ▴' : ' ▾' : ''}</th>`;
 // ---------- modal ----------
 function openModal(html, k) { const nt = document.getElementById('ntf'); if (nt && !nt.fl) nt.classList.remove('on');   /* o aviso de notícia não cobre janela nem placar */ const o = k && thOf(k); $('#modal').innerHTML = EI(`<div class="ov" data-a="ovclose"><div class="sheet${html.includes('id="mn"') ? ' live' : o ? '' : ' pap'}" id="sheet"${o ? ` style="${o.css}"` : ''}>${html}</div></div>`); }
-function closeModal() { clearInterval(liveTimer); liveTimer = null; cpD = null; $('#modal').innerHTML = ''; render(); const f = queue.shift(); if (f) setTimeout(() => nextModal(f), 60); }
+function closeModal() { clearInterval(liveTimer); liveTimer = null; cpD = null; $('#modal').innerHTML = ''; render(); const f = queue.shift(); if (f) { MDP = true; setTimeout(() => { MDP = false; nextModal(f); }, 60); } }
+let MDP = false;   // há uma janela da fila prestes a abrir: até lá, os botões de baixo não respondem
 function nextModal(f) {   // próxima janela da fila; se ela falhar ou não tiver o que mostrar, a fila segue em vez de travar a tela
   try { f(); } catch (e) { NWERR.push('janela: ' + e.message); $('#modal').innerHTML = ''; }
   if (!$('#modal').firstElementChild) closeModal();
@@ -10249,14 +10272,14 @@ function odds(k, key) {
   const M = []; G.fix[key].forEach((fx, r) => { const done = (G.res[key] || [])[r] || []; (fx || []).forEach(m => { if (m[3] || done.some(x => x.h === m[0] && x.a === m[1])) return; const h = ix.get(m[0]), a = ix.get(m[1]); if (h != null && a != null) M.push([h, a]); }); });
   const s0 = ids.map(i => tIn(key, i).s), p0 = s0.map(s => s.p), v0 = s0.map(s => s.v), g0 = s0.map(s => s.gp - s.gc), f0 = s0.map(s => s.gp), left = new Array(n).fill(0); M.forEach(([h, a]) => { left[h]++; left[a]++; });
   const cnt = ids.map(() => Z.map(() => 0)), pois = l => { const L = Math.exp(-l); let x = 0, q = Math.random(); while (q > L && x < 9) { x++; q *= Math.random(); } return x; };
-  const N = M.length ? ODN : 1, ord = ids.map((_, i) => i);
+  const N = M.length ? ODN : 1, eu = LGS.includes(key), ord = M.length ? ids.map((_, i) => i) : standings(key).map(t => ix.get(t.id));
   for (let s = 0; s < N; s++) {
     const p = p0.slice(), v = v0.slice(), g = g0.slice(), f = f0.slice(), fm = ids.map(() => (Math.random() + Math.random() - 1) * 3);   // cada time pode render um pouco mais ou menos até o fim
     for (const [h, a] of M) {
       const x = pois(Math.min(4.5, 1.45 * Math.exp(STK * (S[h][0] + fm[h] - S[a][1] - fm[a])))), y = pois(Math.min(4.5, 1.1 * Math.exp(STK * (S[a][0] + fm[a] - S[h][1] - fm[h]))));
       g[h] += x - y; g[a] += y - x; f[h] += x; f[a] += y; if (x > y) { p[h] += 3; v[h]++; } else if (x < y) { p[a] += 3; v[a]++; } else { p[h]++; p[a]++; }
     }
-    ord.sort((a, b) => p[b] - p[a] || v[b] - v[a] || g[b] - g[a] || f[b] - f[a]).forEach((i, pos) => Z.forEach((z, j) => { if (pos >= z[1] && pos <= z[2]) cnt[i][j]++; }));
+    if (M.length) ord.sort((a, b) => p[b] - p[a] || (eu ? 0 : v[b] - v[a]) || g[b] - g[a] || f[b] - f[a]); ord.forEach((i, pos) => Z.forEach((z, j) => { if (pos >= z[1] && pos <= z[2]) cnt[i][j]++; }));
   }
   const mx = p0.map((p, i) => p + left[i] * 3), o = { z: Z.map(z => z[0]), left: M.length, by: {} };
   ids.forEach((id, i) => {
@@ -12079,7 +12102,7 @@ Object.assign(A, {
   jurdef(d) { const r = jurDefend(+d.id); if (r) alert2(r); save(); render(); },
   jurrec(d) { const r = jurRecorrer(+d.id); if (r) alert2(r); save(); render(); }
 });
-document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t || !A[t.dataset.a]) return; A[t.dataset.a](t.dataset, e); });
+document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t || !A[t.dataset.a] || (MDP && !t.closest('#modal'))) return; A[t.dataset.a](t.dataset, e); });
 document.addEventListener('change', e => { const t = e.target.closest('[data-c]'); if (t && C[t.dataset.c]) C[t.dataset.c](t.value, t); });
 document.addEventListener('input', e => { const p = e.target.closest('[data-c="pq"],[data-c="pcoach"],[data-c="cpname"],[data-c="cpage"],[data-c="cpat"],[data-c="cpovr"],[data-c="cppot"],[data-c="pinj"]'); if (p) C[p.dataset.c](p.value, p); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && (saveT || svPl) && G) save(true); });
@@ -12818,17 +12841,16 @@ function abPrio() {
 }
 function abPlan(n) {   // próximos jogos já marcados, simulando cansaço, lesões e suspensões até cada um; não altera o save
   const t = me(), ps = t.squad.map(P).filter(Boolean), keep = ps.map(p => [p, p.fg, p.inj, p.susp]), out = [];
-  const d0 = G.abD; let ne = 0, no = 0;
+  const d0 = G.abD; let no = 0;
   try {
     for (let i = G.ci; i < G.cal.length && out.length < n; i++) {
       const ev = G.cal[i], m = userMatchOf(ev);
       if (m && !YOUTH.includes(m.k)) {
         const d = abGap(ev); G.abD = ev.date;
-        keep.forEach(([p, , inj, sus]) => { p.fg = abRest(p, d); p.inj = Math.max(0, (inj || 0) - ne); p.susp = Math.max(0, (sus || 0) - no); });
+        keep.forEach(([p, , inj, sus]) => { p.fg = abRest(p, d); p.inj = Math.max(0, (inj || 0) - injWk(p, ev.date)); p.susp = Math.max(0, (sus || 0) - no); });
         const r = abPick(ev, m); r.ev = ev; r.m = m; r.ovr = strengthOf({ form: r.form }, r.lu).ovr; out.push(r);
-        r.lu.forEach(id => { const p = P(id); if (p) p.fg = Math.min(100, (p.fg || 0) + (ev.type === 'fr' ? 12 : 26)); });
+        r.lu.forEach(id => { const p = P(id); if (p) p.fg = Math.min(100, (p.fg || 0) + (ev.type === 'fr' ? 12 : 26)); }); if (ev.type !== 'fr') no++;
       }
-      if (!isSilent(ev)) { ne++; if (ev.type !== 'fr') no++; }
     }
   } finally { G.abD = d0; if (d0 === undefined) delete G.abD; keep.forEach(([p, f, inj, sus]) => { p.fg = f; p.inj = inj; p.susp = sus; if (f === undefined) delete p.fg; }); }
   return out;
