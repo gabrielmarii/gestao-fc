@@ -8035,14 +8035,16 @@ const bidWait = p => !!(p && p.bidd && p.bidd >= (JUR.d || G.date));
 }
 // ---------- STJD / tribunais ----------
 // tribunal da competição: STJD (competições nacionais da CBF) ou Tribunal Disciplinar da CONMEBOL; base e ligas estrangeiras ficam de fora
-function jurTrib(k) { if (!k || YOUTH.includes(k)) return null; const c = COMPS[k]; if (k === 'liga' || k === 'b' || k === 'c' || k === 'd' || (c && c.r === 'BR')) return 'STJD'; if (c && c.r === 'SA') return 'CONMEBOL'; return null; }
+// na temporada online os casos são do mundo: valem os estaduais de todos os técnicos da sala, com a mesma chave em todos os aparelhos ('est' é só o do dono do aparelho)
+const jurUf = k => k === 'est' ? (G.cx.est && G.cx.est.uf) || fedOf(me().uf)[0] : k in UF2 ? UF2[k] : isUF(k) ? k.slice(1) : null;
+function jurTrib(k) { if (!k || YOUTH.includes(k)) return null; if (G.on) { const u = jurUf(k); if (u) return G.on.ids.some(i => fedOf(T(i).uf)[0] === u) ? 'STJD' : null; } const c = COMPS[k]; if (k === 'liga' || k === 'b' || k === 'c' || k === 'd' || (c && c.r === 'BR')) return 'STJD'; if (c && c.r === 'SA') return 'CONMEBOL'; return null; }
 const TRIBN = { STJD: 'STJD', CONMEBOL: 'Tribunal da CONMEBOL' }, TRIBC = { STJD: 'Comissão Disciplinar do STJD', CONMEBOL: 'Unidade Disciplinar da CONMEBOL' };
 // [artigo do CBJD, descrição, pena mínima, pena máxima (partidas), peso]
 const STJA = [['Art. 250', 'ato desleal ou hostil', 1, 3, 38], ['Art. 254', 'jogada violenta', 1, 6, 33], ['Art. 258', 'conduta contrária à disciplina e à ética desportiva', 1, 6, 16], ['Art. 243-F', 'ofensa à honra de membro da arbitragem', 1, 6, 8], ['Art. 254-A', 'agressão física', 4, 12, 5]];
 function stjArt() { let r = Math.random() * 100; for (const a of STJA) { r -= a[4]; if (r <= 0) return a; } return STJA[0]; }
 function jurCase(o) { const J = jd(); o.id = ++J.cn; o.st = 'den'; o.dd = addDays(JUR.d || G.date, R.rnd(1, 3)); o.jd = addDays(JUR.d || G.date, R.rnd(5, 11)); J.cs.unshift(o); return o; }
 function jurMatch(res, k) {
-  const trib = jurTrib(k); if (!trib) return; const d = JUR.d || G.date, H = T(res.h), A_ = T(res.a);
+  const trib = jurTrib(k); if (!trib) return; if (G.on && k === 'est') k = 'u' + jurUf(k); const d = JUR.d || G.date, H = T(res.h), A_ = T(res.a);
   const keep = t => t && brClub(t) && (hum(t.id) || t.div === 1 || t.div === 2 || trib === 'CONMEBOL' || Math.random() < .35);
   (res.ev || []).forEach(e => {
     if (e.t !== 'r') return; const t = T(e.team), p = P(e.pid); if (!t || !p || !keep(t)) return;
