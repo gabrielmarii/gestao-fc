@@ -1,6 +1,6 @@
 /* Gestão FC: service worker (modo offline). Troque VERSION a cada versão nova. */
 'use strict';
-const VERSION = 'acabamento-2-2026-12-29-v194';
+const VERSION = 'correcoes-2026-12-30-v195';
 const CACHE = 'gestaofc-app-' + VERSION;
 const FONTS = 'gestaofc-fonts-v1';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap';
