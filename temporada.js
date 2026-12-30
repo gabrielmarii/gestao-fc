@@ -293,7 +293,7 @@ const ddSide = (D, slot) => D.ids.indexOf(G.on.ids[slot]), ddTm = (D, s) => Obje
 const ddSend = (d, k) => { if (G.on.duel) onSend('lv', Object.assign({ rd: G.on.duel.rd }, d), k && 'd' + G.on.duel.rd + k); };
 function ddNew(um) {   // ensaia o dia numa cópia para saber as condições do jogo (clima, público, escalações)
   const o = G.on, g0 = G, cx = [], rs = [], keep = [XQ, FINQ, NTQ, NWERR, nwq].map(l => [l, l.slice()]), q0 = queue.slice(), fin0 = Object.assign({}, FIN), key = 'c:' + um.h + ':' + um.a; let r = null, fi = '', lm = null;
-  onWith(o.done, () => { try { G = typeof structuredClone === 'function' ? structuredClone(g0) : JSON.parse(JSON.stringify(g0)); r = lvSim(() => advance(), 1, { st: 'probe', cx, rs }); lm = G.on.lm[um.h]; fi = FINQ.some(z => z.user) ? 'FINAL' : FIN.liga ? 'RODADA DECISIVA' : ''; }
+  onWith(o.done, () => { try { G = gClone(g0); r = lvSim(() => advance(), 1, { st: 'probe', cx, rs }); lm = G.on.lm[um.h]; fi = FINQ.some(z => z.user) ? 'FINAL' : FIN.liga ? 'RODADA DECISIVA' : ''; }
     finally { G = g0; keep.forEach(([l, c]) => { l.length = 0; l.push(...c); }); queue = q0; Object.keys(FIN).forEach(k => delete FIN[k]); Object.assign(FIN, fin0); } });
   const c = cx.find(x => x.key === key), z = rs.find(x => x.h === um.h && x.a === um.a); let u = r && r.user;
   if (!u || u.res !== z) { let rd = ''; try { rd = evInfo(G.cal[G.ci]).st || ''; } catch (e) { } u = z && lm ? { res: Object.assign({}, z, { ko: lm.ko }), m: { comp: um.comp, round: rd } } : null; }   // de fora do confronto: o jogo não é o "seu", mas a conta é a mesma
@@ -542,7 +542,7 @@ function onRun(x) { const mr = Math.random, n = G.nid; Math.random = lvRng(x.see
 function onTry(f, a) {   // ensaio numa cópia: devolve a resposta e o que mudaria no mundo
   const g0 = G, x = { f, a, seed: Math.floor(ONR() * 4294967296), nid: G.nid }, keep = [NTQ, NWERR, nwq].map(l => [l, l.slice()]), q0 = queue.slice(), id = G.me; let r;
   try {
-    G = typeof structuredClone === 'function' ? structuredClone(g0) : JSON.parse(JSON.stringify(g0)); LVP = { st: 'probe', cx: [] }; r = onRun(x); if (onBad(f, r)) return { r };
+    G = gClone(g0); LVP = { st: 'probe', cx: [] }; r = onRun(x); if (onBad(f, r)) return { r };
     const A0 = new Set(T(id).squad), g1 = G, S0 = g0.teams[id - 1].squad, B0 = new Set(S0), st = p => ({ contract: p.contract, wage: p.wage, loan: p.loan || null, listed: !!p.listed });
     x.mv = [...A0].filter(i => !B0.has(i)).map(i => { const p = P(i), q = g0.players[i]; return q ? { pid: i, from: q.club || null, to: id, st: st(p) } : { pid: i, np: p, to: id }; }).concat(S0.filter(i => !A0.has(i)).map(i => ({ pid: i, from: id, to: g1.players[i].club || null, st: st(g1.players[i]) })));
     x.mny = g1.teams.filter(t => t.id !== id && Math.abs(t.money - g0.teams[t.id - 1].money) > 1e-9).map(t => [t.id, t.money - g0.teams[t.id - 1].money]);

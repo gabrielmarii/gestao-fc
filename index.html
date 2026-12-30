@@ -8232,7 +8232,45 @@ const svLeve = k => typeof SVDB !== 'undefined' && !!SVDB.db && !!(G.hy || G.av 
 function save(now) {   // agrupa gravações seguidas; save(true) grava na hora
   if (LVP && LVP.st === 'probe') return true;   // ensaio do dia: nada é gravado
   if (now) { clearTimeout(saveT); saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } svWrite(svKey(), svPack(G), G); svPl = false; return true; } } catch (e) { svFail(e); } return false; }
-  if (saveT) return; saveT = setTimeout(() => { saveT = null; try { if (G) { try { if (!G.mode && !G.on) pfSync(); } catch (e) { } } if (G) { const k = svKey(), l = svLeve(k); svWrite(k, l ? JSON.stringify(G) : svPack(G), G); svPl = l; } } catch (e) { svFail(e); } }, G && G.on && G.on.duel ? 15000 : 2500);   // no confronto ao vivo a fila da sala já guarda cada lance
+  if (saveT) { if (svJob) svJob.d = 1; return; }
+  svJob = null; saveT = setTimeout(svAuto, G && G.on && G.on.duel ? 15000 : 2500);   // no confronto ao vivo a fila da sala já guarda cada lance
+}
+// O save automático de uma carreira tem uns 9 MB: transformar tudo em texto de uma vez parava qualquer tela por quase meio segundo num celular.
+// Aqui ele é montado em pedaços de poucos milissegundos, entre um quadro e outro, e só é gravado inteiro. Se o jogo mudar no meio (outro save(), outro dia
+// ou outra carreira), o que foi montado é jogado fora e recomeça. saveT fica ocupado até o fim: quem limpa saveT também cancela a montagem.
+let svJob = null, svT0 = 0;   // svT0: desde quando está recomeçando; passados 30 s, grava de uma vez
+const SVN = 200, svS = JSON.stringify;
+function* svParts(g) {   // os pedaços, juntos, são o JSON de g, com as letras fora do Latin-1 escritas como \u (uma só já faz o texto inteiro ocupar o dobro)
+  let c = '{';
+  for (const k of Object.keys(g)) {
+    const v = g[k], ar = Array.isArray(v), ks = v && typeof v === 'object' && !v.toJSON ? ar ? v : Object.keys(v) : null;
+    if (!ks || ks.length <= SVN) { const t = svS(v); if (t !== undefined) { yield c + svS(k) + ':' + t; c = ','; } continue; }
+    yield c + svS(k) + (ar ? ':[' : ':{'); c = ''; for (let i = 0; i < ks.length; i += SVN) {
+      let q; if (ar) q = v.slice(i, i + SVN); else { q = {}; for (let j = i; j < Math.min(ks.length, i + SVN); j++) q[ks[j]] = v[ks[j]]; }
+      const t = svS(q).slice(1, -1); if (t) { yield c + t; c = ','; }
+    }
+    yield ar ? ']' : '}'; c = ',';
+  }
+  yield c === '{' ? '{}' : '}';
+}
+function svAuto() {
+  saveT = null; svJob = null; if (!G) return;
+  try {
+    try { if (!G.mode && !G.on) pfSync(); } catch (e) { }
+    const k = svKey(), l = svLeve(k);
+    if (!l || (svT0 && performance.now() - svT0 > 30000)) { svT0 = 0; svWrite(k, l ? svS(G) : svPack(G), G); svPl = l; return; }
+    svJob = { g: G, k, ci: G.ci, dt: G.date, it: svParts(G), o: [], d: 0 }; saveT = setTimeout(svStep, 0);
+  } catch (e) { svFail(e); }
+}
+function svStep() {
+  saveT = null; const j = svJob; if (!j || !G) { svJob = null; return; }
+  if (j.d || G !== j.g || G.ci !== j.ci || G.date !== j.dt || svKey() !== j.k) { svJob = null; svT0 = svT0 || performance.now(); saveT = setTimeout(svAuto, 1500); return; }
+  const t = performance.now();
+  try {
+    if (j.s) { svJob = null; svT0 = 0; svWrite(j.k, j.s, G); svPl = true; return; }   // gravar e juntar ficam em passos separados
+    do { const r = j.it.next(); if (r.done) { j.s = j.o.join(''); j.o = null; break; } j.o.push(lzEsc(r.value)); } while (performance.now() - t < 6);
+  } catch (e) { svJob = null; svFail(e); return; }
+  saveT = setTimeout(svStep, 0);
 }
 // Só valem campeões do próprio save: tira de saves antigos os campeões reais que vinham de fábrica (Copinha, Brasileirão e
 // Libertadores femininos) e as supercopas europeias decididas antes do início da carreira.
@@ -11123,10 +11161,17 @@ const lvRng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 1
 function lvSim(run, seed, lvp) {   // roda o dia com o acaso travado na semente
   const mr = Math.random; LVP = lvp; Math.random = lvRng(seed); try { return run(); } finally { Math.random = mr; LVP = null; }
 }
+function gClone(g) {   // cópia do save para o ensaio do dia, em pouco mais da metade do tempo do structuredClone (que parava o toque em Jogar); fora de players, objetos repetidos continuam sendo o mesmo objeto
+  const M = new Map(), cp = (x, m) => {
+    if (m) { const o = m.get(x); if (o) return o; } let r;
+    if (Array.isArray(x)) { r = new Array(x.length); if (m) m.set(x, r); for (let i = 0; i < x.length; i++) { const y = x[i]; r[i] = y && typeof y === 'object' ? cp(y, m) : y; } return r; }
+    r = Object.assign({}, x); if (m) m.set(x, r); for (const k in r) { const y = r[k]; if (y && typeof y === 'object') r[k] = cp(y, m); } return r;
+  }, r = Object.assign({}, g); for (const k in r) { const y = r[k]; if (y && typeof y === 'object') r[k] = cp(y, k === 'players' ? null : M); } return r;
+}
 function lvStart(run, done) {   // ensaia o dia numa cópia do save; devolve false se não houver partida com decisões
   if (!lvOn()) return false;
   const g0 = G, seed = Math.floor(Math.random() * 4294967296), cx = [], keep = [XQ, FINQ, NTQ, NWERR, nwq].map(l => [l, l.slice()]), q0 = queue.slice(), fin0 = Object.assign({}, FIN); let r = null, xs = [], fin = '';
-  try { G = typeof structuredClone === 'function' ? structuredClone(g0) : JSON.parse(JSON.stringify(g0)); r = lvSim(run, seed, { st: 'probe', cx }); xs = Array.isArray(r) ? r : XQ.slice(); fin = FINQ.some(z => z.user) ? 'FINAL' : FIN.liga ? 'RODADA DECISIVA' : ''; }
+  try { G = gClone(g0); r = lvSim(run, seed, { st: 'probe', cx }); xs = Array.isArray(r) ? r : XQ.slice(); fin = FINQ.some(z => z.user) ? 'FINAL' : FIN.liga ? 'RODADA DECISIVA' : ''; }
   catch (e) { r = null; }
   finally { G = g0; keep.forEach(([l, c]) => { l.length = 0; l.push(...c); }); queue = q0; Object.keys(FIN).forEach(k => delete FIN[k]); Object.assign(FIN, fin0); }
   if (!r) return false;
