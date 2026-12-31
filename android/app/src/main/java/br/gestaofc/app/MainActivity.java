@@ -105,6 +105,9 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "GFCAndroid");
 
         setContentView(web);
+        // Teclado e controle: as teclas só chegam ao jogo com o foco nele.
+        web.setFocusableInTouchMode(true);
+        web.requestFocus();
         applyBars();
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(START);
