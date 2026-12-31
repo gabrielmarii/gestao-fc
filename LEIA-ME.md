@@ -13,6 +13,7 @@ Manager de futebol brasileiro para celular e computador. Roda no navegador, inst
 |---|---|
 | `index.html` | Motor, dados dos clubes e telas da carreira |
 | `album.css` | Identidade visual: cores, letras, quadros e modo escuro |
+| `controle.js` | Jogar por teclado e controle |
 | `sw.js` | Uso sem internet e atualizações |
 | `pwa.js` | Avisos de instalação e de versão nova |
 | `manifest.webmanifest` | Nome, cores e ícones do app instalado |

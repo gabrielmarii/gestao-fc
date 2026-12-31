@@ -9294,7 +9294,7 @@ const pcPhone = () => !gfcLand() && innerWidth < 900;   // celular (ou janela es
 const pcWide = () => PC_MQ.matches, pcDrag = () => PC_FINE.matches ? ' draggable="true"' : '';
 const pcK = n => `<kbd>${n + 1}</kbd>`;
 // legenda de atalhos do rodapé (só em tela larga)
-const PCKH = `<div class="pck"><span class="kx"><kbd>Espaço</kbd> Continuar</span><span class="kx"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Abas</span>${document.fullscreenEnabled ? '<span data-a="pcfull"><kbd>F</kbd> Tela cheia</span>' : ''}<span data-a="pckeys"><kbd>?</kbd> Atalhos</span></div>`;
+const PCKH = `<div class="pck"><span class="kx"><kbd>Espaço</kbd> Continuar</span><span class="kx"><kbd>←</kbd> <kbd>→</kbd> Mover</span>${document.fullscreenEnabled ? '<span data-a="pcfull"><kbd>F</kbd> Tela cheia</span>' : ''}<span data-a="pckeys"><kbd>?</kbd> Atalhos</span></div>`;
 // colunas ordenáveis: chave -> [rótulo, valor, ordem natural (1 = crescente)]
 const SQS = { ovr: ['Overall', p => p.ovr], pos: ['Posição', p => POS.indexOf(p.pos), 1], pot: ['Potencial', p => p.pot], age: ['Idade', p => p.age, 1], wage: ['Salário', p => p.wage], val: ['Valor', p => plVal(p)], g: ['Gols', p => p.g || 0], as: ['Assistências', p => p.as || 0], ctr: ['Contrato', p => p.contract, 1], name: ['Nome', p => p.name, 1] };
 const MKS = { ovr: SQS.ovr, pos: SQS.pos, pot: SQS.pot, age: SQS.age, wage: SQS.wage, name: SQS.name, value: ['Valor', p => askMe(p), 1] };
@@ -10659,7 +10659,7 @@ function pSet() {
   <div class="sp"></div><div class="grid2"><button class="btn" data-a="savegame">Salvar</button><button class="btn red" data-a="newgame">Novo jogo</button></div><div class="sp"></div><button class="btn ghost" style="width:100%" data-a="slotswap">Trocar de save (você está no Save ${SLOT})</button><div class="mu" style="font-size:12px;margin-top:8px">O jogo salva sozinho neste aparelho depois de cada rodada.</div>`)
     + zmPanel()
     + apPanel()
-    + guPanel()
+    + guPanel() + tcPanel()
     + abPanel()
     + panel('Partidas da base', '', `<div style="display:flex;gap:10px;align-items:center"><div class="mu" style="font-size:13px;flex:1">Jogo a jogo: você joga ou simula cada partida do Sub-20 e do Sub-17. Automático: a base joga sozinha.</div><button class="btn sm ${yAuto() ? 'ghost' : 'gold'}" data-a="yauto">${yAuto() ? 'Automático' : 'Jogo a jogo'}</button></div>`)
     + lvSetPanel() + smPanel()
@@ -13327,14 +13327,8 @@ function pcFull() {
   const d = document;
   try { const p = d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => nwFlash('O navegador não liberou a tela cheia.')); } catch (e) { nwFlash('O navegador não liberou a tela cheia.'); }
 }
-function pcKeysModal() {
-  const L = [['Jogar, continuar ou fechar o resultado', ['Espaço', 'Enter']], ['Simular sem assistir', ['S']], ['Trocar de página', [G && G.mode ? '1 a 5' : '1 a 6']], ['Aba anterior ou próxima (no Calendário, o mês)', ['←', '→']]];
-  if (!G || !G.mode) L.push(['Segunda linha de abas', ['Shift', '← →']], ['Escalação', ['L']], ['Mercado', ['M']]);
-  L.push(['Buscar (clube, jogador ou notícia)', ['/']], ['Fechar janela', ['Esc']], ['Responder na coletiva', ['1', '2', '3']], ['Salvar', ['Ctrl', 'S']], ['Tela cheia', ['F']], ['Partida: pausar ou voltar ao jogo', ['Espaço']], ['Partida: escolher num lance decisivo', ['1', '2', '3']], ['Partida: velocidade', ['V']], ['Partida: pular para o fim', ['P']], ['Partida: mostrar ou esconder o campo', ['C']], ['Esta lista', ['?']]);
-  openModal(`${X()}<h3>Atalhos do teclado</h3><div class="mu" style="font-size:13px;margin-bottom:8px">Para jogar no computador sem largar o teclado. Com o mouse, clique no título de uma coluna para ordenar o elenco e o mercado, e arraste jogadores para montar a escalação.</div>${L.map(([t, k]) => `<div class="kbl"><span>${t}</span><span>${k.map(x => `<kbd>${x}</kbd>`).join('')}</span></div>`).join('')}`);
-}
 Object.assign(A, {
-  pcfull() { pcFull(); }, pckeys() { pcKeysModal(); },
+  pcfull() { pcFull(); },
   sqs(d) { const u = ui(), c = SQS[u.sort] ? u.sort : 'ovr'; u.sortD = c === d.k && !u.sortD ? 1 : 0; u.sort = d.k; render(); },
   mks(d) { const f = ui().mk; f.d = f.sort === d.k && !f.d ? 1 : 0; f.sort = d.k; render(); }
 });
@@ -13386,7 +13380,7 @@ document.addEventListener('keydown', e => {
   if (e.repeat && !/^(Arrow|Page)(Up|Down)$/.test(k)) { if (k === ' ') e.preventDefault(); return; }
   const m = $('#modal'), open = !!(m && m.firstElementChild);
   if (k === 'f' && document.fullscreenEnabled) { e.preventDefault(); pcFull(); return; }
-  if (k === '?' && !open) { e.preventDefault(); pcKeysModal(); return; }
+  if (k === '?' && !open) { e.preventDefault(); tcModal('t'); return; }
   if (open ? pcKeyModal(k, m) : pcKeyPage(k, e)) e.preventDefault();
 });
 // busca do mercado: filtra enquanto digita, sem perder o foco
@@ -13613,6 +13607,7 @@ A.pmset = function () { const M = pmS(); M.on = M.on === 2 ? 1 : M.on === 1 ? 0 
 <script src="classicos.js"></script>
 <script src="movimento.js"></script>
 <script src="guia.js"></script>
+<script src="controle.js"></script>
 <script src="nitido.js"></script>
 <script src="pwa.js" defer></script>
 </body></html>
